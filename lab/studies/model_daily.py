@@ -11,7 +11,10 @@ so a second study on the same settings costs nothing.
 
 Each row: season, date, game_id, home, away, neutral, conf_game, h/a ratings (o, d, t, g =
 games played, conf), league (lg_eff, lg_tempo, the live League: mean AdjO and mean tempo),
-the result (margin, total, h_pts, a_pts) and DraftKings' open/close lines where known.
+the result (margin, total, h_pts, a_pts) and the logged lines where known. `book` says whose:
+DraftKings open/close from 2026 on; before that ESPN's "consensus" (timing unknown, no
+prices) or, for some games, numberFire / TeamRankings, which are other models' projections,
+not markets.
 
     python -m lab.studies.model_daily 2015-2027     # warm the cache, print timings
 """
@@ -120,6 +123,7 @@ def games(seasons, priors: dict[int, dict] | None = None, min_day: int = 0) -> l
                  "lg_eff": lg[r["date"]][0], "lg_tempo": lg[r["date"]][1],
                  "h_pts": r["h_pts"], "a_pts": r["a_pts"], "periods": r["periods"],
                  "margin": r["h_pts"] - r["a_pts"], "total": r["h_pts"] + r["a_pts"]}
+            g["book"] = r.get("book", "")
             for k in _LINE_KEYS:
                 g[k] = r.get(k)
             out.append(g)
