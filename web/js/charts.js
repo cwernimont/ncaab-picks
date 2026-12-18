@@ -1,0 +1,240 @@
+// Minimal SVG charts: line (crosshair), bars (+CI whiskers, reference line),
+// scatter (nearest-point hover), histogram. One tooltip element for the page.
+import { h, s, clear } from "./util.js";
+
+let tip;
+function tooltip() {
+  if (!tip) {
+    tip = h("div", { class: "tooltip", role: "status" });
+    document.body.append(tip);
+  }
+  return tip;
+}
+export function showTip(evt, rows) {
+  const t = clear(tooltip());
+  for (const r of rows) {
+    t.append(h("div", { class: "tip-row" },
+      r.color ? h("span", { class: "tip-key", style: `background:${r.color}` }) : null,
+      h("strong", { text: r.value }), r.label ? h("span", { class: "tip-label", text: r.label }) : null));
+  }
+  t.style.opacity = "1";
+  const pad = 14, w = t.offsetWidth, hgt = t.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + hgt > window.innerHeight - 8) y = evt.clientY - hgt - pad;
+  t.style.transform = `translate(${x}px, ${y}px)`;
+}
+export function hideTip() {
+  if (tip) tip.style.opacity = "0";
+}
+
+function css(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function niceTicks(lo, hi, count = 5) {
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const span = hi - lo;
+  const step0 = span / count;
+  const mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((st) => span / st <= count) || 10 * mag;
+  const ticks = [];
+  const end = Math.ceil(hi / step - 1e-9) * step; // always cover the max
+  for (let v = Math.floor(lo / step) * step; v <= end + 1e-9; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+
+function frame(el, { height = 260, left = 48, right = 16, top = 14, bottom = 32 } = {}) {
+  clear(el);
+  const width = Math.max(280, el.clientWidth || 600);
+  const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart", role: "img" });
+  el.append(svg);
+  return { svg, width, height, x0: left, x1: width - right, y0: height - bottom, y1: top };
+}
+
+function yAxis(f, ticks, y, format) {
+  const g = s("g", { class: "axis" });
+  for (const t of ticks) {
+    g.append(s("line", { x1: f.x0, x2: f.x1, y1: y(t), y2: y(t), class: t === 0 ? "baseline" : "grid" }));
+    g.append(s("text", { x: f.x0 - 8, y: y(t) + 4, "text-anchor": "end", text: format(t) }));
+  }
+  f.svg.append(g);
+}
+
+// ---- line chart ---------------------------------------------------------------
+// series: [{name, color, points: [{x: Date|number, y, label?}]}]
+export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, height = 260 }) {
+  const all = series.flatMap((se) => se.points);
+  if (!all.length) return;
+  const f = frame(el, { height });
+  const xs = all.map((p) => +p.x), ys = all.map((p) => p.y);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ticks = niceTicks(Math.min(0, ...ys), Math.max(0, ...ys));
+  const ylo = ticks[0], yhi = ticks[ticks.length - 1];
+  const x = (v) => f.x0 + ((+v - xmin) / (xmax - xmin || 1)) * (f.x1 - f.x0);
+  const y = (v) => f.y0 - ((v - ylo) / (yhi - ylo || 1)) * (f.y0 - f.y1);
+  yAxis(f, ticks, y, yFormat);
+
+  // x labels: first, middle, last
+  const xl = s("g", { class: "axis" });
+  const xsU = [...new Set(xs)].sort((a, b) => a - b);
+  const picks = xsU.length > 2 ? [xsU[0], xsU[Math.floor(xsU.length / 2)], xsU[xsU.length - 1]] : xsU;
+  picks.forEach((v, i) => xl.append(s("text", {
+    x: x(v), y: f.y0 + 20, "text-anchor": picks.length === 1 ? "middle" : i === 0 ? "start" : i === picks.length - 1 ? "end" : "middle",
+    text: xFormat(v),
+  })));
+  f.svg.append(xl);
+
+  for (const se of series) {
+    if (!se.points.length) continue;
+    const d = se.points.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
+    f.svg.append(s("path", { d, fill: "none", stroke: se.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const last = se.points[se.points.length - 1];
+    f.svg.append(s("circle", { cx: x(last.x), cy: y(last.y), r: 4, fill: se.color, stroke: css("--surface"), "stroke-width": 2 }));
+  }
+
+  // crosshair
+  const cross = s("line", { y1: f.y1, y2: f.y0, class: "crosshair", visibility: "hidden" });
+  const hit = s("rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent", tabindex: 0 });
+  f.svg.append(cross, hit);
+  const move = (evt) => {
+    const r = f.svg.getBoundingClientRect();
+    const px = ((evt.clientX - r.left) / r.width) * f.width;
+    const xv = xmin + ((px - f.x0) / (f.x1 - f.x0)) * (xmax - xmin);
+    const near = xsU.reduce((a, b) => (Math.abs(b - xv) < Math.abs(a - xv) ? b : a), xsU[0]);
+    cross.setAttribute("x1", x(near)); cross.setAttribute("x2", x(near));
+    cross.setAttribute("visibility", "visible");
+    const rows = [{ value: xFormat(near) }];
+    for (const se of series) {
+      const pts = se.points.filter((p) => +p.x <= near);
+      if (pts.length) rows.push({ color: se.color, value: yFormat(pts[pts.length - 1].y), label: se.name });
+    }
+    showTip(evt, rows);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+// ---- bar chart ----------------------------------------------------------------
+// bars: [{label, value, lo?, hi?, n?, tipRows?}]
+export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, height = 240, domain }) {
+  if (!bars.length) return;
+  const f = frame(el, { height });
+  const vals = bars.flatMap((b) => [b.value, b.lo, b.hi]).filter((v) => v != null);
+  if (ref != null) vals.push(ref);
+  const ticks = niceTicks(domain ? domain[0] : Math.min(0, ...vals), domain ? domain[1] : Math.max(0, ...vals));
+  const ylo = ticks[0], yhi = ticks[ticks.length - 1];
+  const y = (v) => f.y0 - ((v - ylo) / (yhi - ylo || 1)) * (f.y0 - f.y1);
+  yAxis(f, ticks, y, yFormat);
+  const band = (f.x1 - f.x0) / bars.length;
+  const bw = Math.min(56, band * 0.6);
+  const base = y(Math.max(ylo, Math.min(0, yhi)));
+  bars.forEach((b, i) => {
+    const cx = f.x0 + band * (i + 0.5);
+    const g = s("g", { class: "bar", tabindex: 0 });
+    if (b.value != null) {
+      const top = y(b.value);
+      const yTop = Math.min(top, base), hgt = Math.max(1, Math.abs(base - top));
+      const r = Math.min(4, hgt / 2);
+      // rounded data end, square at the baseline
+      const up = top <= base;
+      const x0 = cx - bw / 2, x1 = cx + bw / 2;
+      const d = up
+        ? `M${x0},${base}V${yTop + r}Q${x0},${yTop} ${x0 + r},${yTop}H${x1 - r}Q${x1},${yTop} ${x1},${yTop + r}V${base}Z`
+        : `M${x0},${base}V${yTop + hgt - r}Q${x0},${yTop + hgt} ${x0 + r},${yTop + hgt}H${x1 - r}Q${x1},${yTop + hgt} ${x1},${yTop + hgt - r}V${base}Z`;
+      g.append(s("path", { d, fill: b.color || color || css("--series-1") }));
+    }
+    if (b.lo != null && b.hi != null) {
+      g.append(s("line", { x1: cx, x2: cx, y1: y(b.lo), y2: y(b.hi), class: "whisker" }));
+      g.append(s("line", { x1: cx - 6, x2: cx + 6, y1: y(b.lo), y2: y(b.lo), class: "whisker" }));
+      g.append(s("line", { x1: cx - 6, x2: cx + 6, y1: y(b.hi), y2: y(b.hi), class: "whisker" }));
+    }
+    g.append(s("text", { x: cx, y: f.y0 + 20, "text-anchor": "middle", class: "axis-label", text: b.label }));
+    g.append(s("rect", { x: cx - band / 2, y: f.y1, width: band, height: f.y0 - f.y1, fill: "transparent" }));
+    const rows = b.tipRows || [{ value: b.value == null ? "—" : yFormat(b.value), label: b.label }];
+    g.addEventListener("pointermove", (e) => showTip(e, rows));
+    g.addEventListener("pointerleave", hideTip);
+    f.svg.append(g);
+  });
+  if (ref != null) {
+    f.svg.append(s("line", { x1: f.x0, x2: f.x1, y1: y(ref), y2: y(ref), class: "refline" }));
+    if (refLabel) f.svg.append(s("text", { x: f.x1, y: y(ref) - 6, "text-anchor": "end", class: "ref-label", text: refLabel }));
+  }
+}
+
+// ---- scatter ------------------------------------------------------------------
+// points: [{x, y, tipRows, highlight?, onClick?}]
+export function scatter(el, { points, xLabel, yLabel, diagonal = false, format = (v) => v, height = 320, color }) {
+  if (!points.length) return;
+  const f = frame(el, { height, bottom: 44, left: 52 });
+  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  let lo = Math.min(...xs, ...(diagonal ? ys : [])), hi = Math.max(...xs, ...(diagonal ? ys : []));
+  const xt = niceTicks(lo, hi);
+  const yt = diagonal ? xt : niceTicks(Math.min(...ys), Math.max(...ys));
+  const x = (v) => f.x0 + ((v - xt[0]) / (xt[xt.length - 1] - xt[0] || 1)) * (f.x1 - f.x0);
+  const y = (v) => f.y0 - ((v - yt[0]) / (yt[yt.length - 1] - yt[0] || 1)) * (f.y0 - f.y1);
+  yAxis(f, yt, y, format);
+  const ax = s("g", { class: "axis" });
+  for (const t of xt) ax.append(s("text", { x: x(t), y: f.y0 + 18, "text-anchor": "middle", text: format(t) }));
+  ax.append(s("text", { x: (f.x0 + f.x1) / 2, y: f.height - 6, "text-anchor": "middle", class: "axis-title", text: xLabel }));
+  ax.append(s("text", { x: 12, y: (f.y0 + f.y1) / 2, transform: `rotate(-90 12 ${(f.y0 + f.y1) / 2})`, "text-anchor": "middle", class: "axis-title", text: yLabel }));
+  f.svg.append(ax);
+  if (diagonal) {
+    const a = xt[0], b = xt[xt.length - 1];
+    f.svg.append(s("line", { x1: x(a), y1: y(a), x2: x(b), y2: y(b), class: "refline" }));
+  }
+  const fill = color || css("--series-1");
+  const sorted = [...points].sort((a, b) => (a.highlight ? 1 : 0) - (b.highlight ? 1 : 0));
+  for (const p of sorted) {
+    f.svg.append(s("circle", {
+      cx: x(p.x), cy: y(p.y), r: p.highlight ? 7 : 4.5,
+      fill: p.highlight ? css("--series-2") : fill, "fill-opacity": p.highlight ? 1 : 0.55,
+      stroke: css("--surface"), "stroke-width": p.highlight ? 2 : 1,
+    }));
+  }
+  // nearest-point hover layer
+  const hit = s("rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent" });
+  const ring = s("circle", { r: 9, class: "hover-ring", visibility: "hidden" });
+  f.svg.append(ring, hit);
+  const nearest = (evt) => {
+    const r = f.svg.getBoundingClientRect();
+    const px = ((evt.clientX - r.left) / r.width) * f.width, py = ((evt.clientY - r.top) / r.height) * f.height;
+    let best = null, bd = Infinity;
+    for (const p of points) {
+      const d = (x(p.x) - px) ** 2 + (y(p.y) - py) ** 2;
+      if (d < bd) { bd = d; best = p; }
+    }
+    return bd < 900 ? best : null;
+  };
+  hit.addEventListener("pointermove", (e) => {
+    const p = nearest(e);
+    if (!p) { ring.setAttribute("visibility", "hidden"); hideTip(); hit.style.cursor = ""; return; }
+    ring.setAttribute("cx", x(p.x)); ring.setAttribute("cy", y(p.y)); ring.setAttribute("visibility", "visible");
+    hit.style.cursor = p.onClick ? "pointer" : "";
+    showTip(e, p.tipRows);
+  });
+  hit.addEventListener("pointerleave", () => { ring.setAttribute("visibility", "hidden"); hideTip(); });
+  hit.addEventListener("click", (e) => { const p = nearest(e); if (p && p.onClick) p.onClick(); });
+}
+
+// ---- histogram ----------------------------------------------------------------
+export function histogram(el, { values, binWidth, xFormat = (v) => v, label = "games", color, height = 220 }) {
+  if (!values.length) return;
+  const lo = Math.floor(Math.min(...values) / binWidth) * binWidth;
+  const hi = Math.ceil((Math.max(...values) + 1e-9) / binWidth) * binWidth;
+  const bins = [];
+  for (let b = lo; b < hi; b += binWidth) bins.push({ from: b, to: b + binWidth, n: 0 });
+  for (const v of values) bins[Math.min(bins.length - 1, Math.floor((v - lo) / binWidth))].n++;
+  barChart(el, {
+    height, color,
+    bars: bins.map((b) => ({
+      label: xFormat(b.from), value: b.n,
+      tipRows: [{ value: `${b.n} ${label}` }, { value: `${xFormat(b.from)} to ${xFormat(b.to)}` }],
+    })),
+    yFormat: (v) => String(v),
+  });
+  // thin the x labels when crowded
+  const labels = el.querySelectorAll(".axis-label");
+  const every = Math.ceil(labels.length / 8);
+  labels.forEach((t, i) => { if (i % every) t.textContent = ""; });
+}
