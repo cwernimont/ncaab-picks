@@ -42,6 +42,12 @@ PRIOR_REGRESS = 0.3       # last season's final rating is pulled 30% of the way 
 WAB_SIGMA = 11.0          # spread of game results around the projection, for wins above bubble
 
 # === Model (quant/model) =======================================================
+# Which projection annotate writes: "edge" (efficiency + 3P% luck regression, four-factor
+# gaps, totals model; quant/model/edge.py) or "efficiency" (core.project alone). Edge beat
+# efficiency walk-forward on margin MAE (8.80 vs 8.84 explore, 9.16 vs 9.24 holdout), total
+# MAE (13.28 vs 13.29, 13.54 vs 13.61) and gap share vs the close and the DraftKings open.
+# lab/findings/2026-12-19-model-edge.md
+PROJECTION = "edge"
 HCA_EFF = 0.012  # home court: each side's offense/defense nudged by this (~3.4 pts/game; lab/findings/2026-12-18-model-review.md)
 # Each run fits one scale for margins and one for totals so the model matches the
 # market's typical size across the day's slate, leaving game-specific

@@ -31,9 +31,18 @@ lab protocol, then land here as code.
   2016-2025). The 1.05-1.10 slate scales seen in November-December come from prior shrinkage;
   slate calibration handles them, so there is no formula fix to make. Totals run ~0.9 pts low,
   but no fixed correction beats raw on holdout MAE (lab/findings/2026-12-18-model-review.md).
-- The model has no measurable edge over the closing line (share of a gap that's real ~0),
-  hence MODEL_WEIGHT 0.05. Against the opening line it earns CLV but not results.
-- Backtest tools: `lab.studies.model_daily` (cached daily ratings, all seasons in parallel),
+- Projection is `PROJECTION = "edge"` (`edge.py`): the efficiency model with half of each
+  team's 3P% deviation regressed out of AdjO/AdjD, four-factor gaps on the margin, and a
+  totals model (pace interaction, 3PA/FT rates, FT%, conference scoring). Team factors come
+  from the season game log as of the morning (`edge.team_factors`). Coefficients in
+  `edge.PARAMS`, refit with `python -m lab.studies.model_edge fit` (2027 left out).
+  `web/js/stats.js` still shows the efficiency model (Site hand-off).
+- No measurable edge over the closing line, hence MODEL_WEIGHT 0.05 at the close. Against the
+  DraftKings opener the edge model's gap share is +0.20 (spreads) and +0.40 (totals), CIs clear
+  of zero, 2026-27; the efficiency model's was ~0 on spreads
+  (lab/findings/2026-12-19-model-edge.md).
+- Backtest tools: `lab.studies.model_edge` (walk-forward model comparison, open vs close,
+  priced bets), `lab.studies.model_daily` (cached daily ratings, all seasons in parallel),
   `model_review`, `model_ratings_grid`, `model_residual`, `betting_backtest --seasons ...`.
   Before 2026 the logged lines are ESPN consensus or other models' numbers: use DraftKings, or
   consensus away from neutral sites.
