@@ -54,27 +54,29 @@ def run(today: date) -> None:
     book = ledger.load(C.LEDGER)
 
     collect_results(today, cross)
-    ratings = torvik.ratings_from_profiles(team_profiles(today))
 
     games = espn.fetch_scoreboard(today)
-    snap = slate.load(today)
     if games:
-        snap, warns = slate.update(snap, today, ratings, games, cross)
+        ratings = torvik.ratings_from_profiles(team_profiles(today))  # required on game days
+        snap, warns = slate.update(slate.load(today), today, ratings, games, cross)
         for w in warns:
             log(f"warning: {w}")
         if snap["games"]:
-            slate.save(snap)
-            lined = sum(1 for g in snap["games"].values() if g["lines"].get("latest"))
-            log(f"slate {today}: {len(snap['games'])} D1 games, {lined} with lines")
             new = picker.make_picks(snap, book)  # also stores the day's calibration
             slate.save(snap)
+            lined = sum(1 for g in snap["games"].values() if g["lines"].get("latest"))
             cal = snap["calibration"]
-            log(f"calibration: spread x{cal['spread_scale']}, total x{cal['total_scale']}")
+            log(f"slate {today}: {len(snap['games'])} D1 games, {lined} with lines; "
+                f"calibration spread x{cal['spread_scale']}, total x{cal['total_scale']}")
             book += new
             for p in new:
                 log(f"PICK {p.selection} {p.price:+d} ({p.units:g}u, EV {p.ev:.1%})")
     else:
         log(f"no games on {today}")
+        try:  # keep the Matchup/Rubric tabs fresh, but an off-season 404 is fine
+            team_profiles(today)
+        except Exception as e:
+            log(f"ratings not refreshed: {e}")
 
     pending_dates = {p.date for p in book if p.result == "pending"}
     snaps = {d: slate.load(date.fromisoformat(d)) for d in pending_dates}
