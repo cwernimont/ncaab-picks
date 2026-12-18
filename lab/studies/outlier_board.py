@@ -18,7 +18,7 @@ def pct(x):
 
 def era(r):
     if "era_label" not in r:
-        return "n/a (no open lines before 2024)" if r["target"].endswith("_open") else "-"
+        return "n/a (no openers before 2026)" if r["target"].endswith("_open") else "-"
     same = "same side" if r["era_same_direction"] else "flipped"
     return f"{r['era_label']} {pct(r['era_explore_win'])}->{pct(r['era_holdout_win'])} n={r['era_holdout_n']} ({same})"
 

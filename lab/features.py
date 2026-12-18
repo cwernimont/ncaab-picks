@@ -296,7 +296,11 @@ def season_rows(season: int) -> list[dict]:
         d = date.fromisoformat(r["date"])
         margin, total = r["h_pts"] - r["a_pts"], r["h_pts"] + r["a_pts"]
         cs, ct = r["close_spread"], r["close_total"]
-        cover = margin + cs if cs is not None else None
+        # Pre-2026 neutral-site spreads are often pinned to the wrong team (15-33% sign-flipped,
+        # lab/findings/2026-12-18-situations-and-market.md): no cover result from them, for the
+        # target or for either team's ATS history. Totals are unaffected.
+        spread_ok = not (r["neutral"] and season < 2026)
+        cover = margin + cs if cs is not None and spread_ok else None
         over = total - ct if ct is not None else None
         hs, as_ = teams[r["home"]].stats(d), teams[r["away"]].stats(d)
         if cs is not None and hs and as_:
@@ -308,7 +312,7 @@ def season_rows(season: int) -> list[dict]:
                  "neutral": int(r["neutral"]), "conf_game": int(r["conf_game"]), "month": d.month,
                  "weekday": d.weekday(), "season_day": (d - first).days,
                  "cover": cover, "over": over,
-                 "cover_open": margin + r["open_spread"] if r["open_spread"] is not None else None,
+                 "cover_open": margin + r["open_spread"] if r["open_spread"] is not None and spread_ok else None,
                  "over_open": total - r["open_total"] if r["open_total"] is not None else None,
                  # prices for honest ROI (None -> grade at -110)
                  "px_home": r["close_home_price"], "px_away": r["close_away_price"],
