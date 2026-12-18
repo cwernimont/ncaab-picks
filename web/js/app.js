@@ -45,7 +45,21 @@ async function main() {
     load("meta", { today: new Date().toISOString().slice(0, 10), params: {} }),
     load("games", []), load("picks", []), load("teams", { teams: {} }), load("research", null),
   ]);
-  const teams = teamsData.teams || {};
+  // Keep stable keys in the JSON and accept links made before ESPN labels.
+  const names = meta.display_names || {};
+  const label = (team) => names[team] || team;
+  const teams = Object.fromEntries(Object.entries(teamsData.teams || {}).map(([key, team]) =>
+    [label(key), { ...team, team: label(key) }]));
+  for (const group of [gamesData, picksData, meta.preview || []]) {
+    for (const row of group) {
+      if (row.market === "spread" && row.selection) {
+        const team = row[row.side];
+        row.selection = label(team) + row.selection.slice(team.length);
+      }
+      row.home = label(row.home);
+      row.away = label(row.away);
+    }
+  }
   const D = {
     meta, games: gamesData, picks: picksData, teams, research: researchData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
@@ -62,6 +76,9 @@ async function main() {
 
   const render = () => {
     const { tab, params } = parseHash();
+    for (const k of ["home", "away", "team"]) {
+      if (params[k] && Object.hasOwn(names, params[k])) params[k] = label(params[k]);
+    }
     const entry = VIEWS.find((v) => v[0] === tab) || VIEWS[0];
     for (const a of tabs.children) a.classList.toggle("on", a.dataset.tab === entry[0]);
     const root = clear($("#view"));

@@ -98,7 +98,8 @@ adjde, adjt`.
 
 | File | Shape | Consumers |
 |---|---|---|
-| `meta.json` | `{generated, today, picks_paused, params}` | every tab |
+| `meta.json` | `{generated, today, picks_paused, params, display_names, preview}` | every tab |
+| `meta.json` details | `display_names` maps internal team keys to ESPN labels for browser rendering only. `preview` contains tomorrow's available markets as `{date,home,away,neutral,first:{home_spread,total}}`, empty on fetch failure or offline export. Excluded from snapshots and grading. | Matchup |
 | `games.json` | list of games: snapshot game fields flattened + `date`, `season`, `hr`/`ar` (ratings incl. record/conf), `first`, `close`, `model: {home_line, total}` (calibrated) | Today, Games, Pick history drill-downs |
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
@@ -131,7 +132,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)` |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
-| Site | `quant.site.export.write(ledger, today)` |
+| Site | `quant.site.export.write(ledger, today, preview=None)` |
 
 ### Rubric weight export
 

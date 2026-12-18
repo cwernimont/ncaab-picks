@@ -3,6 +3,7 @@
 The dashboard is plain HTML/JS that reads these files; nothing is rendered
 server-side, so the UI can be changed without touching the pipeline.
 """
+import csv
 import json
 import shutil
 from dataclasses import asdict
@@ -45,7 +46,17 @@ def picks_rows(ledger: list[Pick]) -> list[dict]:
     return [{**asdict(p), "selection": p.selection, "clv": p.clv} for p in ledger]
 
 
-def write(ledger: list[Pick], today: date) -> None:
+def preview_rows(day, games, cross):
+    """Read-only market preview. Never promote tomorrow's lines to snapshots."""
+    return [
+        {"date": day.isoformat(), "home": cross[g.home_id], "away": cross[g.away_id],
+         "neutral": g.neutral, "first": {"home_spread": g.lines.home_spread, "total": g.lines.total}}
+        for g in games if g.state == "pre" and g.lines and g.home_id in cross and g.away_id in cross
+        and (g.lines.home_spread is not None or g.lines.total is not None)
+    ]
+
+
+def write(ledger: list[Pick], today: date, preview=None) -> None:
     out = C.SITE
     if out.exists():
         shutil.rmtree(out)
@@ -63,7 +74,11 @@ def write(ledger: list[Pick], today: date) -> None:
     dump("games.json", games_rows())
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
+    with C.TEAMS.open(encoding="utf-8") as source:
+        names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
+                 if r["espn_name"] and r["team"] != r["espn_name"]}
     dump("meta.json", {
+        "display_names": names, "preview": preview or [],
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "today": today.isoformat(),
         "picks_paused": C.PICKS_PAUSED,

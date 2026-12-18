@@ -47,6 +47,12 @@ export function pickCard(p, game, D) {
       Number.isFinite(p.model_line) && Number.isFinite(p.line) ? numberLine(p.model_line, p.line, isTotal) : null,
       comparison(pickRows(p, game), "At selection · absolute errors in points"),
       openSide != null && openSide !== p.line ? comparison(pickRows({ ...p, line: openSide }, game), "Opening line · absolute errors in points") : null,
+      p.close_line != null && p.clv != null &&
+        (game?.result || ["STATUS_IN_PROGRESS", "STATUS_HALFTIME", "STATUS_FINAL"].includes(game?.status))
+        ? h("div", { class: "viz-label" },
+            h("span", { text: "Last pre-tip " + (isTotal ? p.close_line : fmt.line(p.close_line)) }),
+            h("b", { text: "CLV " + fmt.signed(p.clv) + " pts" }))
+        : null,
       probTrack(p.prob, p.price),
       openSide != null && openSide !== p.line
         ? h("div", { class: "note" },

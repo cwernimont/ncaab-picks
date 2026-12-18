@@ -27,6 +27,10 @@ def test_full_day_cycle(sandbox, monkeypatch):
         assert picker.make_picks(snap, []) == []
         assert picker.select(snap, [])
         assert C.PICKS_PAUSED
+    meta = json.loads((C.SITE / "data/meta.json").read_text())
+    assert meta["display_names"]["Illinois Chicago"] == "UIC"
+    assert meta["preview"] and all(g["date"] == "2026-12-19" for g in meta["preview"])
+    assert not (C.SNAPSHOTS / "2026-12-19.json").exists()
     picks = ledger.load(C.LEDGER)
     assert picks and all(p.result == "pending" for p in picks)
     assert {p.pick_id for p in picks} == {f"{p.game_id}-{p.market}" for p in picks}
