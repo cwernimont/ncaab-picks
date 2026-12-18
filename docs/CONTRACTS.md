@@ -64,6 +64,33 @@ and `close_line` change. Columns, in order:
 
 Closing-line value: spreads `line − close_line`; overs `close_line − line`; unders `line − close_line`.
 
+## `data/shadow.csv` (store branch): the shadow book
+
+Owned by **Betting** (`quant/betting/shadow.py`). Paper trades: 1 unit at DraftKings' actual
+price on every rule in `shadow.RULES` (R&D's leads), posted every run even while
+`PICKS_PAUSED` is set. Append-only like `picks.csv`: once posted, only `result`, scores,
+`profit`, `close_line` and `close_price` change. One row per (game, rule). Columns, in order:
+
+`shadow_id` (`<game id>-<rule id>`), `rule`, `date`, `posted_at` (UTC), `tipoff`, `game_id`, `away`,
+`home`, `neutral`, `market` (spread|total), `side`, `entry` (open|pregame|close), `line` (bettor's
+side), `price`, `book`, `open_line` (the book's opener, bettor's side), `move` (points the line moved
+against `side` from the open to entry; + = against us), `vetoed` (True when `move` ≥
+`SHADOW_VETO_MOVE`, the #5 guard; still posted so the guard can be measured), `units` (1.0),
+`result` (pending|W|L|P|void), `away_score`, `home_score`, `profit` (units), `close_line`,
+`close_price`. CLV is computed as for picks (spreads and unders `line − close_line`, overs
+`close_line − line`).
+
+Entry points: `open` posts once the first line we observed exists (`lines.first`), `pregame` and
+`close` post within `PREGAME_MINUTES` of tip at the latest line. Nothing posts after tip. Each
+rule sees only team context built from games before game day.
+
+`quant/betting/shadow_replay.json` (main, committed; `python -m lab.studies.shadow_replay --publish`):
+`{made, made_by, note, rules: {<rule id>: Replay}}`, where `Replay` = `Stats` plus `seasons`,
+`by_season: {<season>: Stats}`, `holdout: {seasons, ...Stats} | null` (the replay seasons after
+the ones the rule was found on), `veto: {move, kept: Stats, vetoed: Stats}`.
+`Stats` = `{n, w, l, p, units, roi, win, clv_n, clv_mean, clv_lo, clv_hi}` (ROI per unit risked at the
+book's prices; CLV interval is 95%).
+
 ## `data/ratings.json` (store branch)
 
 Owned by **Data**. `{date, season, teams: {<team name>: Profile}}`, where a Profile is the
@@ -135,6 +162,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
 | `research.json` | `quant.research.report()` output | Research |
+| `shadow.json` | `quant.betting.shadow.report()`: `{updated, veto_move, promote, replay_made, rules: [{id, name, market, entry, source, explore, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above) | Performance / Research (shadow book) |
 | `outliers.json` | copy of `quant/research/outliers.json` (above); `{updated: null, noise: [], rows: []}` when missing or unreadable | Research (Positive outliers board) |
 
 ## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
@@ -162,7 +190,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 |---|---|
 | Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)` |
-| Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize` |
+| Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
 | Site | `quant.site.export.write(ledger, today, preview=None)` |
 

@@ -35,6 +35,7 @@ def sandbox(tmp_path, monkeypatch):
     data.mkdir()
     monkeypatch.setattr(C, "DATA", data)
     monkeypatch.setattr(C, "LEDGER", data / "picks.csv")
+    monkeypatch.setattr(C, "SHADOW_LEDGER", data / "shadow.csv")
     monkeypatch.setattr(C, "RATINGS", data / "ratings.json")
     monkeypatch.setattr(C, "SNAPSHOTS", data / "snapshots")
     monkeypatch.setattr(C, "GAMES", data / "games")

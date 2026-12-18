@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from quant import config as C
 from quant import model
-from quant.betting import ledger, picker
+from quant.betting import ledger, picker, shadow
 from quant.data import espn, gamelog, ratings as rt, snapshots as slate, teams, warehouse
 from quant.site import export
 
@@ -93,6 +93,7 @@ def run(today: date) -> None:
     book = ledger.load(C.LEDGER)
 
     attempt("collecting results", collect_results, today, cross)
+    snap = None
 
     games = attempt("today's scoreboard", espn.fetch_scoreboard, today)
     profiles = attempt("ratings", team_profiles, today, cross)
@@ -121,6 +122,9 @@ def run(today: date) -> None:
     if n:
         log(f"settled {n} picks")
     ledger.save(book, C.LEDGER)
+    posted = attempt("shadow book", shadow.update, snap, today)  # Betting: paper trades, even while paused
+    if posted and any(posted):
+        log(f"shadow book: {posted[0]} paper picks posted, {posted[1]} graded")
     warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
     tomorrow = today + timedelta(days=1)
     upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []

@@ -15,6 +15,10 @@ def test_full_day_cycle(sandbox, monkeypatch):
     monkeypatch.setattr(C, "MIN_UNITS", 0.0)
     monkeypatch.setattr(C, "MODEL_WEIGHT", 0.35)  # enough trust in the model for fixture picks to stake
     day = date(2026, 12, 18)
+    # Shadow book: a paper rule that backs every road team at the first line we see.
+    from quant.betting import shadow
+    probe = shadow.Rule("probe-away-open", "probe", "spread", "open", lambda g: "away", "tests", "2026")
+    monkeypatch.setattr(shadow, "RULES", shadow.RULES + [probe])
 
     monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T10:00:00Z")
     cli.run(day)
@@ -44,9 +48,19 @@ def test_full_day_cycle(sandbox, monkeypatch):
     snapshots.update(snap, day, None, games, teams.load(C.TEAMS))
     assert g["lines"]["latest"]["home_spread"] == -1.5
 
-    # Running again must not duplicate picks.
+    # Paper picks post even while real picks are paused, at the line and price we saw.
+    paper = [p for p in shadow.load() if p.rule == "probe-away-open"]
+    assert len(paper) == 3 and all(p.result == "pending" and p.price for p in paper)
+    uic = next(p for p in paper if p.game_id == "401925825")
+    assert uic.side == "away" and uic.line == 1.5 and uic.posted_at == "2026-12-18T10:00:00Z"
+
+    # Running again must not duplicate picks, real or paper, or move a locked paper pick.
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T11:00:00Z")
     cli.run(day)
     assert len(ledger.load(C.LEDGER)) == len(picks)
+    again = [p for p in shadow.load() if p.rule == "probe-away-open"]
+    assert [(p.shadow_id, p.line, p.price, p.posted_at) for p in again] == \
+        [(p.shadow_id, p.line, p.price, p.posted_at) for p in paper]
 
     # Fake the games going final, then settle the next day.
     for rec in snap["games"].values():
@@ -58,6 +72,10 @@ def test_full_day_cycle(sandbox, monkeypatch):
     settled = ledger.load(C.LEDGER)
     assert all(p.result in ("W", "L", "P") for p in settled)
     assert all(p.close_line is not None for p in settled)
+    graded = [p for p in shadow.load() if p.rule == "probe-away-open"]
+    assert all(p.result == "L" and p.profit == -1.0 and p.close_line is not None for p in graded)  # home won by 5
+    rule = next(r for r in shadow.report()["rules"] if r["id"] == "probe-away-open")
+    assert rule["live"]["n"] == 3 and rule["live"]["units"] == -3.0
 
     rep = research.report()
     assert rep["games"] == 3
