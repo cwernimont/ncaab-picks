@@ -14,6 +14,9 @@ from quant import research
 from quant.betting.ledger import Pick
 
 WEB = C.WEB
+# R&D's curated positive-outlier board, committed on main and refreshed by
+# `python -m lab.studies.outlier_board --publish`; CI never runs the lab, so read the file.
+OUTLIERS = C.ROOT / "quant" / "research" / "outliers.json"
 
 
 def games_rows() -> list[dict]:
@@ -56,6 +59,16 @@ def preview_rows(day, games, cross):
     ]
 
 
+def outliers_doc() -> dict:
+    """The published board, or an empty one (the Research tab shows its empty state)."""
+    try:
+        doc = json.loads(OUTLIERS.read_text())
+    except (OSError, ValueError):
+        return {"updated": None, "noise": [], "rows": []}
+    rows = doc.get("rows") if isinstance(doc, dict) else None
+    return doc if isinstance(rows, list) else {"updated": None, "noise": [], "rows": []}
+
+
 def write(ledger: list[Pick], today: date, preview=None) -> None:
     out = C.SITE
     if out.exists():
@@ -74,6 +87,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     dump("games.json", games_rows())
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
+    dump("outliers.json", outliers_doc())
     with C.TEAMS.open(encoding="utf-8") as source:
         names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
                  if r["espn_name"] and r["team"] != r["espn_name"]}

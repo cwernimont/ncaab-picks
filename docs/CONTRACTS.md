@@ -135,6 +135,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
 | `research.json` | `quant.research.report()` output | Research |
+| `outliers.json` | copy of `quant/research/outliers.json` (above); `{updated: null, noise: [], rows: []}` when missing or unreadable | Research (Positive outliers board) |
 
 ## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
 
