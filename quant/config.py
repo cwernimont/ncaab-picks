@@ -11,14 +11,34 @@ ROOT = Path(__file__).resolve().parent.parent
 TIMEZONE = "America/New_York"  # the betting day, and ESPN's scoreboard dates
 
 # === Data & Platform (quant/data, quant/pipeline.py) ==========================
-TEAMS = ROOT / "quant" / "data" / "teams.csv"  # Torvik name <-> ESPN id crosswalk
+TEAMS = ROOT / "quant" / "data" / "teams.csv"  # our team names <-> ESPN ids (D1 only)
+PRIORS = ROOT / "quant" / "data" / "priors"   # preseason ratings, one CSV per season
 # Bot output. On GitHub this directory is a worktree of the `store` branch, so
 # main's history stays code-only and `store` is the audit trail.
 DATA = ROOT / "data"
 LEDGER = DATA / "picks.csv"
-RATINGS = DATA / "ratings.json"  # latest full Torvik team profiles
+RATINGS = DATA / "ratings.json"  # today's team profiles (our ratings + four factors)
+GAMES = DATA / "games"            # season game logs: ESPN box scores, the ratings' input
 SNAPSHOTS = DATA / "snapshots"
 WAREHOUSE = ROOT / "warehouse" / "quant.db"  # SQL warehouse, rebuilt every run (never committed)
+STALE_RATINGS_DAYS = 3            # if today's ratings fail, keep using saved ones this long
+FETCH_WORKERS = 8                 # parallel ESPN requests when backfilling box scores
+SEASON_FIRST_DAY = (10, 28)       # (month, day) the game log starts scanning, year before the season
+SEASON_LAST_DAY = (4, 15)
+# ESPN conference id -> short label. Membership in one of these marks a D1 team.
+D1_CONFERENCES = {
+    "1": "AE", "2": "ACC", "3": "A10", "4": "BE", "5": "BSky", "6": "BSth", "7": "B10",
+    "8": "B12", "9": "BW", "10": "CAA", "11": "CUSA", "12": "Ivy", "13": "Metro",
+    "14": "MAC", "16": "MEAC", "18": "MVC", "19": "NEC", "20": "OVC", "21": "P12",
+    "22": "Pat", "23": "SEC", "24": "SC", "25": "Slnd", "26": "SWAC", "27": "SB",
+    "29": "WCC", "30": "UAC", "44": "MWC", "45": "Horz", "46": "ASun", "49": "Sum",
+    "62": "Amer",
+}
+# Ratings (quant/data/ratings.py). Tune with evidence from lab/ like any model number.
+RECENCY = (40, 80, 0.6)   # full weight to 40 days old, sliding to 60% at 80 days and older
+PRIOR_GAMES = 5.0         # the preseason prior counts as this many games (lab/findings/2026-12-18-own-ratings.md)
+PRIOR_REGRESS = 0.3       # last season's final rating is pulled 30% of the way to average
+WAB_SIGMA = 11.0          # spread of game results around the projection, for wins above bubble
 
 # === Model (quant/model) =======================================================
 HCA_EFF = 0.014  # home court: each side's offense/defense nudged by this (~3 pts/game)

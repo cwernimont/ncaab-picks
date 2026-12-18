@@ -13,9 +13,9 @@ SCOREBOARD = (
     "https://site.api.espn.com/apis/site/v2/sports/basketball/"
     "mens-college-basketball/scoreboard?dates={d}&groups=50&limit=500"
 )
-TEAMS = (
+SUMMARY = (
     "https://site.api.espn.com/apis/site/v2/sports/basketball/"
-    "mens-college-basketball/teams?limit=1000"
+    "mens-college-basketball/summary?event={id}"
 )
 
 
@@ -46,6 +46,10 @@ class Game:
     home_score: int | None = None
     away_score: int | None = None
     lines: Lines | None = field(default=None)
+    periods: int = 0           # 2 = regulation, 3 = one overtime, ...
+    conference_game: bool = False
+    home_conf: str = ""        # ESPN conference id
+    away_conf: str = ""
 
     @property
     def final(self) -> bool:
@@ -132,6 +136,10 @@ def parse_scoreboard(payload: dict) -> list[Game]:
                 home_score=score(h),
                 away_score=score(a),
                 lines=parse_lines(c.get("odds")),
+                periods=int(st.get("period") or 0),
+                conference_game=bool(c.get("conferenceCompetition")),
+                home_conf=str(h["team"].get("conferenceId", "")),
+                away_conf=str(a["team"].get("conferenceId", "")),
             ))
         except (KeyError, IndexError, TypeError):
             continue
@@ -143,6 +151,39 @@ def fetch_scoreboard(d: date) -> list[Game]:
     return parse_scoreboard(json.loads(raw))
 
 
-def fetch_teams() -> list[dict]:
-    payload = json.loads(net.get(TEAMS))
-    return [t["team"] for t in payload["sports"][0]["leagues"][0]["teams"]]
+# Box score: the stats possessions and the four factors are built from.
+BOX_STATS = {
+    "fieldGoalsMade-fieldGoalsAttempted": ("fgm", "fga"),
+    "threePointFieldGoalsMade-threePointFieldGoalsAttempted": ("tpm", "tpa"),
+    "freeThrowsMade-freeThrowsAttempted": ("ftm", "fta"),
+    "offensiveRebounds": ("orb",),
+    "defensiveRebounds": ("drb",),
+    "totalTurnovers": ("to",),
+    "assists": ("ast",),
+}
+
+
+def parse_box(payload: dict) -> dict[str, dict[str, int]]:
+    """ESPN team id -> box-score totals. Empty if any team's box is incomplete."""
+    out = {}
+    for t in (payload.get("boxscore") or {}).get("teams", []):
+        row = {}
+        for s in t.get("statistics", []):
+            keys = BOX_STATS.get(s.get("name"))
+            if not keys:
+                continue
+            try:
+                vals = [int(v) for v in str(s.get("displayValue", "")).split("-")]
+            except ValueError:
+                return {}
+            if len(vals) != len(keys):
+                return {}
+            row.update(zip(keys, vals))
+        if len(row) != sum(len(k) for k in BOX_STATS.values()):
+            return {}
+        out[str(t["team"]["id"])] = row
+    return out if len(out) == 2 else {}
+
+
+def fetch_box(game_id: str) -> dict[str, dict[str, int]]:
+    return parse_box(json.loads(net.get(SUMMARY.format(id=game_id))))
