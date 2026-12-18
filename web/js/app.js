@@ -92,8 +92,15 @@ async function main() {
     window.scrollTo({ top: 0 });
   };
   window.addEventListener("hashchange", render);
-  let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 200); });
+  // Charts are drawn to the page width, so redraw when it changes. Height-only resizes
+  // (a phone's URL bar collapsing on scroll) would otherwise reset filters and open rows.
+  let resizeTimer, lastWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 200);
+  });
   render();
 }
 
