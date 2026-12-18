@@ -37,22 +37,39 @@ function statusChip(status) {
   return h("span", { class: "status-chip " + (status || ""), title: help, text: label });
 }
 
+// The CLV a rule is judged on: live paper bets once there are any, the replay until then.
+const clvSource = (r) => (r.live?.clv_mean != null ? ["live", r.live] : r.replay?.clv_mean != null ? ["replay", r.replay] : [null, null]);
+const seasons = (x) => (x == null ? "" : Array.isArray(x) ? x.join(", ") : String(x));
+
 // Mean CLV with its interval on an axis shared by every row; the dashed tick is zero.
-function clvCell(live, span) {
-  const m = live?.clv_mean, lo = live?.clv_lo, hi = live?.clv_hi;
-  if (m == null) return h("span", { class: "muted", text: "—" });
+// A replay figure (no live bets yet) is drawn hollow and labeled as such.
+function clvCell(r, span) {
+  if (r.entry === "close") return h("span", { class: "muted small", title: "A rule that bets the closing line has zero CLV by construction", text: "n/a, bets the close" });
+  const [from, c] = clvSource(r);
+  if (!c) return h("span", { class: "muted", text: "—" });
+  const m = c.clv_mean, lo = c.clv_lo, hi = c.clv_hi;
   const at = (v) => `${(50 + (50 * Math.max(-span, Math.min(span, v))) / span).toFixed(1)}%`;
   const band = lo != null && hi != null;
-  return h("div", { class: "clv-cell" },
+  return h("div", { class: "clv-cell" + (from === "replay" ? " replay" : "") },
     h("span", { class: "num" + (m > 0 ? " tone-up" : m < 0 ? " tone-down" : ""), text: fmt.signed(m, 2) }),
     h("div", { class: "ci", "aria-hidden": "true" },
       h("i", { class: "ci-zero" }),
       band ? h("i", { class: "ci-band", style: `left:${at(lo)};right:calc(100% - ${at(hi)})` }) : null,
       h("i", { class: "ci-dot", style: `left:${at(m)}` })),
-    band ? h("small", { class: "muted num", text: `${fmt.signed(lo, 2)} to ${fmt.signed(hi, 2)}` }) : null);
+    h("small", { class: "muted num", text: (band ? `${fmt.signed(lo, 2)} to ${fmt.signed(hi, 2)}` : "") + (from === "replay" ? (band ? " · " : "") + "replay" : "") }));
 }
 
-function ruleRow(r, span, picks) {
+const promoteText = (r, P) => {
+  const L = r.live || {}, b = r.bar;
+  if (!b) return null;
+  const parts = [
+    r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${P?.clv_n ?? "?"} bets, interval must clear 0`}`,
+    `ROI ${b.roi ? "met" : `${L.n ?? 0}/${P?.roi_n ?? "?"} bets, must be above 0`}`,
+  ];
+  return parts.join(" · ") + (b.ready ? " · ready for a promotion PR" : "");
+};
+
+function ruleRow(r, span, picks, P) {
   const L = r.live || {}, R = r.replay || {};
   const mine = picks.filter((p) => p.rule === r.id);
   const pending = mine.filter((p) => !GRADED.has(p.result) && p.result !== "void").length;
@@ -69,27 +86,30 @@ function ruleRow(r, span, picks) {
       h("div", { class: "pt-n num" }, k("Live"), record(L), pending ? h("small", { class: "muted", text: ` +${pending} open` }) : null),
       h("div", { class: "pt-u num" + (L.units > 0 ? " tone-up" : L.units < 0 ? " tone-down" : "") }, k("Units"), units(L.n ? L.units : null)),
       h("div", { class: "pt-roi num" }, k("ROI"), pctSigned(L.n ? L.roi : null)),
-      h("div", { class: "pt-clv" }, k("CLV (pts)"), clvCell(L, span)),
+      h("div", { class: "pt-clv" }, k("CLV (pts)"), clvCell(r, span)),
       h("div", { class: "pt-rep num" }, k("Replay"), record(R), h("small", { class: "muted", text: R.roi == null ? "" : " " + pctSigned(R.roi) }))),
     h("div", { class: "ol-more" },
       kv([
         ["Status", (STATUS[r.status] || [r.status, ""]).join(": ")],
         ["Live (paper)", L.n ? `${record(L)} over ${L.n} bets · ${units(L.units)} · ROI ${pctSigned(L.roi)}` : "No graded paper bets yet"],
         ["Closing-line value", L.clv_mean == null ? null : `${fmt.signed(L.clv_mean, 2)} pts per bet` + (L.clv_lo == null ? "" : `, 95% interval ${fmt.signed(L.clv_lo, 2)} to ${fmt.signed(L.clv_hi, 2)}`)],
-        ["Replay", R.n ? `${record(R)} over ${R.n} bets${R.seasons ? ` (${Array.isArray(R.seasons) ? R.seasons.join(", ") : R.seasons})` : ""} · ${units(R.units)} · ROI ${pctSigned(R.roi)}${R.clv_mean == null ? "" : ` · CLV ${fmt.signed(R.clv_mean, 2)}`}` : null],
+        ["Promotion bar", promoteText(r, P)],
+        ["Replay", R.n ? `${record(R)} over ${R.n} bets${R.seasons ? ` (${seasons(R.seasons)})` : ""} · ${units(R.units)} · ROI ${pctSigned(R.roi)}${R.clv_mean == null ? "" : ` · CLV ${fmt.signed(R.clv_mean, 2)}`}` : null],
+        ["Replay holdout", R.holdout?.n ? `${record(R.holdout)} over ${R.holdout.n} bets (${seasons(R.holdout.seasons)}) · ${units(R.holdout.units)} · ROI ${pctSigned(R.holdout.roi)}${R.holdout.clv_mean == null ? "" : ` · CLV ${fmt.signed(R.holdout.clv_mean, 2)}`}` : null],
+        ["Found on", r.explore ? seasons(r.explore) : null],
         ["Source", r.source],
         ["Rule id", r.id],
       ])));
 }
 
-function ruleTable(rules, picks) {
-  const span = Math.max(1, ...rules.flatMap((r) => [r.live?.clv_lo, r.live?.clv_hi, r.live?.clv_mean]).filter(Number.isFinite).map(Math.abs));
+function ruleTable(rules, picks, P) {
+  const span = Math.max(0.5, ...rules.flatMap((r) => { const c = (r.entry !== "close" && clvSource(r)[1]) || {}; return [c.clv_lo, c.clv_hi, c.clv_mean]; }).filter(Number.isFinite).map(Math.abs));
   const head = h("div", { class: "pt-head", "aria-hidden": "true" },
     h("span", { class: "pt-rule", text: "Rule" }), h("span", { class: "pt-status", text: "Status" }),
     h("span", { class: "pt-n", text: "Live record" }), h("span", { class: "pt-u", text: "Units" }),
-    h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-clv", text: "CLV · 95%" }),
+    h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
     h("span", { class: "pt-rep", text: "Replay" }));
-  return h("div", { class: "pt-list" }, head, rules.map((r) => ruleRow(r, span, picks)));
+  return h("div", { class: "pt-list" }, head, rules.map((r) => ruleRow(r, span, picks, P)));
 }
 
 // Running paper units per rule, by date, from graded picks.
@@ -185,7 +205,8 @@ export default function render(root, D) {
       segmented([["all", "All markets"], ["spread", "Spread"], ["total", "Total"]], state.market, set("market")),
       segmented([["all", "All rules"], ["live", "Live"], ["candidate", "Candidate"], ["watch", "Watch"]], state.status, set("status"))));
     const rules = allRules.filter((r) => (state.market === "all" || r.market === state.market) && (state.status === "all" || r.status === state.status))
-      .sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || (b.live?.units ?? 0) - (a.live?.units ?? 0));
+      .sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || (b.live?.units ?? 0) - (a.live?.units ?? 0) ||
+        (b.replay?.holdout?.roi ?? b.replay?.roi ?? -9) - (a.replay?.holdout?.roi ?? a.replay?.roi ?? -9));
     const ids = new Set(rules.map((r) => r.id));
     const rulesById = Object.fromEntries(allRules.map((r) => [r.id, r]));
     const picks = allPicks.filter((p) => ids.has(p.rule) || (!rulesById[p.rule] && (state.market === "all" || p.market === state.market) && state.status === "all"));
@@ -206,8 +227,10 @@ export default function render(root, D) {
       tile("Paper units", graded.length ? fmt.units(profit) : "—", risked ? pctSigned(profit / risked) + " ROI, flat 1u stakes" : "", tone(graded.length ? profit : null)),
       tile("Avg closing-line value", clv == null ? "—" : fmt.signed(clv, 2) + " pts", "bet line vs closing line", tone(clv))));
 
-    root.append(card("Rules", "Live is the paper record since the rule went on the board; replay is the same rule run over past seasons. Tap a rule for its source and details.",
-      rules.length ? ruleTable(rules, picks) : empty("No rules match these filters.")));
+    const P = S.promote;
+    root.append(card("Rules", "Live is the paper record since the rule went on the board; replay is the same rule run over past seasons. CLV shows the replay, labeled, until a rule has live bets. Tap a rule for its source and promotion bar.",
+      P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets.` }) : null,
+      rules.length ? ruleTable(rules, picks, P) : empty("No rules match these filters.")));
 
     const recent = graded.sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);
     root.append(h("div", { class: "grid plots", style: "margin-top:16px" },

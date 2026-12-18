@@ -497,3 +497,5 @@ table.data td .accuracy { min-width:510px }
 .viz-label b.tone-up { color:var(--good-ink) }
 .viz-label b.tone-down { color:var(--bad-ink) }
 @media (max-width:700px) { .link-btn { text-align:left } }
+.clv-cell.replay .ci-dot { background:var(--surface); border-color:var(--ink-3) }
+.clv-cell.replay > .num { color:var(--ink-2) }
