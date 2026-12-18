@@ -18,6 +18,7 @@ strength of schedule, and wins above bubble.
 """
 import csv
 import math
+import operator
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -130,8 +131,13 @@ def _phi(x: float) -> float:
 
 
 def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
-            conf_labels: dict[str, str] | None = None) -> dict[str, dict]:
-    """Team profiles from every game in `rows` played before `asof`."""
+            conf_labels: dict[str, str] | None = None,
+            warm: dict[str, dict] | None = None) -> dict[str, dict]:
+    """Team profiles from every game in `rows` played before `asof`.
+
+    `warm`: optional earlier profiles (e.g. yesterday's) to start the solver from.
+    It only changes how fast the answer is found, not the answer (within SOLVE_TOL).
+    """
     prior = prior or {}
     labels = conf_labels if conf_labels is not None else C.D1_CONFERENCES
     k = C.HCA_EFF
@@ -167,31 +173,7 @@ def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
         return {}
 
     teams = set(obs) | set(prior)
-    pw = C.PRIOR_GAMES
-    start = {t: prior.get(t, {"adjoe": lg_e, "adjde": lg_e, "adjt": lg_t}) for t in teams}
-    o = {t: start[t]["adjoe"] for t in teams}
-    d = {t: start[t]["adjde"] for t in teams}
-    tp = {t: start[t]["adjt"] for t in teams}
-    hf = {1: (1 + k) ** 2, 0: 1.0, -1: (1 - k) ** 2}  # matches the model's home-court treatment
-    for _ in range(200):
-        no, nd, nt = {}, {}, {}
-        for t in teams:
-            pr = prior.get(t)
-            sw = pw if pr else 0.0
-            so = sw * pr["adjoe"] if pr else 0.0
-            sd = sw * pr["adjde"] if pr else 0.0
-            st = sw * pr["adjt"] if pr else 0.0
-            for g in obs.get(t, ()):
-                w = g["w"]
-                so += w * g["oe"] / hf[g["venue"]] * lg_e / d[g["opp"]]
-                sd += w * g["de"] / hf[-g["venue"]] * lg_e / o[g["opp"]]
-                st += w * g["pace"] * lg_t / tp[g["opp"]]
-                sw += w
-            no[t], nd[t], nt[t] = so / sw, sd / sw, st / sw
-        moved = max(max(abs(no[t] - o[t]), abs(nd[t] - d[t]), abs(nt[t] - tp[t])) for t in teams)
-        o, d, tp = no, nd, nt
-        if moved < 1e-4:
-            break
+    o, d, tp = _solve(teams, obs, prior, lg_e, lg_t, k, warm or {})
 
     bart = {t: barthag(o[t], d[t]) for t in teams}
     order = sorted(teams, key=lambda t: -bart[t])
@@ -229,6 +211,71 @@ def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
             prof.update(four_factors(gs))
         out[t] = prof
     return out
+
+
+SOLVE_TOL = 1e-4   # stop when no rating moves more than this between sweeps
+SOLVE_MAX = 500
+
+
+def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
+    """Fixed point of AdjO / AdjD / tempo given every team's games.
+
+    o_t = mean over games of raw offense * league / opponent AdjD (home court removed),
+    blended with the prior; AdjD and tempo alike. Plain iteration of that map has an
+    eigenvalue of exactly -1 in the overall-scale direction (scale every AdjD up and
+    every AdjO comes back down, and vice versa), so it settles into a two-step
+    oscillation instead of converging. Each sweep therefore steps to the geometric
+    mean of the old and new values: same fixed point, and the oscillation is gone.
+    Teams are integers and each team's games are flat lists so a sweep is a few
+    C-level sums.
+
+    Only products AdjO x opponent AdjD enter the equations, so without a prior to anchor
+    them, AdjO / c and AdjD * c solve them equally well for any c. Then the level is
+    pinned at mean AdjO = mean AdjD (the usual convention), which makes the answer
+    unique and independent of the starting point.
+    """
+    names = sorted(teams)
+    ix = {t: i for i, t in enumerate(names)}
+    n = len(names)
+    hf = {1: (1 + k) ** 2, 0: 1.0, -1: (1 - k) ** 2}  # matches the model's home-court treatment
+    opp, ao, ad, at, base_o, base_d, base_t, sw = [], [], [], [], [], [], [], []
+    for t in names:
+        gs = obs.get(t, ())
+        pr = prior.get(t)
+        w0 = C.PRIOR_GAMES if pr else 0.0
+        opp.append([ix[g["opp"]] for g in gs])
+        ao.append([g["w"] * g["oe"] / hf[g["venue"]] * lg_e for g in gs])
+        ad.append([g["w"] * g["de"] / hf[-g["venue"]] * lg_e for g in gs])
+        at.append([g["w"] * g["pace"] * lg_t for g in gs])
+        base_o.append(w0 * pr["adjoe"] if pr else 0.0)
+        base_d.append(w0 * pr["adjde"] if pr else 0.0)
+        base_t.append(w0 * pr["adjt"] if pr else 0.0)
+        sw.append(w0 + sum(g["w"] for g in gs))
+
+    def start(t, key, fallback):
+        src = warm.get(t) or prior.get(t)
+        return src[key] if src else fallback
+    o = [start(t, "adjoe", lg_e) for t in names]
+    d = [start(t, "adjde", lg_e) for t in names]
+    tp = [start(t, "adjt", lg_t) for t in names]
+    div, sqrt = operator.truediv, math.sqrt
+    rng = range(n)
+    for _ in range(SOLVE_MAX):
+        og, dg, tg = o.__getitem__, d.__getitem__, tp.__getitem__
+        no = [sqrt(o[i] * (base_o[i] + sum(map(div, ao[i], map(dg, opp[i])))) / sw[i]) for i in rng]
+        nd = [sqrt(d[i] * (base_d[i] + sum(map(div, ad[i], map(og, opp[i])))) / sw[i]) for i in rng]
+        nt = [sqrt(tp[i] * (base_t[i] + sum(map(div, at[i], map(tg, opp[i])))) / sw[i]) for i in rng]
+        if not prior:
+            c = sqrt(sum(nd) / sum(no))
+            no = [x * c for x in no]
+            nd = [x / c for x in nd]
+        moved = max(max(map(abs, map(operator.sub, no, o))), max(map(abs, map(operator.sub, nd, d))),
+                    max(map(abs, map(operator.sub, nt, tp))))
+        o, d, tp = no, nd, nt
+        if moved < SOLVE_TOL:
+            break
+    return ({t: o[i] for t, i in ix.items()}, {t: d[i] for t, i in ix.items()},
+            {t: tp[i] for t, i in ix.items()})
 
 
 def four_factors(gs: list[dict]) -> dict[str, float]:
