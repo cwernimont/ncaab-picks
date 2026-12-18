@@ -439,9 +439,9 @@ table.data td .accuracy { min-width:510px }
 .status-chip.candidate { color:var(--series-1); background:var(--accent-wash); border-color:transparent }
 .status-chip.live { color:var(--surface); background:var(--series-1); border-color:var(--series-1) }
 .pt-list { display:grid; border-bottom:1px solid var(--hair) }
-.pt-head, .pt-row > summary { display:grid; grid-template-columns:minmax(0,1.6fr) 92px 92px 70px 70px minmax(150px,1fr) 104px; gap:14px; align-items:center }
+.pt-head, .pt-row > summary { display:grid; grid-template-columns:minmax(0,1.5fr) 92px 72px 62px 66px 100px minmax(150px,1fr) 92px; gap:12px; align-items:center }
 .pt-head { font-size:11.5px; font-weight:650; color:var(--ink-2); text-transform:uppercase; letter-spacing:.4px; padding:6px 4px 10px; border-bottom:1px solid var(--hair) }
-.pt-n, .pt-u, .pt-roi, .pt-rep { text-align:right; font-weight:650; white-space:nowrap }
+.pt-n, .pt-u, .pt-roi, .pt-rep, .pt-kept { text-align:right; font-weight:650; white-space:nowrap }
 .pt-row { border-top:1px solid var(--hair) }
 .pt-row:nth-child(even) { background:var(--surface-2) }
 .pt-row > summary { list-style:none; cursor:pointer; color:var(--ink); font-weight:400; padding:12px 4px }
@@ -451,7 +451,7 @@ table.data td .accuracy { min-width:510px }
 .pt-rule small { display:block; color:var(--ink-2); font-size:12.5px; margin-top:3px }
 .pt-rule .chip { margin-right:4px; vertical-align:1px }
 .pt-row .k, .pt-pick .k { display:none }
-.pt-rep small, .pt-n small { display:block; font-weight:400; font-size:11.5px }
+.pt-rep small, .pt-n small, .pt-kept small { display:block; font-weight:400; font-size:11.5px; white-space:normal }
 .clv-cell { display:grid; grid-template-columns:52px minmax(60px,1fr); gap:2px 8px; align-items:center; font-weight:650 }
 .clv-cell small { grid-column:2; font-size:11.5px; font-weight:400 }
 .ci { position:relative; height:14px }
@@ -481,8 +481,9 @@ table.data td .accuracy { min-width:510px }
   .pt-head { display:none }
   .pt-rule { grid-column:1/-2 }
   .pt-status { grid-column:-2/-1; justify-self:end }
-  .pt-clv { grid-column:1/-1; order:9 }
-  .pt-n, .pt-u, .pt-roi, .pt-rep { text-align:left }
+  .pt-rep { order:8 }
+  .pt-clv { grid-column:span 3; order:9 }
+  .pt-n, .pt-u, .pt-roi, .pt-rep, .pt-kept { text-align:left }
   .pt-row .k, .pt-pick .k { display:block; font-size:11px; font-weight:650; color:var(--ink-2); text-transform:uppercase; letter-spacing:.4px }
   .clv-cell { grid-template-columns:52px minmax(0,1fr) auto }
   .clv-cell small { grid-column:auto }
@@ -499,3 +500,4 @@ table.data td .accuracy { min-width:510px }
 @media (max-width:700px) { .link-btn { text-align:left } }
 .clv-cell.replay .ci-dot { background:var(--surface); border-color:var(--ink-3) }
 .clv-cell.replay > .num { color:var(--ink-2) }
+.veto-tag { color:var(--ink-2); font-weight:650 }

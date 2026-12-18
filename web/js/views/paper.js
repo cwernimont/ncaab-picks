@@ -37,12 +37,22 @@ function statusChip(status) {
   return h("span", { class: "status-chip " + (status || ""), title: help, text: label });
 }
 
-// The CLV a rule is judged on: live paper bets once there are any, the replay until then.
-const clvSource = (r) => (r.live?.clv_mean != null ? ["live", r.live] : r.replay?.clv_mean != null ? ["replay", r.replay] : [null, null]);
+// The CLV a rule is judged on: forward paper bets once there are any; until then the
+// replay holdout (seasons after the one it was found on), else the whole replay.
+const holdoutOf = (r) => (r.replay?.holdout?.n ? r.replay.holdout : null);
+function clvSource(r) {
+  if (r.live?.clv_mean != null) return ["forward", r.live];
+  const ho = holdoutOf(r);
+  if (ho?.clv_mean != null) return ["holdout", ho];
+  if (r.replay?.clv_mean != null) return ["replay", r.replay];
+  return [null, null];
+}
 const seasons = (x) => (x == null ? "" : Array.isArray(x) ? x.join(", ") : String(x));
+const statsText = (x) => x?.n ? `${record(x)} over ${x.n} bets · ${units(x.units)} · ROI ${pctSigned(x.roi)}` +
+  (x.clv_mean == null ? "" : ` · CLV ${fmt.signed(x.clv_mean, 2)}` + (x.clv_lo == null ? "" : ` (${fmt.signed(x.clv_lo, 2)} to ${fmt.signed(x.clv_hi, 2)})`)) : null;
 
 // Mean CLV with its interval on an axis shared by every row; the dashed tick is zero.
-// A replay figure (no live bets yet) is drawn hollow and labeled as such.
+// A replay figure (no forward bets yet) is drawn hollow and says which replay it is.
 function clvCell(r, span) {
   if (r.entry === "close") return h("span", { class: "muted small", title: "A rule that bets the closing line has zero CLV by construction", text: "n/a, bets the close" });
   const [from, c] = clvSource(r);
@@ -50,13 +60,14 @@ function clvCell(r, span) {
   const m = c.clv_mean, lo = c.clv_lo, hi = c.clv_hi;
   const at = (v) => `${(50 + (50 * Math.max(-span, Math.min(span, v))) / span).toFixed(1)}%`;
   const band = lo != null && hi != null;
-  return h("div", { class: "clv-cell" + (from === "replay" ? " replay" : "") },
+  const tag = from === "forward" ? "" : from;
+  return h("div", { class: "clv-cell" + (tag ? " replay" : "") },
     h("span", { class: "num" + (m > 0 ? " tone-up" : m < 0 ? " tone-down" : ""), text: fmt.signed(m, 2) }),
     h("div", { class: "ci", "aria-hidden": "true" },
       h("i", { class: "ci-zero" }),
       band ? h("i", { class: "ci-band", style: `left:${at(lo)};right:calc(100% - ${at(hi)})` }) : null,
       h("i", { class: "ci-dot", style: `left:${at(m)}` })),
-    h("small", { class: "muted num", text: (band ? `${fmt.signed(lo, 2)} to ${fmt.signed(hi, 2)}` : "") + (from === "replay" ? (band ? " · " : "") + "replay" : "") }));
+    h("small", { class: "muted num", text: [band ? `${fmt.signed(lo, 2)} to ${fmt.signed(hi, 2)}` : "", tag].filter(Boolean).join(" · ") }));
 }
 
 const promoteText = (r, P) => {
@@ -69,12 +80,16 @@ const promoteText = (r, P) => {
   return parts.join(" · ") + (b.ready ? " · ready for a promotion PR" : "");
 };
 
-function ruleRow(r, span, picks, P) {
-  const L = r.live || {}, R = r.replay || {};
+const toneOf = (x) => (x > 0 ? " tone-up" : x < 0 ? " tone-down" : "");
+
+function ruleRow(r, span, picks, P, veto) {
+  const L = r.live || {}, K = r.live_kept || {}, R = r.replay || {}, HO = holdoutOf(r);
   const mine = picks.filter((p) => p.rule === r.id);
   const pending = mine.filter((p) => !GRADED.has(p.result) && p.result !== "void").length;
+  const vetoedN = (L.n ?? 0) - (K.n ?? 0);
   const kv = (pairs) => h("dl", {}, pairs.filter(([, v]) => v).flatMap(([t, v]) => [h("dt", { text: t }), h("dd", { text: v })]));
   const k = (text) => h("span", { class: "k", text });
+  const vetoMove = veto?.[r.market];
   return h("details", { class: "pt-row" },
     h("summary", {},
       h("div", { class: "pt-rule" },
@@ -83,33 +98,38 @@ function ruleRow(r, span, picks, P) {
           h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" }),
           ` at the ${r.entry === "open" ? "opener" : r.entry === "close" ? "close" : "pregame line"}`)),
       h("div", { class: "pt-status" }, statusChip(r.status)),
-      h("div", { class: "pt-n num" }, k("Live"), record(L), pending ? h("small", { class: "muted", text: ` +${pending} open` }) : null),
-      h("div", { class: "pt-u num" + (L.units > 0 ? " tone-up" : L.units < 0 ? " tone-down" : "") }, k("Units"), units(L.n ? L.units : null)),
+      h("div", { class: "pt-n num" }, k("Forward"), record(L), pending ? h("small", { class: "muted", text: `+${pending} open` }) : null),
+      h("div", { class: "pt-u num" + toneOf(L.n ? L.units : 0) }, k("Units"), units(L.n ? L.units : null)),
       h("div", { class: "pt-roi num" }, k("ROI"), pctSigned(L.n ? L.roi : null)),
+      h("div", { class: "pt-kept num" }, k("Veto kept"), record(K),
+        h("small", { class: "muted", text: L.n ? `${units(K.n ? K.units : 0)} · ${vetoedN} vetoed` : "" })),
       h("div", { class: "pt-clv" }, k("CLV (pts)"), clvCell(r, span)),
-      h("div", { class: "pt-rep num" }, k("Replay"), record(R), h("small", { class: "muted", text: R.roi == null ? "" : " " + pctSigned(R.roi) }))),
+      h("div", { class: "pt-rep num" }, k("Holdout"), HO ? record(HO) : "—",
+        h("small", { class: "muted", text: HO ? `${pctSigned(HO.roi)} · ${seasons(HO.seasons)}` : R.n ? "no holdout" : "" }))),
     h("div", { class: "ol-more" },
       kv([
         ["Status", (STATUS[r.status] || [r.status, ""]).join(": ")],
-        ["Live (paper)", L.n ? `${record(L)} over ${L.n} bets · ${units(L.units)} · ROI ${pctSigned(L.roi)}` : "No graded paper bets yet"],
-        ["Closing-line value", L.clv_mean == null ? null : `${fmt.signed(L.clv_mean, 2)} pts per bet` + (L.clv_lo == null ? "" : `, 95% interval ${fmt.signed(L.clv_lo, 2)} to ${fmt.signed(L.clv_hi, 2)}`)],
+        ["Forward (paper)", statsText(L) || "No graded paper bets yet"],
+        [`Forward, #5 veto applied`, L.n ? `${statsText(K) || "every bet vetoed"}${vetoMove == null ? "" : ` · skips bets the line already moved ${vetoMove}+ pts against`}` : null],
         ["Promotion bar", promoteText(r, P)],
-        ["Replay", R.n ? `${record(R)} over ${R.n} bets${R.seasons ? ` (${seasons(R.seasons)})` : ""} · ${units(R.units)} · ROI ${pctSigned(R.roi)}${R.clv_mean == null ? "" : ` · CLV ${fmt.signed(R.clv_mean, 2)}`}` : null],
-        ["Replay holdout", R.holdout?.n ? `${record(R.holdout)} over ${R.holdout.n} bets (${seasons(R.holdout.seasons)}) · ${units(R.holdout.units)} · ROI ${pctSigned(R.holdout.roi)}${R.holdout.clv_mean == null ? "" : ` · CLV ${fmt.signed(R.holdout.clv_mean, 2)}`}` : null],
+        [`Replay holdout${HO ? " (" + seasons(HO.seasons) + ")" : ""}`, statsText(HO) || (R.n ? "None: the replay covers only the season the rule was found on" : null)],
+        [`Replay, all seasons${R.seasons ? " (" + seasons(R.seasons) + ")" : ""}`, statsText(R)],
+        ["Replay #5 veto split", R.veto ? `kept ${statsText(R.veto.kept) || "none"}; vetoed ${statsText(R.veto.vetoed) || "none"}` : null],
         ["Found on", r.explore ? seasons(r.explore) : null],
         ["Source", r.source],
         ["Rule id", r.id],
       ])));
 }
 
-function ruleTable(rules, picks, P) {
+function ruleTable(rules, picks, P, veto) {
   const span = Math.max(0.5, ...rules.flatMap((r) => { const c = (r.entry !== "close" && clvSource(r)[1]) || {}; return [c.clv_lo, c.clv_hi, c.clv_mean]; }).filter(Number.isFinite).map(Math.abs));
   const head = h("div", { class: "pt-head", "aria-hidden": "true" },
     h("span", { class: "pt-rule", text: "Rule" }), h("span", { class: "pt-status", text: "Status" }),
-    h("span", { class: "pt-n", text: "Live record" }), h("span", { class: "pt-u", text: "Units" }),
-    h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
-    h("span", { class: "pt-rep", text: "Replay" }));
-  return h("div", { class: "pt-list" }, head, rules.map((r) => ruleRow(r, span, picks, P)));
+    h("span", { class: "pt-n", text: "Forward" }), h("span", { class: "pt-u", text: "Units" }),
+    h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-kept", text: "Veto kept" }),
+    h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
+    h("span", { class: "pt-rep", text: "Holdout" }));
+  return h("div", { class: "pt-list" }, head, rules.map((r) => ruleRow(r, span, picks, P, veto)));
 }
 
 // Running paper units per rule, by date, from graded picks.
@@ -177,7 +197,8 @@ function pickList(picks, rulesById, { showDate }) {
         h("small", { class: "muted", text: `${showDate ? shortDate(p.date) + " · " : ""}${p.matchup || `${p.away} at ${p.home}`}${p.posted_at ? " · posted " + tipTime(p.posted_at) : ""}` }),
         h("small", {},
           h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
-          " ", r?.name || p.rule)),
+          " ", r?.name || p.rule,
+          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · #5 veto${p.move == null ? "" : `, moved ${fmt.num(p.move, 1)}`}` }) : null)),
       h("div", { class: "pt-pick-num num" },
         h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
         h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),
@@ -206,7 +227,7 @@ export default function render(root, D) {
       segmented([["all", "All rules"], ["live", "Live"], ["candidate", "Candidate"], ["watch", "Watch"]], state.status, set("status"))));
     const rules = allRules.filter((r) => (state.market === "all" || r.market === state.market) && (state.status === "all" || r.status === state.status))
       .sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || (b.live?.units ?? 0) - (a.live?.units ?? 0) ||
-        (b.replay?.holdout?.roi ?? b.replay?.roi ?? -9) - (a.replay?.holdout?.roi ?? a.replay?.roi ?? -9));
+        (holdoutOf(b)?.roi ?? -9) - (holdoutOf(a)?.roi ?? -9));
     const ids = new Set(rules.map((r) => r.id));
     const rulesById = Object.fromEntries(allRules.map((r) => [r.id, r]));
     const picks = allPicks.filter((p) => ids.has(p.rule) || (!rulesById[p.rule] && (state.market === "all" || p.market === state.market) && state.status === "all"));
@@ -228,9 +249,9 @@ export default function render(root, D) {
       tile("Avg closing-line value", clv == null ? "—" : fmt.signed(clv, 2) + " pts", "bet line vs closing line", tone(clv))));
 
     const P = S.promote;
-    root.append(card("Rules", "Live is the paper record since the rule went on the board; replay is the same rule run over past seasons. CLV shows the replay, labeled, until a rule has live bets. Tap a rule for its source and promotion bar.",
+    root.append(card("Rules", "Forward is the paper record since the rule went on the board; veto kept is the same record without the bets the #5 guard would skip; holdout is the replay on seasons after the one the rule was found on. CLV is forward once a rule has bets, the holdout (labeled) until then. Tap a rule for the full split.",
       P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets.` }) : null,
-      rules.length ? ruleTable(rules, picks, P) : empty("No rules match these filters.")));
+      rules.length ? ruleTable(rules, picks, P, S.veto_move) : empty("No rules match these filters.")));
 
     const recent = graded.sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);
     root.append(h("div", { class: "grid plots", style: "margin-top:16px" },
