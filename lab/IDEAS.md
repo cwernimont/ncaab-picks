@@ -16,6 +16,14 @@ when it's been studied. Each needs a reason the market might misprice it.
 | Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | needs data |
 | Conference tournaments and March rounds | Round-specific ATS tendencies (see the March issue) | both | see #6 study below |
 | Mid-major totals | Books may set less-watched games less precisely | total | needs data |
+| Schedule spots: rest edge, back-to-back, 3-in-5, layoffs, road trips, homestands | Ratings average over the season; fatigue, rust and travel are game-specific | spread, total | `lab/studies/situations.py` |
+| Letdown / bounce-back: after upset wins, blowouts, OT, blown leads, comebacks, technicals | Public and books overweight the last result | spread | `situations.py` |
+| Last-game shooting luck (3P and FT makes vs norm) | Margins driven by luck move power ratings and lines | spread, total | `situations.py` |
+| Lookahead / sandwich games (strong opponent next) | Teams overlook weak opponents; ratings don't know the schedule | spread | `situations.py` |
+| Revenge and rematches (2nd/3rd meeting) | Market anchors on the first meeting | spread, total | `situations.py` |
+| Pairs of spots on the same team (e.g. ATS skid AND a dog) | Fatigue/overreaction may only bite in combination | spread | `situations.py --pairs` |
+| Line shapes: big favs, home dogs, key numbers, neutral favs, extreme totals | Public money on favorites and overs; books shade, not fix | spread, total | `lab/studies/market_behavior.py` |
+| Open-to-close moves overshoot; moves toward the dog; juice shading | Books move on money, not only information | spread, total | `market_behavior.py` (DraftKings seasons only) |
 
 
 ### NCAA tournament (#6)
