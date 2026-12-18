@@ -13,10 +13,8 @@ def sandbox(tmp_path, monkeypatch):
 
     data = tmp_path / "data"
     data.mkdir()
-    (data / "teams.csv").write_text((C.ROOT / "data" / "teams.csv").read_text())
     monkeypatch.setattr(C, "DATA", data)
     monkeypatch.setattr(C, "LEDGER", data / "picks.csv")
-    monkeypatch.setattr(C, "TEAMS", data / "teams.csv")
     monkeypatch.setattr(C, "RATINGS", data / "ratings.json")
     monkeypatch.setattr(C, "SNAPSHOTS", data / "snapshots")
     monkeypatch.setattr(C, "SITE", tmp_path / "site")

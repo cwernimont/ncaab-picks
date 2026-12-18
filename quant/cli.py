@@ -49,6 +49,7 @@ def team_profiles(today: date) -> dict[str, dict]:
 
 
 def run(today: date) -> None:
+    C.DATA.mkdir(parents=True, exist_ok=True)
     cross = teams.load(C.TEAMS)
     book = ledger.load(C.LEDGER)
 

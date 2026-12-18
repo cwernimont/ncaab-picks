@@ -7,9 +7,12 @@ when the remaining edge clears the vig.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TEAMS = ROOT / "quant" / "teams.csv"  # Torvik name <-> ESPN id crosswalk (config, lives with the code)
+
+# Bot output. On GitHub this directory is a worktree of the `data` branch, so
+# main's history stays code-only and the data branch is the audit trail.
 DATA = ROOT / "data"
 LEDGER = DATA / "picks.csv"
-TEAMS = DATA / "teams.csv"
 RATINGS = DATA / "ratings.json"  # latest full Torvik team profiles (git history = time machine)
 SNAPSHOTS = DATA / "snapshots"
 SITE = ROOT / "site"
