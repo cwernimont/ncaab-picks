@@ -27,9 +27,16 @@ lab protocol, then land here as code.
   and tell Site.
 
 ## Known issues
-- On our own ratings the first slate needed spread ×1.05 and total ×1.00 (the Torvik-based
-  ratings needed ~1.13 on spreads). Slate calibration covers whatever compression is left;
-  a formula fix is better (see the R&D issue on calibrated vs raw).
+- Over full seasons the raw projection is not compressed (actual margin = 0.99x model,
+  2016-2025). The 1.05-1.10 slate scales seen in November-December come from prior shrinkage;
+  slate calibration handles them, so there is no formula fix to make. Totals run ~0.9 pts low,
+  but no fixed correction beats raw on holdout MAE (lab/findings/2026-12-18-model-review.md).
+- The model has no measurable edge over the closing line (share of a gap that's real ~0),
+  hence MODEL_WEIGHT 0.05. Against the opening line it earns CLV but not results.
+- Backtest tools: `lab.studies.model_daily` (cached daily ratings, all seasons in parallel),
+  `model_review`, `model_ratings_grid`, `model_residual`, `betting_backtest --seasons ...`.
+  Before 2026 the logged lines are ESPN consensus or other models' numbers: use DraftKings, or
+  consensus away from neutral sites.
 - Ratings come from Data (`quant/data/ratings.py`, our ESPN box-score engine). Early-season
   ratings lean on a preseason prior worth `PRIOR_GAMES` games. Ratings settings are testable with
   `python -m lab.studies.ratings_backtest <season> [--grid]`; changes go through Data.
