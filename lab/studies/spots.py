@@ -355,6 +355,14 @@ def fmt(x, pct=True, w=6):
     return f"{x:>{w}.1%}" if pct else f"{x:>+{w}.2f}"
 
 
+def null_beats(n: int) -> float:
+    """Chance a rule with no edge (true 50%) still beats 52.38% over n holdout bets."""
+    if not n:
+        return 0.0
+    z = (BREAK_EVEN - 0.5) / math.sqrt(0.25 / n)
+    return math.erfc(z / math.sqrt(2)) / 2
+
+
 def report(res: list[dict], title: str, csv_name: str) -> None:
     OUT.mkdir(exist_ok=True)
     path = OUT / csv_name
@@ -365,9 +373,10 @@ def report(res: list[dict], title: str, csv_name: str) -> None:
     winners = [r for r in res if r["label"] != "-"]
     holds = [r for r in winners if r["label"] == "HOLDS"]
     graded = [r for r in winners if r["label"] in ("HOLDS", "FADES")]
+    luck = sum(null_beats(r["ho_n"]) for r in graded)
     print(f"\n=== {title}: {len(res)} spots x 2 sides = {2 * len(res)} rules tried; "
           f"{len(winners)} beat 52.38% on explore; {len(holds)}/{len(graded)} graded ones also on holdout "
-          f"(~half expected by luck)   [{path}]")
+          f"(pure luck would give ~{luck:.1f})   [{path}]")
     print(f"  {'label':<5} {'spot':<44} {'bet':<18} {'explore':>15} {'p':>6} {'q':>5} {'extra':>13} "
           f"{'holdout':>14} {'ROI':>6} {'openCLV':>7}")
     for r in sorted(res, key=lambda r: r["p"]):

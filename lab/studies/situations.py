@@ -234,8 +234,8 @@ def main():
         pool = [s for s in SPREAD if s.group != "march"] + MODIFIERS
         pr = pair_scan(pool, rows, SPLIT, skip=lambda x, y: x.group == "mod" and y.group == "mod")
         winners = sorted([r for r in pr if r["label"] != "-"], key=lambda r: r["p"])
-        report(winners[:40] or pr[:1], f"pairs of spots on the same team ({len(pr)} pairs with 150+ explore games, "
-               f"{2 * len(pr)} rules; top 40 by explore p shown)", "situations_pairs.csv")
+        report(winners, f"pairs of spots on the same team ({len(pr)} pairs with 150+ explore games = "
+               f"{2 * len(pr)} rules; q-values count all of them; only explore winners listed)", "situations_pairs.csv")
         holds = [r for r in winners if r["label"] == "HOLDS" and r["ho_n"] >= 200]
         print(f"  pairs beating 52.38% on explore: {len(winners)}; of those HOLDS with 200+ holdout games: {len(holds)}")
 
