@@ -98,7 +98,7 @@ adjde, adjt`.
 
 | File | Shape | Consumers |
 |---|---|---|
-| `meta.json` | `{generated, today, params}` | every tab |
+| `meta.json` | `{generated, today, picks_paused, params}` | every tab |
 | `games.json` | list of games: snapshot game fields flattened + `date`, `season`, `hr`/`ar` (ratings incl. record/conf), `first`, `close`, `model: {home_line, total}` (calibrated) | Today, Games, Pick history drill-downs |
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |

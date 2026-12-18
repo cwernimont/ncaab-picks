@@ -28,6 +28,8 @@ def fair_line(p: Projection, market: str, side: str) -> float:
 
 
 def make_picks(snap: dict, ledger: list[Pick]) -> list[Pick]:
+    if C.PICKS_PAUSED:
+        return []
     cal = snap["calibration"]  # written by the Model division (quant.model.annotate)
     taken = {p.pick_id for p in ledger}
     today = [p for p in ledger if p.date == snap["date"]]

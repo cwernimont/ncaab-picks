@@ -93,6 +93,8 @@ export default function render(root, D) {
   const gamesById = Object.fromEntries(D.games.filter((g) => g.date === day).map((g) => [g.id, g]));
   if (todays.length) {
     root.append(h("div", { class: "picks" }, todays.map((p) => pickCard(p, gamesById[p.game_id], D))));
+  } else if (D.meta.picks_paused) {
+    root.append(empty("Picks are paused. A two-season backtest found the model has no edge over the closing line yet, so it isn't betting. The slate below still shows its numbers for every game while the research desk looks for an edge."));
   } else {
     root.append(empty("No plays today. The model only bets when its edge clears the vig after being shrunk toward the market — most days that's a handful of games, some days none."));
   }

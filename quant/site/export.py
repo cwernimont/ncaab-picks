@@ -66,6 +66,7 @@ def write(ledger: list[Pick], today: date) -> None:
     dump("meta.json", {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "today": today.isoformat(),
+        "picks_paused": C.PICKS_PAUSED,
         "params": {
             "hca_eff": C.HCA_EFF, "model_weight": C.MODEL_WEIGHT,
             "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA,

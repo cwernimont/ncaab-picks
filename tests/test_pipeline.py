@@ -11,6 +11,7 @@ from quant.data import gamelog
 def test_full_day_cycle(sandbox, monkeypatch):
     # Loosen the bar so the three fixture games produce picks we can grade.
     monkeypatch.setattr(C, "MIN_EV", -1.0)
+    monkeypatch.setattr(C, "PICKS_PAUSED", False)  # exercise the betting desk even while live picks are paused
     monkeypatch.setattr(C, "MIN_UNITS", 0.0)
     day = date(2026, 12, 18)
 

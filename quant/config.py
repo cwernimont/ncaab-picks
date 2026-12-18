@@ -56,6 +56,10 @@ SPREAD_SIGMA = 11.0  # residual SD of results around the line (points)
 TOTAL_SIGMA = 15.0
 
 # === Betting desk (quant/betting) ==============================================
+# Master switch. Paused: the model still projects every game and the dashboard shows
+# its numbers, but no picks are locked. Paused 2026-12-18 because the two-season
+# backtest found no edge vs the closing line (lab/findings/2026-12-18-betting-backtest.md, #11).
+PICKS_PAUSED = True
 MIN_EV = 0.03  # expected return per unit risked
 # A raw model-vs-market gap bigger than this almost always means missing info
 # (injury, mismatched team, stale rating), not value. Skip those games.
