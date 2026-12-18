@@ -109,15 +109,13 @@ def grid_prior_data_only():
 
 
 def grid_final():
-    """The recommended package against the current settings, on clean market lines."""
-    print("\n-- recommended package vs current --")
-    evaluate("current")
-    saved = C.HCA_EFF, C.PRIOR_REGRESS
-    C.HCA_EFF = 0.012
-    evaluate("HCA_EFF 0.012")
-    C.PRIOR_REGRESS = 0.2
-    evaluate("HCA 0.012 + data-only prior, REGRESS 0.2", priors=chain_priors(final_with_prior=False))
-    C.HCA_EFF, C.PRIOR_REGRESS = saved
+    """The recommended setting against the current one, priors built the data-only way."""
+    print("\n-- data-only priors (as the committed priors are built): HCA_EFF --")
+    saved = C.HCA_EFF
+    for h in (0.014, 0.013, 0.012, 0.011):
+        C.HCA_EFF = h
+        evaluate(f"HCA_EFF {h}", priors=chain_priors(final_with_prior=False))
+    C.HCA_EFF = saved
 
 
 GRIDS = {"hca": grid_hca, "recency": grid_recency, "prior": grid_prior, "prior2": grid_prior_data_only,
