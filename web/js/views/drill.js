@@ -7,7 +7,7 @@ export function gameDrill(g, pick, D) {
   const box = h("div", { class: "drill" });
   if (g) {
     box.append(h("div", {}, h("h4", { text: "Ratings (morning of)" }), kv([
-      [`${g.away} T-Rank`, "#" + g.ar.rank], [`${g.home} T-Rank`, "#" + g.hr.rank],
+      [`${g.away} Power rank`, "#" + g.ar.rank], [`${g.home} Power rank`, "#" + g.hr.rank],
       [`${g.away} AdjO / AdjD`, `${fmt.num(g.ar.adjoe)} / ${fmt.num(g.ar.adjde)}`],
       [`${g.home} AdjO / AdjD`, `${fmt.num(g.hr.adjoe)} / ${fmt.num(g.hr.adjde)}`],
       ["Tempo", `${fmt.num(g.ar.adjt)} / ${fmt.num(g.hr.adjt)}`],

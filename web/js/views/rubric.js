@@ -80,7 +80,7 @@ function pearson(xs, ys) {
 
 function walkthrough(P) {
   const steps = [
-    ["Start from opponent-adjusted ratings", h("span", {}, "Each morning we pull every team's ", h("code", { text: "AdjO" }), ", ", h("code", { text: "AdjD" }), " and ", h("code", { text: "tempo" }), " from Torvik. They already account for strength of schedule. The four factors below are the reasons a team has the AdjO/AdjD it has.")],
+    ["Start from opponent-adjusted ratings", h("span", {}, "Each morning we compute every team's ", h("code", { text: "AdjO" }), ", ", h("code", { text: "AdjD" }), " and ", h("code", { text: "tempo" }), " from the season's ESPN box scores, adjusted for opponent and home court. They already account for strength of schedule. The four factors below are the reasons a team has the AdjO/AdjD it has.")],
     ["Estimate possessions", h("span", {}, h("code", { text: "tempo A × tempo B ÷ D1 average tempo" }), ". Two fast teams play a fast game; one slow team drags it down.")],
     ["Project points", h("span", {}, h("code", { text: "offense × opponent defense ÷ D1 average × possessions ÷ 100" }), `. Home court nudges each side ${fmt.num((P.hca_eff ?? 0.014) * 100, 1)}% (about 3 points); neutral sites get nothing.`)],
     ["Turn that into a line and a total", "The margin becomes the model's fair spread, and the two scores add up to its fair total."],
@@ -102,7 +102,7 @@ export default function render(root, D, params) {
     card("How a pick gets made", "The live model, step by step, with its current settings.", walkthrough(D.meta.params || {})),
     card("The evaluation template", "What we grade every team on. Grades are D1 percentiles: A+ is top 7%, C+ is average.",
       h("div", { class: "note", style: "margin-bottom:12px" },
-        "The live model works from AdjO/AdjD/tempo directly (step 3). This rubric breaks those down into the parts behind them so you can judge a team for yourself. Changing weights here is a sandbox: it re-ranks teams on this page but does not change the picks. If a weighting disagrees with T-Rank in a way that keeps turning out right, that is a hypothesis for the Research tab."),
+        "The live model works from AdjO/AdjD/tempo directly (step 3). This rubric breaks those down into the parts behind them so you can judge a team for yourself. Changing weights here is a sandbox: it re-ranks teams on this page but does not change the picks. If a weighting disagrees with the power rating in a way that keeps turning out right, that is a hypothesis for the Research tab."),
       h("div", { class: "template" }, PRESETS.default.cats.map((c) =>
         h("div", {}, h("b", { text: `${c.label} · default weight ${c.weight}` }),
           h("span", { text: Object.entries(c.factors).map(([k, w]) => `${STATS[k].label} ${w}`).join(" · ") })))))));
@@ -163,22 +163,22 @@ export default function render(root, D, params) {
             h("div", {},
               h("div", { style: "font-size:24px;font-weight:750;letter-spacing:-0.5px", text: team }),
               h("div", { class: "muted", text: `${T.record} · ${T.conf}` }),
-              h("div", { style: "margin-top:6px" }, `Rubric rank `, h("b", { text: "#" + rRank[team] }), ` of ${n} · T-Rank `, h("b", { text: "#" + T.rank })),
-              h("div", { class: "small muted", text: rRank[team] < T.rank ? "Your weights like this team more than Torvik does." : rRank[team] > T.rank ? "Your weights like this team less than Torvik does." : "Your weights agree with Torvik exactly." }))),
+              h("div", { style: "margin-top:6px" }, `Rubric rank `, h("b", { text: "#" + rRank[team] }), ` of ${n} · Power rank `, h("b", { text: "#" + T.rank })),
+              h("div", { class: "small muted", text: rRank[team] < T.rank ? "Your weights like this team more than our ratings do." : rRank[team] > T.rank ? "Your weights like this team less than our ratings do." : "Your weights agree with our ratings exactly." }))),
           cats),
         h("div", { class: "grid", style: "align-content:start" },
-          card("Rubric score vs efficiency margin", r == null ? null : `Every D1 team. Agreement with Torvik's AdjEM: r = ${r.toFixed(2)}. ${team} highlighted.`, scatterEl),
-          card("Biggest disagreements with T-Rank", "Where your weights and Torvik part ways most. Click to grade.",
+          card("Rubric score vs efficiency margin", r == null ? null : `Every D1 team. Agreement with our AdjEM: r = ${r.toFixed(2)}. ${team} highlighted.`, scatterEl),
+          card("Biggest disagreements with Power rank", "Where your weights and our ratings part ways most. Click to grade.",
             movers.map((m) => h("div", { class: "mover", onclick: () => { team = m.t; draw(); } },
               h("span", { text: m.t }),
-              h("span", { class: "num " + (m.diff > 0 ? "tone-up" : "tone-down"), text: `#${rRank[m.t]} vs T-Rank #${D.teams[m.t].rank}` })))))));
+              h("span", { class: "num " + (m.diff > 0 ? "tone-up" : "tone-down"), text: `#${rRank[m.t]} vs Rank #${D.teams[m.t].rank}` })))))));
 
     requestAnimationFrame(() => scatter(scatterEl, {
       height: 260, xLabel: "Efficiency margin (AdjO − AdjD)", yLabel: "Rubric score",
       format: (v) => fmt.num(v, 0),
       points: valid.map((t) => ({
         x: D.teams[t].adjoe - D.teams[t].adjde, y: scores[t] * 100, highlight: t === team,
-        tipRows: [{ value: t }, { value: `Rubric #${rRank[t]}`, label: `T-Rank #${D.teams[t].rank}` }],
+        tipRows: [{ value: t }, { value: `Rubric #${rRank[t]}`, label: `Power rank #${D.teams[t].rank}` }],
         onClick: () => { team = t; draw(); },
       })),
     }));

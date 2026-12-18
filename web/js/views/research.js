@@ -39,7 +39,7 @@ export default function render(root, D) {
   root.append(h("div", { style: "height:16px" }), card("How to read this", null, h("div", { class: "steps" },
     [["Edge buckets", "If the model knows something the market doesn't, bars should rise from left to right and clear the breakeven line. Flat bars at about 50% mean the market already has it priced in."],
      ["Closing-line value", "If the line tends to move toward the model's side after we see it, the model is spotting what sharp money spots. This shows up long before the win-loss record means anything."],
-     ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: Torvik adds nothing the market lacks. Higher than the current setting: we're being too timid."],
+     ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: our ratings add nothing the market lacks. Higher than the current setting: we're being too timid."],
      ["Next studies", "Tempo mismatches on totals, early-season vs conference play, line movement direction, and rest/travel. See the open GitHub issues."],
     ].map(([t, d], i) => h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", { text: d })))))));
   requestAnimationFrame(() => { bucketChart(sEl, R.spread_buckets); bucketChart(tEl, R.total_buckets); });
