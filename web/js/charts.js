@@ -2,7 +2,8 @@
 // scatter (nearest-point hover), histogram. One tooltip element for the page.
 import { h, s, clear } from "./util.js";
 
-let tip;
+let tip, keyboard = false;
+document.addEventListener("pointermove", () => { keyboard = false; }, true);
 function tooltip() {
   if (!tip) {
     tip = h("div", { class: "tooltip", role: "status" });
@@ -22,10 +23,42 @@ export function showTip(evt, rows) {
   let x = evt.clientX + pad, y = evt.clientY + pad;
   if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
   if (y + hgt > window.innerHeight - 8) y = evt.clientY - hgt - pad;
-  t.style.transform = `translate(${x}px, ${y}px)`;
+  t.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`;
 }
 export function hideTip() {
   if (tip) tip.style.opacity = "0";
+}
+
+// A tap keeps the reading visible until the next gesture.
+document.addEventListener("pointerdown", event => {
+  keyboard = false;
+  hideTip();
+  event.target.closest(".chart")?.focus({ preventScroll: true });
+}, true);
+window.addEventListener("wheel", hideTip, { passive: true });
+window.addEventListener("touchmove", hideTip, { passive: true });
+window.addEventListener("hashchange", hideTip);
+
+function inspect(f, count, select, activate) {
+  let index = 0;
+  const title = f.svg.closest(".card")?.querySelector("h3")?.textContent || "Chart";
+  f.svg.setAttribute("aria-label", title + ". Use left and right arrows to inspect values." + (activate ? " Press Enter to open." : ""));
+  const read = () => {
+    keyboard = true;
+    const r = f.svg.getBoundingClientRect();
+    select(index, { clientX: r.left + r.width / 2, clientY: Math.max(10, r.top + 25) });
+  };
+  f.svg.addEventListener("focus", () => { if (f.svg.matches(":focus-visible")) read(); });
+  f.svg.addEventListener("blur", hideTip);
+  f.svg.addEventListener("keydown", e => {
+    if (e.key === "Escape") return hideTip();
+    if (e.key === "Enter" && activate) return activate(index);
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    index = e.key === "Home" ? 0 : e.key === "End" ? count - 1 :
+      Math.max(0, Math.min(count - 1, index + (e.key === "ArrowRight" ? 1 : -1)));
+    read();
+  });
 }
 
 function css(name) {
@@ -46,9 +79,13 @@ function niceTicks(lo, hi, count = 5) {
 
 function frame(el, { height = 260, left = 48, right = 16, top = 14, bottom = 32 } = {}) {
   clear(el);
-  const width = Math.max(280, el.clientWidth || 600);
-  const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart", role: "img" });
-  el.append(svg);
+  const width = el.clientWidth || 600;
+  height = Math.max(height, Math.min(620, Math.max(390, Math.round(window.innerHeight * .59))));
+  left += 14;
+  right += 8;
+  bottom += 10;
+  const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart", role: "group", tabindex: 0 });
+  el.append(svg, h("small", { class: "inspect", text: "Hover, tap or use ← → to inspect" }));
   return { svg, width, height, x0: left, x1: width - right, y0: height - bottom, y1: top };
 }
 
@@ -95,13 +132,16 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
 
   // crosshair
   const cross = s("line", { y1: f.y1, y2: f.y0, class: "crosshair", visibility: "hidden" });
-  const hit = s("rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent", tabindex: 0 });
+  const hit = s("rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent" });
   f.svg.append(cross, hit);
   const move = (evt) => {
     const r = f.svg.getBoundingClientRect();
     const px = ((evt.clientX - r.left) / r.width) * f.width;
     const xv = xmin + ((px - f.x0) / (f.x1 - f.x0)) * (xmax - xmin);
     const near = xsU.reduce((a, b) => (Math.abs(b - xv) < Math.abs(a - xv) ? b : a), xsU[0]);
+    show(near, evt);
+  };
+  const show = (near, evt) => {
     cross.setAttribute("x1", x(near)); cross.setAttribute("x2", x(near));
     cross.setAttribute("visibility", "visible");
     const rows = [{ value: xFormat(near) }];
@@ -111,8 +151,10 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
     }
     showTip(evt, rows);
   };
+  inspect(f, xsU.length, (i, evt) => show(xsU[i], evt));
+  hit.addEventListener("pointerdown", move);
   hit.addEventListener("pointermove", move);
-  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+  hit.addEventListener("pointerleave", e => { if (keyboard || e.pointerType === "touch") return; cross.setAttribute("visibility", "hidden"); hideTip(); });
 }
 
 // ---- bar chart ----------------------------------------------------------------
@@ -129,9 +171,16 @@ export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, h
   const band = (f.x1 - f.x0) / bars.length;
   const bw = Math.min(56, band * 0.6);
   const base = y(Math.max(ylo, Math.min(0, yhi)));
+  const step = Math.max(1, Math.ceil(Math.max(...bars.map(b => String(b.label).length * 8 + 10)) / band));
+  const readings = [];
+  inspect(f, bars.length, (i, e) => {
+    f.svg.querySelector(".selected")?.classList.remove("selected");
+    readings[i].g.classList.add("selected");
+    showTip(e, readings[i].rows);
+  });
   bars.forEach((b, i) => {
     const cx = f.x0 + band * (i + 0.5);
-    const g = s("g", { class: "bar", tabindex: 0 });
+    const g = s("g", { class: "bar" });
     if (b.value != null) {
       const top = y(b.value);
       const yTop = Math.min(top, base), hgt = Math.max(1, Math.abs(base - top));
@@ -149,11 +198,13 @@ export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, h
       g.append(s("line", { x1: cx - 6, x2: cx + 6, y1: y(b.lo), y2: y(b.lo), class: "whisker" }));
       g.append(s("line", { x1: cx - 6, x2: cx + 6, y1: y(b.hi), y2: y(b.hi), class: "whisker" }));
     }
-    g.append(s("text", { x: cx, y: f.y0 + 20, "text-anchor": "middle", class: "axis-label", text: b.label }));
+    if (!(i % step)) g.append(s("text", { x: cx, y: f.y0 + 20, "text-anchor": "middle", class: "axis-label", text: b.label }));
     g.append(s("rect", { x: cx - band / 2, y: f.y1, width: band, height: f.y0 - f.y1, fill: "transparent" }));
     const rows = b.tipRows || [{ value: b.value == null ? "—" : yFormat(b.value), label: b.label }];
+    readings.push({ g, rows });
+    g.addEventListener("pointerdown", e => showTip(e, rows));
     g.addEventListener("pointermove", (e) => showTip(e, rows));
-    g.addEventListener("pointerleave", hideTip);
+    g.addEventListener("pointerleave", e => { if (!keyboard && e.pointerType !== "touch") hideTip(); });
     f.svg.append(g);
   });
   if (ref != null) {
@@ -169,7 +220,7 @@ export function scatter(el, { points, xLabel, yLabel, diagonal = false, format =
   const f = frame(el, { height, bottom: 44, left: 52 });
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   let lo = Math.min(...xs, ...(diagonal ? ys : [])), hi = Math.max(...xs, ...(diagonal ? ys : []));
-  const xt = niceTicks(lo, hi);
+  const xt = niceTicks(lo, hi, f.width < 500 ? 3 : 5);
   const yt = diagonal ? xt : niceTicks(Math.min(...ys), Math.max(...ys));
   const x = (v) => f.x0 + ((v - xt[0]) / (xt[xt.length - 1] - xt[0] || 1)) * (f.x1 - f.x0);
   const y = (v) => f.y0 - ((v - yt[0]) / (yt[yt.length - 1] - yt[0] || 1)) * (f.y0 - f.y1);
@@ -206,15 +257,32 @@ export function scatter(el, { points, xLabel, yLabel, diagonal = false, format =
     }
     return bd < 900 ? best : null;
   };
-  hit.addEventListener("pointermove", (e) => {
-    const p = nearest(e);
+  const show = (p, e) => {
     if (!p) { ring.setAttribute("visibility", "hidden"); hideTip(); hit.style.cursor = ""; return; }
     ring.setAttribute("cx", x(p.x)); ring.setAttribute("cy", y(p.y)); ring.setAttribute("visibility", "visible");
     hit.style.cursor = p.onClick ? "pointer" : "";
     showTip(e, p.tipRows);
+  };
+  const ordered = [...points].sort((a,b) => a.x - b.x || a.y - b.y);
+  inspect(f, ordered.length, (i,e) => show(ordered[i], e),
+    ordered.some(p => p.onClick) ? i => ordered[i].onClick?.() : null);
+  for (const event of ["pointerdown", "pointermove"]) hit.addEventListener(event, e => show(nearest(e), e));
+  hit.addEventListener("pointerleave", e => { if (keyboard || e.pointerType === "touch") return; ring.setAttribute("visibility", "hidden"); hideTip(); });
+  let tapped;
+  hit.addEventListener("click", e => {
+    const p = nearest(e);
+    if (!p?.onClick) return;
+    if (e.pointerType === "touch" && tapped !== p) {
+      tapped = p;
+      show(p, e);
+      return;
+    }
+    hideTip();
+    p.onClick();
   });
-  hit.addEventListener("pointerleave", () => { ring.setAttribute("visibility", "hidden"); hideTip(); });
-  hit.addEventListener("click", (e) => { const p = nearest(e); if (p && p.onClick) p.onClick(); });
+  if (ordered.some(p => p.onClick)) {
+    f.svg.nextElementSibling.textContent = "Inspect with hover, tap or ← →. Open with click, second tap or Enter.";
+  }
 }
 
 // ---- histogram ----------------------------------------------------------------
@@ -233,8 +301,4 @@ export function histogram(el, { values, binWidth, xFormat = (v) => v, label = "g
     })),
     yFormat: (v) => String(v),
   });
-  // thin the x labels when crowded
-  const labels = el.querySelectorAll(".axis-label");
-  const every = Math.ceil(labels.length / 8);
-  labels.forEach((t, i) => { if (i % every) t.textContent = ""; });
 }

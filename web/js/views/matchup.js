@@ -1,3 +1,4 @@
+import { comparison, gameRows } from "../comparison.js";
 import { h, fmt, card, empty, normCdf, segmented } from "../util.js";
 import { STATS, project, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
@@ -83,7 +84,7 @@ export default function render(root, D, params) {
   const winH = normCdf(p.margin / sigma);
   const fav = p.margin >= 0 ? home : away;
   const g = [...D.games, ...(D.meta.preview || [])].find((x) =>
-    x.date >= D.meta.today && x.home === home && x.away === away && x.neutral === neutral &&
+    x.date >= D.meta.today && x.home === home && x.away === away && Boolean(x.neutral) === neutral &&
     (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
 
@@ -99,6 +100,8 @@ export default function render(root, D, params) {
       h("div", { class: "team-pick right" },
         h("div", { class: "name", text: home }),
         h("div", { class: "sub", text: `#${H.rank} Power rank · ${H.record} · ${H.conf}${neutral ? "" : " · home"}` }))),
+    g ? comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt),
+      "Live projection vs " + (g.close ? "close" : "first seen") + " · absolute errors in points") : null,
     h("div", { class: "wp" },
       h("i", { style: `flex:${1 - winH};background:${css("--series-1")}`, title: `${away} ${fmt.pct(1 - winH)}` }),
       h("i", { style: `flex:${winH};background:${css("--series-2")}`, title: `${home} ${fmt.pct(winH)}` })),
