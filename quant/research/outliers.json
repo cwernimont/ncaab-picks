@@ -773,7 +773,7 @@
    "era": null,
    "era_note": "No openers before 2026",
    "source": "lab/findings/2026-12-18-betting-strategy.md",
-   "note": "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%)."
+   "note": "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%). Walk-forward by block (lab/findings/2026-12-19-edge-portfolio.md): 649-529 (55.1%), +5.1%, above break-even in 3 of 3 test blocks, CLV +0.31; the strongest rule in that study."
   }
  ]
 }

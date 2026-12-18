@@ -195,7 +195,7 @@ CURATED = [
           "Holdout CLV +1.16. Under 200 holdout bets.", era_note="No openers before 2026"),
     _hand("strat-dk-dog-10-open", "Underdog of 10+ at the DraftKings opener → bet the dog",
           "spread", "open", "2026 → 2027", 0.535, 1139, 0.540, 507, 0.031, "HOLDS", STRATEGY,
-          "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%).",
+          "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%). Walk-forward by block (lab/findings/2026-12-19-edge-portfolio.md): 649-529 (55.1%), +5.1%, above break-even in 3 of 3 test blocks, CLV +0.31; the strongest rule in that study.",
           era_note="No openers before 2026"),
 ]
 
