@@ -421,3 +421,15 @@ table.data td .accuracy { min-width:510px }
   .ol-more dl { grid-template-columns:minmax(0,1fr) }
   .ol-more dd { margin-bottom:6px }
 }
+
+/* ---- matchup: upcoming-game picker ---- */
+.matchup-filters { align-items:center }
+.game-picker { min-width:min(100%,420px); max-width:100%; font-variant-numeric:tabular-nums }
+.custom-pair { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.link-btn { box-shadow:none; border-color:transparent; background:none; color:var(--series-1); padding-inline:4px; text-decoration:underline; text-underline-offset:3px }
+@media (max-width:700px) {
+  .matchup-filters > *, .game-picker { width:100% }
+  .custom-pair .input { min-width:0 !important; width:100% }
+  .custom-pair > span:not(.muted) { flex:1 1 140px }
+}
+@media (max-width:700px) { .link-btn { text-align:left } }

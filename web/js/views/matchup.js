@@ -1,5 +1,5 @@
 import { comparison, gameRows } from "../comparison.js";
-import { h, fmt, card, empty, normCdf, segmented } from "../util.js";
+import { h, fmt, card, empty, normCdf, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
 
@@ -58,24 +58,95 @@ function teamSelect(D, value, onChange, id) {
   return h("span", {}, inp, dl);
 }
 
+const DONE = new Set(["STATUS_FINAL", "STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED", "STATUS_FORFEIT"]);
+const LIVE = new Set(["STATUS_IN_PROGRESS", "STATUS_HALFTIME", "STATUS_END_PERIOD"]);
+
+// Today's unfinished games plus tomorrow's preview, both teams rated, in tip order.
+export function upcomingGames(D) {
+  const seen = new Set(), out = [];
+  for (const g of [...D.games, ...(D.meta.preview || [])]) {
+    if (g.date < D.meta.today || g.result || DONE.has(g.status) || !g.tipoff) continue;
+    if (!D.teams[g.home] || !D.teams[g.away]) continue;
+    const key = g.id || `${g.date}:${g.away}@${g.home}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(g);
+  }
+  return out.sort((a, b) => a.tipoff.localeCompare(b.tipoff) || a.home.localeCompare(b.home));
+}
+
+const gameKey = (g) => g.id || `${g.date}:${g.away}@${g.home}`;
+
+function dayLabel(day, today) {
+  const diff = daysBetween(today, day);
+  const name = diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : null;
+  return (name ? name + " · " : "") + shortDate(day);
+}
+
+// One option per game: "7:00 PM ET · Away @ Home −4.5". The spread sits next to the home team.
+function gameOption(g) {
+  const m = g.close || g.first;
+  const spread = m && m.home_spread != null ? " " + fmt.line(m.home_spread) : "";
+  const when = LIVE.has(g.status) ? "Live" : tipTime(g.tipoff);
+  return `${when} · ${g.away} @ ${g.home}${spread}${g.neutral ? " (N)" : ""}`;
+}
+
+function gamePicker(D, games, value, onPick) {
+  const sel = h("select", { class: "input game-picker", "aria-label": "Upcoming game" });
+  const byDay = new Map();
+  for (const g of games) {
+    if (!byDay.has(g.date)) byDay.set(g.date, []);
+    byDay.get(g.date).push(g);
+  }
+  for (const [day, gs] of byDay) {
+    sel.append(h("optgroup", { label: `${dayLabel(day, D.meta.today)} · ${gs.length} games` },
+      gs.map((g) => h("option", { value: gameKey(g), selected: gameKey(g) === value, text: gameOption(g) }))));
+  }
+  sel.append(h("option", { value: "custom", selected: value === "custom", text: "Custom matchup: any two teams…" }));
+  sel.addEventListener("change", () => onPick(sel.value));
+  return sel;
+}
+
 export default function render(root, D, params) {
   if (!D.lg) {
     viewHead(root, "Matchup", "Compare any two teams.");
     return root.append(empty("Team ratings haven't been published yet."));
   }
   const names = D.teamNames;
-  const todayGame = D.games.find((g) => g.date === D.meta.today);
-  let away = D.teams[params.away] ? params.away : todayGame?.away || names[0];
-  let home = D.teams[params.home] ? params.home : todayGame?.home || names[1];
-  let neutral = params.neutral === "1";
-  const update = () => D.go("matchup", { away, home, neutral: neutral ? 1 : 0 });
+  const upcoming = upcomingGames(D);
+  // Default: the next game to tip; failing that the latest one already under way.
+  const nextUp = upcoming.find((g) => Date.parse(g.tipoff) > Date.now() && !LIVE.has(g.status)) || upcoming.at(-1);
+  let picked = params.game ? upcoming.find((g) => gameKey(g) === params.game) : null;
+  if (!picked && params.away && params.home && params.custom !== "1") {
+    picked = upcoming.find((g) => g.away === params.away && g.home === params.home) || null;
+  }
+  const custom = !picked && (params.custom === "1" || (params.away && params.home) || !nextUp);
+  if (!picked && !custom) picked = nextUp;
 
-  viewHead(root, "Matchup", "Any two teams, side by side, with the model's projection worked out live.",
-    teamSelect(D, away, (v) => { away = v; update(); }, "dl-away"),
-    h("span", { class: "muted", text: "at" }),
-    teamSelect(D, home, (v) => { home = v; update(); }, "dl-home"),
-    segmented([["0", "Home court"], ["1", "Neutral"]], neutral ? "1" : "0", (v) => { neutral = v === "1"; update(); }),
-    h("button", { class: "btn", onclick: () => { [away, home] = [home, away]; update(); }, text: "⇄ Swap" }));
+  let away = picked ? picked.away : D.teams[params.away] ? params.away : names[0];
+  let home = picked ? picked.home : D.teams[params.home] ? params.home : names[1];
+  let neutral = picked ? Boolean(picked.neutral) : params.neutral === "1";
+  const update = () => D.go("matchup", { custom: 1, away, home, neutral: neutral ? 1 : 0 });
+  const pick = (key) => {
+    if (key === "custom") return D.go("matchup", { custom: 1, away, home, neutral: neutral ? 1 : 0 });
+    const g = upcoming.find((x) => gameKey(x) === key);
+    if (g) D.go("matchup", { game: key, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 });
+  };
+
+  const sub = upcoming.length
+    ? "Pick an upcoming game, or any two teams, and see the model's projection worked out live."
+    : "No upcoming games on the board. Compare any two teams.";
+  viewHead(root, "Matchup", sub);
+  root.append(h("div", { class: "filters matchup-filters" },
+    upcoming.length ? gamePicker(D, upcoming, picked ? gameKey(picked) : "custom", pick) : null,
+    custom
+      ? h("div", { class: "custom-pair" },
+        teamSelect(D, away, (v) => { away = v; update(); }, "dl-away"),
+        h("span", { class: "muted", text: "at" }),
+        teamSelect(D, home, (v) => { home = v; update(); }, "dl-home"),
+        segmented([["0", "Home court"], ["1", "Neutral"]], neutral ? "1" : "0", (v) => { neutral = v === "1"; update(); }),
+        h("button", { class: "btn", type: "button", onclick: () => { [away, home] = [home, away]; update(); }, text: "⇄ Swap" }))
+      : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" })));
 
   const A = D.teams[away], H = D.teams[home];
   const hca = D.meta.params.hca_eff ?? 0.014;
@@ -83,7 +154,7 @@ export default function render(root, D, params) {
   const p = project(H, A, D.lg, neutral, hca);
   const winH = normCdf(p.margin / sigma);
   const fav = p.margin >= 0 ? home : away;
-  const g = [...D.games, ...(D.meta.preview || [])].find((x) =>
+  const g = picked && (picked.close || picked.first) ? picked : [...D.games, ...(D.meta.preview || [])].find((x) =>
     x.date >= D.meta.today && x.home === home && x.away === away && Boolean(x.neutral) === neutral &&
     (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
@@ -96,7 +167,9 @@ export default function render(root, D, params) {
       h("div", { class: "score-big" },
         h("div", { class: "pts" }, fmt.num(p.awayPts, 0), h("span", { text: "–" }), fmt.num(p.homePts, 0)),
         h("div", { class: "line", text: `${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions` }),
-        mkt ? h("div", { class: "line", text: `Market ${g.date} · ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` }) : null),
+        picked ? h("div", { class: "line", text: `${dayLabel(picked.date, D.meta.today)} · ${LIVE.has(picked.status) ? "live" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` }) : null,
+        mkt ? h("div", { class: "line", text: `DraftKings ${g.close ? "" : "first seen "}· ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` })
+          : picked ? h("div", { class: "line", text: "No market line posted yet" }) : null),
       h("div", { class: "team-pick right" },
         h("div", { class: "name", text: home }),
         h("div", { class: "sub", text: `#${H.rank} Power rank · ${H.record} · ${H.conf}${neutral ? "" : " · home"}` }))),

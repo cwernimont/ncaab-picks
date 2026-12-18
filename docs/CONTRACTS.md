@@ -157,7 +157,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | File | Shape | Consumers |
 |---|---|---|
 | `meta.json` | `{generated, today, picks_paused, params, display_names, preview}` | every tab |
-| `meta.json` details | `display_names` maps internal team keys to ESPN labels for browser rendering only. `preview` contains tomorrow's available markets as `{date,home,away,neutral,first:{home_spread,total}}`, empty on fetch failure or offline export. Excluded from snapshots and grading. | Matchup |
+| `meta.json` details | `display_names` maps internal team keys to ESPN labels for browser rendering only. `preview` lists tomorrow's scheduled D1 games as `{id,date,tipoff,home,away,neutral,first:{home_spread,total}\|null}` (`first` null until the book posts a spread or total), empty on fetch failure or offline export. Excluded from snapshots and grading. | Matchup (game picker, market line) |
 | `games.json` | list of games: snapshot game fields flattened + `date`, `season`, `hr`/`ar` (ratings incl. record/conf), `first`, `close`, `model: {home_line, total}` (calibrated) | Today, Games, Pick history drill-downs |
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |

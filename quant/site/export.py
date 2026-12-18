@@ -50,13 +50,23 @@ def picks_rows(ledger: list[Pick]) -> list[dict]:
 
 
 def preview_rows(day, games, cross):
-    """Read-only market preview. Never promote tomorrow's lines to snapshots."""
-    return [
-        {"date": day.isoformat(), "home": cross[g.home_id], "away": cross[g.away_id],
-         "neutral": g.neutral, "first": {"home_spread": g.lines.home_spread, "total": g.lines.total}}
-        for g in games if g.state == "pre" and g.lines and g.home_id in cross and g.away_id in cross
-        and (g.lines.home_spread is not None or g.lines.total is not None)
-    ]
+    """Tomorrow's D1 slate, read-only, for the Matchup game picker and its market line.
+
+    Every scheduled game between two known teams is listed so the picker can offer it;
+    `first` is null until the book posts a spread or total. Never promoted to snapshots.
+    """
+    rows = []
+    for g in games:
+        if g.state != "pre" or g.home_id not in cross or g.away_id not in cross:
+            continue
+        L = g.lines
+        lined = L is not None and (L.home_spread is not None or L.total is not None)
+        rows.append({
+            "id": g.id, "date": day.isoformat(), "tipoff": g.tipoff,
+            "home": cross[g.home_id], "away": cross[g.away_id], "neutral": g.neutral,
+            "first": {"home_spread": L.home_spread, "total": L.total} if lined else None,
+        })
+    return rows
 
 
 def outliers_doc() -> dict:
