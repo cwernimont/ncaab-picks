@@ -433,3 +433,5 @@ table.data td .accuracy { min-width:510px }
   .custom-pair > span:not(.muted) { flex:1 1 140px }
 }
 @media (max-width:700px) { .link-btn { text-align:left } }
+.viz-label b.tone-up { color:var(--good-ink) }
+.viz-label b.tone-down { color:var(--bad-ink) }
