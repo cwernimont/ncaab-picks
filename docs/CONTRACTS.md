@@ -34,7 +34,9 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
         "open":   {"home_spread", "total"},              // book's opening line
         "first":  LineState,                             // first time we saw it
         "latest": LineState,                             // last pre-tip value = closing line
-        "history": [LineState, ...]                      // every distinct line seen, oldest first
+        "history": [LineState, ...],                     // every distinct line seen, oldest first
+        "flag": "quote_side;open_side",                  // only when a spread was rejected (below)
+        "rejected": [{"home_spread", "at", "why"}]       // the rejected spreads, for audit
       },
       "result": {"home_score", "away_score"} | null      // Data, once final
     }
@@ -45,6 +47,16 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
 `Rating` = `{team, conf, record, rank, adjoe, adjde, adjt, barthag}`: our own ratings,
 computed by `quant/data/ratings.py` from the season game log (below).
 `LineState` = `{home_spread, home_price, away_price, total, over_price, under_price, at}`.
+
+**Rejected spreads.** A spread ESPN attached to the wrong team is never stored: Data blanks
+`home_spread`/`home_price`/`away_price` in that `LineState` (the total stays) or blanks
+`open.home_spread`, and records it in `rejected` with `why`: `quote_side` (the quote's favourite
+is the same book's moneyline underdog), `open_side` (the same for the opener), `quote_mirror`
+(no moneyline; the quote mirrors an earlier quote or the opener, and our ratings' projection
+backs the other side or can't tell; with nothing to compare, its favourite is the
+projection's underdog by 2.5+). An earlier quote, the first observation included, can be
+blanked after the fact. `flag` lists the `why`s. Consumers need do nothing: a blanked spread is
+`null` like a missing one. (`quant/data/snapshots.py: guard`, issue #24.)
 
 Derived from `history` (`snapshots.pregame_line`, `snapshots.held_line`): the **pregame** line is
 the one on the board `PREGAME_MINUTES` (60) before tip, what you'd see making picks an hour or
@@ -115,15 +127,33 @@ end. Columns, in order:
 them after the game (`pickcenter`, DraftKings): `book`, `open_spread`, `open_home_price`,
 `open_away_price`, `close_spread`, `close_home_price`, `close_away_price` (spreads from the home
 side), `open_total`, `open_over_price`, `open_under_price`, `close_total`, `close_over_price`,
-`close_under_price`. Blank when ESPN has no line (much of November 2025).
+`close_under_price`. Blank when ESPN has no line (much of November 2025). Then the box-score
+extras for each side (`h_`, `a_`: `stl blk pf tech fbp paint pts_off_to lead`, blank when ESPN
+lacks them) and `line_flag`.
+
+`line_flag` (`quant/data/linecheck.py`): `""` when the logged lines passed every check, else
+`;`-joined codes. The numbers are kept as ESPN sent them; filter on the flag.
+
+| Code | Meaning | Drop it from |
+|---|---|---|
+| `close_side` | closing spread favours the same book's moneyline underdog (or, with no moneyline, the team most other providers make the underdog): ESPN's pre-2026 consensus at neutral sites | anything using the close |
+| `close_model` | a non-DraftKings closing spread 10+ points from our pre-game ratings projection (both teams rated) | anything using the close |
+| `open_side` | opening spread contradicts the opening moneyline | anything using the open |
+| `open_flip` | open spread moved 7+ to the close, or mirrors it (sign flipped, 3+ points) | anything using the open |
+| `open_total` | opening total 8+ points from the close | anything using the open total |
+
+A season logged before the checks existed reads `line_flag` as missing (`None`; NULL in SQL)
+until `python -m quant history --seasons <season>` (or the next run, for the current season)
+rewrites the file and checks it, refetching each game's lines from ESPN.
 
 `data/games/<season>.days` lists the dates already collected in full; each run fetches only
 the missing ones.
 
 ## `quant/data/priors/<season>.csv` (main)
 
-Owned by **Data**. Preseason starting point for `<season>`: the previous season's final ratings
-pulled toward average (`python -m quant prior --season <season>`). Columns: `team, conf, adjoe,
+Owned by **Data**. Preseason starting point for `<season>`: the previous season's final ratings,
+computed without that season's own prior (a data-only final), pulled toward average
+(`python -m quant prior --season <season>`). Columns: `team, conf, adjoe,
 adjde, adjt`.
 
 ## `quant/research/outliers.json` (main): the published outlier board
@@ -178,14 +208,15 @@ committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client
 
 | Object | Grain | Notes |
 |---|---|---|
-| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores |
+| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores; `line_flag` (snapshot `lines.flag`, NULL when nothing was rejected) |
 | `calibration` | one row per date | `spread_scale`, `total_scale`, `n_spread`, `n_total` |
 | `team_ratings_daily` | (date, team) | morning ratings of every team that played: a season-long trend |
 | `teams` | one row per team | latest full profile (four factors, shooting, SOS, WAB), `as_of` date |
 | `picks` | one row per pick | the ledger plus `selection`, `clv` |
-| `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `home_vs_pregame`, `total_vs_pregame`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line) |
+| `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `home_vs_pregame`, `total_vs_pregame`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line), `line_ok` (0 when a spread quote was rejected live or the game log flags the close `close_*`; NULL with no spread) |
 | `v_picks` | view on `picks` | adds `won` (1/0) |
-| `box_scores` | one row per game, every season | the game log above, plus `season` |
+| `box_scores` | one row per game, every season | the game log above (`line_flag` included), plus `season` |
+| `v_box_scores` | view on `box_scores` | adds `close_ok`, `open_ok` (spread), `open_total_ok`: 1 usable, 0 flagged, NULL when there's no such line or the season isn't checked yet |
 | `v_team_games` | (game, team) | each team's side of every game: `pts`, `opp_pts`, `poss`, `off_eff`, `def_eff`, `efg`, `venue`, `won` |
 
 Adding a column is a contract change: update this table and `lab/r/quant.R` helpers if they rely on it.
@@ -194,7 +225,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 
 | Division | Public interface |
 |---|---|
-| Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
+| Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load/check_lines`, `linecheck.flags`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)`; `quant.model.edge.team_factors(rows, asof)` (morning team factors the live projection uses) |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |

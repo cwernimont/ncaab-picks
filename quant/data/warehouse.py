@@ -30,6 +30,7 @@ CREATE TABLE games (
   book TEXT, open_home_spread REAL, open_total REAL,
   {", ".join(f"{w}_{k} {'TEXT' if k == 'at' else 'REAL'}" for w in LINE_POINTS for k in LINE)},
   home_score INT, away_score INT,
+  line_flag TEXT,  -- quotes the live guard rejected (snapshots: lines.flag); NULL when none
   PRIMARY KEY (date, game_id)
 );
 CREATE TABLE calibration (date TEXT PRIMARY KEY, spread_scale REAL, total_scale REAL, n_spread INT, n_total INT);
@@ -37,6 +38,23 @@ CREATE TABLE team_ratings_daily (date TEXT, team TEXT, {", ".join(f"{k} REAL" fo
   PRIMARY KEY (date, team));
 CREATE TABLE picks ({", ".join(f"{f} {'REAL' if f in ('line','model_line','raw_edge','prob','ev','units','profit','close_line') else 'INT' if f in ('price','away_score','home_score','neutral') else 'TEXT'}" for f in ledger.FIELDS)},
   selection TEXT, clv REAL, PRIMARY KEY (pick_id));
+
+-- The ratings' raw material: every D1-vs-D1 game with both box scores, all seasons,
+-- plus the book's opening and closing spread (home side) and total with prices.
+CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', 'game_id', 'home', 'away', 'home_conf', 'away_conf', 'book', 'line_flag') else 'REAL' if f in gamelog.LINES else 'INT'}" for f in gamelog.FIELDS)},
+  PRIMARY KEY (game_id));
+
+-- The game log with its line checks read out (quant/data/linecheck.py): 1 = usable,
+-- 0 = flagged, NULL = no such line or not checked yet (line_flag NULL).
+CREATE VIEW v_box_scores AS
+SELECT b.*,
+  CASE WHEN line_flag IS NULL OR close_spread IS NULL THEN NULL
+       WHEN line_flag LIKE '%close_%' THEN 0 ELSE 1 END                     AS close_ok,
+  CASE WHEN line_flag IS NULL OR open_spread IS NULL THEN NULL
+       WHEN line_flag LIKE '%open_side%' OR line_flag LIKE '%open_flip%' THEN 0 ELSE 1 END AS open_ok,
+  CASE WHEN line_flag IS NULL OR open_total IS NULL THEN NULL
+       WHEN line_flag LIKE '%open_total%' THEN 0 ELSE 1 END                 AS open_total_ok
+FROM box_scores b;
 
 -- Every game with its outcome against the market. "model side" = the side the
 -- calibrated model preferred at the first line we saw.
@@ -59,13 +77,12 @@ SELECT g.*,
   CASE WHEN home_score IS NULL OR first_total IS NULL THEN NULL
        WHEN home_score + away_score = first_total THEN NULL
        WHEN (model_total > first_total) = (home_score + away_score > first_total) THEN 1
-       ELSE 0 END                               AS total_model_side_won
+       ELSE 0 END                               AS total_model_side_won,
+  CASE WHEN first_home_spread IS NULL AND close_home_spread IS NULL THEN NULL
+       WHEN line_flag LIKE '%quote_%' THEN 0
+       WHEN EXISTS (SELECT 1 FROM box_scores b WHERE b.game_id = g.game_id AND b.line_flag LIKE '%close_%') THEN 0
+       ELSE 1 END                               AS line_ok              -- 0: a spread quote was rejected or the logged close is flagged
 FROM games g;
-
--- The ratings' raw material: every D1-vs-D1 game with both box scores, all seasons,
--- plus the book's opening and closing spread (home side) and total with prices.
-CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', 'game_id', 'home', 'away', 'home_conf', 'away_conf', 'book') else 'REAL' if f in gamelog.LINES else 'INT'}" for f in gamelog.FIELDS)},
-  PRIMARY KEY (game_id));
 
 -- One row per team per game, from that team's side: points, possessions, efficiency, pace.
 CREATE VIEW v_team_games AS
@@ -124,7 +141,7 @@ def build(path: Path | None = None) -> Path:
                 L.get("book"), opn.get("home_spread"), opn.get("total"),
                 *(first.get(k) for k in LINE), *(snapshots.pregame_line(g).get(k) for k in LINE),
                 *(snapshots.held_line(g).get(k) for k in LINE), *(close.get(k) for k in LINE),
-                res.get("home_score"), res.get("away_score"),
+                res.get("home_score"), res.get("away_score"), L.get("flag") or None,
             ))
     db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})" if games else "SELECT 1", games if games else [])
     db.executemany("INSERT INTO calibration VALUES (?,?,?,?,?)", cals)
