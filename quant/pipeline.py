@@ -148,7 +148,9 @@ def build_prior(season: int) -> None:
     end = gamelog.season_days(last)[1]
     log(f"collecting the {last} season (first time takes a few minutes)...")
     gamelog.update(last, end, cross)
-    final = rt.compute(gamelog.load(last), end + timedelta(days=1), rt.load_prior(last))
+    # A data-only final: last season's own prior left out, so it isn't counted twice
+    # (lab/findings/2026-12-18-model-review.md; 2027 check in lab/findings/2026-12-19-ratings-recency.md).
+    final = rt.compute(gamelog.load(last), end + timedelta(days=1), {})
     log(f"wrote {rt.write_prior(rt.make_prior(final), season)} ({len(final)} teams)")
 
 

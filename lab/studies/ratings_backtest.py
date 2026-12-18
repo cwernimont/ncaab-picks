@@ -31,7 +31,7 @@ def prior_from(season: int) -> dict[str, dict]:
     rows = gamelog.load(last)
     if not rows:
         return rt.load_prior(season)
-    final = rt.compute(rows, gamelog.season_days(last)[1] + timedelta(days=1), rt.load_prior(last))
+    final = rt.compute(rows, gamelog.season_days(last)[1] + timedelta(days=1), {})  # data-only, as `quant prior`
     return {r["team"]: r for r in rt.make_prior(final)}
 
 
