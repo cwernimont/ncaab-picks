@@ -79,6 +79,16 @@ MIN_UNITS = 0.5
 # sizes up the worst bets (lab/findings/2026-12-18-betting-strategy.md, section 6).
 MAX_UNITS = 1.0
 VOID_AFTER_DAYS = 3  # a pending pick whose game never went final gets voided
+# Shadow book (quant/betting/shadow.py): 1u paper trades on every R&D lead, posted even while
+# PICKS_PAUSED, so each rule builds a forward record before any real money follows it.
+SHADOW_LEDGER = DATA / "shadow.csv"                               # append-only, store branch
+SHADOW_REPLAY = ROOT / "quant" / "betting" / "shadow_replay.json"  # python -m lab.studies.shadow_replay --publish
+# Issue #5 guard: flag a pick when the line moved this many points against its side between the
+# book's open and our entry. Flagged picks are still posted so the guard is measured, not assumed.
+SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}
+# Promotion bar, forward shadow bets only (lab/findings/2026-12-19-shadow-book.md): candidate when
+# the CLV 95% interval clears 0 on clv_n+ bets or ROI > 0 on roi_n+ bets at real prices.
+SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
 
 # === Site (quant/site, web/) ===================================================
 SITE = ROOT / "site"  # build output, deployed to GitHub Pages
