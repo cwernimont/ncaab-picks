@@ -3,7 +3,7 @@ import math
 
 from quant.research import load_rows
 
-__all__ = ["load_rows", "split", "score", "show", "model_side"]
+__all__ = ["load_rows", "split", "score", "show", "model_side", "frame", "sql"]
 
 
 def split(rows: list[dict], explore_frac: float = 0.7) -> tuple[list[dict], list[dict]]:
@@ -51,3 +51,19 @@ def show(label: str, s: dict) -> None:
         print(f"  {label:<28} n=0")
         return
     print(f"  {label:<28} n={s['n']:<5} win {s['win_pct']:.1%} ±{s['ci']:.1%}  ROI {s['roi']:+.1%}")
+
+
+def sql(query: str) -> tuple[list[str], list[tuple]]:
+    """Run SQL against the warehouse (built on demand). Stdlib only."""
+    from quant import config as C
+    from quant.data import warehouse
+    if not C.WAREHOUSE.exists():
+        warehouse.build()
+    return warehouse.query(query)
+
+
+def frame(query: str):
+    """Run SQL against the warehouse and get a pandas DataFrame (needs `pip install -e .[lab]`)."""
+    import pandas as pd
+    cols, rows = sql(query)
+    return pd.DataFrame(rows, columns=cols)

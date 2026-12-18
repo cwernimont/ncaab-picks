@@ -52,6 +52,10 @@ Each division has a `CLAUDE.md` brief in its folder and an agent in `.claude/age
 works on `<division>/<topic>` branches, and tracks its open work as GitHub issues labeled
 `div:<division>`. Requests between divisions are issues labeled `handoff`.
 
+**Analysis tools:** a SQL warehouse rebuilt every run (`python -m quant sql ...`, also downloadable
+from the dashboard), an R toolkit (`lab/r/quant.R`), a Python stats kit (`pip install -e ".[lab]"`), and
+a `lab` workflow that runs any SQL, R or Python study on GitHub's servers.
+
 Bot output lives on the **`store` branch** (`picks.csv` ledger, `snapshots/<day>.json`,
 `ratings.json`), checked out into `./data` by the workflow. Main's history stays code-only,
 and `store` doubles as the audit trail.

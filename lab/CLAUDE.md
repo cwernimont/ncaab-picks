@@ -13,7 +13,7 @@ Get it locally with `git fetch origin store && git worktree add data store`.
 
 1. **Write the hypothesis first.** Add it to `IDEAS.md` with what you expect and why
    the market might miss it.
-2. **Study it** in `lab/studies/<name>.py` using `lab/kit.py`. Every study splits games
+2. **Study it** in Python (`lab/studies/`), R (`lab/r/`) or SQL (`lab/sql/`). Every study splits games
    by date: build and tune on the **explore** set (earlier ~70%), then look at the
    **holdout** (latest ~30%) once.
 3. **Bar for "real":** the effect survives in the holdout, has 200+ holdout games (or a
@@ -25,11 +25,22 @@ Get it locally with `git fetch origin store && git worktree add data store`.
    dashboard tracks it daily, and/or (b) a `handoff` issue to `div:model` or `div:betting`
    with the finding linked. They decide whether to change settings.
 
-## Run a study
+## Your tools
+
+Use whichever fits the question; they all read the same warehouse (`docs/CONTRACTS.md`).
 
 ```bash
-python -m lab.studies.tempo_mismatch_totals
+python -m quant warehouse                         # (re)build warehouse/quant.db from ./data
+python -m quant sql lab/sql/edge_buckets.sql      # SQL: saved queries live in lab/sql/
+Rscript lab/r/edge_buckets.R                      # R: source("lab/r/quant.R") for helpers
+python -m lab.studies.tempo_mismatch_totals       # Python: lab/kit.py (stdlib) or kit.frame(sql) → pandas
+pip install -e ".[lab]"                           # pandas, numpy, scipy, statsmodels, duckdb
 ```
+
+- Layout: `lab/studies/*.py`, `lab/r/*.R`, `lab/sql/*.sql`; charts and scratch output go to `lab/out/` (gitignored).
+- No R locally? Actions → **lab** → Run workflow with the study path. It runs on GitHub with
+  R, SQL and the Python kit installed, and attaches `lab/out/` to the run.
+- Need a table or column the warehouse doesn't have? Open a `div:data` + `handoff` issue.
 
 Don't tune on the holdout. If you look at it and then change the study, the
 holdout becomes explore data: say so in the write-up and wait for new games.

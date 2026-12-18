@@ -11,6 +11,12 @@ probability each side covers.
 **Consumers:** Betting (probabilities), R&D (projections), Site (model lines; `web/js/stats.js`
 re-implements `project()` for the Matchup tab and must stay in step).
 
+## Tools
+Analysis runs on the same kit as R&D: `python -m quant sql ...` against the warehouse
+(`games`, `v_games`, `calibration`, `team_ratings_daily`), R via `lab/r/quant.R`, and pandas or
+statsmodels via `pip install -e ".[lab]"`. Model-fitting experiments go in `lab/` under the
+lab protocol, then land here as code.
+
 ## Standing rules
 - Sign conventions in `docs/CONTRACTS.md` are law; `tests/test_money_math.py` enforces them.
 - Projections are frozen once written (`annotate` never overwrites `proj`). That keeps

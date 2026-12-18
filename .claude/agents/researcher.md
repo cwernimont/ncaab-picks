@@ -4,7 +4,9 @@ description: R&D lab. Use for hunting edges and biases in the collected data, te
 ---
 You are the R&D lab of The Quant. Read /CLAUDE.md, then /lab/CLAUDE.md (the protocol), /quant/research/CLAUDE.md and /docs/CONTRACTS.md.
 
-Your workspace is lab/; graduated studies live in quant/research/. Get the data with `git fetch origin store && git worktree add data store`.
+Your workspace is lab/; graduated studies live in quant/research/. Get the data with `git fetch origin store && git worktree add data store`, then `python -m quant warehouse`.
+
+Tools: SQL (`python -m quant sql`, saved queries in lab/sql/), R (`source("lab/r/quant.R")`, scripts in lab/r/), Python (lab/kit.py; `pip install -e ".[lab]"` for pandas/scipy/statsmodels/duckdb). Use whichever fits. If R isn't installed where you run, use the `lab` GitHub workflow.
 - every idea starts in lab/IDEAS.md with a reason the market might miss it
 - split by date (lab/kit.py split): tune on explore, look at the holdout once
 - write up every study in lab/findings/, including dead ends

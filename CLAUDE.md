@@ -60,11 +60,23 @@ written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That file is the sourc
 7. **Things you can't finish:** open an issue with the right `div:` label instead
    of leaving a TODO.
 
+## Tools for the statistical divisions (R&D, Model)
+
+| Tool | How |
+|---|---|
+| **SQL** | `python -m quant sql "select ..."` or `python -m quant sql lab/sql/<query>.sql` against the SQLite warehouse (`warehouse/quant.db`, rebuilt every run; tables and views in `docs/CONTRACTS.md`). Saved queries live in `lab/sql/`. |
+| **R** | `source("lab/r/quant.R")`: `quant_db()`, `quant_games()`, `quant_picks()`, `quant_teams()`, `win_rate()`, `split_by_date()`. Example: `Rscript lab/r/edge_buckets.R`. `quant_db(remote = TRUE)` pulls the published warehouse, so no local data is needed. |
+| **Python** | `pip install -e ".[lab]"` (pandas, numpy, scipy, statsmodels, duckdb); `lab.kit.frame(sql)` returns a DataFrame. The live pipeline stays standard-library only. |
+| **No local setup** | Actions → **lab** → Run workflow with a study path (`.py`, `.R` or `.sql`): runs on GitHub with everything installed, posts the output to the run summary, attaches `lab/out/` charts. |
+
+Cloud sessions for this repo start with R, sqlite3 and the Python stats kit preinstalled.
+
 ## Running it
 
 ```bash
 python -m quant run [--date YYYY-MM-DD]   # whole pipeline, idempotent
-python -m quant export                    # rebuild site/ only
+python -m quant export                    # rebuild warehouse + site/
+python -m quant sql lab/sql/edge_buckets.sql   # query the warehouse
 python -m http.server -d site 8000        # dashboard
 python -m pytest -q
 git fetch origin store && git worktree add data store   # real data locally

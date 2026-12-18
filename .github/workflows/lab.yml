@@ -1,0 +1,67 @@
+# Run any R&D study on GitHub's servers against the latest store data, with
+# Python (stats kit), R and SQL available. Actions → lab → Run workflow, then
+# enter a path such as lab/r/edge_buckets.R, lab/sql/edge_buckets.sql or
+# lab/studies/tempo_mismatch_totals.py. Output lands in the run summary;
+# charts and files written to lab/out/ are attached as an artifact.
+name: lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "Study to run (.py under lab/studies, .R under lab/r, .sql under lab/sql)"
+        required: true
+        default: lab/sql/edge_buckets.sql
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STUDY: ${{ inputs.study }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Validate the study path
+        run: |
+          [[ "$STUDY" =~ ^lab/(studies/[a-z0-9_]+\.py|r/[A-Za-z0-9_]+\.R|sql/[a-z0-9_]+\.sql)$ ]] || { echo "Not a lab study path: $STUDY"; exit 1; }
+          [[ -f "$STUDY" ]] || { echo "No such file: $STUDY"; exit 1; }
+
+      - name: Check out the store branch into ./data
+        run: |
+          git fetch --depth=1 origin store:refs/remotes/origin/store
+          git worktree add --detach data origin/store
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the lab kit
+        run: pip install -q -e ".[lab]"
+
+      - name: Install R
+        if: endsWith(env.STUDY, '.R')
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-dbi r-cran-rsqlite r-cran-dplyr r-cran-ggplot2
+
+      - name: Build the SQL warehouse
+        run: python -m quant warehouse
+
+      - name: Run the study
+        run: |
+          mkdir -p lab/out
+          case "$STUDY" in
+            *.py)  module="${STUDY%.py}"; python -m "${module//\//.}" ;;
+            *.R)   Rscript "$STUDY" ;;
+            *.sql) python -m quant sql "$STUDY" ;;
+          esac | tee lab/out/output.txt
+          { echo "### $STUDY"; echo '```'; cat lab/out/output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-out
+          path: lab/out/
