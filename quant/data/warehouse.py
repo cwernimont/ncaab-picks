@@ -13,10 +13,12 @@ from pathlib import Path
 
 from quant import config as C
 from quant.betting import ledger
-from quant.data import gamelog
+from quant.data import gamelog, snapshots
 
 RATING = ("rank", "adjoe", "adjde", "adjt", "barthag")
 LINE = ("home_spread", "home_price", "away_price", "total", "over_price", "under_price", "at")
+# first seen · pregame (on the board PREGAME_MINUTES before tip) · held longest · close
+LINE_POINTS = ("first", "pregame", "held", "close")
 
 SCHEMA = f"""
 CREATE TABLE games (
@@ -26,7 +28,7 @@ CREATE TABLE games (
   proj_home_pts REAL, proj_away_pts REAL, proj_poss REAL, proj_margin REAL, proj_total REAL,
   model_home_line REAL, model_total REAL,
   book TEXT, open_home_spread REAL, open_total REAL,
-  {", ".join(f"{w}_{k} {'TEXT' if k == 'at' else 'REAL'}" for w in ("first", "close") for k in LINE)},
+  {", ".join(f"{w}_{k} {'TEXT' if k == 'at' else 'REAL'}" for w in LINE_POINTS for k in LINE)},
   home_score INT, away_score INT,
   PRIMARY KEY (date, game_id)
 );
@@ -48,6 +50,8 @@ SELECT g.*,
   (home_score + away_score) - close_total       AS total_vs_close,
   close_home_spread - first_home_spread         AS spread_move,        -- <0: moved toward home
   close_total - first_total                     AS total_move,
+  (home_score - away_score) + pregame_home_spread AS home_vs_pregame,  -- >0: home covered the pregame line
+  (home_score + away_score) - pregame_total     AS total_vs_pregame,
   CASE WHEN home_score IS NULL OR first_home_spread IS NULL THEN NULL
        WHEN (home_score - away_score) + first_home_spread = 0 THEN NULL
        WHEN (-model_home_line + first_home_spread > 0) = ((home_score - away_score) + first_home_spread > 0) THEN 1
@@ -58,8 +62,9 @@ SELECT g.*,
        ELSE 0 END                               AS total_model_side_won
 FROM games g;
 
--- The ratings' raw material: every D1-vs-D1 game with both box scores, all seasons.
-CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', 'game_id', 'home', 'away', 'home_conf', 'away_conf') else 'INT'}" for f in gamelog.FIELDS)},
+-- The ratings' raw material: every D1-vs-D1 game with both box scores, all seasons,
+-- plus the book's opening and closing spread (home side) and total with prices.
+CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', 'game_id', 'home', 'away', 'home_conf', 'away_conf', 'book') else 'REAL' if f in gamelog.LINES else 'INT'}" for f in gamelog.FIELDS)},
   PRIMARY KEY (game_id));
 
 -- One row per team per game, from that team's side: points, possessions, efficiency, pace.
@@ -117,7 +122,8 @@ def build(path: Path | None = None) -> Path:
                 None if "margin" not in p else round(-p["margin"] * cal["spread_scale"], 2),
                 None if "total" not in p else round(p["total"] * cal["total_scale"], 2),
                 L.get("book"), opn.get("home_spread"), opn.get("total"),
-                *(first.get(k) for k in LINE), *(close.get(k) for k in LINE),
+                *(first.get(k) for k in LINE), *(snapshots.pregame_line(g).get(k) for k in LINE),
+                *(snapshots.held_line(g).get(k) for k in LINE), *(close.get(k) for k in LINE),
                 res.get("home_score"), res.get("away_score"),
             ))
     db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})" if games else "SELECT 1", games if games else [])

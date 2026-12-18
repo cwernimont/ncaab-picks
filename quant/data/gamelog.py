@@ -14,9 +14,13 @@ from quant import config as C
 from quant.data import espn
 
 BOX = ("fgm", "fga", "tpm", "tpa", "ftm", "fta", "orb", "drb", "to", "ast")
+# The book's opening and closing numbers, from the home side / the over.
+LINES = ("open_spread", "open_home_price", "open_away_price", "close_spread", "close_home_price",
+         "close_away_price", "open_total", "open_over_price", "open_under_price", "close_total",
+         "close_over_price", "close_under_price")
 FIELDS = (["date", "game_id", "neutral", "conf_game", "periods", "home", "away",
            "home_conf", "away_conf", "h_pts", "a_pts"]
-          + [f"{s}_{k}" for s in ("h", "a") for k in BOX])
+          + [f"{s}_{k}" for s in ("h", "a") for k in BOX] + ["book", *LINES])
 INT = {f for f in FIELDS if f.startswith(("h_", "a_"))} | {"periods"}
 
 
@@ -42,6 +46,9 @@ def load(season: int) -> list[dict]:
     for r in rows:
         for k in INT:
             r[k] = int(r[k])
+        for k in LINES:
+            r[k] = float(r[k]) if r.get(k) not in (None, "") else None
+        r.setdefault("book", "")
         r["neutral"] = r["neutral"] == "1"
         r["conf_game"] = r["conf_game"] == "1"
     return rows
@@ -51,7 +58,18 @@ def _done_path(season: int) -> Path:
     return C.GAMES / f"{season}.days"
 
 
-def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict) -> dict | None:
+def _lines(ln: espn.Lines | None) -> dict:
+    if ln is None:
+        return {"book": "", **{k: None for k in LINES}}
+    return {"book": ln.book, "open_spread": ln.home_spread_open, "open_home_price": ln.home_price_open,
+            "open_away_price": ln.away_price_open, "close_spread": ln.home_spread,
+            "close_home_price": ln.home_price, "close_away_price": ln.away_price,
+            "open_total": ln.total_open, "open_over_price": ln.over_price_open,
+            "open_under_price": ln.under_price_open, "close_total": ln.total,
+            "close_over_price": ln.over_price, "close_under_price": ln.under_price}
+
+
+def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict, ln: espn.Lines | None) -> dict | None:
     h, a = box.get(g.home_id), box.get(g.away_id)
     if not h or not a or g.home_score is None or g.away_score is None:
         return None
@@ -64,6 +82,7 @@ def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict) -> dict | None
          "h_pts": g.home_score, "a_pts": g.away_score}
     r.update({f"h_{k}": h[k] for k in BOX})
     r.update({f"a_{k}": a[k] for k in BOX})
+    r.update(_lines(ln))
     return r
 
 
@@ -89,16 +108,16 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
                     todo.setdefault(g.id, (d, g))
         todo = list(todo.values())
 
-        def box(item):
+        def fetch(item):
             try:
-                return espn.fetch_box(item[1].id)
+                return espn.fetch_game(item[1].id)
             except RuntimeError:
-                return {}
-        boxes = list(pool.map(box, todo))
+                return {}, None
+        boxes = list(pool.map(fetch, todo))
 
     rows, missed = [], set()
-    for (d, g), b in zip(todo, boxes):
-        r = _row(g, d, cross, b)
+    for (d, g), (b, ln) in zip(todo, boxes):
+        r = _row(g, d, cross, b, ln)
         if r:
             rows.append(r)
         else:
@@ -112,6 +131,12 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
         log(f"ESPN team {tid} ({name}) plays in a D1 conference but is not in teams.csv")
 
     p = path(season)
+    if p.exists() and p.open().readline().strip().split(",") != FIELDS:
+        old = load(season)  # columns were added: rewrite under the new header (new fields blank)
+        with p.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=FIELDS)
+            w.writeheader()
+            w.writerows({k: (int(v) if isinstance(v, bool) else v) for k, v in r.items()} for r in old)
     new_file = not p.exists()
     with p.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)

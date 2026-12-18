@@ -21,6 +21,7 @@ RATINGS = DATA / "ratings.json"  # today's team profiles (our ratings + four fac
 GAMES = DATA / "games"            # season game logs: ESPN box scores, the ratings' input
 SNAPSHOTS = DATA / "snapshots"
 WAREHOUSE = ROOT / "warehouse" / "quant.db"  # SQL warehouse, rebuilt every run (never committed)
+PREGAME_MINUTES = 60              # "pregame" line = the one on the board this long before tip
 STALE_RATINGS_DAYS = 3            # if today's ratings fail, keep using saved ones this long
 FETCH_WORKERS = 8                 # parallel ESPN requests when backfilling box scores
 SEASON_FIRST_DAY = (10, 28)       # (month, day) the game log starts scanning, year before the season

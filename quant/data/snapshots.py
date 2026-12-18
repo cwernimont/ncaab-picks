@@ -93,10 +93,50 @@ def update(
             L["open"] = {"home_spread": ln.home_spread_open, "total": ln.total_open}
             cur = _line_state(ln)
             L.setdefault("first", cur)
-            old = {k: v for k, v in L.get("latest", {}).items() if k != "at"}
-            if old != {k: v for k, v in cur.items() if k != "at"}:
+            if "history" not in L:  # snapshots from before history was kept
+                L["history"] = [L["first"]] + ([L["latest"]] if L.get("latest") and L["latest"] != L["first"] else [])
+
+            def same(x, y):
+                return {k: v for k, v in x.items() if k != "at"} == {k: v for k, v in y.items() if k != "at"}
+            if not same(L.get("latest", {}), cur):
                 L["latest"] = cur  # only touch the file when the number moves
+            if not same(L["history"][-1], cur):
+                L["history"].append(cur)
         if g.final and g.home_score is not None:
             rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
     return snap, sorted(set(warnings))
+
+
+# --- Which line to judge a game by -------------------------------------------
+# `history` holds every distinct line the hourly runs saw, oldest first. Two
+# readings of it matter more than the last-second close:
+#   pregame: the line on the board PREGAME_MINUTES before tip, i.e. what you'd see
+#            making picks an hour or two out (hourly runs always catch this window)
+#   held:    the line that stood for the longest time before tip
+
+def _ts(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def pregame_line(rec: dict) -> dict:
+    hist = (rec.get("lines") or {}).get("history") or []
+    if not hist or not rec.get("tipoff"):
+        return {}
+    cutoff = _ts(rec["tipoff"]).timestamp() - C.PREGAME_MINUTES * 60
+    before = [h for h in hist if _ts(h["at"]).timestamp() <= cutoff]
+    return (before or hist[:1])[-1]
+
+
+def held_line(rec: dict) -> dict:
+    hist = (rec.get("lines") or {}).get("history") or []
+    if not hist or not rec.get("tipoff"):
+        return {}
+    tip = _ts(rec["tipoff"]).timestamp()
+    best, best_t = hist[-1], -1.0
+    for i, h in enumerate(hist):
+        end = _ts(hist[i + 1]["at"]).timestamp() if i + 1 < len(hist) else tip
+        held = max(0.0, min(end, tip) - _ts(h["at"]).timestamp())
+        if held > best_t:
+            best, best_t = h, held
+    return best
 

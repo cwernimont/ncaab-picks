@@ -30,6 +30,10 @@ class Lines:
     over_price: int | None = None
     under_price: int | None = None
     total_open: float | None = None
+    home_price_open: int | None = None
+    away_price_open: int | None = None
+    over_price_open: int | None = None
+    under_price_open: int | None = None
 
 
 @dataclass
@@ -97,6 +101,8 @@ def parse_lines(odds: list) -> Lines | None:
     ln.home_price = parse_price(_side(ps, "home", "close").get("odds"))
     ln.away_price = parse_price(_side(ps, "away", "close").get("odds"))
     ln.home_spread_open = parse_line(_side(ps, "home", "open").get("line"))
+    ln.home_price_open = parse_price(_side(ps, "home", "open").get("odds"))
+    ln.away_price_open = parse_price(_side(ps, "away", "open").get("odds"))
 
     ln.total = parse_line(_side(tot, "over", "close").get("line"))
     if ln.total is None and isinstance(o.get("overUnder"), (int, float)):
@@ -104,6 +110,8 @@ def parse_lines(odds: list) -> Lines | None:
     ln.over_price = parse_price(_side(tot, "over", "close").get("odds"))
     ln.under_price = parse_price(_side(tot, "under", "close").get("odds"))
     ln.total_open = parse_line(_side(tot, "over", "open").get("line"))
+    ln.over_price_open = parse_price(_side(tot, "over", "open").get("odds"))
+    ln.under_price_open = parse_price(_side(tot, "under", "open").get("odds"))
     return ln
 
 
@@ -185,5 +193,8 @@ def parse_box(payload: dict) -> dict[str, dict[str, int]]:
     return out if len(out) == 2 else {}
 
 
-def fetch_box(game_id: str) -> dict[str, dict[str, int]]:
-    return parse_box(json.loads(net.get(SUMMARY.format(id=game_id))))
+def fetch_game(game_id: str) -> tuple[dict[str, dict[str, int]], Lines | None]:
+    """Box score plus the book's opening and closing lines, which ESPN keeps here
+    (in `pickcenter`) after the game even though the scoreboard drops them."""
+    payload = json.loads(net.get(SUMMARY.format(id=game_id)))
+    return parse_box(payload), parse_lines(payload.get("pickcenter"))

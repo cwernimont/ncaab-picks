@@ -26,14 +26,15 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
   "games": {
     "<espn event id>": {
       "id": "...", "tipoff": "<UTC ISO>", "neutral": false, "status": "STATUS_SCHEDULED",
-      "home": "<Torvik name>", "away": "<Torvik name>",
+      "home": "<team name>", "away": "<team name>",   // names from quant/data/teams.csv
       "ratings": {"home": Rating, "away": Rating},       // Data: frozen at first sight
       "proj": {"home_pts", "away_pts", "poss", "margin", "total"},  // Model: raw, frozen once made
       "lines": {                                         // Data
         "book": "DraftKings",
         "open":   {"home_spread", "total"},              // book's opening line
         "first":  LineState,                             // first time we saw it
-        "latest": LineState                              // last pre-tip value = closing line
+        "latest": LineState,                             // last pre-tip value = closing line
+        "history": [LineState, ...]                      // every distinct line seen, oldest first
       },
       "result": {"home_score", "away_score"} | null      // Data, once final
     }
@@ -41,8 +42,14 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
 }
 ```
 
-`Rating` = `{team, conf, record, rank, adjoe, adjde, adjt, barthag}`.
+`Rating` = `{team, conf, record, rank, adjoe, adjde, adjt, barthag}`: our own ratings,
+computed by `quant/data/ratings.py` from the season game log (below).
 `LineState` = `{home_spread, home_price, away_price, total, over_price, under_price, at}`.
+
+Derived from `history` (`snapshots.pregame_line`, `snapshots.held_line`): the **pregame** line is
+the one on the board `PREGAME_MINUTES` (60) before tip, what you'd see making picks an hour or
+two out; the **held** line is the one that stood longest before tip. Judge the model by these,
+not by last-second moves.
 
 ## `data/picks.csv` (store branch): the ledger
 
@@ -59,10 +66,33 @@ Closing-line value: spreads `line − close_line`; overs `close_line − line`; 
 
 ## `data/ratings.json` (store branch)
 
-Owned by **Data**. `{date, season, teams: {<Torvik name>: Profile}}`, where a Profile is the
-`Rating` fields plus `sos, ncsos, wab, conf_record` and the four factors/shooting:
+Owned by **Data**. `{date, season, teams: {<team name>: Profile}}`, where a Profile is the
+`Rating` fields plus `games` (D1 games rated), `sos, ncsos, wab, conf_record` and the four factors/shooting:
 `efg_o efg_d to_o to_d orb_o orb_d ftr_o ftr_d tp_o tp_d twp_o twp_d ft_o ft_d tpr_o tpr_d ast_o ast_d`
 (percentages, e.g. 55.5). `orb_d` = opponents' offensive rebound rate (lower is better).
+
+## `data/games/<season>.csv` (store branch): the season game log
+
+Owned by **Data** (`quant/data/gamelog.py`); the input to our ratings. One row per finished
+D1-vs-D1 game, from ESPN box scores (`summary?event=<id>`). Seasons are named by the year they
+end. Columns, in order:
+
+`date`, `game_id` (ESPN event id), `neutral`, `conf_game`, `periods` (2 = regulation, 3 = one OT),
+`home`, `away`, `home_conf`, `away_conf` (ESPN conference ids), `h_pts`, `a_pts`, then for each side
+(`h_`, `a_`): `fgm fga tpm tpa ftm fta orb drb to ast`, then the book's numbers as ESPN keeps
+them after the game (`pickcenter`, DraftKings): `book`, `open_spread`, `open_home_price`,
+`open_away_price`, `close_spread`, `close_home_price`, `close_away_price` (spreads from the home
+side), `open_total`, `open_over_price`, `open_under_price`, `close_total`, `close_over_price`,
+`close_under_price`. Blank when ESPN has no line (much of November 2025).
+
+`data/games/<season>.days` lists the dates already collected in full; each run fetches only
+the missing ones.
+
+## `quant/data/priors/<season>.csv` (main)
+
+Owned by **Data**. Preseason starting point for `<season>`: the previous season's final ratings
+pulled toward average (`python -m quant prior --season <season>`). Columns: `team, conf, adjoe,
+adjde, adjt`.
 
 ## Site JSON (`site/data/*.json`, built by `quant/site/export.py`)
 
@@ -81,13 +111,15 @@ committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client
 
 | Object | Grain | Notes |
 |---|---|---|
-| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `close_*` lines and prices; scores |
+| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores |
 | `calibration` | one row per date | `spread_scale`, `total_scale`, `n_spread`, `n_total` |
 | `team_ratings_daily` | (date, team) | morning ratings of every team that played: a season-long trend |
 | `teams` | one row per team | latest full profile (four factors, shooting, SOS, WAB), `as_of` date |
 | `picks` | one row per pick | the ledger plus `selection`, `clv` |
-| `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line) |
+| `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `home_vs_pregame`, `total_vs_pregame`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line) |
 | `v_picks` | view on `picks` | adds `won` (1/0) |
+| `box_scores` | one row per game, every season | the game log above, plus `season` |
+| `v_team_games` | (game, team) | each team's side of every game: `pts`, `opp_pts`, `poss`, `off_eff`, `def_eff`, `efg`, `venue`, `won` |
 
 Adding a column is a contract change: update this table and `lab/r/quant.R` helpers if they rely on it.
 
@@ -95,7 +127,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 
 | Division | Public interface |
 |---|---|
-| Data | `torvik.fetch_profiles`, `torvik.ratings_from_profiles`, `espn.fetch_scoreboard`, `teams.load`, `snapshots.load/save/update`, `warehouse.build/query` |
+| Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)` |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
