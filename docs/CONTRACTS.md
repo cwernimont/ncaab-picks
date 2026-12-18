@@ -164,6 +164,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `research.json` | `quant.research.report()` output | Research |
 | `shadow.json` | `quant.betting.shadow.report()`: `{updated, veto_move, promote, replay_made, rules: [{id, name, market, entry, source, explore, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above) | Performance / Research (shadow book) |
 | `outliers.json` | copy of `quant/research/outliers.json` (above); `{updated: null, noise: [], rows: []}` when missing or unreadable | Research (Positive outliers board) |
+| `shadow.json` | `quant.betting.shadow.report()` output (the Betting desk's paper-trade book: `{updated, rules: [...], picks: [...]}`); `{updated: null, rules: [], picks: []}` when the module is missing or the report fails (a run-page warning) | Paper trades, Today |
 
 ## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
 

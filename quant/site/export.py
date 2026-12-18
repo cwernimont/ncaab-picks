@@ -69,6 +69,29 @@ def preview_rows(day, games, cross):
     return rows
 
 
+EMPTY_SHADOW = {"updated": None, "rules": [], "picks": []}
+
+
+def shadow_doc() -> dict:
+    """The Betting desk's paper-trade board, or an empty one when it isn't there yet.
+
+    Paper trades never stake money; a broken report must not stop the real deploy, so
+    any failure is a warning on the run page and the tab shows its empty state.
+    """
+    try:
+        from quant.betting import shadow
+    except ImportError:
+        return dict(EMPTY_SHADOW)
+    try:
+        doc = shadow.report()
+    except Exception as e:  # noqa: BLE001 - keep the dashboard up; say what broke
+        print(f"::warning::shadow book report failed: {e}", flush=True)
+        return dict(EMPTY_SHADOW)
+    if not isinstance(doc, dict):
+        return dict(EMPTY_SHADOW)
+    return {**EMPTY_SHADOW, **doc}
+
+
 def outliers_doc() -> dict:
     """The published board, or an empty one (the Research tab shows its empty state)."""
     try:
@@ -98,6 +121,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())
+    dump("shadow.json", shadow_doc())
     with C.TEAMS.open(encoding="utf-8") as source:
         names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
                  if r["espn_name"] and r["team"] != r["espn_name"]}
