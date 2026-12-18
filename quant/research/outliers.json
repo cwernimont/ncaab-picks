@@ -1,0 +1,779 @@
+{
+ "updated": "2026-12-18",
+ "break_even": 0.5238,
+ "made_by": "python -m lab.studies.outlier_board --publish",
+ "noise": [
+  {
+   "target": "cover",
+   "market": "spread",
+   "line": "close",
+   "outliers": 91,
+   "holds": 6,
+   "expected": 12.6,
+   "placebos_held": 0
+  },
+  {
+   "target": "cover_open",
+   "market": "spread",
+   "line": "open",
+   "outliers": 248,
+   "holds": 84,
+   "expected": 91.1,
+   "placebos_held": 0
+  },
+  {
+   "target": "over",
+   "market": "total",
+   "line": "close",
+   "outliers": 88,
+   "holds": 12,
+   "expected": 7.5,
+   "placebos_held": 0
+  },
+  {
+   "target": "over_open",
+   "market": "total",
+   "line": "open",
+   "outliers": 299,
+   "holds": 48,
+   "expected": 58.5,
+   "placebos_held": 0
+  }
+ ],
+ "rows": [
+  {
+   "id": "scan-over-c-conf-pair-metro-under",
+   "rule": "MAAC conference game → bet under",
+   "code": "c_conf_pair = Metro -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5315,
+    "n": 666
+   },
+   "holdout": {
+    "win": 0.6382,
+    "n": 152
+   },
+   "roi": 0.2194,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.532,
+    "holdout": 0.5311,
+    "n": 322,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Held on both splits: 2015-23 → 2026-27 and, chosen independently, 2015-20 → 2021-23."
+  },
+  {
+   "id": "scan-over-c-away-conf-nec-under",
+   "rule": "NEC road team → bet under",
+   "code": "c_away_conf = NEC -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.556,
+    "n": 455
+   },
+   "holdout": {
+    "win": 0.6038,
+    "n": 159
+   },
+   "roi": 0.1524,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5286,
+    "holdout": 0.5833,
+    "n": 228,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Held on both splits: 2015-23 → 2026-27 and, chosen independently, 2015-20 → 2021-23."
+  },
+  {
+   "id": "scan-cover-c-spread-bucket-12-inf-home",
+   "rule": "Home underdog of 12+ → bet home",
+   "code": "c_spread_bucket = [12,inf) -> bet home",
+   "family": "scan",
+   "market": "spread",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5449,
+    "n": 668
+   },
+   "holdout": {
+    "win": 0.581,
+    "n": 105
+   },
+   "roi": 0.1071,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5517,
+    "holdout": 0.5361,
+    "n": 291,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Home dogs of 12+ in true home games cover 55.0% over 11 seasons (773 games), above 50% in 8 of them. Road dogs of 12+ don't (51.4%). About 70 games a season."
+  },
+  {
+   "id": "scan-over-c-away-conf-metro-under",
+   "rule": "MAAC road team → bet under",
+   "code": "c_away_conf = Metro -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5332,
+    "n": 889
+   },
+   "holdout": {
+    "win": 0.5708,
+    "n": 233
+   },
+   "roi": 0.091,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5386,
+    "holdout": 0.5264,
+    "n": 397,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Held on both splits: 2015-23 → 2026-27 and, chosen independently, 2015-20 → 2021-23."
+  },
+  {
+   "id": "scan-over-c-home-conf-sum-over",
+   "rule": "Summit League home team → bet over",
+   "code": "c_home_conf = Sum -> bet over",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5633,
+    "n": 648
+   },
+   "holdout": {
+    "win": 0.544,
+    "n": 125
+   },
+   "roi": 0.0401,
+   "q": 0.9,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5449,
+    "holdout": 0.5815,
+    "n": 325,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Held on both splits: 2015-23 → 2026-27 and, chosen independently, 2015-20 → 2021-23."
+  },
+  {
+   "id": "scan-over-c-home-conf-nec-under",
+   "rule": "NEC home team → bet under",
+   "code": "c_home_conf = NEC -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5552,
+    "n": 353
+   },
+   "holdout": {
+    "win": 0.5278,
+    "n": 108
+   },
+   "roi": 0.0094,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": true,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5529,
+    "holdout": 0.5574,
+    "n": 183,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Held on both splits: 2015-23 → 2026-27 and, chosen independently, 2015-20 → 2021-23."
+  },
+  {
+   "id": "scan-over-c-home-conf-metro-under",
+   "rule": "MAAC home team → bet under",
+   "code": "c_home_conf = Metro -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5242,
+    "n": 805
+   },
+   "holdout": {
+    "win": 0.6447,
+    "n": 197
+   },
+   "roi": 0.2305,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5219,
+    "holdout": 0.5269,
+    "n": 372,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": null
+  },
+  {
+   "id": "scan-cover-open-a-form5-em-away",
+   "rule": "Road team's last-5 efficiency margin ≤ −6.43 → bet away",
+   "code": "a_form5_em <= -6.43 -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5264,
+    "n": 948
+   },
+   "holdout": {
+    "win": 0.6036,
+    "n": 111
+   },
+   "roi": 0.1577,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Found on 2026, graded once on 2027: one season, under the ~300-game line. Treat as noise until more of 2027 is in."
+  },
+  {
+   "id": "scan-over-c-home-conf-bsth-over",
+   "rule": "Big South home team → bet over",
+   "code": "c_home_conf = BSth -> bet over",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.529,
+    "n": 656
+   },
+   "holdout": {
+    "win": 0.6045,
+    "n": 134
+   },
+   "roi": 0.1539,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5174,
+    "holdout": 0.538,
+    "n": 368,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": null
+  },
+  {
+   "id": "scan-cover-open-a-over-avg-d-home-stand-away",
+   "rule": "Road team's average points past the total × homestand length gap (home − road) (z-scores) ≤ −0.345 → bet away",
+   "code": "a_over_avg*d_home_stand <= -0.345 -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5311,
+    "n": 917
+   },
+   "holdout": {
+    "win": 0.596,
+    "n": 297
+   },
+   "roi": 0.1409,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Found on 2026, graded once on 2027: one season, under the ~300-game line. Treat as noise until more of 2027 is in."
+  },
+  {
+   "id": "scan-cover-open-a-ats-rate-away",
+   "rule": "Road team's cover rate ≤ 0.381 → bet away",
+   "code": "a_ats_rate <= 0.381 -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5474,
+    "n": 928
+   },
+   "holdout": {
+    "win": 0.5816,
+    "n": 392
+   },
+   "roi": 0.1113,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "ATS-contrarian family: above 50% in 10 of 11 seasons, about 52-53% overall, under the -110 break-even by itself. Faded on 2021-23 (51%)."
+  },
+  {
+   "id": "scan-over-open-d-tpr-o-under",
+   "rule": "3-point attempt rate gap (home − road) ≤ −6.73 → bet under",
+   "code": "d_tpr_o <= -6.73 -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5291,
+    "n": 945
+   },
+   "holdout": {
+    "win": 0.5811,
+    "n": 265
+   },
+   "roi": 0.1088,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Found on 2026, graded once on 2027: one season, under the ~300-game line. Treat as noise until more of 2027 is in."
+  },
+  {
+   "id": "scan-over-open-s-ppg-d-tpr-o-under",
+   "rule": "Combined points per game × 3-point attempt rate gap (home − road) (z-scores) ≥ 0.512 → bet under",
+   "code": "s_ppg*d_tpr_o >= 0.512 -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.528,
+    "n": 945
+   },
+   "holdout": {
+    "win": 0.5663,
+    "n": 279
+   },
+   "roi": 0.0827,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Found on 2026, graded once on 2027: one season, under the ~300-game line. Treat as noise until more of 2027 is in."
+  },
+  {
+   "id": "scan-over-open-a-ast-o-under",
+   "rule": "Road team's assist rate ≥ 57.5 → bet under",
+   "code": "a_ast_o >= 57.5 -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.527,
+    "n": 945
+   },
+   "holdout": {
+    "win": 0.5662,
+    "n": 355
+   },
+   "roi": 0.0815,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Found on 2026, graded once on 2027: one season, under the ~300-game line. Treat as noise until more of 2027 is in."
+  },
+  {
+   "id": "scan-over-open-s-ft-o-d-opp-tech-under",
+   "rule": "Combined free-throw % × opponents' technical fouls gap (home − road) (z-scores) ≤ −0.459 → bet under",
+   "code": "s_ft_o*d_opp_tech <= -0.459 -> bet under",
+   "family": "scan",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5344,
+    "n": 945
+   },
+   "holdout": {
+    "win": 0.5632,
+    "n": 364
+   },
+   "roi": 0.0753,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "Free-throw shooting times the technical-foul gap. One season only."
+  },
+  {
+   "id": "scan-cover-c-away-conf-ivy-away",
+   "rule": "Ivy League road team → bet away",
+   "code": "c_away_conf = Ivy -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5343,
+    "n": 685
+   },
+   "holdout": {
+    "win": 0.5659,
+    "n": 129
+   },
+   "roi": 0.0859,
+   "q": 1.0,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5226,
+    "holdout": 0.5682,
+    "n": 176,
+    "label": "HOLDS",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": null
+  },
+  {
+   "id": "scan-cover-open-wild-blend-away",
+   "rule": "Outrageous-weight blend of 10 features → bet away",
+   "code": "2*d_ats_rate + -1*d_tp_o + -1*d_cover_avg + 3*a_ats_rate + 0.5*a_cover_avg + 2*a_over_avg + 2*a_ftr_d + 1*a_ou_rate + -2*h_chaos [bottom 20%] -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.5802,
+    "n": 948
+   },
+   "holdout": {
+    "win": 0.5764,
+    "n": 399
+   },
+   "roi": 0.0987,
+   "q": 0.01,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "The outrageous weights: best of 4,000 random weight vectors on the top-10 features. Built from ATS-form features and rides 2027's away-team tilt at the open."
+  },
+  {
+   "id": "scan-cover-wild-blend-away",
+   "rule": "Outrageous-weight blend of 10 features → bet away",
+   "code": "5*s_pace + -3*d_tp_o + -3*d_tp_d + -5*d_def_3p_luck + 3*h_blowout_share + -3*d_ats_rate + -3*d_ft_o + -1*d_luck_pts_d + 3*h_ast_o [bottom 20%] -> bet away",
+   "family": "scan",
+   "market": "spread",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5433,
+    "n": 6345
+   },
+   "holdout": {
+    "win": 0.51,
+    "n": 1004
+   },
+   "roi": -0.0263,
+   "q": 0.0,
+   "label": "FADES",
+   "both_splits": false,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5521,
+    "holdout": 0.5121,
+    "n": 2074,
+    "label": "FADES",
+    "same_side": false
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "The outrageous weights against the closing line: fit noise on explore, faded on the holdout."
+  },
+  {
+   "id": "scan-over-wild-blend-over",
+   "rule": "Outrageous-weight blend of 10 features → bet over",
+   "code": "5*s_tp_o + -3*s_ppg + 2*x_ftr + -2*a_paint_share_d + 5*a_oe + 2*total + 2*a_tp_o + -0.5*s_oe + -3*a_efg_o + -2*h_paint_share_d [bottom 20%] -> bet over",
+   "family": "scan",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.5459,
+    "n": 5353
+   },
+   "holdout": {
+    "win": 0.488,
+    "n": 1537
+   },
+   "roi": -0.0684,
+   "q": 0.0,
+   "label": "FADES",
+   "both_splits": false,
+   "era": {
+    "what": "2015-20 → 2021-23",
+    "explore": 0.5515,
+    "holdout": 0.5053,
+    "n": 2339,
+    "label": "FADES",
+    "same_side": false
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-outlier-hunt.md",
+   "note": "The outrageous weights against the closing total: fit noise on explore, faded on the holdout."
+  },
+  {
+   "id": "sit-neutral-fav-fade-open",
+   "rule": "Neutral-site favorite at the DraftKings opener → bet the underdog",
+   "code": null,
+   "family": "situation",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.556,
+    "n": 522
+   },
+   "holdout": {
+    "win": 0.562,
+    "n": 249
+   },
+   "roi": 0.067,
+   "q": null,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-betting-strategy.md",
+   "note": "Numbers with flipped openers blanked (betting strategy, section 9). The situations study had 56.3% (554) → 56.0% (318), q 0.02, CLV +1.59; after cleaning the CLV is +0.09 / +0.53, so the 'line moves our way' part was mostly the data error. Mostly a Nov-Dec holiday-tournament effect; needs March 2027."
+  },
+  {
+   "id": "sit-ats-skid-4",
+   "rule": "Team on an ATS skid of 4+ straight non-covers → back it",
+   "code": null,
+   "family": "situation",
+   "market": "spread",
+   "line": "close",
+   "split": "2015-22 → 2026-27",
+   "explore": {
+    "win": 0.531,
+    "n": 2482
+   },
+   "holdout": {
+    "win": 0.531,
+    "n": 561
+   },
+   "roi": 0.015,
+   "q": 0.13,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": {
+    "what": "2023 alone",
+    "explore": null,
+    "holdout": 0.517,
+    "n": 458,
+    "label": "FADES",
+    "same_side": true
+   },
+   "era_note": null,
+   "source": "lab/findings/2026-12-18-situations-and-market.md",
+   "note": "Above 50% in all 11 seasons, only twice clearly above break-even. Strongest as an underdog: 54.2% (1,370) → 54.5% (288). About a point of value: beats -110 only at reduced juice or stacked."
+  },
+  {
+   "id": "sit-lopsided-open-juice",
+   "rule": "DraftKings opens one side at -120 or worse, the other -105 or better → bet the dear side",
+   "code": null,
+   "family": "situation",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.533,
+    "n": 270
+   },
+   "holdout": {
+    "win": 0.594,
+    "n": 143
+   },
+   "roi": 0.079,
+   "q": 0.38,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-situations-and-market.md",
+   "note": "Thin: 143 holdout bets. Agrees with the strategy study: on spreads, DraftKings' price shade points the right way."
+  },
+  {
+   "id": "strat-model-under-open-3",
+   "rule": "Model's under at the opener, gap 3+ points → bet under",
+   "code": null,
+   "family": "strategy",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.55,
+    "n": 462
+   },
+   "holdout": {
+    "win": 0.536,
+    "n": 239
+   },
+   "roi": 0.021,
+   "q": null,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-betting-strategy.md",
+   "note": "Explore ROI +5.0% (CLV +0.50), holdout +2.1% (CLV +0.69). The interval is about ±12% of ROI: not proven."
+  },
+  {
+   "id": "strat-shade-agree-spread",
+   "rule": "Model's spread side when DraftKings already charges -115 or more for it, gap 2+ → bet it at the close",
+   "code": null,
+   "family": "strategy",
+   "market": "spread",
+   "line": "close",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.547,
+    "n": 583
+   },
+   "holdout": {
+    "win": 0.595,
+    "n": 148
+   },
+   "roi": 0.104,
+   "q": null,
+   "label": "THIN",
+   "both_splits": false,
+   "era": null,
+   "era_note": "DraftKings prices only from 2026",
+   "source": "lab/findings/2026-12-18-betting-strategy.md",
+   "note": "The 2027 number was printed before the rule was written down, so it is really explore data. Needs Jan-Mar 2027."
+  },
+  {
+   "id": "strat-shade-agree-total-open",
+   "rule": "Model's total side when DraftKings shades it (-112 or worse), gap 3+ → bet it at the opener",
+   "code": null,
+   "family": "strategy",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.553,
+    "n": 338
+   },
+   "holdout": {
+    "win": 0.568,
+    "n": 146
+   },
+   "roi": 0.065,
+   "q": null,
+   "label": "THIN",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-betting-strategy.md",
+   "note": "Holdout CLV +1.16. Under 200 holdout bets."
+  },
+  {
+   "id": "strat-dk-dog-10-open",
+   "rule": "Underdog of 10+ at the DraftKings opener → bet the dog",
+   "code": null,
+   "family": "strategy",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.535,
+    "n": 1139
+   },
+   "holdout": {
+    "win": 0.54,
+    "n": 507
+   },
+   "roi": 0.031,
+   "q": null,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-18-betting-strategy.md",
+   "note": "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%)."
+  }
+ ]
+}

@@ -94,6 +94,37 @@ Owned by **Data**. Preseason starting point for `<season>`: the previous season'
 pulled toward average (`python -m quant prior --season <season>`). Columns: `team, conf, adjoe,
 adjde, adjt`.
 
+## `quant/research/outliers.json` (main): the published outlier board
+
+Owned by **R&D**; regenerated with `python -m lab.studies.outlier_board --publish` from
+`lab/out/outliers.json` (`python -m lab.scan --board ...`, gitignored) plus the hand-entered
+rules that held in the situations and strategy studies. Committed, because CI never runs the lab.
+
+```jsonc
+{
+  "updated": "2026-12-18", "break_even": 0.5238, "made_by": "python -m lab.studies.outlier_board --publish",
+  "noise": [{"target": "cover|cover_open|over|over_open", "market": "spread|total", "line": "open|close",
+             "outliers": 91, "holds": 6, "expected": 12.6,   // HOLDS a no-skill rule would get, summed
+             "placebos_held": 0}],
+  "rows": [{
+    "id": "scan-over-c-conf-pair-metro-under",              // stable slug
+    "rule": "MAAC conference game → bet under",             // plain words
+    "code": "c_conf_pair = Metro -> bet under" | null,      // scanner rule; null when hand-entered
+    "family": "scan|situation|strategy",
+    "market": "spread|total", "line": "open|close",
+    "split": "2015-23 → 2026-27",                           // explore → holdout seasons
+    "explore": {"win": 0.532, "n": 666}, "holdout": {"win": 0.638, "n": 152},
+    "roi": 0.219 | null,                                    // holdout, per unit, at the book's prices
+    "q": 1.0 | null,                                        // Benjamini-Hochberg over every rule tried
+    "label": "HOLDS|BASE|FADES|THIN",                       // definitions in lab/scan.py label()
+    "both_splits": true,                                    // also held on the 2015-20 → 2021-23 era split
+    "era": {"what", "explore", "holdout", "n", "label", "same_side"} | null,
+    "era_note": "No openers before 2026" | null,            // why there is no era check
+    "source": "lab/findings/<file>.md", "note": "..." | null
+  }]
+}
+```
+
 ## Site JSON (`site/data/*.json`, built by `quant/site/export.py`)
 
 | File | Shape | Consumers |

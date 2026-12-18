@@ -5,7 +5,9 @@ in `/lab` until they've earned a spot here. Read `/lab/CLAUDE.md` for the full p
 
 **Owns:** `quant/research/`.
 **Consumes:** every snapshot with lines and a result (`load_rows()`), and the ledger.
-**Produces:** `report()`, exported as `site/data/research.json` (shape in `docs/CONTRACTS.md`).
+**Produces:** `report()`, exported as `site/data/research.json` (shape in `docs/CONTRACTS.md`), and
+`outliers.json`, the Research tab's positive-outlier board: refresh it with
+`python -m lab.studies.outlier_board --publish` after a new `python -m lab.scan --board` run.
 
 ## Rules
 - Every number carries its sample size. Under ~300 games, say so on the page.
