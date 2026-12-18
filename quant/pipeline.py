@@ -127,6 +127,14 @@ def run(today: date) -> None:
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
 
 
+def collect_history(first: int, last: int) -> None:
+    """Fill the game log for past seasons (box scores + the book's lines) for research."""
+    cross = teams.load(C.TEAMS)
+    for season in range(last, first - 1, -1):
+        n = gamelog.update(season, gamelog.season_days(season)[1], cross)
+        log(f"{season}: +{n} games ({len(gamelog.load(season))} in the log)")
+
+
 def build_prior(season: int) -> None:
     """Preseason prior for `season` from the previous season's box scores."""
     last = season - 1
@@ -140,10 +148,11 @@ def build_prior(season: int) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quant")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "export", "prior", "warehouse", "sql"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "export", "prior", "history", "warehouse", "sql"])
     ap.add_argument("query", nargs="?", help="for `sql`: a SQL string or a path to a .sql file")
     ap.add_argument("--date", type=date.fromisoformat, help="betting day (default: today, ET)")
     ap.add_argument("--season", type=int, help="for `prior`: the season to build a prior for (default: this one)")
+    ap.add_argument("--seasons", help="for `history`: a range like 2015-2026")
     a = ap.parse_args(argv)
     today = a.date or et_today()
     if a.command == "run":
@@ -161,6 +170,11 @@ def main(argv=None) -> int:
         from pathlib import Path
         q = Path(a.query).read_text() if a.query.endswith(".sql") else a.query
         warehouse.print_table(*warehouse.query(q))
+    elif a.command == "history":
+        first, _, last = (a.seasons or "").partition("-")
+        if not first:
+            ap.error("history needs --seasons FIRST-LAST, e.g. 2015-2026")
+        collect_history(int(first), int(last or first))
     else:
         build_prior(a.season or gamelog.season_for(today))
     return 0

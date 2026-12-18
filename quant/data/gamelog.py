@@ -14,14 +14,17 @@ from quant import config as C
 from quant.data import espn
 
 BOX = ("fgm", "fga", "tpm", "tpa", "ftm", "fta", "orb", "drb", "to", "ast")
+EXTRA = tuple(espn.BOX_EXTRAS.values())  # steals, blocks, fouls, ... (blank when ESPN lacks them)
 # The book's opening and closing numbers, from the home side / the over.
 LINES = ("open_spread", "open_home_price", "open_away_price", "close_spread", "close_home_price",
          "close_away_price", "open_total", "open_over_price", "open_under_price", "close_total",
          "close_over_price", "close_under_price")
 FIELDS = (["date", "game_id", "neutral", "conf_game", "periods", "home", "away",
            "home_conf", "away_conf", "h_pts", "a_pts"]
-          + [f"{s}_{k}" for s in ("h", "a") for k in BOX] + ["book", *LINES])
-INT = {f for f in FIELDS if f.startswith(("h_", "a_"))} | {"periods"}
+          + [f"{s}_{k}" for s in ("h", "a") for k in BOX] + ["book", *LINES]
+          + [f"{s}_{k}" for s in ("h", "a") for k in EXTRA])
+OPTIONAL = {f"{s}_{k}" for s in ("h", "a") for k in EXTRA}
+INT = {f for f in FIELDS if f.startswith(("h_", "a_"))} - OPTIONAL | {"periods"}
 
 
 def season_for(d: date) -> int:
@@ -48,6 +51,8 @@ def load(season: int) -> list[dict]:
             r[k] = int(r[k])
         for k in LINES:
             r[k] = float(r[k]) if r.get(k) not in (None, "") else None
+        for k in OPTIONAL:
+            r[k] = int(r[k]) if r.get(k) not in (None, "") else None
         r.setdefault("book", "")
         r["neutral"] = r["neutral"] == "1"
         r["conf_game"] = r["conf_game"] == "1"
@@ -83,6 +88,8 @@ def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict, ln: espn.Lines
     r.update({f"h_{k}": h[k] for k in BOX})
     r.update({f"a_{k}": a[k] for k in BOX})
     r.update(_lines(ln))
+    r.update({f"h_{k}": h.get(k) for k in EXTRA})
+    r.update({f"a_{k}": a.get(k) for k in EXTRA})
     return r
 
 

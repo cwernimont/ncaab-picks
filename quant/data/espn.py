@@ -169,6 +169,12 @@ BOX_STATS = {
     "totalTurnovers": ("to",),
     "assists": ("ast",),
 }
+# Extras: kept when ESPN has them, never required.
+BOX_EXTRAS = {
+    "steals": "stl", "blocks": "blk", "fouls": "pf", "totalTechnicalFouls": "tech",
+    "fastBreakPoints": "fbp", "pointsInPaint": "paint", "turnoverPoints": "pts_off_to",
+    "largestLead": "lead",
+}
 
 
 def parse_box(payload: dict) -> dict[str, dict[str, int]]:
@@ -177,6 +183,13 @@ def parse_box(payload: dict) -> dict[str, dict[str, int]]:
     for t in (payload.get("boxscore") or {}).get("teams", []):
         row = {}
         for s in t.get("statistics", []):
+            extra = BOX_EXTRAS.get(s.get("name"))
+            if extra:
+                try:
+                    row[extra] = int(s.get("displayValue"))
+                except (TypeError, ValueError):
+                    pass
+                continue
             keys = BOX_STATS.get(s.get("name"))
             if not keys:
                 continue
@@ -187,7 +200,7 @@ def parse_box(payload: dict) -> dict[str, dict[str, int]]:
             if len(vals) != len(keys):
                 return {}
             row.update(zip(keys, vals))
-        if len(row) != sum(len(k) for k in BOX_STATS.values()):
+        if sum(k in row for keys in BOX_STATS.values() for k in keys) != sum(len(k) for k in BOX_STATS.values()):
             return {}
         out[str(t["team"]["id"])] = row
     return out if len(out) == 2 else {}
