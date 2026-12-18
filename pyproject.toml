@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ncaab-quant"
 version = "0.1.0"
-description = "Daily NCAA men's basketball spread/total picks from Torvik efficiency ratings, with a graded public ledger."
+description = "Daily NCAA men's basketball spread/total picks from our own efficiency ratings (built from ESPN box scores), with a graded public ledger."
 requires-python = ">=3.11"
 dependencies = []   # stdlib only, on purpose
 

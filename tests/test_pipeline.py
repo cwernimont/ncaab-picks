@@ -1,10 +1,11 @@
-"""One full day end to end against captured real Torvik/ESPN responses."""
+"""One full day end to end against captured ESPN responses."""
 import json
 from datetime import date
 
 from quant import pipeline as cli, research
 from quant.betting import ledger
 from quant import config as C
+from quant.data import gamelog
 
 
 def test_full_day_cycle(sandbox, monkeypatch):
@@ -32,6 +33,7 @@ def test_full_day_cycle(sandbox, monkeypatch):
     (C.SNAPSHOTS / "2026-12-18.json").write_text(json.dumps(snap))
     sandbox["scoreboard"] = "scoreboard_final.json"
     cli.run(date(2026, 12, 19))
+    assert len(gamelog.load(2027)) == 3  # finished games land in the game log once
     settled = ledger.load(C.LEDGER)
     assert all(p.result in ("W", "L", "P") for p in settled)
     assert all(p.close_line is not None for p in settled)

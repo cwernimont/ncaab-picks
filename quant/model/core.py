@@ -9,7 +9,7 @@ import math
 from dataclasses import dataclass
 
 from quant import config as C
-from quant.data.torvik import League, Rating
+from quant.data.ratings import League, Rating
 
 
 @dataclass(frozen=True)
@@ -28,7 +28,7 @@ class Projection:
 
 
 def project(home: Rating, away: Rating, lg: League, neutral: bool) -> Projection:
-    """Torvik-style multiplicative efficiency model."""
+    """Multiplicative efficiency model (the standard tempo-free projection)."""
     poss = home.adjt * away.adjt / lg.tempo
     hca = 0.0 if neutral else C.HCA_EFF
     h_off, h_def = home.adjoe * (1 + hca), home.adjde * (1 - hca)

@@ -1,5 +1,5 @@
 """Write the model's view into a day's snapshot (the hand-off to the Betting desk)."""
-from quant.data.torvik import League, Rating
+from quant.data.ratings import League, Rating
 from quant.model.core import Projection, calibrate, project, scaled
 
 

@@ -1,1 +1,1 @@
-"""The Quant: Torvik-driven NCAAB picks with a persistent, graded ledger."""
+"""The Quant: NCAAB picks from our own efficiency ratings, with a persistent, graded ledger."""

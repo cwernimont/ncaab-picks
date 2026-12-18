@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from quant import config as C
-from quant.data import espn, torvik
+from quant.data import espn, gamelog, ratings as rt
 
 
 def path_for(d: date) -> Path:
@@ -44,7 +44,7 @@ def _line_state(ln: espn.Lines) -> dict:
 def update(
     snap: dict | None,
     d: date,
-    ratings: dict[str, torvik.Rating] | None,
+    ratings: dict[str, rt.Rating] | None,
     games: list[espn.Game],
     crosswalk: dict[str, str],
 ) -> tuple[dict, list[str]]:
@@ -57,10 +57,10 @@ def update(
     if snap is None:
         if ratings is None:
             raise ValueError("need ratings to start a new snapshot")
-        lg = torvik.league(ratings)
+        lg = rt.league(ratings)
         snap = {
             "date": d.isoformat(),
-            "season": torvik.season_for(d),
+            "season": gamelog.season_for(d),
             "created": now(),
             "league": asdict(lg),
             "params": {"hca_eff": C.HCA_EFF, "model_weight": C.MODEL_WEIGHT,
@@ -77,7 +77,7 @@ def update(
             if ratings is None:
                 continue
             if hn not in ratings or an not in ratings:
-                warnings.append(f"no Torvik rating for {hn if hn not in ratings else an}")
+                warnings.append(f"no rating for {hn if hn not in ratings else an}")
                 continue
             rec = snap["games"][g.id] = {
                 "id": g.id, "tipoff": g.tipoff, "neutral": g.neutral,
