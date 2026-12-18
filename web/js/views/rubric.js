@@ -168,7 +168,7 @@ export default function render(root, D, params) {
         h("button", { class: "btn", onclick: () => downloadWeights(rubric), text: "Export weights",
           title: "Download rubric.json for the offline ATS study in lab/studies/rubric.py" }),
         h("button", { class: "btn", onclick: () => { rubric = clone(PRESETS.default); saveRubric(rubric); draw(); }, text: "Reset weights" })),
-      h("div", { class: "grid", style: "grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)" },
+      h("div", { class: "grid", style: "grid-template-columns:minmax(0,1fr)" },
         card(null, null,
           h("div", { class: "grade-hero" }, ring(sc),
             h("div", {},
