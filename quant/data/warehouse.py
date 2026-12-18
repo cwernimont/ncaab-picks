@@ -13,6 +13,7 @@ from pathlib import Path
 
 from quant import config as C
 from quant.betting import ledger
+from quant.data import gamelog
 
 RATING = ("rank", "adjoe", "adjde", "adjt", "barthag")
 LINE = ("home_spread", "home_price", "away_price", "total", "over_price", "under_price", "at")
@@ -57,6 +58,32 @@ SELECT g.*,
        ELSE 0 END                               AS total_model_side_won
 FROM games g;
 
+-- The ratings' raw material: every D1-vs-D1 game with both box scores, all seasons.
+CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', 'game_id', 'home', 'away', 'home_conf', 'away_conf') else 'INT'}" for f in gamelog.FIELDS)},
+  PRIMARY KEY (game_id));
+
+-- One row per team per game, from that team's side: points, possessions, efficiency, pace.
+CREATE VIEW v_team_games AS
+WITH sides AS (
+  SELECT season, date, game_id, neutral, conf_game, periods, home AS team, away AS opp,
+         CASE WHEN neutral = 1 THEN 'neutral' ELSE 'home' END AS venue,
+         h_pts AS pts, a_pts AS opp_pts, h_fgm AS fgm, h_fga AS fga, h_tpm AS tpm, h_tpa AS tpa,
+         h_ftm AS ftm, h_fta AS fta, h_orb AS orb, h_drb AS drb, h_to AS tov, h_ast AS ast,
+         a_fga AS opp_fga, a_orb AS opp_orb, a_drb AS opp_drb, a_to AS opp_tov, a_fta AS opp_fta
+  FROM box_scores
+  UNION ALL
+  SELECT season, date, game_id, neutral, conf_game, periods, away, home,
+         CASE WHEN neutral = 1 THEN 'neutral' ELSE 'away' END,
+         a_pts, h_pts, a_fgm, a_fga, a_tpm, a_tpa, a_ftm, a_fta, a_orb, a_drb, a_to, a_ast,
+         h_fga, h_orb, h_drb, h_to, h_fta
+  FROM box_scores)
+SELECT *, pts > opp_pts AS won,
+  ((fga - orb + tov + 0.475 * fta) + (opp_fga - opp_orb + opp_tov + 0.475 * opp_fta)) / 2.0 AS poss,
+  100.0 * pts / (((fga - orb + tov + 0.475 * fta) + (opp_fga - opp_orb + opp_tov + 0.475 * opp_fta)) / 2.0) AS off_eff,
+  100.0 * opp_pts / (((fga - orb + tov + 0.475 * fta) + (opp_fga - opp_orb + opp_tov + 0.475 * opp_fta)) / 2.0) AS def_eff,
+  100.0 * (fgm + 0.5 * tpm) / fga AS efg
+FROM sides;
+
 CREATE VIEW v_picks AS
 SELECT p.*, CASE result WHEN 'W' THEN 1 WHEN 'L' THEN 0 END AS won
 FROM picks p;
@@ -96,6 +123,12 @@ def build(path: Path | None = None) -> Path:
     db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})" if games else "SELECT 1", games if games else [])
     db.executemany("INSERT INTO calibration VALUES (?,?,?,?,?)", cals)
     db.executemany("INSERT INTO team_ratings_daily VALUES (?,?,?,?,?,?,?)", [(d, t, *v) for (d, t), v in ratings.items()])
+
+    for f in sorted(C.GAMES.glob("*.csv")) if C.GAMES.exists() else []:
+        season = int(f.stem)
+        db.executemany(f"INSERT INTO box_scores VALUES ({','.join('?' * (len(gamelog.FIELDS) + 1))})",
+                       [(season, *(int(r[k]) if isinstance(r[k], bool) else r[k] for k in gamelog.FIELDS))
+                        for r in gamelog.load(season)])
 
     picks = ledger.load(C.LEDGER)
     rows = [tuple(getattr(p, f) for f in ledger.FIELDS) + (p.selection, p.clv) for p in picks]
