@@ -1,4 +1,4 @@
-"""Publish the data as JSON next to the static dashboard in web/.
+"""Publish the data as JSON next to the static dashboard in web/. Owned by the Site division.
 
 The dashboard is plain HTML/JS that reads these files; nothing is rendered
 server-side, so the UI can be changed without touching the pipeline.
@@ -10,9 +10,9 @@ from datetime import date, datetime, timezone
 
 from quant import config as C
 from quant import research
-from quant.ledger import Pick
+from quant.betting.ledger import Pick
 
-WEB = C.ROOT / "web"
+WEB = C.WEB
 
 
 def games_rows() -> list[dict]:
@@ -21,6 +21,8 @@ def games_rows() -> list[dict]:
         snap = json.loads(f.read_text())
         cal = snap.get("calibration") or {"spread_scale": 1.0, "total_scale": 1.0}
         for g in snap["games"].values():
+            if not g.get("proj"):
+                continue
             L = g.get("lines") or {}
             r = g["ratings"]
             keep = ("rank", "record", "conf", "adjoe", "adjde", "adjt", "barthag")

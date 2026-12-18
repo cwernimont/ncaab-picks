@@ -1,10 +1,10 @@
-"""Team efficiency ratings from barttorvik.com (T-Rank)."""
+"""Team efficiency ratings from barttorvik.com (T-Rank). Owned by the Data division."""
 import csv
 import io
 from dataclasses import asdict, dataclass
 from datetime import date
 
-from quant import net
+from quant.data import net
 
 
 @dataclass(frozen=True)

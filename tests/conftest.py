@@ -9,7 +9,7 @@ FIX = Path(__file__).parent / "fixtures"
 def sandbox(tmp_path, monkeypatch):
     """Point every data/site path at a temp dir and serve HTTP from fixtures."""
     from quant import config as C
-    from quant import net
+    from quant.data import net
 
     data = tmp_path / "data"
     data.mkdir()

@@ -4,7 +4,8 @@
 #   hourly    refresh lines (captures closing lines, catches late-posted lines)
 #
 # Code lives on main. Bot output (picks ledger, daily snapshots, ratings) lives
-# on the `data` branch, checked out into ./data, so main's history stays clean.
+# on the `store` branch, checked out into ./data, so main's history stays clean.
+# Division map and hand-offs: CLAUDE.md, docs/CONTRACTS.md.
 name: pipeline
 
 on:
@@ -38,16 +39,16 @@ jobs:
       - name: Test the money math
         run: pip install -q pytest && python -m pytest -q
 
-      - name: Check out the data branch into ./data
+      - name: Check out the store branch into ./data
         run: |
           git config --global user.name "quant-bot"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin data >/dev/null; then
-            git fetch --depth=1 origin data:refs/remotes/origin/data
-            git worktree add -B data data origin/data
+          if git ls-remote --exit-code --heads origin store >/dev/null; then
+            git fetch --depth=1 origin store:refs/remotes/origin/store
+            git worktree add -B store data origin/store
           else
-            echo "No data branch yet: starting one."
-            git worktree add --orphan -b data data
+            echo "No store branch yet: starting one."
+            git worktree add --orphan -b store data
           fi
 
       - name: Run
@@ -61,7 +62,7 @@ jobs:
             echo "No data changes."
           else
             git commit -q -m "data: $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
-            git push origin data
+            git push origin store
           fi
 
       - uses: actions/configure-pages@v5

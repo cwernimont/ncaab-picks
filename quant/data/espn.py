@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import date
 
-from quant import net
+from quant.data import net
 
 SCOREBOARD = (
     "https://site.api.espn.com/apis/site/v2/sports/basketball/"

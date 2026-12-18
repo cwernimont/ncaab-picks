@@ -1,7 +1,10 @@
-"""Daily snapshot of every D1 game: frozen ratings, projections, line history, result.
+"""Daily snapshot of every D1 game. Owned by the Data division.
 
-data/snapshots/<date>.json is the raw material for research. It is written by
-every run, so a game's `latest` line ends up as (roughly) its closing line.
+data/snapshots/<date>.json (on the `store` branch) holds, per game: frozen
+morning ratings, line history (open / first seen / latest pre-tip) and the
+final score. The Model division adds `proj` and the day's `calibration`.
+Schema: docs/CONTRACTS.md. Every run rewrites it, so `latest` ends up as the
+closing line.
 """
 import json
 from dataclasses import asdict
@@ -9,7 +12,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from quant import config as C
-from quant import espn, model, torvik
+from quant.data import espn, torvik
 
 
 def path_for(d: date) -> Path:
@@ -64,7 +67,6 @@ def update(
                        "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA},
             "games": {},
         }
-    lg = torvik.League(**snap["league"])
 
     for g in games:
         hn, an = crosswalk.get(g.home_id), crosswalk.get(g.away_id)
@@ -77,15 +79,10 @@ def update(
             if hn not in ratings or an not in ratings:
                 warnings.append(f"no Torvik rating for {hn if hn not in ratings else an}")
                 continue
-            h, a = ratings[hn], ratings[an]
-            p = model.project(h, a, lg, g.neutral)
             rec = snap["games"][g.id] = {
                 "id": g.id, "tipoff": g.tipoff, "neutral": g.neutral,
                 "home": hn, "away": an,
-                "ratings": {"home": h.to_dict(), "away": a.to_dict()},
-                "proj": {"home_pts": round(p.home_pts, 2), "away_pts": round(p.away_pts, 2),
-                         "poss": round(p.poss, 2), "margin": round(p.margin, 2),
-                         "total": round(p.total, 2)},
+                "ratings": {"home": ratings[hn].to_dict(), "away": ratings[an].to_dict()},
                 "lines": {}, "result": None,
             }
         rec["tipoff"], rec["status"] = g.tipoff, g.status
@@ -103,7 +100,3 @@ def update(
             rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
     return snap, sorted(set(warnings))
 
-
-def projection(rec: dict) -> model.Projection:
-    p = rec["proj"]
-    return model.Projection(p["home_pts"], p["away_pts"], p["poss"])

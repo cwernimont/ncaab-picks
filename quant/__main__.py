@@ -1,3 +1,3 @@
-from quant.cli import main
+from quant.pipeline import main
 
 raise SystemExit(main())

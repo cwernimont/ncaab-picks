@@ -1,4 +1,6 @@
-"""The analytics desk: studies run over every saved game, not just our picks.
+"""Published studies (the Research tab). Owned by the R&D lab.
+
+Studies run over every saved game, not just our picks.
 
 Each study is a plain function over `rows` (one dict per graded game with a
 line). Add new hypotheses as new functions and list them in `report()`.
@@ -9,7 +11,7 @@ import math
 from pathlib import Path
 
 from quant import config as C
-from quant import model
+from quant.model import norm_cdf
 
 
 def load_rows(snap_dir: Path | None = None) -> list[dict]:
@@ -18,7 +20,7 @@ def load_rows(snap_dir: Path | None = None) -> list[dict]:
         snap = json.loads(f.read_text())
         for g in snap["games"].values():
             L, res = g.get("lines") or {}, g.get("result")
-            if not res or "first" not in L:
+            if not res or "first" not in L or not g.get("proj"):
                 continue
             rows.append({
                 "date": snap["date"], "neutral": g["neutral"], "home": g["home"], "away": g["away"],
@@ -120,7 +122,7 @@ def fit_weight(rows: list[dict], market: str) -> dict:
         w = i / 100
         ll = 0.0
         for b in bets:
-            p = min(max(model.norm_cdf(w * b["edge"] / sigma), 1e-6), 1 - 1e-6)
+            p = min(max(norm_cdf(w * b["edge"] / sigma), 1e-6), 1 - 1e-6)
             ll += math.log(p if b["win"] else 1 - p)
         if ll > best_ll:
             best, best_ll = w, ll

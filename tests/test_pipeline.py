@@ -2,7 +2,8 @@
 import json
 from datetime import date
 
-from quant import cli, ledger, research
+from quant import pipeline as cli, research
+from quant.betting import ledger
 from quant import config as C
 
 

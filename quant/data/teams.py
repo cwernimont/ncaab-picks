@@ -1,4 +1,4 @@
-"""Crosswalk between Torvik team names and ESPN team ids (quant/teams.csv).
+"""Crosswalk between Torvik team names and ESPN team ids (quant/data/teams.csv).
 
 Rebuild with `python -m quant teams` when a team joins D1 or is renamed;
 add anything the normaliser can't match to OVERRIDES.

@@ -1,4 +1,6 @@
-"""Entry point: `python -m quant [run|export|teams] [--date YYYY-MM-DD]`.
+"""The pipeline: runs every division in order. Owned by Data & Platform.
+
+Entry point: `python -m quant [run|export|teams] [--date YYYY-MM-DD]`.
 
 `run` is idempotent and safe to call as often as you like: it collects final
 scores for recent days, refreshes today's slate and lines, locks any new picks,
@@ -11,7 +13,10 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from quant import config as C
-from quant import espn, export, ledger, picker, slate, teams, torvik
+from quant import model
+from quant.betting import ledger, picker
+from quant.data import espn, snapshots as slate, teams, torvik
+from quant.site import export
 
 
 def et_today() -> date:
@@ -58,11 +63,12 @@ def run(today: date) -> None:
     games = espn.fetch_scoreboard(today)
     if games:
         ratings = torvik.ratings_from_profiles(team_profiles(today))  # required on game days
-        snap, warns = slate.update(slate.load(today), today, ratings, games, cross)
+        snap, warns = slate.update(slate.load(today), today, ratings, games, cross)  # Data
         for w in warns:
             log(f"warning: {w}")
         if snap["games"]:
-            new = picker.make_picks(snap, book)  # also stores the day's calibration
+            model.annotate(snap)                   # Model: projections + slate calibration
+            new = picker.make_picks(snap, book)    # Betting desk: lock picks
             slate.save(snap)
             lined = sum(1 for g in snap["games"].values() if g["lines"].get("latest"))
             cal = snap["calibration"]

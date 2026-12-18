@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches-ignore: [main, data]
+    branches-ignore: [main, store]
   pull_request:
 jobs:
   test:

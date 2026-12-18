@@ -1,9 +1,12 @@
-"""The permanent record of every pick: data/picks.csv (append-only, graded in place)."""
+"""The permanent record of every pick: data/picks.csv on the `store` branch. Owned by the Betting desk.
+
+Append-only; a pick is locked once and only its result fields change. Schema: docs/CONTRACTS.md.
+"""
 import csv
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
-from quant.model import payout
+from quant.betting.markets import payout
 
 
 @dataclass
