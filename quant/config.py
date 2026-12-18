@@ -70,7 +70,9 @@ DEFAULT_PRICE = -110  # used when the feed has a line but no price
 BANKROLL_UNITS = 100.0
 KELLY_FRACTION = 0.25
 MIN_UNITS = 0.5
-MAX_UNITS = 3.0
+# Flat 1u until the model's probability is calibrated: Kelly on today's MODEL_WEIGHT
+# sizes up the worst bets (lab/findings/2026-12-18-betting-strategy.md, section 6).
+MAX_UNITS = 1.0
 VOID_AFTER_DAYS = 3  # a pending pick whose game never went final gets voided
 
 # === Site (quant/site, web/) ===================================================
