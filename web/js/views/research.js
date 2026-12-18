@@ -34,6 +34,17 @@ export default function render(root, D) {
       ["Pick ledger", "Date and game ID link a selection to its game, if one exists."],
       ["Evaluation", "Final scores grade picks. Closing lines measure price movement."],
     ])));
+  // Archived results from lab/studies/march.py, independent of the live sample.
+  root.append(h("details", { class: "maps" },
+    h("summary", { text: "NCAA tournament · five historical tests" }),
+    h("p", { text: "ESPN marked all 189 games neutral from the round of 64 onward. Records are wins and losses at the closing line. Every sample is too small to guide picks." }),
+    flow("2022 and 2023 combined / 2026 holdout", [
+      ["Round of 64 · under", "40–24 (n=64) / 13–19 (n=32)"],
+      ["Round of 32 · fade spread movement", "No openers (n=0) / 4–8 (n=12). Excludes unchanged lines."],
+      ["Elite Eight · favorites seeded 2–4", "2–2 (n=4) / 1–0 (n=1). Seeds only group past results."],
+      ["Final Four · favorite", "2–2 (n=4) / 0–2 (n=2)"],
+      ["Title game · favorite", "1–1 (n=2) / 0–1 (n=1)"],
+    ])));
   if (!R || !R.games) {
     root.append(empty("The research dataset fills up as games finish. Each day adds every D1 game with its model numbers, lines and final score. Expect something meaningful after a few hundred games, a few weeks into collecting."));
     return;
