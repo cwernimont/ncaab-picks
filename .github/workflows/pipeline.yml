@@ -1,0 +1,80 @@
+# The whole service. Runs on GitHub's servers on a schedule; no app or AI involved.
+#
+#   10:07 ET  ratings refresh, grade last night, lock today's picks
+#   hourly    refresh lines (captures closing lines, catches late-posted lines)
+#
+# Code lives on main. Bot output (picks ledger, daily snapshots, ratings) lives
+# on the `data` branch, checked out into ./data, so main's history stays clean.
+name: pipeline
+
+on:
+  schedule:
+    - cron: "7 15-23,0-4 * * *" # hourly 10:07 AM - 11:07 PM ET (Eastern Standard Time)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["quant/**", "web/**", ".github/workflows/pipeline.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test the money math
+        run: pip install -q pytest && python -m pytest -q
+
+      - name: Check out the data branch into ./data
+        run: |
+          git config --global user.name "quant-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth=1 origin data:refs/remotes/origin/data
+            git worktree add -B data data origin/data
+          else
+            echo "No data branch yet: starting one."
+            git worktree add --orphan -b data data
+          fi
+
+      - name: Run
+        run: python -m quant run
+
+      - name: Save data
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -q -m "data: $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
+            git push origin data
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: run
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
