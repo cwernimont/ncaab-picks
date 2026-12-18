@@ -49,8 +49,8 @@ export function pickCard(p, game, D) {
         ? h("div", { class: "note" },
             h("strong", { text: "Check lineup news before betting" }),
             h("div", {}, "Open ", isTotal ? openSide : fmt.line(openSide),
-              " ? pick ", isTotal ? p.line : fmt.line(p.line),
-              " ? ", fmt.num(Math.abs(p.line - openSide)), " pts ",
+              " → pick ", isTotal ? p.line : fmt.line(p.line),
+              " · ", fmt.num(Math.abs(p.line - openSide)), " pts ",
               (p.line - openSide) * (p.side === "over" ? -1 : 1) > 0
                 ? "against the selected side" : "toward the selected side"))
         : null),
