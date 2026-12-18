@@ -2,9 +2,10 @@
 
 You keep the ingredients clean and the service running. Everyone downstream trusts your files.
 
-**Owns:** `quant/data/` (Torvik, ESPN, team crosswalk, snapshots), `quant/pipeline.py`,
-`.github/workflows/`, the `store` branch layout.
-**Produces:** `data/snapshots/<day>.json` (ratings, lines, results), `data/ratings.json`, and the
+**Owns:** `quant/data/` (ESPN feeds, the season game log, our ratings engine and preseason
+priors, the team list, snapshots), `quant/pipeline.py`, `.github/workflows/`, the `store` branch layout.
+**Produces:** `data/games/<season>.csv` (box scores), `data/ratings.json` (our ratings),
+`data/snapshots/<day>.json` (ratings, lines, results), `quant/data/priors/<season>.csv`, and the
 SQL warehouse `warehouse/quant.db` (`warehouse.py`, rebuilt every run, published with the site).
 Shapes are in `docs/CONTRACTS.md`.
 **Consumers:** Model (snapshots), Betting (results, closing lines), R&D (everything), Site (everything).
@@ -12,14 +13,27 @@ Shapes are in `docs/CONTRACTS.md`.
 ## Standing rules
 - The warehouse is how R&D and Model see the data. When a snapshot field is added, add it
   to the warehouse too (`warehouse.py` SCHEMA and the insert), plus `docs/CONTRACTS.md`.
-- Fail loudly. A parser that sees an unexpected shape raises (`torvik.validate`) or skips the
-  game; it never guesses. A bad day with no picks is better than picks on bad data.
-- Only Torvik's static files work (`<season>_team_results.csv`, `<season>_fffinal.csv`);
-  `trank.php`/`teamstats.php` sit behind a browser check.
+- Fail loudly. A parser that sees an unexpected shape raises (`ratings.validate`) or skips
+  the game (`espn.parse_box` returns nothing for an incomplete box); it never guesses. A bad day with no picks is better
+  than picks on bad data.
+- But a failed *fetch* never stops the run: `attempt()` logs a GitHub `::warning::` and the
+  rest carries on (lines are lost for good if a run is skipped). Ratings fall back to the
+  saved `ratings.json` for up to `STALE_RATINGS_DAYS`.
+- The ratings are ours (we dropped Torvik because barttorvik.com blocks GitHub's servers).
+  The method lives in the `ratings.py` docstring. Changing `RECENCY`, `PRIOR_GAMES`,
+  `PRIOR_REGRESS`, `WAB_SIGMA` or the formula needs a lab study: the baseline is
+  `lab/findings/2026-12-18-own-ratings.md`, the check is
+  `python -m lab.studies.ratings_backtest <season> [--grid]`.
+- Each November, before the season starts, build its prior from last season's game log:
+  `python -m quant prior --season <season>`, then commit `quant/data/priors/<season>.csv`.
+  Without one the run warns and early-season ratings are noisy.
+- The game log (`gamelog.py`) fetches only days missing from `<season>.days`, in parallel
+  (`FETCH_WORKERS`), so the first run of a season backfills it.
 - ESPN removes lines once games go final, so line history exists only because the
   hourly runs save it. Don't reduce the schedule without telling R&D (closing lines).
-- New D1 teams or renames: `python -m quant teams`, add any unmatched names to
-  `OVERRIDES` in `teams.py`, commit `teams.csv`.
+- D1 membership comes from ESPN conference ids in `D1_CONFERENCES` (`quant/config.py`); map
+  any new or renamed conference there. When the run warns about a team in a D1 conference
+  missing from `teams.csv` (`team,espn_id,espn_name`), add a row for it and commit.
 - Adding a source (odds API, injuries, NET...): put it behind its own module here, add
   its fields to `docs/CONTRACTS.md`, and open `handoff` issues for the divisions that
   should use it.

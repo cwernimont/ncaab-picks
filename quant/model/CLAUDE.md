@@ -27,9 +27,11 @@ lab protocol, then land here as code.
   and tell Site.
 
 ## Known issues
-- Raw projections compress big spreads (~1.13× scale on the first live slate) and run
-  slightly low on totals; slate calibration covers this for now. A formula fix is better
-  (see the R&D issue on calibrated vs raw).
-- December ratings still include preseason priors.
+- On our own ratings the first slate needed spread ×1.05 and total ×1.00 (the Torvik-based
+  ratings needed ~1.13 on spreads). Slate calibration covers whatever compression is left;
+  a formula fix is better (see the R&D issue on calibrated vs raw).
+- Ratings come from Data (`quant/data/ratings.py`, our ESPN box-score engine). Early-season
+  ratings lean on a preseason prior worth `PRIOR_GAMES` games. Ratings settings are testable with
+  `python -m lab.studies.ratings_backtest <season> [--grid]`; changes go through Data.
 
 Open work: issues labeled `div:model`.

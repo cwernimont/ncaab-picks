@@ -18,26 +18,27 @@ Agent definitions live in `.claude/agents/`. Settings in `quant/config.py` are g
 ## How work flows
 
 ```
-            ┌──────────── Data & Platform ────────────┐
- Torvik ──► │ ratings · schedule · lines · scores      │──► snapshots/<day>.json ─┐
- ESPN   ──► │ (quant/data)          runs pipeline.py   │                          │
-            └──────────────────────────────────────────┘                          ▼
-                                             Model: adds proj + calibration to the snapshot
-                                                                                   │
-                                                                                   ▼
-                                             Betting desk: prices, bets, stakes → picks.csv
-                                                                                   │
-                       ┌───────────────────────────────────────────────┬──────────┘
-                       ▼                                               ▼
-        R&D lab: studies every saved game            Site: exports JSON, renders the dashboard
-        (Research tab + lab/ experiments)            (reads snapshots, picks, research, ratings)
-                       │
-                       └── findings go back to Model / Betting as evidence-backed issues
+            ┌──────────────── Data & Platform ─────────────────┐
+ ESPN   ──► │ box scores · ratings · schedule · lines · scores │──► snapshots/<day>.json ─┐
+ scoreboard │ (quant/data)                  runs pipeline.py   │                          │
+ & summary  └──────────────────────────────────────────────────┘                          ▼
+                                                     Model: adds proj + calibration to the snapshot
+                                                                                           │
+                                                                                           ▼
+                                                     Betting desk: prices, bets, stakes → picks.csv
+                                                                                           │
+                               ┌───────────────────────────────────────────────┬──────────┘
+                               ▼                                               ▼
+                R&D lab: studies every saved game            Site: exports JSON, renders the dashboard
+                (Research tab + lab/ experiments)            (reads snapshots, picks, research, ratings)
+                               │
+                               └── findings go back to Model / Betting as evidence-backed issues
 ```
 
-Data moves one way: data → model → betting → (research, site). No division
-imports from a division downstream of it. The interfaces between divisions are
-written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That file is the source of truth.
+The team ratings are our own, computed from ESPN box scores (`quant/data/ratings.py`); no
+other ratings site is called. Data moves one way: data → model → betting → (research,
+site). No division imports from a division downstream of it. The interfaces between
+divisions are written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That file is the source of truth.
 
 ## Rules every division follows
 
@@ -76,6 +77,7 @@ Cloud sessions for this repo start with R, sqlite3 and the Python stats kit prei
 ```bash
 python -m quant run [--date YYYY-MM-DD]   # whole pipeline, idempotent
 python -m quant export                    # rebuild warehouse + site/
+python -m quant prior --season YYYY       # each November: preseason ratings prior from last season
 python -m quant sql lab/sql/edge_buckets.sql   # query the warehouse
 python -m http.server -d site 8000        # dashboard
 python -m pytest -q

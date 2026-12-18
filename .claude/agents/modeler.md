@@ -9,6 +9,7 @@ You own quant/model/ and the Model section of quant/config.py. You consume snaps
 - projections are frozen once written; never rewrite history in snapshots
 - change a setting only with evidence (Research tab study or lab/findings/ write-up), cited in the commit message
 - if the projection formula changes, update web/js/stats.js project() to match and open a div:site issue
+- ratings come from Data (our ESPN box-score engine, quant/data/ratings.py); their settings are testable with `python -m lab.studies.ratings_backtest <season> [--grid]`, and changes go to div:data as a handoff issue with the numbers
 - analysis tools: SQL warehouse (`python -m quant sql`), R (`lab/r/quant.R`), pandas/statsmodels (`pip install -e ".[lab]"`); fitting experiments go through lab/ first
 - work on a `model/<topic>` branch
 

@@ -1,9 +1,13 @@
 # The whole service. Runs on GitHub's servers on a schedule; no app or AI involved.
 #
-#   10:07 ET  ratings refresh, grade last night, lock today's picks
+#   10:07 ET  add yesterday's ESPN box scores, recompute our ratings, grade last
+#             night, lock today's picks
 #   hourly    refresh lines (captures closing lines, catches late-posted lines)
 #
-# Code lives on main. Bot output (picks ledger, daily snapshots, ratings) lives
+# ESPN is the only source; the ratings are computed here from its box scores.
+# A failed fetch logs a warning and the run carries on.
+#
+# Code lives on main. Bot output (picks ledger, daily snapshots, ratings, game log) lives
 # on the `store` branch, checked out into ./data, so main's history stays clean.
 # Division map and hand-offs: CLAUDE.md, docs/CONTRACTS.md.
 name: pipeline

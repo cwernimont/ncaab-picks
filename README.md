@@ -1,7 +1,7 @@
 # The Quant
 
-Daily college basketball (NCAAB) spread and total picks from Bart Torvik's
-efficiency ratings, priced against DraftKings lines. Every pick is logged,
+Daily college basketball (NCAAB) spread and total picks from our own tempo-free
+efficiency ratings, built from ESPN box scores, priced against DraftKings lines. Every pick is logged,
 graded, and checked against the closing line, and the results are published as a
 dashboard on GitHub Pages.
 
@@ -10,15 +10,20 @@ It runs by itself on GitHub Actions. No app, server or AI is involved once it's 
 ## How it works
 
 ```
-Torvik ratings ─┐
-                ├─► project every D1 game ─► calibrate to the slate ─► shrink toward market
-ESPN lines ─────┘                                                        │
-                                                                         ▼
-          dashboard ◄─ export JSON ◄─ grade + CLV ◄─ ledger ◄─ bet only if EV ≥ 3%
+ESPN box scores ─► our ratings ─┐
+                                ├─► project every D1 game ─► calibrate to the slate ─► shrink toward market
+ESPN lines ─────────────────────┘                                                        │
+                                                                                         ▼
+                          dashboard ◄─ export JSON ◄─ grade + CLV ◄─ ledger ◄─ bet only if EV ≥ 3%
 ```
 
-1. **Ratings**: Torvik's opponent-adjusted offense, defense and tempo (plus four
-   factors for the dashboard), fetched once per day from his static CSVs.
+1. **Ratings**: our own opponent-adjusted offense, defense and tempo (plus four
+   factors, SOS and wins above bubble for the dashboard), computed once a day from every
+   D1 box score of the season (`quant/data/ratings.py`). Recent games count more, and a
+   preseason prior from last season fades out over the first weeks. Checked against
+   Torvik's final 2026 ratings: 0.996 correlation; out of sample they miss game margins by
+   9.7 points on average (closing lines miss by ~8.5-9). See
+   [`lab/findings/2026-12-18-own-ratings.md`](lab/findings/2026-12-18-own-ratings.md).
 2. **Projection**: possessions = tempoA × tempoB ÷ D1 average tempo; points =
    offense × opponent defense ÷ D1 average × possessions. Home court is worth ±1.4% per side.
 3. **Slate calibration**: efficiency projections compress big spreads. Each
@@ -42,7 +47,7 @@ outputs and neighbors. Start with [`CLAUDE.md`](CLAUDE.md) (the org chart) and
 
 | Division | Code | What it does |
 |---|---|---|
-| Data & Platform | `quant/data/`, `quant/pipeline.py`, `.github/workflows/` | fetches Torvik + ESPN, keeps the team crosswalk, writes daily snapshots, runs the service |
+| Data & Platform | `quant/data/`, `quant/pipeline.py`, `.github/workflows/` | fetches ESPN, keeps the season game log, computes the ratings, writes daily snapshots, runs the service |
 | Model | `quant/model/` | projections, slate calibration, cover probabilities |
 | Betting desk | `quant/betting/` | bet rules, staking, the ledger, grading, closing-line value |
 | R&D lab | `lab/`, `quant/research/` | experiments with a holdout protocol; published studies on the Research tab |
@@ -57,7 +62,7 @@ from the dashboard), an R toolkit (`lab/r/quant.R`), a Python stats kit (`pip in
 a `lab` workflow that runs any SQL, R or Python study on GitHub's servers.
 
 Bot output lives on the **`store` branch** (`picks.csv` ledger, `snapshots/<day>.json`,
-`ratings.json`), checked out into `./data` by the workflow. Main's history stays code-only,
+`ratings.json`, `games/<season>.csv` box scores), checked out into `./data` by the workflow. Main's history stays code-only,
 and `store` doubles as the audit trail.
 
 ## Schedule
@@ -73,6 +78,7 @@ closing line) and pick up lines posted late. Every run redeploys the site.
 python -m quant run                 # today's betting day (Eastern time)
 python -m quant run --date 2026-12-18
 python -m quant export              # rebuild site/ from existing data
+python -m quant prior --season 2028 # each November: next season's ratings prior (commit the CSV)
 python -m http.server -d site 8000  # view the dashboard at localhost:8000
 python -m pytest -q
 ```
@@ -85,12 +91,13 @@ git fetch origin store && git worktree add data store
 
 ## Data sources and their limits
 
-- **barttorvik.com**: only the static files (`<season>_team_results.csv`,
-  `<season>_fffinal.csv`). The dynamic pages sit behind a browser check.
-- **ESPN** (`site.api.espn.com`): public but undocumented. Lines are DraftKings
-  only, and ESPN drops them once a game is final. That's why the pipeline saves
-  them as it goes.
+- **ESPN** (`site.api.espn.com`), the only source: the scoreboard (games, lines,
+  scores) and each game's summary (box score). Public but undocumented. Lines are
+  DraftKings only, and ESPN drops them once a game is final. That's why the pipeline
+  saves them as it goes. A failed fetch is a warning on the run, not a stop.
+- We used to take ratings from barttorvik.com; it blocks GitHub's servers (403), so the
+  ratings are now computed here.
 
-Both parsers check what they get and stop with an error instead of picking from bad data.
+The parsers check what they get and skip or stop instead of picking from bad data.
 
 For entertainment. Not financial advice.

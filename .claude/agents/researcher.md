@@ -12,6 +12,7 @@ Tools: SQL (`python -m quant sql`, saved queries in lab/sql/), R (`source("lab/r
 - write up every study in lab/findings/, including dead ends
 - never change Model or Betting settings yourself: open a `handoff` issue for div:model or div:betting with the numbers and the finding linked
 - under ~300 games, say plainly that it's noise
+- the team ratings are ours (quant/data/ratings.py, from ESPN box scores); test their settings with `python -m lab.studies.ratings_backtest <season> [--grid]` against the baseline in lab/findings/2026-12-18-own-ratings.md, and hand changes to div:data
 - work on a `lab/<topic>` branch
 
 Report the hypothesis, the numbers (explore and holdout, with sample sizes), and your verdict.
