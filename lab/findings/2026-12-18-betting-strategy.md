@@ -100,12 +100,13 @@ break-even 52.36%), 100u bankroll:
 | True win rate (at −110) | Plan | P(down) after 500 / 1000 / 2000 | Median max drawdown | P(hit −50u) | P(ruin) |
 |---|---|---|---|---|---|
 | 50% | flat 1u | 85% / 93% / 98% | 99% | 90% | 51% |
-| 50% | desk, probability 5 pts too high | 85% / 93% / 98% | 99% | 90% | 51% |
+| 50% | desk 3u cap, probability 5 pts too high | 85% / 93% / 98% | 99% | 90% | 51% |
 | 53% | flat 1u | 39% / 35% / 29% | 31% | 11% | 0.5% |
-| 53% | desk (live rules) | never bets: quarter-Kelly < 0.5u and EV < 3% | | | |
-| 53% | desk, probability 5 pts too high | 39% / 35% / 33% | 63% | 48% | 21% |
+| 53% | desk, 3u cap (rules before this study) | never bets: quarter-Kelly < 0.5u and EV < 3% | | | |
+| 53% | desk 3u cap, probability 5 pts too high | 39% / 35% / 33% | 64% | 48% | 21% |
+| 53% | desk **1u cap**, probability 5 pts too high | 39% / 35% / 29% | 31% | 11% | 0.5% |
 | 54% | flat 1u | 23% / 15% / 7% | 23% | 2% | 0% |
-| 54% | desk (live rules) | 24% / 16% / 8% | 13% | 0% | 0% |
+| 54% | desk, 3u cap | 24% / 16% / 8% | 13% | 0% | 0% |
 | 55% | flat 1u | 12% / 5% / 1% | 18% | 0.3% | 0% |
 | 55% | 1/2 Kelly, compounding | 19% / 11% / 4% | 55% | 11% | 0% |
 | 55% | full Kelly, compounding | 28% / 20% / 12% | 84% | 46% | 3% |

@@ -6,10 +6,11 @@ of 53 / 54 / 55% at -110 (the same margin over break-even at any price) bets
 under each staking plan; 20,000 paths. Plans:
 
   flat 1u / flat 2u        fixed stake, 100u starting bankroll
-  desk (live)              quant.betting.markets.stake: 1/4 Kelly on a fixed 100u, floor
-                           to 0.5u, cap 3u, skip under 0.5u (the live rules)
-  desk, overconfident      the same, but our probability is 5 points too high (the live
+  desk 3u                  quant.betting.markets.stake: 1/4 Kelly on a fixed 100u, floor
+                           to 0.5u, skip under 0.5u, MIN_EV; cap 3u (the rules before this study)
+  desk 3u overconfident    the same, but our probability is 5 points too high (the live
                            model's MODEL_WEIGHT problem: it believes edges that aren't there)
+  desk 1u overconfident    the same with the 1u cap (MAX_UNITS = 1.0 since this study)
   1/4, 1/2, full Kelly     compounding on the current bankroll, no cap
 
 Then: bets to tell skill from luck (by win-loss and by closing-line value), and
@@ -73,7 +74,7 @@ def simulate(edge: float, plan: str, prices: np.ndarray, push: float) -> dict:
             pe = pt + (0.05 if "over" in plan else 0)
             ev = pe * bt - (1 - pe)
             k = kelly(pe, bt) * C.KELLY_FRACTION * C.BANKROLL_UNITS
-            stake = np.minimum(np.floor(k * 2) / 2, C.MAX_UNITS)
+            stake = np.minimum(np.floor(k * 2) / 2, 1.0 if "1u" in plan else 3.0)
             stake = np.where((ev >= C.MIN_EV) & (stake >= C.MIN_UNITS), stake, 0.0)
         else:
             frac = {"1/4": 0.25, "1/2": 0.5, "full": 1.0}[plan.split()[0]]
@@ -143,7 +144,8 @@ def main() -> None:
     print(f"Price mix: {len(prices)} closing sides, mean break-even {np.mean(1 / (1 + b)):.2%}, "
           f"push rate {push:.1%}, share at -105 or better {np.mean(prices >= -105):.0%}, "
           f"at -115 or worse {np.mean(prices <= -115):.0%}")
-    plans = ["flat 1u", "flat 2u", "desk (live)", "desk overconfident", "1/4 Kelly", "1/2 Kelly", "full Kelly"]
+    plans = ["flat 1u", "flat 2u", "desk 3u", "desk 3u overconfident", "desk 1u overconfident",
+             "1/4 Kelly", "1/2 Kelly", "full Kelly"]
     for edge in (0.50, 0.53, 0.54, 0.55):
         print(f"\nTrue win rate {edge:.0%} at -110 ({PATHS} paths, {HORIZON} bets, units of a 100u bankroll)")
         print(f"  {'plan':<20} {'median P/L @500':>15} {'5th pct @500':>12} {'P(down) @500/1000/2000':>24}"
