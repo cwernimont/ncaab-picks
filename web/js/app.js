@@ -41,9 +41,10 @@ export function go(tab, params = {}) {
 }
 
 async function main() {
-  const [meta, gamesData, picksData, teamsData, researchData] = await Promise.all([
+  const [meta, gamesData, picksData, teamsData, researchData, outliersData] = await Promise.all([
     load("meta", { today: new Date().toISOString().slice(0, 10), params: {} }),
     load("games", []), load("picks", []), load("teams", { teams: {} }), load("research", null),
+    load("outliers", null),
   ]);
   // Keep stable keys in the JSON and accept links made before ESPN labels.
   const names = meta.display_names || {};
@@ -61,7 +62,7 @@ async function main() {
     }
   }
   const D = {
-    meta, games: gamesData, picks: picksData, teams, research: researchData,
+    meta, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
     go,
