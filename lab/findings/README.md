@@ -14,3 +14,4 @@ One file per study, named `<YYYY-MM-DD>-<study>.md`, written whether the idea wo
 ## Index
 - [2026-12-18 Betting backtest, two seasons](2026-12-18-betting-backtest.md): dead as configured; the closing line beats the model, MODEL_WEIGHT unsupported.
 - [2026-12-18 Our own ratings from ESPN box scores](2026-12-18-own-ratings.md): promoted; replaces Torvik.
+- [2026-12-18 Situations and market behavior](2026-12-18-situations-and-market.md): keep watching; 1,388 rules. Fading DK's opening neutral-site favorite held (56%/56%, CLV +1.6). ATS-skid teams are about 1 pt underpriced. Schedule spots are dead. Pre-2026 neutral spreads are often sign-flipped.
