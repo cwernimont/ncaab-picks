@@ -4,7 +4,7 @@ import { h, fmt, tile, tone, card, empty, segmented, shortDate, tipTime, resultB
 import { sparkline } from "../charts.js";
 import { viewHead } from "../app.js";
 
-const state = { market: "all", status: "all" };
+const state = { market: "all", status: "all", watchOpen: true };
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const STATUS = {
   live: ["Live", "Promoted: real picks follow this rule"],
@@ -90,12 +90,17 @@ function ruleRow(r, span, picks, P, veto) {
   const kv = (pairs) => h("dl", {}, pairs.filter(([, v]) => v).flatMap(([t, v]) => [h("dt", { text: t }), h("dd", { text: v })]));
   const k = (text) => h("span", { class: "k", text });
   const vetoMove = veto?.[r.market];
-  return h("details", { class: "pt-row" },
+  const mkt = h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" });
+  return h("details", { class: "pt-row " + (r.status || "") },
     h("summary", {},
+      // Phones show watch rules as this one line until tapped: name, market, holdout record and ROI.
+      h("div", { class: "pt-mini", title: "Holdout record and ROI" },
+        h("b", { text: r.name || r.id }), mkt.cloneNode(true),
+        h("span", { class: "num", text: HO ? record(HO) : "—" }),
+        h("span", { class: "num" + toneOf(HO?.roi), text: HO ? pctSigned(HO.roi) : "" })),
       h("div", { class: "pt-rule" },
         h("b", { text: r.name || r.id }),
-        h("small", {},
-          h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" }),
+        h("small", {}, mkt,
           ` at the ${r.entry === "open" ? "opener" : r.entry === "close" ? "close" : "pregame line"}`)),
       h("div", { class: "pt-status" }, statusChip(r.status)),
       h("div", { class: "pt-n num" }, k("Forward"), record(L), pending ? h("small", { class: "muted", text: `+${pending} open` }) : null),
@@ -129,7 +134,21 @@ function ruleTable(rules, picks, P, veto) {
     h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-kept", text: "Veto kept" }),
     h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
     h("span", { class: "pt-rep", text: "Holdout" }));
-  return h("div", { class: "pt-list" }, head, rules.map((r) => ruleRow(r, span, picks, P, veto)));
+  const row = (r) => ruleRow(r, span, picks, P, veto);
+  const watch = rules.filter((r) => r.status === "watch");
+  if (!watch.length) return h("div", { class: "pt-list" }, head, rules.map(row));
+  // Watch rules sit under a toggle. On desktop the toggle is hidden and the table runs
+  // on; on phones it folds the list and each watch rule is a one-line row.
+  const btn = h("button", { type: "button", class: "pt-watch-toggle", "aria-expanded": String(state.watchOpen) },
+    h("span", { text: `Watch list (${watch.length})` }),
+    h("small", { class: "muted", text: "holdout record · ROI" }));
+  const group = h("div", { class: "pt-watch" + (state.watchOpen ? "" : " folded") }, btn, watch.map(row));
+  btn.addEventListener("click", () => {
+    state.watchOpen = !state.watchOpen;
+    group.classList.toggle("folded", !state.watchOpen);
+    btn.setAttribute("aria-expanded", String(state.watchOpen));
+  });
+  return h("div", { class: "pt-list" }, head, rules.filter((r) => r.status !== "watch").map(row), group);
 }
 
 // Running paper units per rule, by date, from graded picks.

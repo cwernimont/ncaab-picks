@@ -495,6 +495,23 @@ table.data td .accuracy { min-width:510px }
   .pt-pick-num { text-align:left }
   .pt-pick-res { grid-column:3; grid-row:2 }
 }
+/* Watch list: desktop keeps the full table (toggle and one-line rows hidden); phones
+   fold watch rules to name, market, holdout record and ROI, expanding on tap. */
+.pt-mini, .pt-watch-toggle { display:none }
+@media (max-width:700px) {
+  .pt-watch-toggle { display:flex; align-items:baseline; gap:10px; width:100%; margin:0; padding:12px 8px; border:0; border-top:1px solid var(--hair); background:var(--surface-2); color:var(--ink); font:inherit; font-weight:700; text-align:left; cursor:pointer }
+  .pt-watch-toggle::before { content:"▾"; color:var(--ink-2); display:inline-block; transition:transform .15s }
+  .pt-watch-toggle small { margin-left:auto; font-weight:400; font-size:12px }
+  .pt-watch.folded .pt-watch-toggle::before { transform:rotate(-90deg) }
+  .pt-watch.folded .pt-row { display:none }
+  .pt-row.watch:not([open]) > summary { display:block; padding:9px 8px }
+  .pt-row.watch:not([open]) > summary > :not(.pt-mini) { display:none }
+  .pt-row.watch:not([open]) .pt-mini { display:grid; grid-template-columns:minmax(0,1fr) 56px 62px 50px; gap:6px; align-items:center }
+  .pt-mini .chip { justify-self:start }
+  .pt-mini b { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .pt-mini .chip { font-size:10px; padding:1px 6px }
+  .pt-mini .num { text-align:right; font-weight:650; white-space:nowrap }
+}
 .viz-label b.tone-up { color:var(--good-ink) }
 .viz-label b.tone-down { color:var(--bad-ink) }
 @media (max-width:700px) { .link-btn { text-align:left } }
