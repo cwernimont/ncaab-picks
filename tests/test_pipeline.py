@@ -20,6 +20,12 @@ def test_full_day_cycle(sandbox, monkeypatch):
     assert len(snap["games"]) == 3  # the non-D1 game is dropped
     g = snap["games"]["401925825"]
     assert g["home"] == "Illinois Chicago" and g["lines"]["latest"]["home_spread"] == -1.5
+    from quant.betting import picker
+    with monkeypatch.context() as paused:
+        paused.setattr(C, "PICKS_PAUSED", True)
+        assert picker.make_picks(snap, []) == []
+        assert picker.select(snap, [])
+        assert C.PICKS_PAUSED
     picks = ledger.load(C.LEDGER)
     assert picks and all(p.result == "pending" for p in picks)
     assert {p.pick_id for p in picks} == {f"{p.game_id}-{p.market}" for p in picks}

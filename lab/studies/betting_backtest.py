@@ -2,7 +2,7 @@
 
 For every day: rate all teams from the games before it (quant.data.ratings), build
 that day's snapshot as production would, run the real quant.model.annotate (slate
-calibration included) and quant.betting.picker.make_picks with today's settings,
+calibration included) and quant.betting.picker.select with today's settings,
 then grade the picks against the final scores. Lines come from ESPN's record of
 DraftKings' opening and closing numbers (stored in the game log).
 
@@ -54,6 +54,8 @@ def _side_line(r: dict, market: str, side: str, when: str) -> float | None:
 def replay(season: int, when: str, start: str | None = None) -> tuple[list[dict], list[dict]]:
     rows = gamelog.load(season)
     days = sorted({r["date"] for r in rows})
+    if not days:
+        return [], []
     first = start or days[min(len(days) - 1, 14)]  # two weeks in: every team has played
     days = [d for d in days if d >= first]
     with Pool() as pool:
@@ -91,7 +93,7 @@ def replay(season: int, when: str, start: str | None = None) -> tuple[list[dict]
                 edge, res = p.total - r["close_total"], total - r["close_total"]
                 if res and edge:
                     sides.append({"market": "total", "edge": abs(edge), "won": (edge > 0) == (res > 0)})
-        for pk in picker.make_picks(snap, []):
+        for pk in picker.select(snap, []):
             r = by_id[pk.game_id]
             result = markets.grade(pk.market, pk.side, pk.line, r["h_pts"], r["a_pts"])
             profit = pk.units * markets.payout(pk.price) if result == "W" else -pk.units if result == "L" else 0.0
@@ -156,7 +158,7 @@ def main() -> None:
     ap.add_argument("--line", choices=["open", "close"], default="open")
     ap.add_argument("--seasons", type=int, nargs="+", default=[2026, 2027])
     a = ap.parse_args()
-    print(f"Betting backtest, current settings, betting the {a.line}. Break-even at -110 is 52.4%.")
+    print(f"Offline replay ignoring the live pause, current settings, betting the {a.line}. Break-even at -110 is 52.4%.")
     for season in a.seasons:
         bets, sides = replay(season, a.line)
         n_lined = sum(1 for r in gamelog.load(season) if r["close_spread"] is not None)
