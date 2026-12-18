@@ -8,6 +8,10 @@ DraftKings' opening and closing numbers (stored in the game log).
 
     python -m lab.studies.betting_backtest            # 2026 (explore) and 2027 to date (holdout)
     python -m lab.studies.betting_backtest --line close
+    python -m lab.studies.betting_backtest --seasons 2016 2017 2018   # any seasons with lines
+
+Daily ratings come from lab.studies.model_daily (warm-started, seasons in parallel,
+cached in lab/out/daily). Variants that rewrite box scores (damp, ft44) rate day by day.
 
 --line open  (default) bets the opening number, closer to what a morning run sees,
              and measures closing-line value: did the market move our way?
@@ -22,8 +26,8 @@ from dataclasses import asdict
 from multiprocessing import Pool
 from unittest.mock import patch
 
+from lab.studies import model_daily
 from quant import config as C
-
 from quant.betting import markets, picker
 from quant.data import gamelog, ratings as rt
 from quant.model import annotate, calibrated
@@ -73,7 +77,9 @@ def _side_line(r: dict, market: str, side: str, when: str) -> float | None:
     return None if hs is None else hs if side == "home" else -hs
 
 
-def replay(season: int, when: str, start: str | None = None, variant="base") -> tuple[list[dict], list[dict]]:
+def replay(season: int, when: str, start: str | None = None, variant="base",
+           rated: dict | None = None) -> tuple[list[dict], list[dict]]:
+    """`rated`: model_daily.season_days output, for the variants that only change settings."""
     rows = gamelog.load(season)
     days = sorted({r["date"] for r in rows})
     if not days:
@@ -82,12 +88,20 @@ def replay(season: int, when: str, start: str | None = None, variant="base") -> 
     days = [d for d in days if d >= first and (not start or d >= start)]
     if not days:
         return [], []
-    with Pool(min(4, len(days))) as pool:
-        rated = dict(pool.map(_rate, [(season, d, variant, C.HCA_EFF) for d in days]))
+    if variant in ("damp", "ft44"):  # box scores rewritten: rate each day from scratch
+        with Pool(min(4, len(days))) as pool:
+            rated = {d: {t: model_daily.rating(t, (v["adjoe"], v["adjde"], v["adjt"], 0, v["conf"], v["rank"],
+                                                   v["record"], v["barthag"])) for t, v in R.items()}
+                     for d, R in pool.map(_rate, [(season, d, variant, C.HCA_EFF) for d in days])}
+    else:
+        with patch.object(C, "PRIOR_GAMES", 2 if variant == "short" else C.PRIOR_GAMES), \
+             patch.object(C, "RECENCY", (14, 42, .5) if variant == "recent" else C.RECENCY):
+            daily = rated or model_daily.season_days(season)
+        rated = {d: {t: model_daily.rating(t, v) for t, v in daily[d].items()} for d in days}
     bets, sides = [], []
     by_id = {r["game_id"]: r for r in rows}
     for d in days:
-        R = {t: rt.Rating(**v) for t, v in rated[d].items()}
+        R = rated[d]
         snap = {"date": d, "league": asdict(rt.league(R)), "games": {}}
         for r in (x for x in rows if x["date"] == d):
             if r["home"] not in R or r["away"] not in R:
@@ -185,10 +199,17 @@ def main() -> None:
     a = ap.parse_args()
     print(f"Offline simulation only, variant={a.variant}. Live pause unchanged.")
     print(f"Betting backtest, current settings, betting the {a.line}. Break-even at -110 is 52.4%.")
+    allb = []
+    with patch.object(C, "HCA_EFF", C.HCA_EFF * .9 if a.variant == "hca" else C.HCA_EFF), \
+         patch.object(C, "PRIOR_GAMES", 2 if a.variant == "short" else C.PRIOR_GAMES), \
+         patch.object(C, "RECENCY", (14, 42, .5) if a.variant == "recent" else C.RECENCY):
+        # every season's daily ratings at once, in parallel, cached
+        rated = {} if a.variant in ("damp", "ft44") else model_daily.many(a.seasons)
     for season in a.seasons:
         start = f"{season}-01-01" if a.variant == "jan" else None
         with patch.object(C, "HCA_EFF", C.HCA_EFF * .9 if a.variant == "hca" else C.HCA_EFF):
-            bets, sides = replay(season, a.line, start, a.variant)
+            bets, sides = replay(season, a.line, start, a.variant, rated.get(season))
+        allb += bets
         n_lined = sum(1 for r in gamelog.load(season) if r["close_spread"] is not None)
         print(f"\n{season}: {len(gamelog.load(season))} games, {n_lined} with a closing spread")
         if not sides:
@@ -196,6 +217,9 @@ def main() -> None:
         report(str(season), bets)
         sides_report(str(season), [x for x in sides if "edge" in x])
         accuracy_report(str(season), sides)
+    if len(a.seasons) > 1:
+        print()
+        report("all", allb)
 
 
 if __name__ == "__main__":
