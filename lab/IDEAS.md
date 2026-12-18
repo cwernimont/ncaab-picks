@@ -40,3 +40,25 @@ scoring. Short turnaround may amplify overreaction to round-of-64 games
 in round-of-32 spreads. Test whether the market underprices remaining
 favorites in the Elite Eight (seeds 2 through 4), semifinals and final.
 Use seeds for retrospective grouping only.
+
+### Edge portfolio (#12), pre-registered 2026-12-19 before any run (`lab/studies/edge_portfolio.py`)
+
+Protocol for every row below: **walk-forward by season.** Each test season (2016-2023, 2026,
+2027) is graded with a side and threshold chosen only from earlier seasons; 2024-25 have no
+lines. Reported: per-season record, share of test seasons above 52.38%, pooled one-sided binomial
+p vs 52.38%, BH q across every family and lead tried here. Real DraftKings prices in 2026-27,
+-110 before. Opening-line rules (2026-27 only) get one walk-forward step (2026 → 2027) plus a
+month-by-month record. Bad DraftKings opens are blanked (`strategy_replay.bad_open`); pre-2026
+neutral spreads are skipped. A family "survives" if pooled p < 0.05, ≥ 60% of test seasons
+above break-even, and the last test season (2027) is not below 50%.
+
+| Idea | Why the market might miss it | Market | Status |
+|---|---|---|---|
+| **Low-attention conference totals** (MAAC, NEC, Summit, Big South and the walk-forward-chosen conference sides). Mechanism checks: is the over/under bias explained by the total vs the teams' scoring averages, by pace, by 3PA variance? Plus: does the *model's* total side do better in low-attention conferences (outside the top 8 leagues) than in high-profile ones? | Little money and little attention: the book sets these from season averages and moves them on small limits, so a systematic shade survives | total | portfolio study |
+| **Stale DraftKings opener in low-liquidity games:** bet the model side at the open when the model-vs-open gap is 3+ and both teams are outside the top 100 of our ratings; compare with high-profile games | DK opens hundreds of small games at once off a generic number; the first sharp limit bet fixes it, so the opener in obscure games carries more error than the opener in big games | both | portfolio study |
+| **Early-season prior lag:** the side whose current rating has risen most above its preseason prior (rating minus prior, home minus away), Nov-Dec only | The market leans on last season and preseason narrative; our ratings update from box scores. Expect: back the risers | spread | portfolio study |
+| **3PT / FT / TO luck:** fade the side whose defense has been luckiest (opponents' 3P% and FT% below normal, `luck_pts_d`), fade hot 3P% offenses; totals: both defenses lucky → over | Results and records soak up shooting luck that doesn't repeat; power ratings built on margins do too | both | portfolio study |
+| **Big home underdogs:** home dog of k+ (k chosen walk-forward from 7, 10, 12, 15) | Public money and books' shading favor the big favorite; the home floor is under-weighted for bad teams | spread | portfolio study |
+| **Totals after extreme-pace games:** both teams' last game was 6+ possessions above their own average pace (or the last game's total beat its line by 15+) → under | The total gets nudged by the last box score's pace, which is mostly noise | total | portfolio study |
+| **Last-5 vs season form:** the side whose last-5 efficiency margin diverges most from its season margin (side fit walk-forward) | Either the market chases recent form (fade) or lags real change (back); the walk-forward decides which and checks it repeats | spread | portfolio study |
+| **Portfolio:** union of the survivors (one bet per game per market, per-rule cap) and an L2 logistic stack of every lead's signal, fit walk-forward | Small independent edges add up where none clears the vig alone | both | portfolio study |
