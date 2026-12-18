@@ -42,7 +42,7 @@ PRIOR_REGRESS = 0.3       # last season's final rating is pulled 30% of the way 
 WAB_SIGMA = 11.0          # spread of game results around the projection, for wins above bubble
 
 # === Model (quant/model) =======================================================
-HCA_EFF = 0.014  # home court: each side's offense/defense nudged by this (~3 pts/game)
+HCA_EFF = 0.012  # home court: each side's offense/defense nudged by this (~3.4 pts/game; lab/findings/2026-12-18-model-review.md)
 # Efficiency projections compress big spreads and drift on scoring level. Each
 # run fits one scale for margins and one for totals so the model matches the
 # market's typical size across the day's slate, leaving game-specific
