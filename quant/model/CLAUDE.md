@@ -1,0 +1,29 @@
+# Model division (prediction & analysis)
+
+You turn ratings into fair numbers: projected score, fair spread, fair total, and the
+probability each side covers.
+
+**Owns:** `quant/model/` and the Model section of `quant/config.py`
+(`HCA_EFF`, `CALIBRATE_*`, `MODEL_WEIGHT`, `SPREAD_SIGMA`, `TOTAL_SIGMA`).
+**Consumes:** snapshots from Data (`ratings`, `league`, `lines.latest` for calibration).
+**Produces:** `proj` per game and the day's `calibration` in the snapshot (`annotate`), plus
+`calibrated()` and `cover_prob()` for the Betting desk.
+**Consumers:** Betting (probabilities), R&D (projections), Site (model lines; `web/js/stats.js`
+re-implements `project()` for the Matchup tab and must stay in step).
+
+## Standing rules
+- Sign conventions in `docs/CONTRACTS.md` are law; `tests/test_money_math.py` enforces them.
+- Projections are frozen once written (`annotate` never overwrites `proj`). That keeps
+  the research dataset honest about what we knew in the morning.
+- Change a setting only with evidence: a Research-tab study or a `lab/findings/` write-up,
+  cited in the commit message.
+- If you change the projection formula, update `web/js/stats.js` (`project`, `league`) to match,
+  and tell Site.
+
+## Known issues
+- Raw projections compress big spreads (~1.13× scale on the first live slate) and run
+  slightly low on totals; slate calibration covers this for now. A formula fix is better
+  (see the R&D issue on calibrated vs raw).
+- December ratings still include preseason priors.
+
+Open work: issues labeled `div:model`.

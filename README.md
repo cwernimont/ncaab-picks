@@ -34,18 +34,27 @@ ESPN lines ─────┘                                                   
 
 All the numbers live in [`quant/config.py`](quant/config.py).
 
-## Where things live
+## How it's organized
 
-| Path | What |
-|---|---|
-| `quant/` | the pipeline (Python 3.11+, standard library only) |
-| `quant/teams.csv` | Torvik name ↔ ESPN id crosswalk (rebuild: `python -m quant teams`) |
-| `web/` | the dashboard: static HTML/CSS/JS, no build step, no dependencies |
-| `tests/` | the betting math and one full day end to end against captured real responses |
-| `data` **branch** | bot output: `picks.csv` (the ledger), `snapshots/<day>.json` (every game: ratings, projection, line history, result), `ratings.json` |
+Five divisions in one repo. Data moves one way, and every division knows its inputs,
+outputs and neighbors. Start with [`CLAUDE.md`](CLAUDE.md) (the org chart) and
+[`docs/CONTRACTS.md`](docs/CONTRACTS.md) (the shared data shapes).
 
-Code stays on `main`; the bot only ever commits to `data`, so main's history stays
-clean and the data branch doubles as an audit trail.
+| Division | Code | What it does |
+|---|---|---|
+| Data & Platform | `quant/data/`, `quant/pipeline.py`, `.github/workflows/` | fetches Torvik + ESPN, keeps the team crosswalk, writes daily snapshots, runs the service |
+| Model | `quant/model/` | projections, slate calibration, cover probabilities |
+| Betting desk | `quant/betting/` | bet rules, staking, the ledger, grading, closing-line value |
+| R&D lab | `lab/`, `quant/research/` | experiments with a holdout protocol; published studies on the Research tab |
+| Site | `web/`, `quant/site/` | the dashboard and its JSON export |
+
+Each division has a `CLAUDE.md` brief in its folder and an agent in `.claude/agents/`,
+works on `<division>/<topic>` branches, and tracks its open work as GitHub issues labeled
+`div:<division>`. Requests between divisions are issues labeled `handoff`.
+
+Bot output lives on the **`store` branch** (`picks.csv` ledger, `snapshots/<day>.json`,
+`ratings.json`), checked out into `./data` by the workflow. Main's history stays code-only,
+and `store` doubles as the audit trail.
 
 ## Schedule
 
@@ -64,10 +73,10 @@ python -m http.server -d site 8000  # view the dashboard at localhost:8000
 python -m pytest -q
 ```
 
-To work on real data locally, check out the data branch into `./data`:
+To work on real data locally, check out the store branch into `./data`:
 
 ```bash
-git fetch origin data && git worktree add data data
+git fetch origin store && git worktree add data store
 ```
 
 ## Data sources and their limits
