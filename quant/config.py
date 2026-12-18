@@ -1,0 +1,46 @@
+"""Every tunable number lives here. Change these, not the code.
+
+Defaults are deliberately conservative: public efficiency ratings are already
+priced into lines, so the model is shrunk hard toward the market and only bets
+when the remaining edge clears the vig.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+LEDGER = DATA / "picks.csv"
+TEAMS = DATA / "teams.csv"
+RATINGS = DATA / "ratings.json"  # latest full Torvik team profiles (git history = time machine)
+SNAPSHOTS = DATA / "snapshots"
+SITE = ROOT / "site"
+
+TIMEZONE = "America/New_York"  # the "betting day" and ESPN's scoreboard dates
+
+# --- Projection -------------------------------------------------------------
+# Home-court: each side's offense/defense nudged by this fraction (~3 pts/game).
+HCA_EFF = 0.014
+
+# --- Probability ------------------------------------------------------------
+# Weight on the model's number vs. the market's when forming a probability.
+# 0.35 means "the market is right about 65% of any disagreement".
+MODEL_WEIGHT = 0.35
+# Residual standard deviation of actual results around the line (points).
+SPREAD_SIGMA = 11.0
+TOTAL_SIGMA = 15.0
+
+# --- Selection --------------------------------------------------------------
+MIN_EV = 0.03  # expected return per unit risked
+# A raw model-vs-market gap bigger than this almost always means missing info
+# (injury, mismatched team, stale rating), not value. Skip those games.
+MAX_RAW_EDGE = {"spread": 8.0, "total": 12.0}
+MAX_PLAYS_PER_DAY = 8
+DEFAULT_PRICE = -110  # used when the feed has a line but no price
+
+# --- Staking ----------------------------------------------------------------
+BANKROLL_UNITS = 100.0
+KELLY_FRACTION = 0.25
+MIN_UNITS = 0.5
+MAX_UNITS = 3.0
+
+# --- Grading ----------------------------------------------------------------
+VOID_AFTER_DAYS = 3  # a pending pick whose game never went final gets voided

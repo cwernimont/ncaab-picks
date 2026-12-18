@@ -1,0 +1,12 @@
+[project]
+name = "ncaab-quant"
+version = "0.1.0"
+description = "Daily NCAA men's basketball spread/total picks from Torvik efficiency ratings, with a graded public ledger."
+requires-python = ">=3.11"
+dependencies = []   # stdlib only, on purpose
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
