@@ -126,15 +126,19 @@ def section(t):
 
 
 def moved_toward(g, o):
-    """Did the line move from open to close in the direction the model wanted?"""
+    """Did the line move from open to close in the direction the model wanted? None: no move or no open."""
     if o["market"] == "spread":
         if g["open_spread"] is None:
             return None
         mv = g["close_spread"] - g["open_spread"]  # + = moved toward away (home spread grew)
+        if mv == 0:
+            return None
         return mv < 0 if o["side"] == "home" else mv > 0
     if g["open_total"] is None or g["close_total"] is None:
         return None
     mv = g["close_total"] - g["open_total"]
+    if mv == 0:
+        return None
     return mv > 0 if o["side"] == "over" else mv < 0
 
 
