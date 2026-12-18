@@ -252,3 +252,115 @@ table.data tr.detail td { background: var(--surface-2); white-space: normal; pad
 .mover:hover { color: var(--series-1); }
 .note { font-size: 13px; color: var(--ink-2); background: var(--accent-wash); border-radius: 10px; padding: 10px 12px; }
 footer.site { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; color: var(--ink-3); font-size: 12px; }
+
+/* The Quant · sports desk */
+:root {
+  --plane:#f6f4ee; --surface:#fffefa; --surface-2:#edece5;
+  --ink:#132b30; --ink-2:#40575b; --ink-3:#58686b;
+  --hair:#cdd2cb; --grid:#dbe0da; --axis:#73898c;
+  --series-1:#145c9e; --series-2:#bc4114; --accent-wash:#e1edf5;
+  --radius:0; --shadow:none; --display:Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --plane:#0f1d21; --surface:#15272c; --surface-2:#20363c; --ink:#fffaf0;
+    --ink-2:#c1d1d1; --ink-3:#a4bcbd; --hair:#395057; --grid:#31474b;
+    --axis:#829699; --series-1:#81c7ff; --series-2:#ffa47a; --accent-wash:#20333f;
+  }
+}
+main,.topbar-inner { max-width:1360px }
+.topbar { background:#102c32; color:#fffaf0; backdrop-filter:none; border:0 }
+.brand { gap:18px }
+.logo { display:none }
+.brand h1 { font:italic bold clamp(28px,4vw,43px)/1 var(--display); letter-spacing:-.055em }
+.brand p { display:none }
+.updated { border:0; padding:0; color:#d1e5e4; background:none; font-variant-numeric:tabular-nums; white-space:normal; text-align:right }
+.tabs { gap:22px; border-top:1px solid #426066 }
+.tabs a { color:#c7dbdc; padding:10px 0; border-bottom-width:4px }
+.tabs a:hover,.tabs a.on { color:white; border-color:#ff8659 }
+.view-head h2 { font:700 clamp(35px,4vw,56px)/1.1 var(--display); letter-spacing:-.045em }
+.card,.pick { border:0; border-top:2px solid var(--ink); padding:18px }
+.pick { padding:0 }
+.card-head h3,.flow h3,.notebook h4 { font:700 clamp(21px,2vw,29px)/1.12 var(--display); letter-spacing:-.025em; margin:0 }
+.card-head p { font-size:15px; color:var(--ink-2); margin:6px 0 16px }
+.seg,.seg button,.input,select.input,.btn,.tile,.empty,.game-row,.badge,.note,.chip,.tooltip { border-radius:2px }
+.seg { max-width:100%; overflow-x:auto }
+.seg button { min-height:36px; white-space:nowrap }
+.tiles { gap:1px; background:var(--hair); border-block:1px solid var(--hair); grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr)) }
+.tile { border:0; padding:12px }
+.tile-label,.notebook h3 { font-size:12px; text-transform:uppercase; letter-spacing:.065em; font-weight:750 }
+.tile-value { font-size:30px; font-variant-numeric:tabular-nums }
+.empty { background:var(--accent-wash); border:0; border-left:4px solid var(--series-1); text-align:left; padding:14px 18px; color:var(--ink) }
+.sheet { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,25%); gap:28px; margin-top:24px }
+.sheet.solo,.plots { grid-template-columns:minmax(0,1fr) }
+.slate { gap:0 }
+.game-row { border:0; border-top:1px solid var(--hair); padding:14px 4px; font-variant-numeric:tabular-nums }
+.game-row:nth-child(even) { background:var(--surface-2) }
+.game-row:hover { background:var(--accent-wash) }
+.notebook { border-top:5px solid var(--series-2); padding-top:12px }
+.notebook h3 { margin:0; color:var(--series-2) }
+.notebook article { padding:18px 0; border-bottom:1px solid var(--hair) }
+.notebook p { font-size:14px; color:var(--ink-2) }
+.notebook a { display:grid; border-top:1px solid var(--hair); padding-block:10px; font-size:14px }
+summary { cursor:pointer; font-weight:700; color:var(--series-1); padding:10px 0 }
+.maps { margin:0 0 20px; border-block:1px solid var(--hair) }
+.maps summary { font-size:18px }
+.flow { margin:18px 0 28px }
+.flow ol { display:grid; grid-template-columns:repeat(4,1fr); gap:36px; list-style:none; padding:0 }
+.flow li { position:relative; border-top:3px solid var(--series-1); padding:14px; background:var(--surface) }
+.flow li:last-child { border-color:var(--series-2) }
+.flow strong { font-size:19px; display:block; margin-bottom:6px }
+.flow li:not(:last-child)::after { content:"→"; position:absolute; left:calc(100% + 6px); top:calc(50% - 18px); font-size:24px }
+.plots { gap:26px; margin-bottom:26px }
+.chart text,.chart .axis-title,.chart .ref-label { font-size:14px }
+.chart .refline,.chart .ref-label { pointer-events:none }
+.chart .selected path { stroke:var(--ink); stroke-width:2px }
+.chart:focus-visible,:focus-visible { outline:3px solid var(--series-2); outline-offset:3px }
+.inspect { display:block; color:var(--ink-2); text-align:center; font-size:14px; margin-block:8px }
+.tooltip { font-size:14px; max-width:min(330px,92vw) }
+.grade-ring { width:164px; height:164px }
+.track,.halfbar,.wp,.gap-bar { height:18px; border-radius:0 }
+.track .fill,.halfbar i,.gap-bar i { border-radius:0 }
+.fly-row { padding-block:12px; font-size:15px }
+@media(max-width:960px) {
+  .sheet { grid-template-columns:minmax(0,1fr) }
+  .notebook { grid-row:1 }
+  .flow ol { grid-template-columns:1fr }
+  .flow li:not(:last-child)::after { content:"↓"; left:18px; top:100% }
+}
+@media(max-width:700px) {
+  main { padding:14px 10px 48px }
+  .card { padding:14px 10px }
+  .tabs { gap:18px }
+  .game-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+  .game-row .teams { grid-column:1/-1 }
+  .game-row .hide-sm { display:block }
+  .fly-row { grid-template-columns:40px 1fr 90px 1fr 40px; gap:4px; font-size:13px }
+  .picks { grid-template-columns:minmax(0,1fr) }
+  .chart text,.chart .axis-title { font-size:13px }
+  .seg button { padding-inline:8px }
+}
+.accuracy { grid-column:1/-1; text-align:left; font-size:14px; font-variant-numeric:tabular-nums; margin-block:10px; container-type:inline-size }
+.accuracy strong { display:block; font-size:12px; color:var(--ink-2); margin-bottom:5px }
+.accuracy-row { display:grid; grid-template-columns:1.25fr repeat(5,1fr); align-items:center; padding-block:5px; gap:4px; border-top:1px solid var(--hair) }
+.accuracy-row span { text-align:right; font-weight:650 }
+.accuracy-row span:nth-child(4),.paired span:first-child { color:var(--series-1) }
+.accuracy-row small,.game-row .accuracy-row small { display:block; font-weight:400; color:var(--ink-2); font-size:12px; line-height:1.2 }
+.paired { display:grid; gap:4px }
+.paired span:first-child { font-weight:650 }
+table.data td .accuracy { min-width:510px }
+@container(max-width:490px) {
+  .accuracy-row { grid-template-columns:repeat(5,1fr) }
+  .accuracy-row b { grid-column:1/-1 }
+  .accuracy-row span { text-align:left; align-self:end }
+}
+@keyframes enter-desk { from { transform:translateY(22px); opacity:.65 } to { transform:none; opacity:1 } }
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .notebook article,.flow li,.plots .card,.card:has(.chart) {
+      animation:enter-desk linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 35%;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, card, empty, shortDate, resultBadge, downloadCsv } from "../util.js";
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
@@ -23,6 +24,8 @@ export default function render(root, D) {
       { key: "date", label: "Date", render: (p) => shortDate(p.date) },
       { key: "selection", label: "Pick" },
       { key: "game", label: "Game", sort: (p) => p.away, render: (p) => h("span", { class: "muted", text: `${p.away} at ${p.home}` }) },
+      { key: "accuracy", label: "At selection", sort: p => p.line, render: p =>
+        comparison(pickRows(p, games.get(p.date + ":" + p.game_id)), "Absolute errors · points") },
       { key: "price", label: "Price", right: true, render: (p) => fmt.price(p.price) },
       { key: "units", label: "Stake", right: true, render: (p) => p.units + "u" },
       { key: "raw_edge", label: "Edge", right: true, render: (p) => fmt.num(p.raw_edge) },

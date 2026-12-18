@@ -1,3 +1,4 @@
+import { comparison, pickRows, gameRows, finalScore } from "../comparison.js";
 // Drill-down panel shared by Pick history and Games: ratings, projection, line timeline, result.
 import { h, fmt, tipTime, shortDate } from "../util.js";
 
@@ -24,22 +25,27 @@ export function gameDrill(g, pick, D) {
     box.append(h("div", {}, h("h4", { text: "Line history (home spread · total)" }),
       h("div", { class: "timeline" },
         step("Open", o.home_spread, o.total), "→", step("First seen", f.home_spread, f.total, f.at), "→", step("Close", c.home_spread, c.total, c.at))));
-    if (g.result) {
+    for (const [name, line] of [["Closing", c], ["First seen", g.first], ["Opening", g.open]]) {
+      if (line) box.append(comparison(gameRows(g, line), name + " line · absolute errors in points"));
+    }
+    if (finalScore(g.result)) {
       const m = g.result.home_score - g.result.away_score, t = g.result.home_score + g.result.away_score;
       box.append(h("div", {}, h("h4", { text: "Result" }), kv([
         ["Final", `${g.away} ${g.result.away_score} · ${g.home} ${g.result.home_score}`],
-        ["Margin vs model", fmt.signed(m + g.model.home_line)],
-        ["Total vs model", fmt.signed(t - g.model.total)],
+        ...(Number.isFinite(g.model.home_line) ? [["Margin vs model", fmt.signed(m + g.model.home_line)]] : []),
+        ...(Number.isFinite(g.model.total) ? [["Total vs model", fmt.signed(t - g.model.total)]] : []),
         ...(c.home_spread != null ? [["Home vs spread", fmt.signed(m + c.home_spread)]] : []),
         ...(c.total != null ? [["Total vs line", fmt.signed(t - c.total)]] : []),
       ])));
     }
   }
   if (pick) {
+    box.append(comparison(pickRows(pick, g), "At selection · absolute errors in points"));
+    if (pick.close_line != null) box.append(comparison(pickRows(pick, g, true), "Pick at close · absolute errors in points"));
     box.append(h("div", {}, h("h4", { text: "Our pick" }), kv([
       ["Pick", `${pick.selection} ${fmt.price(pick.price)}`],
       ["Locked", pick.made_at.replace("T", " ").replace("Z", " UTC")],
-      ["Model fair line", pick.market === "total" ? fmt.num(pick.model_line) : fmt.line(+pick.model_line.toFixed(1))],
+      ["Model fair line", pick.market === "total" ? fmt.num(pick.model_line) : fmt.signed(pick.model_line)],
       ["Win prob · EV", `${fmt.pct(pick.prob)} · ${fmt.pct(pick.ev)}`],
       ["Closing line · CLV", `${pick.close_line ?? "—"} · ${fmt.signed(pick.clv)}`],
       ["Result", `${pick.result}${pick.profit != null ? " " + fmt.units(pick.profit) : ""}`],
