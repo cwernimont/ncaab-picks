@@ -62,3 +62,24 @@ above break-even, and the last test season (2027) is not below 50%.
 | **Totals after extreme-pace games:** both teams' last game was 6+ possessions above their own average pace (or the last game's total beat its line by 15+) → under | The total gets nudged by the last box score's pace, which is mostly noise | total | studied: `findings/2026-12-19-edge-portfolio.md` |
 | **Last-5 vs season form:** the side whose last-5 efficiency margin diverges most from its season margin (side fit walk-forward) | Either the market chases recent form (fade) or lags real change (back); the walk-forward decides which and checks it repeats | spread | studied: `findings/2026-12-19-edge-portfolio.md` |
 | **Portfolio:** union of the survivors (one bet per game per market, per-rule cap) and an L2 logistic stack of every lead's signal, fit walk-forward | Small independent edges add up where none clears the vig alone | both | studied: `findings/2026-12-19-edge-portfolio.md` |
+
+### March, all seasons with lines (#6, 2026-12-19)
+
+Written before the 2015-2023 + 2026 run. The 2022-23 pass graded only 126 games, at
+consensus closes nobody had checked for sign flips. The new run re-derives each pre-2026
+neutral-site close's favorite from the ESPN summary's moneylines (`lab/studies/march_data.py`).
+
+| Idea | Why the market might miss it | Market | Status |
+|---|---|---|---|
+| NCAA R64 unders; E8 2-4 seed favorites; F4/final favorites | The 2022-23 round tendencies from #6, now on 8 seasons | both | `lab/studies/march.py` |
+| Fade conference-tournament favorites (55.2%, n=268, DK 2026) | Public backs the name brand in a short, televised week; formed on 2026, so 2015-2023 is an unseen test | spread | `march.py` |
+| Back a conf-tourney team on its 2nd+ straight day vs a rested opponent (54.2%, n=118, DK 2026) | Books shade toward the rested bye team; fatigue is smaller than the public thinks | spread | `march.py` |
+| Campus-site conf-tourney home teams vs neutral-site "home" (higher seed) | Home floor in a tournament game may be worth more than a regular game (crowd, travel for the visitor on short notice) | spread | `march.py` |
+| Model in March: our neutral projection vs result, totals vs pace | HCA is already 0 at neutral sites; tournament pace may slow (scouting, nerves, TV timeouts) so totals built from season tempo run high | both | `march.py --model` |
+| Seed as an input beyond efficiency | Seeding committee uses résumé; if seed predicts the cover after the line, the market over- or under-weights résumé | spread | `march.py --model`, retrospective only |
+
+### Rubric walk-forward (#8, 2026-12-19)
+
+| Idea | Why the market might miss it | Market | Status |
+|---|---|---|---|
+| Rubric vs power-rank disagreements, weights chosen walk-forward on earlier seasons | Lines anchor on power ratings (AdjEM); a four-factor percentile blend ranks teams differently, and a weighting that tracked covers in past seasons may keep doing so | spread | `lab/studies/rubric_grid.py` |
