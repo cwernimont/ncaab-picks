@@ -72,4 +72,4 @@ shadow_id,rule,date,posted_at,tipoff,game_id,away,home,neutral,market,side,entry
 401929626-tpr-gap-under,tpr-gap-under,2026-12-18,2026-12-18T20:20:44Z,2026-12-19T03:00Z,401929626,New Mexico,UC Irvine,False,total,under,open,152.5,-113,DraftKings,151.5,1.0,False,1.0,pending,,,,149.5,-108
 401929626-wild-blend-open,wild-blend-open,2026-12-18,2026-12-18T20:20:44Z,2026-12-19T03:00Z,401929626,New Mexico,UC Irvine,False,spread,away,open,-4.5,-114,DraftKings,-4.5,0.0,False,1.0,pending,,,,-4.5,-110
 401917578-dk-dog-10-open,dk-dog-10-open,2026-12-18,2026-12-18T20:20:44Z,2026-12-19T04:00Z,401917578,Southern,Pacific,False,spread,away,open,14.5,-102,DraftKings,14.5,0.0,False,1.0,pending,,,,14.5,-114
-401917578-ft-tech-under,ft-tech-under,2026-12-18,2026-12-18T20:20:44Z,2026-12-19T04:00Z,401917578,Southern,Pacific,False,total,under,open,145.5,-111,DraftKings,146.5,-1.0,False,1.0,pending,,,,144.5,-108
+401917578-ft-tech-under,ft-tech-under,2026-12-18,2026-12-18T20:20:44Z,2026-12-19T04:00Z,401917578,Southern,Pacific,False,total,under,open,145.5,-111,DraftKings,146.5,-1.0,False,1.0,pending,,,,145.5,-116
