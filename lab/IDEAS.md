@@ -25,6 +25,13 @@ when it's been studied. Each needs a reason the market might misprice it.
 | Line shapes: big favs, home dogs, key numbers, neutral favs, extreme totals | Public money on favorites and overs; books shade, not fix | spread, total | `lab/studies/market_behavior.py` |
 | Open-to-close moves overshoot; moves toward the dog; juice shading | Books move on money, not only information | spread, total | `market_behavior.py` (DraftKings seasons only) |
 
+| Outlier hunt: every box-score oddity as a rule (`lab/scan.py`) | Books price ratings, injuries and money; nobody prices technical fouls, collapse habits, paint-vs-blocks matchups or vig skew. If any oddity carries information the line lacks, a blind scan finds it; placebos say how often noise looks the same | both | studied: `findings/2026-12-18-outlier-hunt.md` |
+| Opponent FT% / 3P% luck (`luck_pts_d`) | Points a defense "earned" from opponents missing free throws are luck; records and power ratings soak it up, the line may too | both | in the outlier hunt |
+| Collapse index (largest lead minus final margin) | Teams that build leads and give them back look worse in margin than in control of games; or they're soft late | spread | in the outlier hunt |
+| Paint share x opponent block rate | Paint-heavy offense into a shot-blocking defense; ratings average both away | both | in the outlier hunt |
+| Vig skew (price shading at the close) | Books shade the price toward where sharp money is before they move the number | both | in the outlier hunt (2026+ only) |
+| Revenge / rematch (`prev_margin`, `prev_cover`) | Public remembers the first meeting's score; the line may overreact to it | spread | in the outlier hunt |
+| Wild weights: random heavy-weight blends of top features | Owner's ask: find combinations nobody else would try; graded out of sample to see how fast luck fades | both | in the outlier hunt |
 
 ### NCAA tournament (#6)
 

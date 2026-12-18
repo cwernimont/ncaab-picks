@@ -35,11 +35,35 @@ TEAM_STATS = [
     "ft_d", "ast_o", "ast_d", "tp_sd", "close_wins", "pyth_luck", "stl", "blk", "pf", "tech",
     "fbp", "paint", "pts_off_to", "lead", "ot_games", "home_share", "cover_avg", "over_avg",
     "trend_em", "def_3p_luck",
+    # the odd ones: rates from the box-score extras, luck, collapse, chaos, schedule shape
+    "stl_rate", "blk_rate", "pf_rate", "fouls_drawn", "drawn_per_stl", "opp_tech", "paint_share",
+    "paint_share_d", "fbp_share", "pto_share", "collapse", "blown_leads", "ft_luck_d", "luck_pts_d",
+    "tp_hot", "chaos", "last_cover", "cover3", "cover_sd", "last_upset", "road_trip", "home_stand",
+    "blowout_share", "venue_split", "pace_sd", "form5_em", "g14", "ppg", "oppg", "lead_ratio",
+    "tech_games", "ot_rate",
 ]
 GAME_STATS = ["spread", "total", "abs_spread", "home_fav", "spread_move", "total_move",
-              "neutral", "conf_game", "month", "weekday", "season_day", "open_spread", "open_total"]
+              "neutral", "conf_game", "month", "weekday", "season_day", "open_spread", "open_total",
+              # market shape: vig skew, half points, implied team totals vs what they score
+              "skew_spread", "skew_total", "open_skew_spread", "open_skew_total", "spread_half",
+              "total_half", "total_per_poss", "h_imp_vs_ppg", "a_imp_vs_ppg", "total_vs_avgs",
+              "spread_vs_margins", "abs_move_spread", "abs_move_total",
+              # matchups (one side's habit against the other's)
+              "x_paint_blk_h", "x_paint_blk_a", "x_paint_blk", "x_tpr", "x_ftr", "x_orb", "x_to",
+              "x_pace_density", "abs_d_pace", "x_chaos", "x_luck",
+              # rematch / revenge
+              "rematch", "prev_margin", "prev_cover",
+              # placebos: should be pure noise, they calibrate how often noise "holds"
+              "pl_name_len", "pl_id_mod7", "pl_alpha", "pl_hash"]
+SUM_STATS = ["pace", "tpr_o", "tpr_d", "ftr_o", "ftr_d", "pf", "tech", "fbp", "paint", "oe", "de",
+             "over_avg", "ou_rate", "tp_sd", "chaos", "stl", "blk", "ft_o", "tp_o", "to_o", "orb_o",
+             "pace_sd", "def_3p_luck", "luck_pts_d", "tp_hot", "g7", "rest", "collapse", "ppg", "oppg",
+             "margin_sd", "efg_o", "efg_d", "fouls_drawn", "ot_rate"]
 FEATURES = (GAME_STATS + [f"h_{s}" for s in TEAM_STATS] + [f"a_{s}" for s in TEAM_STATS]
-            + [f"d_{s}" for s in TEAM_STATS])
+            + [f"d_{s}" for s in TEAM_STATS] + [f"s_{s}" for s in SUM_STATS])
+# Categorical features, scanned level by level (lab.scan): conference, calendar, combos.
+CATEGORIES = ["c_home_conf", "c_away_conf", "c_weekday", "c_month", "c_month_conf", "c_weekday_month",
+              "c_conf_pair", "c_spread_bucket", "c_total_bucket"]
 TARGETS = ["cover", "cover_open", "over", "over_open"]
 
 
@@ -98,6 +122,21 @@ class Team:
         per_game = lambda k: (t[k] / t["n_" + k]) if t.get("n_" + k) else None
         lg_tp_d = 34.0  # rough D1 3P% allowed; deviation = defense's 3P "luck"
         tp_d = pct(t["opp_tpm"], t["opp_tpa"])
+        n = len(gs)
+        ratio = lambda a, b: (t[a] / t[b]) if t.get(b) and t.get("n_" + a) else None
+        leads = [(g["box"]["lead"], g["margin"]) for g in gs if g["box"].get("lead") is not None]
+        recent = gs[-3:]
+        rec_tpa = sum(g["box"]["tpa"] for g in recent)
+        tp_hot = (100 * sum(g["box"]["tpm"] for g in recent) / rec_tpa - pct(t["tpm"], t["tpa"])
+                  if rec_tpa and t["tpa"] else None)
+        venue_run = lambda v: next((i for i, g in enumerate(reversed(gs)) if g["venue"] != v), n)
+        home_m = [g["margin"] for g in gs if g["venue"] == 1]
+        away_m = [g["margin"] for g in gs if g["venue"] == -1]
+        paces = [g["box"]["poss"] for g in gs]
+        ft_d = pct(t["opp_ftm"], t["opp_fta"])
+        opp_2pa = t["opp_fga"] - t["opp_tpa"]
+        chaos = [sum(g["box"].get(k) or 0 for k in ("stl", "blk", "pf", "tech")) for g in gs]
+        last_spread = last.get("spread")
         return {
             "g": len(gs), "rest": (today - last["date"]).days,
             "g7": sum((today - g["date"]).days <= 7 for g in gs),
@@ -127,6 +166,34 @@ class Team:
             "home_share": sum(g["venue"] == 1 for g in gs) / len(gs),
             "trend_em": (st.mean(em_series[half:]) - st.mean(em_series[:half])) if half else None,
             "def_3p_luck": (lg_tp_d - tp_d) if tp_d is not None else None,
+            "stl_rate": pct(t["stl"], poss) if t.get("n_stl") else None,
+            "blk_rate": pct(t["blk"], opp_2pa) if t.get("n_blk") and opp_2pa else None,
+            "pf_rate": pct(t["pf"], poss) if t.get("n_pf") else None,
+            "fouls_drawn": per_game("opp_pf"), "drawn_per_stl": ratio("opp_pf", "stl"),
+            "opp_tech": per_game("opp_tech"),
+            "paint_share": ratio("paint", "pts"), "paint_share_d": ratio("opp_paint", "opp_pts"),
+            "fbp_share": ratio("fbp", "pts"), "pto_share": ratio("pts_off_to", "pts"),
+            # largest lead minus final margin: teams that build leads and give them back
+            "collapse": st.mean(l - m for l, m in leads) if leads else None,
+            "blown_leads": sum(l >= 10 and m < 0 for l, m in leads) / n,
+            # opponents' free throws are mostly luck from the defense's view (league ~70%)
+            "ft_luck_d": (70.0 - ft_d) if ft_d is not None else None,
+            "luck_pts_d": (((70.0 - ft_d) / 100 * t["opp_fta"] + (lg_tp_d - tp_d) / 100 * 3 * t["opp_tpa"]) / n
+                           if ft_d is not None and tp_d is not None else None),
+            "tp_hot": tp_hot, "chaos": st.mean(chaos),
+            "last_cover": last.get("cover"), "cover3": sum(c for c in covers[-3:]) if covers else None,
+            "cover_sd": st.pstdev(covers) if len(covers) > 1 else None,
+            "last_upset": int(last_spread is not None and last_spread >= 5 and last["margin"] > 0),
+            "road_trip": venue_run(-1), "home_stand": venue_run(1),
+            "blowout_share": sum(abs(m) >= 20 for m in margins) / n,
+            "venue_split": (st.mean(home_m) - st.mean(away_m)) if home_m and away_m else None,
+            "pace_sd": st.pstdev(paces),
+            "form5_em": st.mean(em_series[-5:]) - st.mean(em_series),
+            "g14": sum((today - g["date"]).days <= 14 for g in gs),
+            "ppg": t["pts"] / n, "oppg": t["opp_pts"] / n,
+            "lead_ratio": (st.mean(l for l, _ in leads) / (abs(avg_m) + 1)) if leads else None,
+            "tech_games": sum((g["box"].get("tech") or 0) > 0 for g in gs) / n,
+            "ot_rate": sum(g["ot"] for g in gs) / n,
         }
 
 
@@ -137,7 +204,81 @@ def _side_box(r: dict, s: str, o: str) -> dict:
     b["poss"] = (_poss(r, s) + _poss(r, o)) / 2
     for k in gamelog.EXTRA:
         b[k] = r.get(f"{s}_{k}")
+        b[f"opp_{k}"] = r.get(f"{o}_{k}")
     return b
+
+
+def _prob(price):
+    """American price -> implied probability (with vig)."""
+    if price is None:
+        return None
+    return -price / (-price + 100) if price < 0 else 100 / (price + 100)
+
+
+def _skew(a, b):
+    pa, pb = _prob(a), _prob(b)
+    return None if pa is None or pb is None else pa - pb
+
+
+def _bucket(x, edges):
+    if x is None:
+        return None
+    for e in edges:
+        if x < e:
+            return f"<{e}"
+    return f">={edges[-1]}"
+
+
+def _game_extras(f: dict, r: dict, hs: dict, as_: dict, meet: dict | None) -> None:
+    """Game-level oddities: market shape, matchups, rematches, placebos."""
+    g = lambda k: f.get(k)
+    mul = lambda a, b: a * b if a is not None and b is not None else None
+    cs, ct = r["close_spread"], r["close_total"]
+    f["skew_spread"] = _skew(r["close_home_price"], r["close_away_price"])
+    f["skew_total"] = _skew(r["close_over_price"], r["close_under_price"])
+    f["open_skew_spread"] = _skew(r["open_home_price"], r["open_away_price"])
+    f["open_skew_total"] = _skew(r["open_over_price"], r["open_under_price"])
+    f["spread_half"] = int(abs(cs) % 1 == 0.5)
+    f["total_half"] = int(ct % 1 == 0.5) if ct is not None else None
+    pace = (hs["pace"] + as_["pace"]) / 2
+    f["total_per_poss"] = 100 * ct / pace if ct is not None else None
+    if ct is not None:
+        f["h_imp_vs_ppg"] = (ct - cs) / 2 - (hs["ppg"] + as_["oppg"]) / 2
+        f["a_imp_vs_ppg"] = (ct + cs) / 2 - (as_["ppg"] + hs["oppg"]) / 2
+        f["total_vs_avgs"] = ct - (hs["ppg"] + hs["oppg"] + as_["ppg"] + as_["oppg"]) / 2
+    f["spread_vs_margins"] = -cs - (hs["margin"] - as_["margin"]) / 2
+    f["abs_move_spread"] = abs(g("spread_move")) if g("spread_move") is not None else None
+    f["abs_move_total"] = abs(g("total_move")) if g("total_move") is not None else None
+    f["x_paint_blk_h"] = mul(hs.get("paint_share"), as_.get("blk_rate"))
+    f["x_paint_blk_a"] = mul(as_.get("paint_share"), hs.get("blk_rate"))
+    f["x_paint_blk"] = (f["x_paint_blk_h"] - f["x_paint_blk_a"]
+                        if f["x_paint_blk_h"] is not None and f["x_paint_blk_a"] is not None else None)
+    f["x_tpr"] = hs["tpr_o"] * as_["tpr_d"] / 100 + as_["tpr_o"] * hs["tpr_d"] / 100
+    f["x_ftr"] = hs["ftr_o"] * as_["ftr_d"] / 100 + as_["ftr_o"] * hs["ftr_d"] / 100
+    f["x_orb"] = hs["orb_o"] * as_["orb_d"] / 100 - as_["orb_o"] * hs["orb_d"] / 100
+    f["x_to"] = as_["to_o"] * hs["to_d"] / 100 - hs["to_o"] * as_["to_d"] / 100
+    f["x_pace_density"] = (hs["pace"] + as_["pace"]) * (hs["g7"] + as_["g7"])
+    f["abs_d_pace"] = abs(hs["pace"] - as_["pace"])
+    f["x_chaos"] = hs["chaos"] * as_["chaos"]
+    f["x_luck"] = mul(hs.get("luck_pts_d"), as_.get("luck_pts_d"))
+    f["rematch"] = int(meet is not None)
+    f["prev_margin"] = meet["margin"] if meet else None
+    f["prev_cover"] = meet["cover"] if meet else None
+    f["pl_name_len"] = len(r["home"]) - len(r["away"])
+    f["pl_id_mod7"] = int(r["game_id"]) % 7
+    f["pl_alpha"] = int(r["home"] < r["away"])
+    f["pl_hash"] = (int(r["game_id"]) * 2654435761 % 2 ** 32) / 2 ** 32
+    conf = lambda c: C.D1_CONFERENCES.get(c, c or "?")
+    hc, ac = conf(r["home_conf"]), conf(r["away_conf"])
+    d = date.fromisoformat(r["date"])
+    f["c_home_conf"], f["c_away_conf"] = hc, ac
+    f["c_weekday"] = "MTWRFSU"[d.weekday()]
+    f["c_month"] = str(d.month)
+    f["c_month_conf"] = f"{d.month}:{hc}"
+    f["c_weekday_month"] = f"{'MTWRFSU'[d.weekday()]}:{d.month}"
+    f["c_conf_pair"] = hc if hc == ac else "non-conf"
+    f["c_spread_bucket"] = _bucket(cs, [-20, -12, -7, -3.5, 0, 3.5, 7, 12])
+    f["c_total_bucket"] = _bucket(ct, [125, 135, 142, 150, 158])
 
 
 def season_rows(season: int) -> list[dict]:
@@ -145,6 +286,7 @@ def season_rows(season: int) -> list[dict]:
     if not rows:
         return []
     teams: dict[str, Team] = defaultdict(Team)
+    meetings: dict[tuple, dict] = {}  # (home, away) -> last meeting, from this home team's view
     first = date.fromisoformat(rows[0]["date"])
     out = []
     for r in rows:
@@ -164,17 +306,30 @@ def season_rows(season: int) -> list[dict]:
                  "weekday": d.weekday(), "season_day": (d - first).days,
                  "cover": cover, "over": over,
                  "cover_open": margin + r["open_spread"] if r["open_spread"] is not None else None,
-                 "over_open": total - r["open_total"] if r["open_total"] is not None else None}
+                 "over_open": total - r["open_total"] if r["open_total"] is not None else None,
+                 # prices for honest ROI (None -> grade at -110)
+                 "px_home": r["close_home_price"], "px_away": r["close_away_price"],
+                 "px_over": r["close_over_price"], "px_under": r["close_under_price"],
+                 "px_home_open": r["open_home_price"], "px_away_open": r["open_away_price"],
+                 "px_over_open": r["open_over_price"], "px_under_open": r["open_under_price"]}
             for k in TEAM_STATS:
                 hv, av = hs.get(k), as_.get(k)
                 f[f"h_{k}"], f[f"a_{k}"] = hv, av
                 f[f"d_{k}"] = hv - av if hv is not None and av is not None else None
+            for k in SUM_STATS:
+                hv, av = hs.get(k), as_.get(k)
+                f[f"s_{k}"] = hv + av if hv is not None and av is not None else None
+            _game_extras(f, r, hs, as_, meetings.get((r["home"], r["away"])))
             out.append(f)
         venue = 0 if r["neutral"] else 1
         for s, o, team, v, m, cv in (("h", "a", r["home"], venue, margin, cover),
                                      ("a", "h", r["away"], -venue, -margin, -cover if cover is not None else None)):
-            teams[team].add({"date": d, "margin": m, "venue": v, "ot": r["periods"] > 2,
+            sp = (cs if s == "h" else -cs) if cs is not None else None
+            teams[team].add({"date": d, "margin": m, "venue": v, "ot": r["periods"] > 2, "spread": sp,
                              "cover": cv, "over": over, "box": _side_box(r, s, o)})
+        meet = lambda m, cv: {"margin": m, "cover": cv}
+        meetings[(r["home"], r["away"])] = meet(margin, cover)
+        meetings[(r["away"], r["home"])] = meet(-margin, -cover if cover is not None else None)
     return out
 
 
