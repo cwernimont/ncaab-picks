@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from quant import config as C
-from quant.data import espn, gamelog, ratings as rt
+from quant.data import espn, gamelog, linecheck, ratings as rt
 
 
 def path_for(d: date) -> Path:
@@ -98,6 +98,7 @@ def update(
             L["book"] = ln.book
             L["open"] = {"home_spread": ln.home_spread_open, "total": ln.total_open}
             cur = _line_state(ln, at)
+            warnings += guard(L, ln, cur, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
             L.setdefault("first", cur)
             if "history" not in L:  # snapshots from before history was kept
                 L["history"] = [L["first"]] + ([L["latest"]] if L.get("latest") and L["latest"] != L["first"] else [])
@@ -111,6 +112,90 @@ def update(
         if g.final and g.home_score is not None:
             rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
     return snap, sorted(set(warnings))
+
+
+# --- Spreads pinned to the wrong team -----------------------------------------
+# ESPN's feed sometimes attaches a spread to the wrong team (lab/findings/
+# 2026-12-19-line-hygiene.md). A flipped 2.5 looks like a 5-point edge, under
+# MAX_RAW_EDGE, so such a quote must never reach the betting desk. Its spread is
+# blanked before it is stored (totals are kept) and noted under lines.rejected;
+# lines.flag lists why. Checks, strongest first:
+#   quote_side   the quote's favourite is the same book's moneyline underdog
+#   open_side    the same for the opener (lines.open.home_spread is blanked)
+#   quote_mirror no moneyline to check, and the quote is the mirror image of an
+#                earlier quote or the opener: whichever side our ratings' projection
+#                backs survives (an earlier quote, such as the first observation, can be
+#                the one rejected), and with no clear projection both go. With nothing
+#                to compare against, a quote whose favourite is our projection's
+#                underdog (both by 2.5+) is dropped.
+
+MIRROR_MIN = 2.5  # both numbers at least this big and of opposite sign, within 2 points of each other
+
+
+def mirror(a: float | None, b: float | None) -> bool:
+    return (a is not None and b is not None and a * b < 0 and min(abs(a), abs(b)) >= MIRROR_MIN
+            and abs(a + b) <= 2)
+
+
+def rough_margin(rec: dict, league: dict) -> float | None:
+    """Our raw projected margin (home minus away) from the frozen ratings."""
+    try:
+        h, a = rec["ratings"]["home"], rec["ratings"]["away"]
+        return linecheck.margin(h, a, league["eff"], league["tempo"], rec["neutral"])
+    except (KeyError, TypeError, ZeroDivisionError):
+        return None
+
+
+def _reject(L: dict, state: dict, why: str) -> None:
+    if state.get("home_spread") is None:
+        return
+    note = {"home_spread": state["home_spread"], "at": state["at"], "why": why}
+    if note not in L.setdefault("rejected", []):
+        L["rejected"].append(note)
+    state.update(home_spread=None, home_price=None, away_price=None)
+    L["flag"] = ";".join(sorted(set(filter(None, (L.get("flag") or "").split(";"))) | {why}))
+
+
+def guard(L: dict, ln: espn.Lines, cur: dict, proj: float | None, label: str) -> list[str]:
+    """Blank `cur`'s spread (or an earlier stored one) when it is pinned to the wrong team."""
+    warns = []
+    opener = L["open"]
+    if ln.open_side_suspect and opener.get("home_spread") is not None:
+        _reject(L, {"home_spread": opener["home_spread"], "at": cur["at"]}, "open_side")
+        opener["home_spread"] = None
+        warns.append(f"{label}: opening spread {ln.home_spread_open:+g} contradicts the opening moneyline; dropped")
+    s = cur["home_spread"]
+    if s is None:
+        return warns
+    if ln.home_ml is not None and ln.away_ml is not None:
+        if espn.side_conflict(s, ln.home_ml, ln.away_ml):
+            _reject(L, cur, "quote_side")
+            warns.append(f"{label}: spread {s:+g} contradicts the moneyline "
+                         f"({ln.home_ml:+d}/{ln.away_ml:+d}); dropped")
+        return warns
+    # No moneyline: compare with what we already hold, then with our own projection.
+    earlier = [x for x in (L.get("first"), L.get("latest"), *L.get("history", ()))
+               if x and mirror(s, x.get("home_spread"))]
+    open_mirrors = mirror(s, opener.get("home_spread"))
+    clear = proj is not None and abs(proj) >= 1
+    if earlier or open_mirrors:
+        if clear and (proj > 0) == (s < 0):  # our ratings back the new quote: the old one was flipped
+            for x in earlier:
+                _reject(L, x, "quote_mirror")
+            if open_mirrors:
+                _reject(L, {"home_spread": opener["home_spread"], "at": cur["at"]}, "open_side")
+                opener["home_spread"] = None
+            warns.append(f"{label}: earlier spread mirrors {s:+g} and our ratings back {s:+g}; dropped the earlier")
+            return warns
+        if not clear:  # no way to tell which is right: trust neither
+            for x in earlier:
+                _reject(L, x, "quote_mirror")
+    elif not (proj is not None and s * proj > 0 and min(abs(s), abs(proj)) >= MIRROR_MIN):
+        return warns  # (s * proj > 0: the spread's favourite is our projection's underdog)
+    _reject(L, cur, "quote_mirror")
+    warns.append(f"{label}: spread {s:+g} mirrors an earlier quote or our projection, with no moneyline "
+                 "to say which is right; dropped")
+    return warns
 
 
 # --- Which line to judge a game by -------------------------------------------
