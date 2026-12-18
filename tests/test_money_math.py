@@ -16,7 +16,8 @@ def test_spread_and_total_signs():
     assert over.raw_edge == pytest.approx(4.5) and over.prob > 0.5 > under.prob
 
 
-def test_guardrails():
+def test_guardrails(monkeypatch):
+    monkeypatch.setattr(C, "MODEL_WEIGHT", 0.35)  # the guardrail mechanics, not today's (near-zero) weight
     small = markets.spread_options(model.Projection(71, 70, 68), 0.0, -110, -110)[0]
     absurd = markets.spread_options(model.Projection(90, 70, 68), -2.0, -110, -110)[0]
     good = markets.spread_options(model.Projection(76, 70, 68), -1.0, -110, -110)[0]

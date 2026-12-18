@@ -13,6 +13,7 @@ def test_full_day_cycle(sandbox, monkeypatch):
     monkeypatch.setattr(C, "MIN_EV", -1.0)
     monkeypatch.setattr(C, "PICKS_PAUSED", False)  # exercise the betting desk even while live picks are paused
     monkeypatch.setattr(C, "MIN_UNITS", 0.0)
+    monkeypatch.setattr(C, "MODEL_WEIGHT", 0.35)  # enough trust in the model for fixture picks to stake
     day = date(2026, 12, 18)
 
     monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T10:00:00Z")

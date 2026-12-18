@@ -43,15 +43,20 @@ WAB_SIGMA = 11.0          # spread of game results around the projection, for wi
 
 # === Model (quant/model) =======================================================
 HCA_EFF = 0.012  # home court: each side's offense/defense nudged by this (~3.4 pts/game; lab/findings/2026-12-18-model-review.md)
-# Efficiency projections compress big spreads and drift on scoring level. Each
-# run fits one scale for margins and one for totals so the model matches the
+# Each run fits one scale for margins and one for totals so the model matches the
 # market's typical size across the day's slate, leaving game-specific
-# disagreements. Clamped, and skipped on thin slates.
+# disagreements. Clamped, and skipped on thin slates. Over full seasons the raw
+# projection is not compressed (actual margin = 0.99x model, 2016-2025); the
+# scale mostly corrects early-season shrinkage from the prior, where it helps a
+# little (holdout margin MAE 9.15 vs 9.19 raw). lab/findings/2026-12-18-model-review.md
 CALIBRATE_MIN_GAMES = 10
 CALIBRATE_BOUNDS = {"spread": (0.85, 1.35), "total": (0.92, 1.08)}
 # Weight on the model's number vs the market's when forming a probability.
-# 0.35 means "the market is right about 65% of any disagreement".
-MODEL_WEIGHT = 0.35
+# 0.05 means "the market is right about 95% of any disagreement". Measured share
+# of a model-vs-close gap that turns out real: +0.06 ±0.03 (2016-2023 consensus
+# lines), -0.07 ±0.06 (2026-27 DraftKings); totals ~0. At 0.05 no bet clears
+# MIN_EV. lab/findings/2026-12-18-model-review.md
+MODEL_WEIGHT = 0.05
 SPREAD_SIGMA = 11.0  # residual SD of results around the line (points)
 TOTAL_SIGMA = 15.0
 
