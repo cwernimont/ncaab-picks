@@ -67,7 +67,7 @@ class Data:
         ok = ~np.isnan(y) & (y != 0)  # pushes are no bet
         self.ex = ok & np.isin(season, list(explore_seasons))
         self.ho = ok & np.isin(season, list(holdout_seasons))
-        self.rows, self.target = rows, target
+        self.rows, self.target, self.season = rows, target, season
         self.first = y > 0  # home covered / went over
         a, b = PRICES[target]
         self.pay = (_payout(_col(rows, a)), _payout(_col(rows, b)))
@@ -88,7 +88,11 @@ def _result(d: Data, name, rule, mask, first_side, tries) -> dict:
     z = _z(w, n)
     hz = (hw - hn * BREAK_EVEN) / math.sqrt(hn * 0.25) if hn else 0.0
     side = SIDES[d.target][0 if first_side else 1]
-    return {"feature": name, "target": d.target, "rule": f"{rule} -> bet {side}", "side": side,
+    by = {}
+    for yr in np.unique(d.season[d.ho]):
+        sw, sn, _ = d.grade(mask & (d.season == yr), first_side, d.ho)
+        by[int(yr)] = f"{sw}-{sn - sw}"
+    return {"holdout_by_season": " ".join(f"{k}:{v}" for k, v in by.items()),"feature": name, "target": d.target, "rule": f"{rule} -> bet {side}", "side": side,
             "explore_n": n, "explore_win": w / n if n else None, "z": z, "p": _p(z), "tries": tries,
             "holdout_n": hn, "holdout_win": hw / hn if hn else None, "holdout_roi": roi,
             "holdout_p": _p(hz)}
@@ -360,7 +364,8 @@ def board(rows, targets, pairs, composite, top):
             if r["explore_win"] <= BREAK_EVEN:
                 continue
             row = {k: r[k] for k in ("rule", "target", "explore_win", "explore_n", "holdout_win",
-                                     "holdout_n", "holdout_roi", "q", "label", "holdout_p", "feature")}
+                                     "holdout_n", "holdout_roi", "q", "label", "holdout_p", "feature",
+                                     "holdout_by_season")}
             twin = b_by.get((r["feature"], r.get("band"))) if b_by else None
             if twin is None and b_by:
                 twin = b_feat.get(r["feature"])
