@@ -101,3 +101,16 @@ git fetch origin store && git worktree add data store
 The parsers check what they get and skip or stop instead of picking from bad data.
 
 For entertainment. Not financial advice.
+
+## November restart
+
+Before opening day, use the ending year for the new season. For 2027?28 run
+`python -m quant prior --season 2028` with the store worktree attached, then
+`python -m lab.season_check 2028`. Review unmatched names against ESPN IDs.
+New entrants may have no prior. Preserve stable keys for returning teams.
+Check new conference IDs in `quant/config.py` and review the prior CSV and
+team changes by PR. Run the audit again after any corrections.
+
+Check Actions ? pipeline and enable it if inactive. Dispatch once, check
+the run for missing D1 teams, fresh ratings and lines, then confirm the
+next scheduled run succeeds. Leave the betting pause unchanged.
