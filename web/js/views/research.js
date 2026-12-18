@@ -15,7 +15,8 @@ function bucketChart(el, buckets) {
 
 export default function render(root, D) {
   const R = D.research;
-  viewHead(root, "Research", "The analytics desk: studies over every saved game, not just our picks.");
+  viewHead(root, "Research", "The analytics desk: studies over every saved game, not just our picks.",
+    h("a", { class: "btn", href: "data/quant.db", download: "quant.db", title: "SQLite: open in R (RSQLite), Python, DuckDB or any SQL client", text: "Download SQL warehouse" }));
   if (!R || !R.games) {
     root.append(empty("The research dataset fills up as games finish. Each day adds every D1 game with its model numbers, lines and final score. Expect something meaningful after a few hundred games, a few weeks into collecting."));
     return;
