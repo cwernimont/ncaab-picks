@@ -34,6 +34,14 @@ function loadRubric() {
 }
 function saveRubric(r) { localStorage.setItem(KEY, JSON.stringify(r)); }
 
+function downloadWeights(rubric) {
+  const cats = rubric.cats.map(({ weight, factors }) => ({ weight, factors }));
+  const json = JSON.stringify({ version: 1, cats }, null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  h("a", { href: url, download: "rubric.json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function catScore(pct, cat) {
   let tot = 0, wsum = 0;
   for (const [k, w] of Object.entries(cat.factors)) {
@@ -156,7 +164,10 @@ export default function render(root, D, params) {
 
     host.replaceChildren(
       h("div", { class: "filters" }, pick, h("datalist", { id: "dl-rubric" }, D.teamNames.map((t) => h("option", { value: t }))),
-        presetSel, h("button", { class: "btn", onclick: () => { rubric = clone(PRESETS.default); saveRubric(rubric); draw(); }, text: "Reset weights" })),
+        presetSel,
+        h("button", { class: "btn", onclick: () => downloadWeights(rubric), text: "Export weights",
+          title: "Download rubric.json for the offline ATS study in lab/studies/rubric.py" }),
+        h("button", { class: "btn", onclick: () => { rubric = clone(PRESETS.default); saveRubric(rubric); draw(); }, text: "Reset weights" })),
       h("div", { class: "grid", style: "grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)" },
         card(null, null,
           h("div", { class: "grade-hero" }, ring(sc),
