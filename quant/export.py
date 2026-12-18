@@ -1,0 +1,68 @@
+"""Publish the data as JSON next to the static dashboard in web/.
+
+The dashboard is plain HTML/JS that reads these files; nothing is rendered
+server-side, so the UI can be changed without touching the pipeline.
+"""
+import json
+import shutil
+from dataclasses import asdict
+from datetime import date, datetime, timezone
+
+from quant import config as C
+from quant import research
+from quant.ledger import Pick
+
+WEB = C.ROOT / "web"
+
+
+def games_rows() -> list[dict]:
+    out = []
+    for f in sorted(C.SNAPSHOTS.glob("*.json")):
+        snap = json.loads(f.read_text())
+        for g in snap["games"].values():
+            L = g.get("lines") or {}
+            r = g["ratings"]
+            keep = ("rank", "record", "conf", "adjoe", "adjde", "adjt", "barthag")
+            out.append({
+                "id": g["id"], "date": snap["date"], "season": snap["season"],
+                "tipoff": g["tipoff"], "neutral": g["neutral"], "status": g.get("status", ""),
+                "home": g["home"], "away": g["away"],
+                "hr": {k: r["home"][k] for k in keep}, "ar": {k: r["away"][k] for k in keep},
+                "proj": g["proj"], "book": L.get("book"),
+                "open": L.get("open"), "first": L.get("first"), "close": L.get("latest"),
+                "result": g.get("result"),
+            })
+    return out
+
+
+def picks_rows(ledger: list[Pick]) -> list[dict]:
+    return [{**asdict(p), "selection": p.selection, "clv": p.clv} for p in ledger]
+
+
+def write(ledger: list[Pick], today: date) -> None:
+    out = C.SITE
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(WEB, out)
+    data = out / "data"
+    data.mkdir(exist_ok=True)
+
+    def dump(name, obj):
+        (data / name).write_text(json.dumps(obj, separators=(",", ":")))
+
+    if C.RATINGS.exists():
+        (data / "teams.json").write_text(C.RATINGS.read_text())
+    dump("games.json", games_rows())
+    dump("picks.json", picks_rows(ledger))
+    dump("research.json", research.report())
+    dump("meta.json", {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "today": today.isoformat(),
+        "params": {
+            "hca_eff": C.HCA_EFF, "model_weight": C.MODEL_WEIGHT,
+            "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA,
+            "min_ev": C.MIN_EV, "kelly_fraction": C.KELLY_FRACTION,
+            "max_units": C.MAX_UNITS, "max_raw_edge": C.MAX_RAW_EDGE,
+        },
+    })
+    (out / ".nojekyll").write_text("")
