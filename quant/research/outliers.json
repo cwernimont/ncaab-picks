@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "break_even": 0.5238,
  "made_by": "python -m lab.studies.outlier_board --publish",
  "noise": [
@@ -774,6 +774,56 @@
    "era_note": "No openers before 2026",
    "source": "lab/findings/2026-12-18-betting-strategy.md",
    "note": "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%). Walk-forward by block (lab/findings/2026-12-19-edge-portfolio.md): 649-529 (55.1%), +5.1%, above break-even in 3 of 3 test blocks, CLV +0.31; the strongest rule in that study."
+  },
+  {
+   "id": "sit-conf-tourney-under-both-b2b",
+   "rule": "Conference tournament, both teams played yesterday → bet under",
+   "code": null,
+   "family": "situation",
+   "market": "total",
+   "line": "close",
+   "split": "2015-23 → 2026",
+   "explore": {
+    "win": 0.552,
+    "n": 319
+   },
+   "holdout": {
+    "win": 0.66,
+    "n": 53
+   },
+   "roi": 0.258,
+   "q": null,
+   "label": "THIN",
+   "both_splits": false,
+   "era": null,
+   "era_note": "Consensus closes before 2026 carry no prices",
+   "source": "lab/findings/2026-12-19-march.md",
+   "note": "In the rule list before the first run (fatigue idea in IDEAS.md). Every consensus season 52-57% (totals exist 2018-23); 2026 DraftKings 35-18, also 66% at the opener. Mostly semifinals and finals. Holdout is 53 games: noise until March 2027 adds about 50 more."
+  },
+  {
+   "id": "strat-rubric-no-shoot-disagree",
+   "rule": "Rubric of turnovers, rebounding and FT rate (defense 60%) ranks a team above the power rank → back it at the close",
+   "code": null,
+   "family": "strategy",
+   "market": "spread",
+   "line": "close",
+   "split": "2015-23 → 2026-27",
+   "explore": {
+    "win": 0.517,
+    "n": 8433
+   },
+   "holdout": {
+    "win": 0.534,
+    "n": 1607
+   },
+   "roi": 0.02,
+   "q": null,
+   "label": "HOLDS",
+   "both_splits": false,
+   "era": null,
+   "era_note": "Walk-forward by season, not an era split",
+   "source": "lab/findings/2026-12-19-rubric-walkforward.md",
+   "note": "Chosen walk-forward from 873 weightings on earlier seasons only (the same pick every year since 2021). Above 50% in all 11 seasons, but under break-even on 2015-23 (walk-forward 51.0%, n=6,484). No line movement toward it (+0.05 pts): if real, it is a closing-line edge worth about 1 point of cover rate."
   }
  ]
 }

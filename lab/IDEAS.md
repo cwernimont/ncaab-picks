@@ -71,15 +71,15 @@ neutral-site close's favorite from the ESPN summary's moneylines (`lab/studies/m
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
-| NCAA R64 unders; E8 2-4 seed favorites; F4/final favorites | The 2022-23 round tendencies from #6, now on 8 seasons | both | `lab/studies/march.py` |
-| Fade conference-tournament favorites (55.2%, n=268, DK 2026) | Public backs the name brand in a short, televised week; formed on 2026, so 2015-2023 is an unseen test | spread | `march.py` |
-| Back a conf-tourney team on its 2nd+ straight day vs a rested opponent (54.2%, n=118, DK 2026) | Books shade toward the rested bye team; fatigue is smaller than the public thinks | spread | `march.py` |
-| Campus-site conf-tourney home teams vs neutral-site "home" (higher seed) | Home floor in a tournament game may be worth more than a regular game (crowd, travel for the visitor on short notice) | spread | `march.py` |
-| Model in March: our neutral projection vs result, totals vs pace | HCA is already 0 at neutral sites; tournament pace may slow (scouting, nerves, TV timeouts) so totals built from season tempo run high | both | `march.py --model` |
-| Seed as an input beyond efficiency | Seeding committee uses résumé; if seed predicts the cover after the line, the market over- or under-weights résumé | spread | `march.py --model`, retrospective only |
+| NCAA R64 unders; E8 2-4 seed favorites; F4/final favorites | The 2022-23 round tendencies from #6, now on 8 seasons | both | dead: `findings/2026-12-19-march.md` |
+| Fade conference-tournament favorites (55.2%, n=268, DK 2026) | Public backs the name brand in a short, televised week; formed on 2026, so 2015-2023 is an unseen test | spread | dead, reversed on 2015-23 (47.3%, n=2,204) |
+| Back a conf-tourney team on its 2nd+ straight day vs a rested opponent (54.2%, n=118, DK 2026) | Books shade toward the rested bye team; fatigue is smaller than the public thinks | spread | dead, reversed on 2015-23 (46.9%, n=618) |
+| Campus-site conf-tourney home teams vs neutral-site "home" (higher seed) | Home floor in a tournament game may be worth more than a regular game (crowd, travel for the visitor on short notice) | spread | campus home 52.2% → 68.8% (32): thin; neutral home 51.3% → 45.5%: dead |
+| Model in March: our neutral projection vs result, totals vs pace | HCA is already 0 at neutral sites; tournament pace may slow (scouting, nerves, TV timeouts) so totals built from season tempo run high | both | neutral totals 2-3 pts below the model (priced by the close); both-tired conf-tourney under THIN 55.2% → 66.0% (53) |
+| Seed as an input beyond efficiency | Seeding committee uses résumé; if seed predicts the cover after the line, the market over- or under-weights résumé | spread | dead: +0.04 ±0.12 pts per seed line (n=565) |
 
 ### Rubric walk-forward (#8, 2026-12-19)
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
-| Rubric vs power-rank disagreements, weights chosen walk-forward on earlier seasons | Lines anchor on power ratings (AdjEM); a four-factor percentile blend ranks teams differently, and a weighting that tracked covers in past seasons may keep doing so | spread | `lab/studies/rubric_grid.py` |
+| Rubric vs power-rank disagreements, weights chosen walk-forward on earlier seasons | Lines anchor on power ratings (AdjEM); a four-factor percentile blend ranks teams differently, and a weighting that tracked covers in past seasons may keep doing so | spread | keep watching: 53.4% (1,607) on 2026-27, `findings/2026-12-19-rubric-walkforward.md` |

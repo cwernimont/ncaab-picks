@@ -1,5 +1,7 @@
 # Defense-first rubric against the spread
 
+> Follow-up: [2026-12-19-rubric-walkforward.md](2026-12-19-rubric-walkforward.md) grades this preset on 11 seasons (50.0% / 50.9%) and sweeps 873 weightings walk-forward.
+
 The existing defense-first preset tests whether giving defense 55% and offense
 45% identifies stronger teams than the power ranking suggests. The comparison
 uses the current in-house power rank, since the project no longer uses Torvik.

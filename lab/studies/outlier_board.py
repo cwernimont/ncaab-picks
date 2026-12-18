@@ -48,6 +48,8 @@ PUBLISHED = Path(C.ROOT) / "quant" / "research" / "outliers.json"
 HUNT = "lab/findings/2026-12-18-outlier-hunt.md"
 SITUATIONS = "lab/findings/2026-12-18-situations-and-market.md"
 STRATEGY = "lab/findings/2026-12-18-betting-strategy.md"
+MARCH = "lab/findings/2026-12-19-march.md"
+RUBRIC = "lab/findings/2026-12-19-rubric-walkforward.md"
 
 # Scan rows the write-up's verdict says to keep watching, published even outside the top N.
 # (target, feature, categorical level or None). Numbers always come fresh from outliers.json.
@@ -197,6 +199,18 @@ CURATED = [
           "spread", "open", "2026 → 2027", 0.535, 1139, 0.540, 507, 0.031, "HOLDS", STRATEGY,
           "Holdout CLV +0.66. A 2026-27 DraftKings pattern: 2015-23 consensus closes don't show it (big dogs 50.4-52.8%). Walk-forward by block (lab/findings/2026-12-19-edge-portfolio.md): 649-529 (55.1%), +5.1%, above break-even in 3 of 3 test blocks, CLV +0.31; the strongest rule in that study.",
           era_note="No openers before 2026"),
+    _hand("sit-conf-tourney-under-both-b2b", "Conference tournament, both teams played yesterday → bet under",
+          "total", "close", "2015-23 → 2026", 0.552, 319, 0.660, 53, 0.258, "THIN", MARCH,
+          "In the rule list before the first run (fatigue idea in IDEAS.md). Every consensus season 52-57% (totals exist 2018-23); "
+          "2026 DraftKings 35-18, also 66% at the opener. Mostly semifinals and finals. Holdout is 53 games: noise until "
+          "March 2027 adds about 50 more.", era_note="Consensus closes before 2026 carry no prices"),
+    _hand("strat-rubric-no-shoot-disagree", "Rubric of turnovers, rebounding and FT rate (defense 60%) ranks a team above "
+          "the power rank → back it at the close", "spread", "close", "2015-23 → 2026-27", 0.517, 8433, 0.534, 1607,
+          0.020, "HOLDS", RUBRIC,
+          "Chosen walk-forward from 873 weightings on earlier seasons only (the same pick every year since 2021). "
+          "Above 50% in all 11 seasons, but under break-even on 2015-23 (walk-forward 51.0%, n=6,484). "
+          "No line movement toward it (+0.05 pts): if real, it is a closing-line edge worth about 1 point of cover rate.",
+          era_note="Walk-forward by season, not an era split"),
 ]
 
 
