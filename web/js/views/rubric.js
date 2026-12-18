@@ -157,7 +157,7 @@ export default function render(root, D, params) {
     host.replaceChildren(
       h("div", { class: "filters" }, pick, h("datalist", { id: "dl-rubric" }, D.teamNames.map((t) => h("option", { value: t }))),
         presetSel, h("button", { class: "btn", onclick: () => { rubric = clone(PRESETS.default); saveRubric(rubric); draw(); }, text: "Reset weights" })),
-      h("div", { class: "grid", style: "grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)" },
+      h("div", { class: "grid", style: "grid-template-columns:minmax(0,1fr)" },
         card(null, null,
           h("div", { class: "grade-hero" }, ring(sc),
             h("div", {},
