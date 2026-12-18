@@ -17,6 +17,23 @@ export default function render(root, D) {
   const R = D.research;
   viewHead(root, "Research", "The analytics desk: studies over every saved game, not just our picks.",
     h("a", { class: "btn", href: "data/quant.db", download: "quant.db", title: "SQLite: open in R (RSQLite), Python, DuckDB or any SQL client", text: "Download SQL warehouse" }));
+  const flow = (title, steps) => h("section", { class: "flow" },
+    h("h3", { text: title }), h("ol", {}, steps.map(([heading, text]) =>
+      h("li", {}, h("strong", { text: heading }), h("span", { text })))));
+  root.append(h("details", { class: "maps", open: true },
+    h("summary", { text: "Inside the model" }),
+    flow("How a projection becomes a decision", [
+      ["Rate teams", "Adjust scoring and pace for opposition."],
+      ["Project", "Combine pace, efficiency and venue."],
+      ["Compare", "Calibrate the slate and shrink gaps toward market lines."],
+      ["Screen", D.meta.picks_paused ? "Picks paused. Projections remain available." : "Check price, expected value, gap limits and exposure before logging a play."],
+    ]),
+    flow("How the records connect", [
+      ["Box scores", "Scores and possessions inform team ratings."],
+      ["Game log", "Each matchup links projections with available lines."],
+      ["Pick ledger", "Date and game ID link a selection to its game, if one exists."],
+      ["Evaluation", "Final scores grade picks. Closing lines measure price movement."],
+    ])));
   if (!R || !R.games) {
     root.append(empty("The research dataset fills up as games finish. Each day adds every D1 game with its model numbers, lines and final score. Expect something meaningful after a few hundred games, a few weeks into collecting."));
     return;
@@ -33,7 +50,7 @@ export default function render(root, D) {
     tile("Best-fit weight, totals", R.weight_total.best == null ? "—" : R.weight_total.best.toFixed(2), R.weight_total.best == null ? "needs 30+ games" : `using ${R.weight_total.config}`)));
 
   const sEl = h("div"), tEl = h("div");
-  root.append(h("div", { class: "grid g2" },
+  root.append(h("div", { class: "grid plots" },
     card("Spreads: does a bigger gap win more?", "Side the model prefers at the first line we saw, bucketed by how far apart model and market were.", sEl),
     card("Totals: does a bigger gap win more?", "Same idea for over/under.", tEl)));
   root.append(h("div", { style: "height:16px" }), card("How to read this", null, h("div", { class: "steps" },
