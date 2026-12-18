@@ -1,3 +1,4 @@
+import { comparison, pickRows, gameRows, finalScore } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, longDate, segmented, payout } from "../util.js";
 import { viewHead } from "../app.js";
 
@@ -43,7 +44,9 @@ export function pickCard(p, game, D) {
       h("div", { class: "pick-sel" }, p.selection, h("small", { text: fmt.price(p.price) + " " + p.book })),
       h("div", { class: "pick-game", text: `${p.away} at ${p.home}` })),
     h("div", { class: "pick-viz" },
-      numberLine(p.model_line, p.line, isTotal),
+      Number.isFinite(p.model_line) && Number.isFinite(p.line) ? numberLine(p.model_line, p.line, isTotal) : null,
+      comparison(pickRows(p, game), "At selection · absolute errors in points"),
+      openSide != null && openSide !== p.line ? comparison(pickRows({ ...p, line: openSide }, game), "Opening line · absolute errors in points") : null,
       probTrack(p.prob, p.price),
       openSide != null && openSide !== p.line
         ? h("div", { class: "small muted", text: `Line moved ${isTotal ? openSide : fmt.line(openSide)} → ${isTotal ? p.line : fmt.line(p.line)} since open` })
@@ -58,23 +61,69 @@ export function pickCard(p, game, D) {
       h("a", { href: "#games?id=" + p.game_id, text: "Game detail" })));
 }
 
+// Latest consecutive recorded finals this season. Unknown lines and pushes break runs.
+export function trends(games, day) {
+  const year = Number(day.slice(0, 4)) - (day.slice(5, 7) < "07" ? 1 : 0);
+  const byTeam = new Map(), seen = new Set();
+  const finals = games.filter(g => g.result && g.date >= year + "-07-01" && g.date <= day)
+    .sort((a,b) => b.date.localeCompare(a.date) || (b.tipoff || "").localeCompare(a.tipoff || ""));
+  for (const g of finals) {
+    if (g.id != null && seen.has(g.id)) continue;
+    if (g.id != null) seen.add(g.id);
+    const line = g.close?.home_spread;
+    const { home_score: home, away_score: away } = g.result;
+    const valid = [home, away, line].every(Number.isFinite) && g.id != null;
+    for (const sign of [1, -1]) {
+      const team = sign === 1 ? g.home : g.away;
+      if (!byTeam.has(team)) byTeam.set(team, []);
+      byTeam.get(team).push({ g, opponent: sign === 1 ? g.away : g.home,
+        line: sign * line, margin: valid ? sign * (home - away + line) : null });
+    }
+  }
+  const stories = [];
+  for (const [team, rows] of byTeam) {
+    const positive = rows[0].margin > 0;
+    const run = [];
+    for (const row of rows) {
+      if (!row.margin || (row.margin > 0) !== positive) break;
+      run.push(row);
+    }
+    if (run.length >= 5) stories.push({ team, positive, run });
+  }
+  return stories.sort((a,b) => b.run.length - a.run.length).slice(0, 3);
+}
+
+function notebook(stories) {
+  return h("aside", { class: "notebook" }, h("h3", { text: "The short list" }),
+    stories.map(({ team, positive, run }) => h("article", {},
+      h("h4", { text: team + (positive ? " covers " : " misses ") + run.length + " straight" }),
+      h("p", { text: run.at(-1).g.date + " to " + run[0].g.date }),
+      h("details", {}, h("summary", { text: "Inspect " + run.length + " games" }),
+        run.map(({g, opponent, line, margin}) => h("a", { href: "#games?" + new URLSearchParams({ id: g.id }) },
+          h("b", { text: g.date + " · vs " + opponent }),
+          h("span", { text: "Spread " + fmt.line(line) + " · ATS margin " + fmt.signed(margin, 1) })))))),
+    h("p", { text: "Latest recorded finals this season against the closing spread. Pushes and missing lines break a run. Five games minimum. These patterns alone don’t establish an edge." }));
+}
+
 function slateRow(g, D) {
   const c = g.close || g.first || {};
   const model = g.model.home_line; // home-perspective fair line
-  const gap = c.home_spread == null ? null : model - c.home_spread;
+  const gap = !Number.isFinite(model) || !Number.isFinite(c.home_spread) ? null : model - c.home_spread;
   const w = gap == null ? 0 : Math.min(50, (Math.abs(gap) / 10) * 50);
   return h("div", {
     class: "game-row", role: "button", tabindex: 0,
+    onkeydown: e => { if (["Enter", " "].includes(e.key)) { e.preventDefault(); e.currentTarget.click(); } },
     onclick: () => D.go("matchup", { away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }),
   },
     h("div", { class: "teams" }, `${g.away} at ${g.home}`,
-      h("small", { text: (g.result ? `Final ${g.result.away_score}-${g.result.home_score}` : tipTime(g.tipoff)) + (g.neutral ? " · neutral" : "") })),
+      h("small", { text: (finalScore(g.result) ? `Final ${g.result.away_score}-${g.result.home_score}` : tipTime(g.tipoff)) + (g.neutral ? " · neutral" : "") })),
     h("div", { class: "small num hide-sm" }, h("div", { class: "muted", text: "Model / Market" }),
-      `${fmt.line(+model.toFixed(1))} / ${fmt.line(c.home_spread)}`),
+      `${fmt.signed(model)} / ${fmt.line(c.home_spread)}`),
     h("div", { class: "hide-sm" }, h("div", { class: "small muted", text: gap == null ? "No line" : `Gap ${fmt.num(Math.abs(gap))}` }),
       h("div", { class: "gap-bar" }, gap == null ? null : h("i", { style: gap < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%` }))),
     h("div", { class: "small num", style: "text-align:right" }, h("div", { class: "muted", text: "Total" }),
-      `${g.model.total.toFixed(0)} / ${c.total ?? "—"}`));
+      `${fmt.num(g.model.total)} / ${c.total ?? "—"}`),
+    comparison(gameRows(g, c), (g.close ? "Closing line" : "First seen") + " · absolute errors in points"));
 }
 
 export default function render(root, D) {
@@ -88,7 +137,7 @@ export default function render(root, D) {
     tile("Units at risk", todays.reduce((a, p) => a + p.units, 0) + "u"),
     tile("Season record", `${season.w}-${season.l}${season.p ? "-" + season.p : ""}`, season.winPct == null ? "no graded picks yet" : fmt.pct(season.winPct) + " wins"),
     tile("Season units", fmt.units(season.profit), season.roi == null ? "" : fmt.pct(season.roi) + " ROI", tone(season.profit)),
-    tile("Avg closing-line value", season.clv == null ? "—" : fmt.signed(season.clv, 2) + " pts", "beating the close = real edge", tone(season.clv))));
+    tile("Avg closing-line value", season.clv == null ? "—" : fmt.signed(season.clv, 2) + " pts", "price vs final line", tone(season.clv))));
 
   const gamesById = Object.fromEntries(D.games.filter((g) => g.date === day).map((g) => [g.id, g]));
   if (todays.length) {
@@ -104,7 +153,7 @@ export default function render(root, D) {
     const q = state.q.toLowerCase();
     let rows = slate.filter((g) => !q || g.home.toLowerCase().includes(q) || g.away.toLowerCase().includes(q));
     if (state.slate === "lined") rows = rows.filter((g) => (g.close || g.first || {}).home_spread != null);
-    const gapOf = (g) => { const c = g.close || g.first || {}; return c.home_spread == null ? -1 : Math.abs(g.model.home_line - c.home_spread); };
+    const gapOf = (g) => { const c = g.close || g.first || {}; return !Number.isFinite(c.home_spread) || !Number.isFinite(g.model.home_line) ? -1 : Math.abs(g.model.home_line - c.home_spread); };
     rows.sort(state.slate === "gaps" ? (a, b) => gapOf(b) - gapOf(a) : (a, b) => a.tipoff.localeCompare(b.tipoff));
     list.replaceChildren(...(rows.length ? rows.map((g) => slateRow(g, D)) : [empty("No games match.")]));
   };
@@ -114,8 +163,9 @@ export default function render(root, D) {
   const segWrap = h("span");
   const drawSeg = () => segWrap.replaceChildren(segmented([["lined", "Has line"], ["gaps", "Biggest gaps"], ["all", "All games"]], state.slate, (v) => { state.slate = v; drawSeg(); draw(); }));
   drawSeg();
-  root.append(h("div", { style: "height:24px" }),
+  const stories = trends(D.games, day);
+  root.append(h("div", { class: stories.length ? "sheet" : "sheet solo" },
     card(`Full slate · ${slate.length} D1 games`, "Home-team lines. Model line vs DraftKings; bar shows the gap. Click a game to compare the teams.",
-      h("div", { class: "filters" }, segWrap, search), list));
+      h("div", { class: "filters" }, segWrap, search), list), stories.length ? notebook(stories) : null));
   draw();
 }

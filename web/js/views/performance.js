@@ -60,7 +60,7 @@ export default function render(root, D) {
 
     root.append(
       card("Cumulative units", "Running profit by market, one point per day.", lineEl, legend),
-      h("div", { class: "grid g2", style: "margin-top:16px" },
+      h("div", { class: "grid plots", style: "margin-top:16px" },
         card("Units by week", "Weekly profit and loss.", weekEl),
         card("Win rate by expected value", "Do the picks the model likes most actually win more? Whiskers: 95% range.", bucketEl),
         card("Closing-line value", "Points each pick beat (right) or lost to (left) the final line.", clvs.length ? clvEl : empty("No closing lines captured yet.")),
