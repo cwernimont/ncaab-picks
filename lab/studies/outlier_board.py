@@ -5,6 +5,7 @@ markdown for the findings write-up, plus the noise calibration from the placebos
 """
 import argparse
 import json
+import math
 from collections import Counter
 
 from lab.features import OUT
@@ -22,6 +23,15 @@ def era(r):
     return f"{r['era_label']} {pct(r['era_explore_win'])}->{pct(r['era_holdout_win'])} n={r['era_holdout_n']} ({same})"
 
 
+def null_hold(r):
+    """Chance a no-skill rule (true win rate = the side's holdout base rate) still labels HOLDS."""
+    b, n = r.get("holdout_base"), r["holdout_n"]
+    if b is None or n < 100:
+        return 0.0
+    z = (max(BREAK_EVEN, b) - b) / math.sqrt(b * (1 - b) / n)
+    return 0.5 * math.erfc(z / math.sqrt(2))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=40)
@@ -35,14 +45,16 @@ def main():
         pl = [r for r in sub if r["feature"].startswith("pl_")]
         print(f"  {t}: {len(sub)} outliers, {dict(c)}; holds rate {c['HOLDS'] / len(sub):.0%}; "
               f"placebos {sum(r['label'] == 'HOLDS' for r in pl)}/{len(pl)} hold; "
-              f"both splits {sum(bool(r.get('both_hold')) for r in sub)}")
+              f"both splits {sum(bool(r.get('both_hold')) for r in sub)}; "
+              f"no-skill expectation {sum(null_hold(r) for r in sub):.0f} HOLDS")
     key = lambda r: (-(r["label"] == "HOLDS"), -(r.get("both_hold") or 0), -(r["holdout_roi"] or -9))
     show = sorted(rows, key=key) if a.all else sorted(rows, key=key)[:a.top]
-    print("\n| # | Rule | Target | Explore win / n | Holdout win / n | Holdout ROI | q | Label | Era split (2015-20 -> 2021-23) |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("\n| # | Rule | Target | Split | Explore win / n | Holdout win / n | Lift vs side's base | Holdout ROI | q | Label | Era split (2015-20 -> 2021-23) |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for i, r in enumerate(show, 1):
-        print(f"| {i} | `{r['rule']}` | {r['target']} | {pct(r['explore_win'])} / {r['explore_n']} | "
-              f"{pct(r['holdout_win'])} / {r['holdout_n']} | {(r['holdout_roi'] or 0):+.1%} | {r['q']:.2f} | "
+        lift = "-" if r.get("holdout_lift") is None else f"{r['holdout_lift']:+.1%}"
+        print(f"| {i} | `{r['rule']}` | {r['target']} | {r['split'][0]} | {pct(r['explore_win'])} / {r['explore_n']} | "
+              f"{pct(r['holdout_win'])} / {r['holdout_n']} | {lift} | {(r['holdout_roi'] or 0):+.1%} | {r['q']:.2f} | "
               f"{r['label']} | {era(r)} |")
 
 

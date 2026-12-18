@@ -11,7 +11,8 @@ For each feature and target (cover / over, at the close or the open):
      so luck doesn't get reported as signal.
 
 Every rule that wins on explore is reported as a positive outlier, however strange,
-with its label:  HOLDS (won on holdout too)  ·  FADES (didn't)  ·  THIN (holdout too small).
+with its label:  HOLDS (won on holdout, above break-even and above the side's base rate)
+·  BASE (above break-even only because that side won more that season)  ·  FADES  ·  THIN (holdout < 100).
 Placebo features (`pl_*`: name lengths, game-id hashes) go through the same mill; the
 share of placebos that "hold" is the noise rate to judge everything else against.
 
@@ -38,6 +39,12 @@ SIDES = {"cover": ("home", "away"), "cover_open": ("home", "away"), "over": ("ov
 PRICES = {"cover": ("px_home", "px_away"), "cover_open": ("px_home_open", "px_away_open"),
           "over": ("px_over", "px_under"), "over_open": ("px_over_open", "px_under_open")}
 TAIL, MIN_N = 0.2, 150
+# Built from the closing line: fine for bets at the close, lookahead for bets at the open
+# (you can't know where the line will close when you bet the opener).
+CLOSE_DERIVED = {"spread", "total", "abs_spread", "home_fav", "spread_move", "total_move", "skew_spread",
+                 "skew_total", "spread_half", "total_half", "total_per_poss", "h_imp_vs_ppg", "a_imp_vs_ppg",
+                 "total_vs_avgs", "spread_vs_margins", "abs_move_spread", "abs_move_total",
+                 "c_spread_bucket", "c_total_bucket"}
 
 
 def _col(rows, key) -> np.ndarray:
@@ -92,7 +99,11 @@ def _result(d: Data, name, rule, mask, first_side, tries) -> dict:
     for yr in np.unique(d.season[d.ho]):
         sw, sn, _ = d.grade(mask & (d.season == yr), first_side, d.ho)
         by[int(yr)] = f"{sw}-{sn - sw}"
-    return {"holdout_by_season": " ".join(f"{k}:{v}" for k, v in by.items()),"feature": name, "target": d.target, "rule": f"{rule} -> bet {side}", "side": side,
+    base = float(d.first[d.ho].mean()) if d.ho.any() else None
+    base = base if first_side or base is None else 1 - base
+    return {"holdout_base": base,
+            "holdout_lift": (hw / hn - base) if hn and base is not None else None,
+            "holdout_by_season": " ".join(f"{k}:{v}" for k, v in by.items()),"feature": name, "target": d.target, "rule": f"{rule} -> bet {side}", "side": side,
             "explore_n": n, "explore_win": w / n if n else None, "z": z, "p": _p(z), "tries": tries,
             "holdout_n": hn, "holdout_win": hw / hn if hn else None, "holdout_roi": roi,
             "holdout_p": _p(hz)}
@@ -220,14 +231,19 @@ def composites(d: Data, singles: list[dict], X: dict, k=10, draws=4000, seed=7) 
     yc = np.clip(y, -30, 30)
     season = _col(d.rows, "season")
 
+    # folds: explore seasons, or the two date-halves when explore is a single season
+    fold = season.copy()
+    if len(np.unique(season[ex])) == 1:
+        idx = np.flatnonzero(ex)
+        fold[idx[len(idx) // 2:]] += 0.5
+
     def crossfit(A, fit):
         s = np.zeros(len(yc))
-        for yr in np.unique(season[ex]):
-            tr, te = ex & (season != yr), season == yr
+        for k in np.unique(fold[ex]):
+            tr, te = ex & (fold != k), ex & (fold == k)
             s[te] = A[te] @ fit(A[tr], yc[tr])
         beta = fit(A[ex], yc[ex])
-        rest = ~np.isin(season, np.unique(season[ex]))
-        s[rest] = A[rest] @ beta
+        s[~ex] = A[~ex] @ beta
         return s, beta
 
     def ols(A, t):
@@ -276,9 +292,14 @@ def bh(results: list[dict]) -> None:
 
 
 def label(r: dict) -> str:
+    """THIN: under 100 holdout games. HOLDS: beat break-even AND the side's own holdout base
+    rate (so 'bet away' in a season when away teams simply covered more doesn't count).
+    BASE: beat break-even only because that side won more often that season. FADES: neither."""
     if r["holdout_n"] < 100:
         return "THIN"
-    return "HOLDS" if r["holdout_win"] > BREAK_EVEN else "FADES"
+    if r["holdout_win"] <= BREAK_EVEN:
+        return "FADES"
+    return "HOLDS" if (r.get("holdout_lift") or 0) > 0 else "BASE"
 
 
 def scan(rows, target, holdout_seasons, explore_seasons=None, features=FEATURES, pairs=0,
@@ -286,6 +307,9 @@ def scan(rows, target, holdout_seasons, explore_seasons=None, features=FEATURES,
     seasons = {r["season"] for r in rows}
     explore_seasons = set(explore_seasons or seasons - set(holdout_seasons))
     d = Data(rows, target, explore_seasons, holdout_seasons)
+    if target.endswith("_open"):
+        features = [f for f in features if f not in CLOSE_DERIVED]
+        categories = [c for c in categories if c not in CLOSE_DERIVED]
     X = {f: _col(rows, f) for f in features}
     out = [res for f in features if (res := rule_search(d, f, X[f]))]
     for c in categories:
@@ -345,12 +369,27 @@ def report(res, target, path, top):
 
 
 def board(rows, targets, pairs, composite, top):
-    """Split A (holdout 2026-27) for every target, split B (2015-20 -> 2021-23) for close
-    lines (older seasons have no opening line), merged into lab/out/outliers.json."""
+    """Split A (2015-23 -> 2026-27) and the era split B (2015-20 -> 2021-23) for closing
+    lines; split C (2026 -> 2027) for opening lines and for market-shape features (moves,
+    vig skew) that only exist from 2026, since older seasons have no opening line or prices.
+    Everything lands in lab/out/outliers.json."""
     era = [r for r in rows if r["season"] <= 2023]
+    recent = [r for r in rows if r["season"] >= 2026]
     merged = []
     for target in targets:
-        a = scan(rows, target, {2026, 2027}, pairs=pairs, composite=composite)
+        if target.endswith("_open"):
+            a = scan(recent, target, {2027}, {2026}, pairs=pairs, composite=composite)
+            split = "C: 2026 -> 2027"
+        else:
+            a = scan(rows, target, {2026, 2027}, pairs=pairs, composite=composite)
+            split = "A: 2015-23 -> 2026-27"
+            seen = {r["feature"] for r in a}
+            c = scan(recent, target, {2027}, {2026})
+            report(c, target + " [2026 -> 2027]", write(c, target, "recent"), top)
+            for r in c:  # market-shape features the long split couldn't see
+                if r["feature"] not in seen:
+                    r["split"] = "C: 2026 -> 2027"
+                    a.append(r)
         report(a, target, write(a, target), top)
         b_by = {}
         if not target.endswith("_open") and era:
@@ -363,11 +402,12 @@ def board(rows, targets, pairs, composite, top):
         for r in a:
             if r["explore_win"] <= BREAK_EVEN:
                 continue
-            row = {k: r[k] for k in ("rule", "target", "explore_win", "explore_n", "holdout_win",
+            row = {"split": r.get("split", split)}
+            row |= {k: r[k] for k in ("rule", "target", "explore_win", "explore_n", "holdout_win",
                                      "holdout_n", "holdout_roi", "q", "label", "holdout_p", "feature",
-                                     "holdout_by_season")}
-            twin = b_by.get((r["feature"], r.get("band"))) if b_by else None
-            if twin is None and b_by:
+                                     "holdout_by_season", "holdout_base", "holdout_lift")}
+            twin = b_by.get((r["feature"], r.get("band"))) if b_by and row["split"].startswith("A") else None
+            if twin is None and b_by and row["split"].startswith("A") and not r["feature"].startswith("c_"):
                 twin = b_feat.get(r["feature"])
             if twin:
                 same = twin["side"] == r["side"] and twin.get("band") == r.get("band")

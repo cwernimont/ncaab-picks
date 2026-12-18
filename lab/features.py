@@ -221,12 +221,15 @@ def _skew(a, b):
 
 
 def _bucket(x, edges):
+    """Range label like '[-7,-3.5)' so a level reads as the spread band it is."""
     if x is None:
         return None
+    lo = "-inf"
     for e in edges:
         if x < e:
-            return f"<{e}"
-    return f">={edges[-1]}"
+            return f"[{lo},{e:g})"
+        lo = f"{e:g}"
+    return f"[{lo},inf)"
 
 
 def _game_extras(f: dict, r: dict, hs: dict, as_: dict, meet: dict | None) -> None:
