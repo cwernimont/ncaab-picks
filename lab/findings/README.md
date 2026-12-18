@@ -12,4 +12,4 @@ One file per study, named `<YYYY-MM-DD>-<study>.md`, written whether the idea wo
 ```
 
 ## Index
-_No findings yet. The dataset starts 2026-12-18._
+- [2026-12-18 Our own ratings from ESPN box scores](2026-12-18-own-ratings.md): promoted; replaces Torvik.
