@@ -33,11 +33,11 @@ def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _line_state(ln: espn.Lines) -> dict:
+def _line_state(ln: espn.Lines, at: str) -> dict:
     return {
         "home_spread": ln.home_spread, "home_price": ln.home_price, "away_price": ln.away_price,
         "total": ln.total, "over_price": ln.over_price, "under_price": ln.under_price,
-        "at": now(),
+        "at": at,
     }
 
 
@@ -87,11 +87,17 @@ def update(
             }
         rec["tipoff"], rec["status"] = g.tipoff, g.status
         ln = g.lines
-        if ln and g.state == "pre" and (ln.home_spread is not None or ln.total is not None):
+        at = now()
+        try:
+            before_tip = _ts(at) < _ts(g.tipoff)
+        except (ValueError, TypeError, AttributeError):
+            before_tip = False
+        if (ln and g.state == "pre" and before_tip
+                and (ln.home_spread is not None or ln.total is not None)):
             L = rec["lines"]
             L["book"] = ln.book
             L["open"] = {"home_spread": ln.home_spread_open, "total": ln.total_open}
-            cur = _line_state(ln)
+            cur = _line_state(ln, at)
             L.setdefault("first", cur)
             if "history" not in L:  # snapshots from before history was kept
                 L["history"] = [L["first"]] + ([L["latest"]] if L.get("latest") and L["latest"] != L["first"] else [])

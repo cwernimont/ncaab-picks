@@ -55,7 +55,13 @@ export function pickCard(p, game, D) {
         : null,
       probTrack(p.prob, p.price),
       openSide != null && openSide !== p.line
-        ? h("div", { class: "small muted", text: `Line moved ${isTotal ? openSide : fmt.line(openSide)} → ${isTotal ? p.line : fmt.line(p.line)} since open` })
+        ? h("div", { class: "note" },
+            h("strong", { text: "Check lineup news before betting" }),
+            h("div", {}, "Open ", isTotal ? openSide : fmt.line(openSide),
+              " → pick ", isTotal ? p.line : fmt.line(p.line),
+              " · ", fmt.num(Math.abs(p.line - openSide)), " pts ",
+              (p.line - openSide) * (p.side === "over" ? -1 : 1) > 0
+                ? "against the selected side" : "toward the selected side"))
         : null),
     h("div", { class: "stats-row" },
       h("div", {}, h("span", { text: "EV" }), h("b", { text: fmt.pct(p.ev) })),

@@ -42,7 +42,7 @@ export function percentiles(teams) {
       let lo = 0, hi = n;
       while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; }
       let eq = lo; while (eq < n && sorted[eq] === v) eq++;
-      const p = (lo + (eq - lo) / 2) / (n - 1 || 1);
+      const p = n === 1 ? 0.5 : (lo + eq - 1) / (2 * (n - 1));
       out[name][key] = st.dir < 0 ? 1 - p : p;
     }
   }

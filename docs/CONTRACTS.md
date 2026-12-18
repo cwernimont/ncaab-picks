@@ -133,3 +133,12 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
 | Site | `quant.site.export.write(ledger, today, preview=None)` |
+
+### Rubric weight export
+
+Use **Rubric → Export weights** and save the file as `rubric.json` in the repository root.
+Run `python -m lab.studies.rubric rubric.json --season 2027` with the store data checked out.
+The download contains version 1 and a cats array. Each entry holds a category
+weight and a factors object keyed by the stat names in web/js/stats.js.
+Weights are integers from 0 to 100. Missing factors are excluded before
+normalization. No team scores, picks or personal data are sent anywhere.

@@ -15,11 +15,18 @@ def test_full_day_cycle(sandbox, monkeypatch):
     monkeypatch.setattr(C, "MIN_UNITS", 0.0)
     day = date(2026, 12, 18)
 
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T10:00:00Z")
     cli.run(day)
     snap = json.loads((C.SNAPSHOTS / "2026-12-18.json").read_text())
     assert len(snap["games"]) == 3  # the non-D1 game is dropped
     g = snap["games"]["401925825"]
     assert g["home"] == "Illinois Chicago" and g["lines"]["latest"]["home_spread"] == -1.5
+    from quant.betting import picker
+    with monkeypatch.context() as paused:
+        paused.setattr(C, "PICKS_PAUSED", True)
+        assert picker.make_picks(snap, []) == []
+        assert picker.select(snap, [])
+        assert C.PICKS_PAUSED
     meta = json.loads((C.SITE / "data/meta.json").read_text())
     assert meta["display_names"]["Illinois Chicago"] == "UIC"
     assert meta["preview"] and all(g["date"] == "2026-12-19" for g in meta["preview"])
@@ -27,6 +34,14 @@ def test_full_day_cycle(sandbox, monkeypatch):
     picks = ledger.load(C.LEDGER)
     assert picks and all(p.result == "pending" for p in picks)
     assert {p.pick_id for p in picks} == {f"{p.game_id}-{p.market}" for p in picks}
+
+    # A stale "pre" response after tip must not replace the close.
+    from quant.data import snapshots, espn, teams
+    games = espn.fetch_scoreboard(day)
+    next(x for x in games if x.id == g["id"]).lines.home_spread = -9
+    monkeypatch.setattr(snapshots, "now", lambda: "2026-12-19T12:00:00Z")
+    snapshots.update(snap, day, None, games, teams.load(C.TEAMS))
+    assert g["lines"]["latest"]["home_spread"] == -1.5
 
     # Running again must not duplicate picks.
     cli.run(day)
