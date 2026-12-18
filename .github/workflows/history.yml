@@ -1,0 +1,66 @@
+# Collect past seasons into the game log on the store branch (box scores plus the
+# book's opening/closing lines), so the published SQL warehouse and the lab have
+# every season. Run once by hand; re-running only fetches what's missing.
+# Shares the pipeline's concurrency group so the two never push to store at once.
+name: history
+
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons to collect, FIRST-LAST (named by the year they end)"
+        default: "2015-2026"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check the input
+        env:
+          SEASONS: ${{ inputs.seasons }}
+        run: |
+          [[ "$SEASONS" =~ ^20[0-9]{2}-20[0-9]{2}$ ]] || { echo "seasons must look like 2015-2026"; exit 1; }
+
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check out the store branch into ./data
+        run: |
+          git config --global user.name "quant-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin store >/dev/null; then
+            git fetch --depth=1 origin store:refs/remotes/origin/store
+            git worktree add -B store data origin/store
+          else
+            git worktree add --orphan -b store data
+          fi
+
+      - name: Collect
+        env:
+          SEASONS: ${{ inputs.seasons }}
+        run: python -m quant history --seasons "$SEASONS"
+
+      - name: Save
+        working-directory: data
+        env:
+          SEASONS: ${{ inputs.seasons }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -q -m "data: history $SEASONS"
+            git push origin store
+          fi
