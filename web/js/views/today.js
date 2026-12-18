@@ -44,6 +44,12 @@ export function pickCard(p, game, D) {
       h("div", { class: "pick-game", text: `${p.away} at ${p.home}` })),
     h("div", { class: "pick-viz" },
       numberLine(p.model_line, p.line, isTotal),
+      p.close_line != null && p.clv != null &&
+        (game?.result || ["STATUS_IN_PROGRESS", "STATUS_HALFTIME", "STATUS_FINAL"].includes(game?.status))
+        ? h("div", { class: "viz-label" },
+            h("span", { text: "Last pre-tip " + (isTotal ? p.close_line : fmt.line(p.close_line)) }),
+            h("b", { text: "CLV " + fmt.signed(p.clv) + " pts" }))
+        : null,
       probTrack(p.prob, p.price),
       openSide != null && openSide !== p.line
         ? h("div", { class: "small muted", text: `Line moved ${isTotal ? openSide : fmt.line(openSide)} → ${isTotal ? p.line : fmt.line(p.line)} since open` })

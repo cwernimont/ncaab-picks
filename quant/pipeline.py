@@ -122,7 +122,9 @@ def run(today: date) -> None:
         log(f"settled {n} picks")
     ledger.save(book, C.LEDGER)
     warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
-    export.write(book, today)     # Site: JSON + dashboard (+ a copy of the warehouse)
+    tomorrow = today + timedelta(days=1)
+    upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
+    export.write(book, today, export.preview_rows(tomorrow, upcoming, cross))
     s = ledger.summarize(book)
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
 

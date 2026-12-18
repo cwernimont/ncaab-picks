@@ -20,6 +20,10 @@ def test_full_day_cycle(sandbox, monkeypatch):
     assert len(snap["games"]) == 3  # the non-D1 game is dropped
     g = snap["games"]["401925825"]
     assert g["home"] == "Illinois Chicago" and g["lines"]["latest"]["home_spread"] == -1.5
+    meta = json.loads((C.SITE / "data/meta.json").read_text())
+    assert meta["display_names"]["Illinois Chicago"] == "UIC"
+    assert meta["preview"] and all(g["date"] == "2026-12-19" for g in meta["preview"])
+    assert not (C.SNAPSHOTS / "2026-12-19.json").exists()
     picks = ledger.load(C.LEDGER)
     assert picks and all(p.result == "pending" for p in picks)
     assert {p.pick_id for p in picks} == {f"{p.game_id}-{p.market}" for p in picks}
