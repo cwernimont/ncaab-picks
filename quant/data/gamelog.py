@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from quant import config as C
-from quant.data import espn
+from quant.data import espn, linecheck, ratings as rt
 
 BOX = ("fgm", "fga", "tpm", "tpa", "ftm", "fta", "orb", "drb", "to", "ast")
 EXTRA = tuple(espn.BOX_EXTRAS.values())  # steals, blocks, fouls, ... (blank when ESPN lacks them)
@@ -22,7 +22,7 @@ LINES = ("open_spread", "open_home_price", "open_away_price", "close_spread", "c
 FIELDS = (["date", "game_id", "neutral", "conf_game", "periods", "home", "away",
            "home_conf", "away_conf", "h_pts", "a_pts"]
           + [f"{s}_{k}" for s in ("h", "a") for k in BOX] + ["book", *LINES]
-          + [f"{s}_{k}" for s in ("h", "a") for k in EXTRA])
+          + [f"{s}_{k}" for s in ("h", "a") for k in EXTRA] + ["line_flag"])
 OPTIONAL = {f"{s}_{k}" for s in ("h", "a") for k in EXTRA}
 INT = {f for f in FIELDS if f.startswith(("h_", "a_"))} - OPTIONAL | {"periods"}
 
@@ -54,6 +54,7 @@ def load(season: int) -> list[dict]:
         for k in OPTIONAL:
             r[k] = int(r[k]) if r.get(k) not in (None, "") else None
         r.setdefault("book", "")
+        r["line_flag"] = r.get("line_flag")  # None: logged before the line checks existed
         r["neutral"] = r["neutral"] == "1"
         r["conf_game"] = r["conf_game"] == "1"
     return rows
@@ -90,7 +91,49 @@ def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict, ln: espn.Lines
     r.update(_lines(ln))
     r.update({f"h_{k}": h.get(k) for k in EXTRA})
     r.update({f"a_{k}": a.get(k) for k in EXTRA})
+    r["line_flag"] = linecheck.flags(r, ln)  # the model check is added in update()
     return r
+
+
+def _write(season: int, rows: list[dict]) -> None:
+    with path(season).open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows({k: (int(v) if isinstance(v, bool) else v) for k, v in r.items()} for r in rows)
+
+
+def _add_model_flags(season: int, season_rows: list[dict], targets: list[dict]) -> None:
+    margins = linecheck.model_margins(season_rows, targets, rt.load_prior(season))
+    for r in targets:
+        if linecheck.model_suspect(r, margins.get(r["game_id"])):
+            r["line_flag"] = linecheck.add(r["line_flag"], "close_model")
+
+
+def check_lines(season: int, log=print) -> int:
+    """Set `line_flag` on every row of a season, refetching each game's lines from ESPN
+    (the feed checks need the moneylines and other providers, which the log doesn't keep).
+    Run when the column is new to a season's file; safe to re-run. Returns rows flagged."""
+    rows = load(season)
+    lined = [r for r in rows if r["book"]]
+
+    def fetch(r):
+        try:
+            return espn.fetch_game(r["game_id"])[1]
+        except (RuntimeError, ValueError):
+            return None
+    with ThreadPoolExecutor(C.FETCH_WORKERS) as pool:
+        feeds = list(pool.map(fetch, lined))
+    missed = 0
+    for r in rows:
+        r["line_flag"] = linecheck.flags(r, None)
+    for r, ln in zip(lined, feeds):
+        missed += ln is None
+        r["line_flag"] = linecheck.flags(r, ln)
+    _add_model_flags(season, rows, rows)
+    _write(season, rows)
+    if missed:
+        log(f"{season}: {missed} games' lines could not be refetched; only the number checks ran on them")
+    return sum(1 for r in rows if r["line_flag"])
 
 
 def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
@@ -100,6 +143,12 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
     C.GAMES.mkdir(parents=True, exist_ok=True)
     done_p = _done_path(season)
     done = set(done_p.read_text().split()) if done_p.exists() else set()
+    p = path(season)
+    if p.exists() and p.open().readline().strip().split(",") != FIELDS:
+        old = load(season)  # columns were added: rewrite under the new header (new fields blank)
+        _write(season, old)
+        if any(r["line_flag"] is None for r in old):
+            log(f"{season}: checked the logged lines, {check_lines(season, log)} flagged")
     have = {r["game_id"] for r in load(season)}
     days = [first + timedelta(n) for n in range((last - first).days + 1)]
     days = [d for d in days if d.isoformat() not in done]
@@ -129,6 +178,8 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
             rows.append(r)
         else:
             missed.add(d)
+    if any(r["book"] and r["book"] != "DraftKings" for r in rows):  # only older books get the model check
+        _add_model_flags(season, load(season) + rows, rows)
     unknown = {(g.home_id if g.home_id not in cross else g.away_id,
                 g.home_name if g.home_id not in cross else g.away_name)
                for games in boards.values() for g in games
@@ -137,13 +188,6 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
     for tid, name in sorted(unknown):
         log(f"ESPN team {tid} ({name}) plays in a D1 conference but is not in teams.csv")
 
-    p = path(season)
-    if p.exists() and p.open().readline().strip().split(",") != FIELDS:
-        old = load(season)  # columns were added: rewrite under the new header (new fields blank)
-        with p.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=FIELDS)
-            w.writeheader()
-            w.writerows({k: (int(v) if isinstance(v, bool) else v) for k, v in r.items()} for r in old)
     new_file = not p.exists()
     with p.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)

@@ -34,6 +34,47 @@ class Lines:
     away_price_open: int | None = None
     over_price_open: int | None = None
     under_price_open: int | None = None
+    # Same book's moneylines and the other providers' spreads (home side), kept only
+    # to check which team the spread belongs to (see side_conflict); not stored.
+    home_ml: int | None = None
+    away_ml: int | None = None
+    home_ml_open: int | None = None
+    away_ml_open: int | None = None
+    alt_spreads: tuple = ()
+
+    @property
+    def close_side_suspect(self) -> bool:
+        """The spread is probably pinned to the wrong team: the book's own moneyline names
+        the other favourite or, with no moneyline, most other providers in the feed do."""
+        if self.home_ml is not None and self.away_ml is not None:
+            return side_conflict(self.home_spread, self.home_ml, self.away_ml)
+        s, alt = self.home_spread, [a for a in self.alt_spreads if a]
+        if s is None or abs(s) < SIDE_MIN or not alt:
+            return False
+        return sum((a < 0) != (s < 0) for a in alt) > len(alt) / 2
+
+    @property
+    def open_side_suspect(self) -> bool:
+        return side_conflict(self.home_spread_open, self.home_ml_open, self.away_ml_open)
+
+
+# A spread under this many points can legitimately disagree with the moneyline on who is
+# favoured (juice on a near pick'em), so only bigger ones are checked.
+SIDE_MIN = 2.0
+
+
+def side_conflict(spread: float | None, home_ml: int | None, away_ml: int | None) -> bool:
+    """True when a spread of SIDE_MIN+ favours one team and the same book's moneyline the other.
+
+    This is how ESPN's feed goes wrong: before 2026 its consensus spread at neutral sites was
+    often attached to the wrong team (spread, `details` and `favorite` all agreeing with each
+    other) while the consensus moneyline still named the real favourite; and about 1% of
+    DraftKings opening spreads are for the other side while the opening moneyline is right.
+    lab/findings/2026-12-19-line-hygiene.md.
+    """
+    if spread is None or abs(spread) < SIDE_MIN or home_ml is None or away_ml is None or home_ml == away_ml:
+        return False
+    return (home_ml < away_ml) != (spread < 0)
 
 
 @dataclass
@@ -112,7 +153,23 @@ def parse_lines(odds: list) -> Lines | None:
     ln.total_open = parse_line(_side(tot, "over", "open").get("line"))
     ln.over_price_open = parse_price(_side(tot, "over", "open").get("odds"))
     ln.under_price_open = parse_price(_side(tot, "under", "open").get("odds"))
+
+    ml = o.get("moneyline")
+    ln.home_ml = _ml(_side(ml, "home", "close").get("odds"), o.get("homeTeamOdds"))
+    ln.away_ml = _ml(_side(ml, "away", "close").get("odds"), o.get("awayTeamOdds"))
+    ln.home_ml_open = _ml(_side(ml, "home", "open").get("odds"))
+    ln.away_ml_open = _ml(_side(ml, "away", "open").get("odds"))
+    ln.alt_spreads = tuple(float(x["spread"]) for x in odds
+                           if x is not o and isinstance(x.get("spread"), (int, float)))
     return ln
+
+
+def _ml(s, team_odds: dict | None = None) -> int | None:
+    """A moneyline from the current shape, else the older `homeTeamOdds.moneyLine` (0 = none)."""
+    v = parse_price(s)
+    if v is None and isinstance((team_odds or {}).get("moneyLine"), (int, float)):
+        v = int(team_odds["moneyLine"])
+    return v or None
 
 
 def parse_scoreboard(payload: dict) -> list[Game]:
