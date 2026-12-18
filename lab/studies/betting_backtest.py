@@ -20,6 +20,9 @@ import argparse
 import statistics as st
 from dataclasses import asdict
 from multiprocessing import Pool
+from unittest.mock import patch
+
+from quant import config as C
 
 from quant.betting import markets, picker
 from quant.data import gamelog, ratings as rt
@@ -28,12 +31,31 @@ from quant.model import annotate, calibrated
 _ROWS: dict[int, list[dict]] = {}
 
 
-def _rate(job: tuple[int, str]) -> tuple[str, dict]:
-    season, day = job
+def damp(row):
+    """Halve the portion of a margin beyond 20 while preserving total points."""
+    gap = row["h_pts"] - row["a_pts"]
+    shift = (gap - max(-20, min(20, gap))) / 4
+    return dict(row, h_pts=row["h_pts"] - shift, a_pts=row["a_pts"] + shift)
+
+
+def _rate(job: tuple[int, str, str, float]) -> tuple[str, dict]:
+    season, day, variant, hca = job
     if season not in _ROWS:
         _ROWS[season] = gamelog.load(season)
     from datetime import date
-    prof = rt.compute(_ROWS[season], date.fromisoformat(day), rt.load_prior(season))
+    rows = _ROWS[season]
+    # Worker-local experiments. Keep live settings and raw box scores intact.
+    if variant == "damp":
+        rows = [damp(r) for r in rows]
+    base = rt.possessions
+    def possessions(r, side):
+        return base(r, side) - (0.035 * r[f"{side}_fta"] if variant == "ft44" else 0)
+
+    with patch.object(C, "HCA_EFF", hca), \
+         patch.object(C, "PRIOR_GAMES", 2 if variant == "short" else C.PRIOR_GAMES), \
+         patch.object(C, "RECENCY", (14, 42, .5) if variant == "recent" else C.RECENCY), \
+         patch.object(rt, "possessions", possessions):
+        prof = rt.compute(rows, date.fromisoformat(day), rt.load_prior(season))
     keys = rt.Rating.__dataclass_fields__
     return day, {t: {k: p[k] for k in keys} for t, p in prof.items()}
 
@@ -51,15 +73,17 @@ def _side_line(r: dict, market: str, side: str, when: str) -> float | None:
     return None if hs is None else hs if side == "home" else -hs
 
 
-def replay(season: int, when: str, start: str | None = None) -> tuple[list[dict], list[dict]]:
+def replay(season: int, when: str, start: str | None = None, variant="base") -> tuple[list[dict], list[dict]]:
     rows = gamelog.load(season)
     days = sorted({r["date"] for r in rows})
     if not days:
         return [], []
-    first = start or days[min(len(days) - 1, 14)]  # two weeks in: every team has played
-    days = [d for d in days if d >= first]
-    with Pool() as pool:
-        rated = dict(pool.map(_rate, [(season, d) for d in days]))
+    first = days[min(len(days) - 1, 14)]  # two weeks in: every team has played
+    days = [d for d in days if d >= first and (not start or d >= start)]
+    if not days:
+        return [], []
+    with Pool(min(4, len(days))) as pool:
+        rated = dict(pool.map(_rate, [(season, d, variant, C.HCA_EFF) for d in days]))
     bets, sides = [], []
     by_id = {r["game_id"]: r for r in rows}
     for d in days:
@@ -157,12 +181,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--line", choices=["open", "close"], default="open")
     ap.add_argument("--seasons", type=int, nargs="+", default=[2026, 2027])
+    ap.add_argument("--variant", choices=["base", "short", "recent", "ft44", "damp", "jan", "hca"], default="base")
     a = ap.parse_args()
-    print(f"Offline replay ignoring the live pause, current settings, betting the {a.line}. Break-even at -110 is 52.4%.")
+    print(f"Offline simulation only, variant={a.variant}. Live pause unchanged.")
+    print(f"Betting backtest, current settings, betting the {a.line}. Break-even at -110 is 52.4%.")
     for season in a.seasons:
-        bets, sides = replay(season, a.line)
+        start = f"{season}-01-01" if a.variant == "jan" else None
+        with patch.object(C, "HCA_EFF", C.HCA_EFF * .9 if a.variant == "hca" else C.HCA_EFF):
+            bets, sides = replay(season, a.line, start, a.variant)
         n_lined = sum(1 for r in gamelog.load(season) if r["close_spread"] is not None)
         print(f"\n{season}: {len(gamelog.load(season))} games, {n_lined} with a closing spread")
+        if not sides:
+            print("No eligible observations for this window.")
         report(str(season), bets)
         sides_report(str(season), [x for x in sides if "edge" in x])
         accuracy_report(str(season), sides)
