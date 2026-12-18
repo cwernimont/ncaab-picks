@@ -157,7 +157,12 @@ export default function render(root, D) {
   if (todays.length) {
     root.append(h("div", { class: "picks" }, todays.map((p) => pickCard(p, gamesById[p.game_id], D))));
   } else if (D.meta.picks_paused) {
-    root.append(empty("Picks are paused. A two-season backtest found the model has no edge over the closing line yet, so it isn't betting. The slate below still shows its numbers for every game while the research desk looks for an edge."));
+    const paper = (D.shadow?.picks || []).filter((p) => p.date === day).length;
+    root.append(h("div", { class: "empty" },
+      h("p", { text: "Picks are paused. A two-season backtest found the model has no edge over the closing line yet, so it isn't betting. The slate below still shows its numbers for every game while the research desk looks for an edge." }),
+      h("p", { style: "margin-top:8px" },
+        paper ? `${paper} paper pick${paper === 1 ? "" : "s"} today, no money: ` : "Candidate rules bet on paper, no money: ",
+        h("a", { href: "#paper", text: "see Paper trades →" }))));
   } else {
     root.append(empty("No plays today. The model only bets when its edge clears the vig after being shrunk toward the market — most days that's a handful of games, some days none."));
   }

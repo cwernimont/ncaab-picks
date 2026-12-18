@@ -9,9 +9,11 @@ import games from "./views/games.js";
 import matchup from "./views/matchup.js";
 import rubric from "./views/rubric.js";
 import research from "./views/research.js";
+import paper from "./views/paper.js";
 
 const VIEWS = [
   ["today", "Today", today],
+  ["paper", "Paper trades", paper],
   ["performance", "Performance", performance],
   ["picks", "Pick history", picks],
   ["games", "Games", games],
@@ -41,10 +43,10 @@ export function go(tab, params = {}) {
 }
 
 async function main() {
-  const [meta, gamesData, picksData, teamsData, researchData, outliersData] = await Promise.all([
+  const [meta, gamesData, picksData, teamsData, researchData, outliersData, shadowData] = await Promise.all([
     load("meta", { today: new Date().toISOString().slice(0, 10), params: {} }),
     load("games", []), load("picks", []), load("teams", { teams: {} }), load("research", null),
-    load("outliers", null),
+    load("outliers", null), load("shadow", { updated: null, rules: [], picks: [] }),
   ]);
   // Keep stable keys in the JSON and accept links made before ESPN labels.
   const names = meta.display_names || {};
@@ -61,8 +63,22 @@ async function main() {
       row.away = label(row.away);
     }
   }
+  // Paper picks carry a "Away at Home" label; split it so both names get ESPN labels.
+  for (const p of shadowData.picks || []) {
+    const m = !(p.away && p.home) && /^(.+?) (?:at|@|vs\.?) (.+)$/.exec(p.matchup || "");
+    if (m) [p.away, p.home] = [m[1], m[2]];
+    if (p.away && p.home) {
+      if (p.market === "spread" && p.selection) {
+        const team = p[p.side];
+        if (team && p.selection.startsWith(team)) p.selection = label(team) + p.selection.slice(team.length);
+      }
+      p.away = label(p.away);
+      p.home = label(p.home);
+      p.matchup = `${p.away} at ${p.home}`;
+    }
+  }
   const D = {
-    meta, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
+    meta, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
     go,

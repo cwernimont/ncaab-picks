@@ -302,3 +302,50 @@ export function histogram(el, { values, binWidth, xFormat = (v) => v, label = "g
     yFormat: (v) => String(v),
   });
 }
+
+// ---- small multiple -------------------------------------------------------------
+// A compact running-total line for one series, drawn on a y domain shared by its
+// siblings so panels compare. points: [{x: Date ms, y, label?}], domain: [lo, hi].
+export function sparkline(el, { points, color, domain, name, yFormat = (v) => v, xFormat = (v) => v, height = 120 }) {
+  clear(el);
+  if (!points.length) return;
+  const width = el.clientWidth || 300;
+  const f = { x0: 6, x1: width - 6, y0: height - 8, y1: 8, width, height };
+  f.svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart spark", role: "group", tabindex: 0 });
+  el.append(f.svg);
+  const xs = points.map((p) => +p.x);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const [lo, hi] = domain;
+  const x = (v) => (xmax === xmin ? (f.x0 + f.x1) / 2 : f.x0 + ((+v - xmin) / (xmax - xmin)) * (f.x1 - f.x0));
+  const y = (v) => f.y0 - ((v - lo) / (hi - lo || 1)) * (f.y0 - f.y1);
+  f.svg.append(s("line", { x1: f.x0, x2: f.x1, y1: y(0), y2: y(0), class: "baseline" }));
+  const d = points.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
+  if (points.length > 1) f.svg.append(s("path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const last = points[points.length - 1];
+  f.svg.append(s("circle", { cx: x(last.x), cy: y(last.y), r: 4, fill: color, stroke: css("--surface"), "stroke-width": 2 }));
+  const cross = s("line", { y1: f.y1, y2: f.y0, class: "crosshair", visibility: "hidden" });
+  const dot = s("circle", { r: 5, class: "hover-ring", visibility: "hidden" });
+  const hit = s("rect", { x: 0, y: 0, width, height, fill: "transparent" });
+  f.svg.append(cross, dot, hit);
+  const show = (i, evt) => {
+    const p = points[i];
+    cross.setAttribute("x1", x(p.x)); cross.setAttribute("x2", x(p.x)); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(p.x)); dot.setAttribute("cy", y(p.y)); dot.setAttribute("visibility", "visible");
+    showTip(evt, [{ value: xFormat(p.x) }, { color, value: yFormat(p.y), label: name }, ...(p.label ? [{ value: p.label }] : [])]);
+  };
+  const move = (evt) => {
+    const r = f.svg.getBoundingClientRect();
+    const px = ((evt.clientX - r.left) / r.width) * width;
+    let best = 0;
+    points.forEach((p, i) => { if (Math.abs(x(p.x) - px) < Math.abs(x(points[best].x) - px)) best = i; });
+    show(best, evt);
+  };
+  inspect(f, points.length, show);
+  f.svg.setAttribute("aria-label", `${name}: running units. Use left and right arrows to inspect values.`);
+  hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", (e) => {
+    if (keyboard || e.pointerType === "touch") return;
+    cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip();
+  });
+}
