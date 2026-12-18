@@ -38,6 +38,31 @@ def project(home: Rating, away: Rating, lg: League, neutral: bool) -> Projection
     return Projection(home_pts, away_pts, poss)
 
 
+def scaled(p: Projection, margin_scale: float, total_scale: float) -> Projection:
+    margin, total = p.margin * margin_scale, p.total * total_scale
+    return Projection((total + margin) / 2, (total - margin) / 2, p.poss)
+
+
+def calibrate(pairs_spread: list[tuple[float, float]], pairs_total: list[tuple[float, float]]) -> dict:
+    """Least-squares scale through the origin: market ~ k * model.
+
+    pairs_spread: (model margin, market-implied margin = -home_spread)
+    pairs_total:  (model total, market total)
+    """
+    def fit(pairs, bounds):
+        if len(pairs) < C.CALIBRATE_MIN_GAMES:
+            return 1.0
+        den = sum(m * m for m, _ in pairs)
+        k = sum(m * x for m, x in pairs) / den if den else 1.0
+        return round(min(max(k, bounds[0]), bounds[1]), 4)
+
+    return {
+        "spread_scale": fit(pairs_spread, C.CALIBRATE_BOUNDS["spread"]),
+        "total_scale": fit(pairs_total, C.CALIBRATE_BOUNDS["total"]),
+        "n_spread": len(pairs_spread), "n_total": len(pairs_total),
+    }
+
+
 def norm_cdf(x: float) -> float:
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
@@ -97,6 +122,7 @@ def total_options(p: Projection, total: float, over_price, under_price) -> list[
 def is_bet(o: Option) -> bool:
     return (
         o.ev >= C.MIN_EV
+        and not (o.market == "spread" and abs(o.line) > C.MAX_ABS_SPREAD)
         and o.raw_edge <= C.MAX_RAW_EDGE[o.market]
         and o.units >= C.MIN_UNITS
     )

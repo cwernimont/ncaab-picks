@@ -7,11 +7,26 @@ from quant.ledger import Pick
 from quant.slate import now, projection
 
 
-def candidates(rec: dict) -> list[model.Option]:
+def calibration(snap: dict) -> dict:
+    sp, tot = [], []
+    for rec in snap["games"].values():
+        lt = (rec.get("lines") or {}).get("latest") or {}
+        if lt.get("home_spread") is not None:
+            sp.append((rec["proj"]["margin"], -lt["home_spread"]))
+        if lt.get("total") is not None:
+            tot.append((rec["proj"]["total"], lt["total"]))
+    return model.calibrate(sp, tot)
+
+
+def calibrated(rec: dict, cal: dict) -> model.Projection:
+    return model.scaled(projection(rec), cal["spread_scale"], cal["total_scale"])
+
+
+def candidates(rec: dict, cal: dict) -> list[model.Option]:
     lt = (rec.get("lines") or {}).get("latest")
     if not lt:
         return []
-    p = projection(rec)
+    p = calibrated(rec, cal)
     opts = []
     if lt.get("home_spread") is not None:
         opts += model.spread_options(p, lt["home_spread"], lt.get("home_price"), lt.get("away_price"))
@@ -20,14 +35,14 @@ def candidates(rec: dict) -> list[model.Option]:
     return opts
 
 
-def fair_line(rec: dict, market: str, side: str) -> float:
-    p = rec["proj"]
+def fair_line(p: model.Projection, market: str, side: str) -> float:
     if market == "total":
-        return p["total"]
-    return -p["margin"] if side == "home" else p["margin"]
+        return p.total
+    return -p.margin if side == "home" else p.margin
 
 
 def make_picks(snap: dict, ledger: list[Pick]) -> list[Pick]:
+    cal = snap["calibration"] = calibration(snap)
     taken = {p.pick_id for p in ledger}
     today = [p for p in ledger if p.date == snap["date"]]
     room = C.MAX_PLAYS_PER_DAY - len(today)
@@ -35,7 +50,7 @@ def make_picks(snap: dict, ledger: list[Pick]) -> list[Pick]:
     for rec in snap["games"].values():
         if rec.get("status") != "STATUS_SCHEDULED":
             continue
-        for o in candidates(rec):
+        for o in candidates(rec, cal):
             if model.is_bet(o) and f"{rec['id']}-{o.market}" not in taken:
                 pool.append((o, rec))
     pool.sort(key=lambda x: x[0].ev, reverse=True)
@@ -51,7 +66,7 @@ def make_picks(snap: dict, ledger: list[Pick]) -> list[Pick]:
             pick_id=pid, date=snap["date"], made_at=now(), tipoff=rec["tipoff"],
             game_id=rec["id"], away=rec["away"], home=rec["home"], neutral=rec["neutral"],
             market=o.market, side=o.side, line=o.line, price=o.price,
-            book=rec["lines"].get("book", ""), model_line=fair_line(rec, o.market, o.side),
+            book=rec["lines"].get("book", ""), model_line=fair_line(calibrated(rec, cal), o.market, o.side),
             raw_edge=o.raw_edge, prob=o.prob, ev=o.ev, units=o.units,
         ))
     return new

@@ -19,6 +19,7 @@ def games_rows() -> list[dict]:
     out = []
     for f in sorted(C.SNAPSHOTS.glob("*.json")):
         snap = json.loads(f.read_text())
+        cal = snap.get("calibration") or {"spread_scale": 1.0, "total_scale": 1.0}
         for g in snap["games"].values():
             L = g.get("lines") or {}
             r = g["ratings"]
@@ -29,6 +30,9 @@ def games_rows() -> list[dict]:
                 "home": g["home"], "away": g["away"],
                 "hr": {k: r["home"][k] for k in keep}, "ar": {k: r["away"][k] for k in keep},
                 "proj": g["proj"], "book": L.get("book"),
+                # the numbers picks are actually made from (after slate calibration)
+                "model": {"home_line": round(-g["proj"]["margin"] * cal["spread_scale"], 1),
+                          "total": round(g["proj"]["total"] * cal["total_scale"], 1)},
                 "open": L.get("open"), "first": L.get("first"), "close": L.get("latest"),
                 "result": g.get("result"),
             })

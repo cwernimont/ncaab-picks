@@ -33,7 +33,16 @@ MIN_EV = 0.03  # expected return per unit risked
 # A raw model-vs-market gap bigger than this almost always means missing info
 # (injury, mismatched team, stale rating), not value. Skip those games.
 MAX_RAW_EDGE = {"spread": 8.0, "total": 12.0}
+MAX_ABS_SPREAD = 20.0  # efficiency models under-project blowouts; no spread bets past this
 MAX_PLAYS_PER_DAY = 8
+
+# --- Slate calibration ------------------------------------------------------
+# Efficiency projections compress big spreads and drift on scoring level. Each
+# run we fit one scale for margins and one for totals so the model matches the
+# market's typical size across the day's slate, leaving game-specific
+# disagreements to bet. Clamped, and skipped on thin slates.
+CALIBRATE_MIN_GAMES = 10
+CALIBRATE_BOUNDS = {"spread": (0.85, 1.35), "total": (0.92, 1.08)}
 DEFAULT_PRICE = -110  # used when the feed has a line but no price
 
 # --- Staking ----------------------------------------------------------------

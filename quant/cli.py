@@ -65,7 +65,10 @@ def run(today: date) -> None:
             slate.save(snap)
             lined = sum(1 for g in snap["games"].values() if g["lines"].get("latest"))
             log(f"slate {today}: {len(snap['games'])} D1 games, {lined} with lines")
-            new = picker.make_picks(snap, book)
+            new = picker.make_picks(snap, book)  # also stores the day's calibration
+            slate.save(snap)
+            cal = snap["calibration"]
+            log(f"calibration: spread x{cal['spread_scale']}, total x{cal['total_scale']}")
             book += new
             for p in new:
                 log(f"PICK {p.selection} {p.price:+d} ({p.units:g}u, EV {p.ev:.1%})")
