@@ -83,7 +83,9 @@ export default function render(root, D, params) {
   const p = project(H, A, D.lg, neutral, hca);
   const winH = normCdf(p.margin / sigma);
   const fav = p.margin >= 0 ? home : away;
-  const g = D.games.find((x) => x.date === D.meta.today && x.home === home && x.away === away && Boolean(x.neutral) === neutral);
+  const g = [...D.games, ...(D.meta.preview || [])].find((x) =>
+    x.date >= D.meta.today && x.home === home && x.away === away && Boolean(x.neutral) === neutral &&
+    (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
 
   root.append(card(null, null,
@@ -94,7 +96,7 @@ export default function render(root, D, params) {
       h("div", { class: "score-big" },
         h("div", { class: "pts" }, fmt.num(p.awayPts, 0), h("span", { text: "–" }), fmt.num(p.homePts, 0)),
         h("div", { class: "line", text: `${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions` }),
-        mkt && mkt.home_spread != null ? h("div", { class: "line", text: `Market: ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` }) : null),
+        mkt ? h("div", { class: "line", text: `Market ${g.date} · ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` }) : null),
       h("div", { class: "team-pick right" },
         h("div", { class: "name", text: home }),
         h("div", { class: "sub", text: `#${H.rank} Power rank · ${H.record} · ${H.conf}${neutral ? "" : " · home"}` }))),
