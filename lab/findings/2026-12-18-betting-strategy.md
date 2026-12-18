@@ -166,6 +166,19 @@ implied team totals, overs/unders by total size, conference games) lost in explo
 | Fade the model's biggest total gaps (raw 9+) | 2015-23: −15.0% | 2026-27: +16.1% (n=89) | FADES |
 | No bets before January | 2015-23: −6.0% | 2026-27: −0.7% | dead (Nov-Dec 2026-27 is −10.6%, but 2015-23 Nov-Dec was the better half) |
 
+### 9. Cross-check with the situations study (`2026-12-18-situations-and-market.md`)
+
+- **Fade DraftKings' opening neutral-site favourite** survives the flipped-open cleaning, but its
+  CLV mostly doesn't: raw 2026 56.5% (+7.6%, n=558, CLV +0.57), 2027 57.7% (+9.6%, n=274, CLV
+  +1.57); with flipped opens blanked 55.6% (+5.9%, n=522, CLV +0.09) and 56.2% (+6.7%, n=249,
+  CLV +0.53). Still **HOLDS** on ROI; the "line moves our way 1.5 points" part was largely the
+  data error. It's the best desk-side candidate in either study.
+- That study found 2015-2023 neutral-site consensus spreads flipped 15-33% of the time. My
+  model-free neutral rules on the explore seasons ("neutral dog" −5.9%) are contaminated by it
+  and shouldn't be read as evidence against neutral-site dogs.
+- Its "lopsided opening juice is a tell" agrees with section 2: on spreads, DraftKings' shade
+  points the right way.
+
 ## The playbook
 
 Picks stay paused (`PICKS_PAUSED = True`). The desk runs as a **shadow book**: every day,
@@ -176,9 +189,11 @@ CLV. Nothing here is strong enough to stake money.
    never "wait for the close". The model did better or within a point at the open in every
    season × market cell, and the line moves toward the model by +0.2 to +0.6 points.
    A pick the market has moved away from by the time we see it is a pass.
-2. **What to bet, in order of evidence:** (a) the model's under on totals at the open, raw
-   edge 3+ (HOLDS, small); (b) totals and spreads where DraftKings' price shade already agrees
-   with the model (THIN, both seasons positive); (c) nothing model-free. Skip spreads past 20,
+2. **What to bet, in order of evidence:** (a) model-free: the underdog against DraftKings'
+   opening neutral-site favourite (HOLDS after cleaning, ~56% both seasons; section 9);
+   (b) the model's under on totals at the open, raw edge 3+ (HOLDS, small); (c) totals and
+   spreads where DraftKings' price shade already agrees with the model (THIN, both seasons
+   positive). Skip spreads past 20,
    gaps past 8 (spread) / 12 (total), and any game whose line flipped sign or moved 7+ points
    (bad data, not value).
 3. **Price:** on spreads take the number DraftKings posts and don't chase plus money or cheap
@@ -201,8 +216,9 @@ CLV. Nothing here is strong enough to stake money.
 
 **Verdict:** keep watching. No timing, price, volume or market rule beats DraftKings by itself.
 The desk's controllable wins are defensive: bet early, cap stakes at 1u, keep the guardrails,
-and block bad lines. Positive outliers to track: model unders at the open (HOLDS), model +
-DraftKings shade agreement (THIN), DraftKings underdogs at the open (HOLDS in 2026-27 only).
+and block bad lines. Positive outliers to track: neutral-site opening favourites faded (HOLDS, ROI
+only), model unders at the open (HOLDS), model + DraftKings shade agreement (THIN), DraftKings
+underdogs at the open (HOLDS in 2026-27 only).
 
 **Settings changed:** `MAX_UNITS` 3.0 → 1.0 (section 6). Effect on recent picks: of the four
 picks locked on 2026-12-18 before the pause, Pepperdine–Montana (home +3.5, −104) would have
