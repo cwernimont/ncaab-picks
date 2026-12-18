@@ -6,11 +6,6 @@ FIX = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture
-def fixture_text():
-    return lambda name: (FIX / name).read_text()
-
-
-@pytest.fixture
 def sandbox(tmp_path, monkeypatch):
     """Point every data/site path at a temp dir and serve HTTP from fixtures."""
     from quant import config as C

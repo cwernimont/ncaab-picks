@@ -1,0 +1,44 @@
+"""One full day end to end against captured real Torvik/ESPN responses."""
+import json
+from datetime import date
+
+from quant import cli, ledger, research
+from quant import config as C
+
+
+def test_full_day_cycle(sandbox, monkeypatch):
+    # Loosen the bar so the three fixture games produce picks we can grade.
+    monkeypatch.setattr(C, "MIN_EV", -1.0)
+    monkeypatch.setattr(C, "MIN_UNITS", 0.0)
+    day = date(2026, 12, 18)
+
+    cli.run(day)
+    snap = json.loads((C.SNAPSHOTS / "2026-12-18.json").read_text())
+    assert len(snap["games"]) == 3  # the non-D1 game is dropped
+    g = snap["games"]["401925825"]
+    assert g["home"] == "Illinois Chicago" and g["lines"]["latest"]["home_spread"] == -1.5
+    picks = ledger.load(C.LEDGER)
+    assert picks and all(p.result == "pending" for p in picks)
+    assert {p.pick_id for p in picks} == {f"{p.game_id}-{p.market}" for p in picks}
+
+    # Running again must not duplicate picks.
+    cli.run(day)
+    assert len(ledger.load(C.LEDGER)) == len(picks)
+
+    # Fake the games going final, then settle the next day.
+    for rec in snap["games"].values():
+        rec["result"] = {"home_score": 75, "away_score": 70}
+    (C.SNAPSHOTS / "2026-12-18.json").write_text(json.dumps(snap))
+    sandbox["scoreboard"] = "scoreboard_final.json"
+    cli.run(date(2026, 12, 19))
+    settled = ledger.load(C.LEDGER)
+    assert all(p.result in ("W", "L", "P") for p in settled)
+    assert all(p.close_line is not None for p in settled)
+
+    rep = research.report()
+    assert rep["games"] == 3
+    site = C.SITE
+    for f in ("index.html", "data/games.json", "data/picks.json", "data/research.json",
+              "data/teams.json", "data/meta.json"):
+        assert (site / f).exists(), f
+
