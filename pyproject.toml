@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "ncaab-quant"
 version = "0.1.0"
@@ -7,6 +11,14 @@ dependencies = []   # stdlib only, on purpose
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# R&D lab and Model analysis kit. The live pipeline never needs these.
+lab = ["pandas>=2", "numpy>=1.26", "scipy>=1.11", "statsmodels>=0.14", "duckdb>=1.0"]
+
+[tool.setuptools.packages.find]
+include = ["quant*"]
+
+[tool.setuptools.package-data]
+quant = ["data/teams.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -58,6 +58,8 @@ def write(ledger: list[Pick], today: date) -> None:
 
     if C.RATINGS.exists():
         (data / "teams.json").write_text(C.RATINGS.read_text())
+    if C.WAREHOUSE.exists():
+        shutil.copy(C.WAREHOUSE, data / "quant.db")  # downloadable SQL warehouse
     dump("games.json", games_rows())
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())

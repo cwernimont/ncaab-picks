@@ -74,11 +74,28 @@ Owned by **Data**. `{date, season, teams: {<Torvik name>: Profile}}`, where a Pr
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
 | `research.json` | `quant.research.report()` output | Research |
 
+## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
+
+Built by **Data** (`quant/data/warehouse.py`) from the store branch on every run; never
+committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client.
+
+| Object | Grain | Notes |
+|---|---|---|
+| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `close_*` lines and prices; scores |
+| `calibration` | one row per date | `spread_scale`, `total_scale`, `n_spread`, `n_total` |
+| `team_ratings_daily` | (date, team) | morning ratings of every team that played: a season-long trend |
+| `teams` | one row per team | latest full profile (four factors, shooting, SOS, WAB), `as_of` date |
+| `picks` | one row per pick | the ledger plus `selection`, `clv` |
+| `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line) |
+| `v_picks` | view on `picks` | adds `won` (1/0) |
+
+Adding a column is a contract change: update this table and `lab/r/quant.R` helpers if they rely on it.
+
 ## Python interfaces
 
 | Division | Public interface |
 |---|---|
-| Data | `torvik.fetch_profiles`, `torvik.ratings_from_profiles`, `espn.fetch_scoreboard`, `teams.load`, `snapshots.load/save/update` |
+| Data | `torvik.fetch_profiles`, `torvik.ratings_from_profiles`, `espn.fetch_scoreboard`, `teams.load`, `snapshots.load/save/update`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)` |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |

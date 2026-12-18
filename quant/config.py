@@ -18,6 +18,7 @@ DATA = ROOT / "data"
 LEDGER = DATA / "picks.csv"
 RATINGS = DATA / "ratings.json"  # latest full Torvik team profiles
 SNAPSHOTS = DATA / "snapshots"
+WAREHOUSE = ROOT / "warehouse" / "quant.db"  # SQL warehouse, rebuilt every run (never committed)
 
 # === Model (quant/model) =======================================================
 HCA_EFF = 0.014  # home court: each side's offense/defense nudged by this (~3 pts/game)

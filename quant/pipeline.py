@@ -1,6 +1,6 @@
 """The pipeline: runs every division in order. Owned by Data & Platform.
 
-Entry point: `python -m quant [run|export|teams] [--date YYYY-MM-DD]`.
+Entry point: `python -m quant [run|export|teams|warehouse|sql] [--date YYYY-MM-DD]`.
 
 `run` is idempotent and safe to call as often as you like: it collects final
 scores for recent days, refreshes today's slate and lines, locks any new picks,
@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from quant import config as C
 from quant import model
 from quant.betting import ledger, picker
-from quant.data import espn, snapshots as slate, teams, torvik
+from quant.data import espn, snapshots as slate, teams, torvik, warehouse
 from quant.site import export
 
 
@@ -90,7 +90,8 @@ def run(today: date) -> None:
     if n:
         log(f"settled {n} picks")
     ledger.save(book, C.LEDGER)
-    export.write(book, today)
+    warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
+    export.write(book, today)     # Site: JSON + dashboard (+ a copy of the warehouse)
     s = ledger.summarize(book)
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
 
@@ -107,14 +108,26 @@ def rebuild_teams(today: date) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quant")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "export", "teams"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "export", "teams", "warehouse", "sql"])
+    ap.add_argument("query", nargs="?", help="for `sql`: a SQL string or a path to a .sql file")
     ap.add_argument("--date", type=date.fromisoformat, help="betting day (default: today, ET)")
     a = ap.parse_args(argv)
     today = a.date or et_today()
     if a.command == "run":
         run(today)
     elif a.command == "export":
+        warehouse.build()
         export.write(ledger.load(C.LEDGER), today)
+    elif a.command == "warehouse":
+        log(f"built {warehouse.build()}")
+    elif a.command == "sql":
+        if not a.query:
+            ap.error("sql needs a query or a .sql file")
+        if not C.WAREHOUSE.exists():
+            warehouse.build()
+        from pathlib import Path
+        q = Path(a.query).read_text() if a.query.endswith(".sql") else a.query
+        warehouse.print_table(*warehouse.query(q))
     else:
         rebuild_teams(today)
     return 0
