@@ -65,7 +65,8 @@ export function letter(p) {
   return "F";
 }
 
-// Same formula as quant/model.py so the browser can project any matchup.
+// The efficiency model, quant/model/core.py `project`: the fallback when model.json has no
+// team factors, and what snapshots made before the edge model froze.
 export function project(home, away, lg, neutral, hca) {
   const poss = (home.adjt * away.adjt) / lg.tempo;
   const k = neutral ? 0 : hca;
@@ -82,4 +83,57 @@ export function league(teams) {
     eff: v.reduce((a, t) => a + t.adjoe, 0) / v.length,
     tempo: v.reduce((a, t) => a + t.adjt, 0) / v.length,
   };
+}
+
+// The live projection, quant/model/edge.py `project` (PROJECTION = "edge"), from model.json:
+// 3P% luck regressed out of AdjO/AdjD, four-factor gaps on the margin, and the totals model.
+// `home`/`away` are teams.json profiles (team, conf, adjoe, adjde, adjt); `day` is the game's
+// date. Returns null when model.json carries no team factors. Keep in step with edge.py.
+const FF = ["efg", "tov", "orb", "ftr"];
+
+export function hasEdge(M) {
+  return Boolean(M && M.projection === "edge" && M.coef && M.teams && Object.keys(M.teams).length);
+}
+
+function leagueTeam(lgf) {
+  return { g: 0, o: { ...lgf }, d: { ...lgf }, tpa_o_pp: 0, tpa_d_pp: 0 };
+}
+
+// Points per 100 possessions of 3P% luck in a team's [AdjO, AdjD].
+function luck(f, lgf, M) {
+  const [ad, ao] = M.coef.luck;
+  const w = f.g / (f.g + M.prior_games);
+  return [ao * (f.o.tp - lgf.tp) * f.tpa_o_pp * 300 * w, ad * (f.d.tp - lgf.tp) * f.tpa_d_pp * 300 * w];
+}
+
+const expected = (off, dfn, lgf, f) => off.o[f] + dfn.d[f] - lgf[f];
+
+function pts(oh, dh, oa, da, poss, lg, k) {
+  return [oh * (1 + k) * da * (1 + k) / lg.eff * poss / 100, oa * (1 - k) * dh * (1 - k) / lg.eff * poss / 100];
+}
+
+const dot = (b, x) => b.reduce((s, v, i) => s + v * x[i], 0);
+
+export function edgeProject(home, away, lg, neutral, M, day) {
+  if (!hasEdge(M)) return null;
+  const lgf = M.league, c = M.coef, k = neutral ? 0 : M.hca_eff;
+  const fh = M.teams[home.team] || leagueTeam(lgf), fa = M.teams[away.team] || leagueTeam(lgf);
+  const [loH, ldH] = luck(fh, lgf, M), [loA, ldA] = luck(fa, lgf, M);
+  const poss = (home.adjt * away.adjt) / lg.tempo;
+  const [hp, ap] = pts(home.adjoe - loH, home.adjde - ldH, away.adjoe - loA, away.adjde - ldA, poss, lg, k);
+  const mFeats = [hp - ap, ...FF.map((f) => 100 * (expected(fh, fa, lgf, f) - expected(fa, fh, lgf, f)))];
+  const lh = Math.log(home.adjt / lg.tempo), la = Math.log(away.adjt / lg.tempo);
+  const possHat = lg.tempo * Math.exp(dot(c.pace, [1, lh, la, lh * la, Math.abs(lh - la)]));
+  const [php, pap] = pts(home.adjoe, home.adjde, away.adjoe, away.adjde, possHat, lg, k);
+  const paceT = php + pap;
+  const tpar = expected(fh, fa, lgf, "tpar") + expected(fa, fh, lgf, "tpar") - 2 * lgf.tpar;
+  const tparGap = expected(fa, fh, lgf, "tpar") - expected(fh, fa, lgf, "tpar");
+  const ftr = expected(fh, fa, lgf, "ftr") + expected(fa, fh, lgf, "ftr") - 2 * lgf.ftr;
+  const ft = fh.o.ft + fa.o.ft - 2 * lgf.ft;
+  // annotate.py treats a same-conference pairing as a conference game
+  const conf = home.conf === away.conf ? c.conf[home.conf] ?? 0 : 0.25 * ((c.conf[home.conf] ?? 0) + (c.conf[away.conf] ?? 0));
+  const seasonDay = Math.round((Date.parse(day) - Date.parse(M.season_start)) / 864e5);
+  const tFeats = [1, paceT, hp + ap - paceT, 100 * tpar, 100 * tparGap, 100 * ftr, 100 * ft, conf, seasonDay < M.early_days ? 1 : 0];
+  const margin = dot(c.margin, mFeats), total = dot(c.total, tFeats);
+  return { homePts: (total + margin) / 2, awayPts: (total - margin) / 2, poss, margin, total };
 }
