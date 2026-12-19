@@ -105,7 +105,7 @@
    "home": "Missouri St.",
    "id": "401909780",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -114,
@@ -486,7 +486,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-19T00:00Z"
   },
   "401911284": {
@@ -586,7 +586,7 @@
    "home": "Air Force",
    "id": "401911342",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -110,
@@ -874,7 +874,7 @@
    "home": "Stanford",
    "id": "401911477",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -110,
@@ -1061,7 +1061,7 @@
    "home": "Saint Mary's",
    "id": "401917577",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -108,
@@ -1153,7 +1153,7 @@
    "home": "Pacific",
    "id": "401917578",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -102,
@@ -2083,7 +2083,7 @@
    "home": "Montana",
    "id": "401922035",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -116,
@@ -2629,7 +2629,7 @@
    "home": "UC Santa Barbara",
    "id": "401925952",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -106,
@@ -2796,7 +2796,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-19T00:00Z"
   },
   "401926837": {
@@ -2997,7 +2997,7 @@
    "home": "UC Irvine",
    "id": "401929626",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -114,
