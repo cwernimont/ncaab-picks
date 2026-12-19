@@ -824,6 +824,56 @@
    "era_note": "Walk-forward by season, not an era split",
    "source": "lab/findings/2026-12-19-rubric-walkforward.md",
    "note": "Chosen walk-forward from 873 weightings on earlier seasons only (the same pick every year since 2021). Above 50% in all 11 seasons, but under break-even on 2015-23 (walk-forward 51.0%, n=6,484). No line movement toward it (+0.05 pts): if real, it is a closing-line edge worth about 1 point of cover rate."
+  },
+  {
+   "id": "strat-edge-luck-spread-open",
+   "rule": "Edge spread side at the DraftKings opener, gap 3+, 1.5+ of it from the 3P-luck / four-factor terms (not the efficiency model)",
+   "code": null,
+   "family": "strategy",
+   "market": "spread",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.642,
+    "n": 81
+   },
+   "holdout": {
+    "win": 0.658,
+    "n": 38
+   },
+   "roi": 0.251,
+   "q": null,
+   "label": "THIN",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-19-line-movement.md",
+   "note": "The opener carries an efficiency number like ours; the line and the result move 2-5x more per point of the edge model's extra part than of the efficiency part, in every block. 77-42 (64.7%), +23.0%, CLV +1.43 over 2026-27; 38-game holdout is noise. Needs the efficiency projection in the shadow view."
+  },
+  {
+   "id": "strat-edge-luck-total-open",
+   "rule": "Edge total side at the DraftKings opener, gap 4+, 1.5+ of it from the 3P-luck / four-factor / totals terms",
+   "code": null,
+   "family": "strategy",
+   "market": "total",
+   "line": "open",
+   "split": "2026 → 2027",
+   "explore": {
+    "win": 0.558,
+    "n": 380
+   },
+   "holdout": {
+    "win": 0.606,
+    "n": 94
+   },
+   "roi": 0.156,
+   "q": null,
+   "label": "THIN",
+   "both_splits": false,
+   "era": null,
+   "era_note": "No openers before 2026",
+   "source": "lab/findings/2026-12-19-line-movement.md",
+   "note": "Same mechanism as the spread row. 269-205 (56.8%), +8.2%, CLV +2.20 over 2026-27; Nov-Dec 2026 was 37-36. Beats the rest of the gap-4 games in every block."
   }
  ]
 }

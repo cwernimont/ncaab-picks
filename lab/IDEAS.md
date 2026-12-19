@@ -83,3 +83,12 @@ neutral-site close's favorite from the ESPN summary's moneylines (`lab/studies/m
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
 | Rubric vs power-rank disagreements, weights chosen walk-forward on earlier seasons | Lines anchor on power ratings (AdjEM); a four-factor percentile blend ranks teams differently, and a weighting that tracked covers in past seasons may keep doing so | spread | keep watching: 53.4% (1,607) on 2026-27, `findings/2026-12-19-rubric-walkforward.md` |
+
+### Line movement (2026-12-19)
+
+Written before the study. Every opener rule that wins does so because DraftKings' line later moves
+toward our side (`findings/2026-12-19-edge-rules.md`), so predict the open→close move directly.
+
+| Idea | Why the market might miss it | Market | Status |
+|---|---|---|---|
+| Predict the signed open→close move toward the edge model's side from what's known at the open (edge gap, opener juice and skew, spread/total size, attention: power conference, top-25, brand programs, weekday, slate size, season day, ATS streaks, efficiency vs four-factor disagreement); bet the open when the predicted move is big | The opener is hung off a generic number and fixed by limit-capped sharp money. Which openers get fixed is predictable: low-attention games with big gaps move most, high-attention games carry public money that moves against the number | both | keep watching: the move is predictable (holdout corr 0.33 vs 0.21) but bets barely improve; the opener has our efficiency number, so gap-rule bets driven by the luck/four-factor part win (spreads 64.7%, n=119): `findings/2026-12-19-line-movement.md` |

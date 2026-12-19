@@ -50,6 +50,7 @@ SITUATIONS = "lab/findings/2026-12-18-situations-and-market.md"
 STRATEGY = "lab/findings/2026-12-18-betting-strategy.md"
 MARCH = "lab/findings/2026-12-19-march.md"
 RUBRIC = "lab/findings/2026-12-19-rubric-walkforward.md"
+LINE_MOVE = "lab/findings/2026-12-19-line-movement.md"
 
 # Scan rows the write-up's verdict says to keep watching, published even outside the top N.
 # (target, feature, categorical level or None). Numbers always come fresh from outliers.json.
@@ -211,6 +212,18 @@ CURATED = [
           "Above 50% in all 11 seasons, but under break-even on 2015-23 (walk-forward 51.0%, n=6,484). "
           "No line movement toward it (+0.05 pts): if real, it is a closing-line edge worth about 1 point of cover rate.",
           era_note="Walk-forward by season, not an era split"),
+    _hand("strat-edge-luck-spread-open", "Edge spread side at the DraftKings opener, gap 3+, 1.5+ of it from the "
+          "3P-luck / four-factor terms (not the efficiency model)", "spread", "open", "2026 → 2027", 0.642, 81, 0.658, 38,
+          0.251, "THIN", LINE_MOVE,
+          "The opener carries an efficiency number like ours; the line and the result move 2-5x more per point of the "
+          "edge model's extra part than of the efficiency part, in every block. 77-42 (64.7%), +23.0%, CLV +1.43 over "
+          "2026-27; 38-game holdout is noise. Needs the efficiency projection in the shadow view.",
+          era_note="No openers before 2026"),
+    _hand("strat-edge-luck-total-open", "Edge total side at the DraftKings opener, gap 4+, 1.5+ of it from the "
+          "3P-luck / four-factor / totals terms", "total", "open", "2026 → 2027", 0.558, 380, 0.606, 94, 0.156, "THIN",
+          LINE_MOVE,
+          "Same mechanism as the spread row. 269-205 (56.8%), +8.2%, CLV +2.20 over 2026-27; Nov-Dec 2026 was 37-36. "
+          "Beats the rest of the gap-4 games in every block.", era_note="No openers before 2026"),
 ]
 
 
