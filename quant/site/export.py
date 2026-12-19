@@ -153,7 +153,15 @@ def shadow_doc() -> dict:
         return dict(EMPTY_SHADOW)
     if not isinstance(doc, dict):
         return dict(EMPTY_SHADOW)
-    return {**EMPTY_SHADOW, **doc}
+    return {**EMPTY_SHADOW, "replay_projection": replay_projection(), **doc}
+
+
+def replay_projection() -> str | None:
+    """Which projection the shadow replay's main numbers use (`base` is the efficiency model)."""
+    try:
+        return json.loads(C.SHADOW_REPLAY.read_text()).get("projection")
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def outliers_doc() -> dict:
