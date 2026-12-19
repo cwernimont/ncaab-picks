@@ -3,6 +3,12 @@ import { h, fmt, card, empty, shortDate, resultBadge, downloadCsv } from "../uti
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
 import { gameDrill, sortableTable } from "./drill.js";
+import { ruleTag, ruleName } from "../rules.js";
+
+// On a rule pick, EV and edge are the model's opinion of a bet the rule chose.
+const modelView = (p, text) => (p.rule
+  ? h("span", { title: "The model's view of this bet; the rule selected it" }, text, h("small", { class: "model-view", text: "model view" }))
+  : text);
 
 const state = { range: "season", market: "all", result: "all", q: "" };
 
@@ -23,13 +29,15 @@ export default function render(root, D) {
     root.append(card(null, null, sortableTable([
       { key: "date", label: "Date", render: (p) => shortDate(p.date) },
       { key: "selection", label: "Pick" },
+      { key: "rule", label: "Rule", sort: (p) => (p.rule ? ruleName(D, p.rule) : ""), render: (p) => p.rule
+        ? ruleTag(D, p.rule) : h("span", { class: "muted", title: "Chosen by the model's EV picker", text: "EV picker" }) },
       { key: "game", label: "Game", sort: (p) => p.away, render: (p) => h("span", { class: "muted", text: `${p.away} at ${p.home}` }) },
       { key: "accuracy", label: "At selection", sort: p => p.line, render: p =>
         comparison(pickRows(p, games.get(p.date + ":" + p.game_id)), "Absolute errors · points") },
       { key: "price", label: "Price", right: true, render: (p) => fmt.price(p.price) },
       { key: "units", label: "Stake", right: true, render: (p) => p.units + "u" },
-      { key: "raw_edge", label: "Edge", right: true, render: (p) => fmt.num(p.raw_edge) },
-      { key: "ev", label: "EV", right: true, render: (p) => fmt.pct(p.ev) },
+      { key: "raw_edge", label: "Edge", right: true, render: (p) => modelView(p, fmt.num(p.raw_edge)) },
+      { key: "ev", label: "EV", right: true, render: (p) => modelView(p, fmt.pct(p.ev)) },
       { key: "clv", label: "CLV", right: true, sort: (p) => p.clv ?? -99, render: (p) => fmt.signed(p.clv) },
       { key: "result", label: "Result", render: (p) => resultBadge(p.result) },
       { key: "profit", label: "Units", right: true, sort: (p) => p.profit ?? 0, render: (p) => fmt.units(p.profit) },

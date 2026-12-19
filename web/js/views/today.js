@@ -1,6 +1,7 @@
 import { comparison, pickRows, gameRows, finalScore } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, longDate, segmented, payout } from "../util.js";
 import { viewHead } from "../app.js";
+import { ruleTag, paperLine } from "../rules.js";
 
 const state = { slate: "lined", q: "" };
 
@@ -42,7 +43,8 @@ export function pickCard(p, game, D) {
         h("span", { class: "chip " + p.market, text: p.market }),
         h("span", { text: tipTime(p.tipoff) + (p.neutral ? " · neutral" : "") })),
       h("div", { class: "pick-sel" }, p.selection, h("small", { text: fmt.price(p.price) + " " + p.book })),
-      h("div", { class: "pick-game", text: `${p.away} at ${p.home}` })),
+      h("div", { class: "pick-game", text: `${p.away} at ${p.home}` }),
+      p.rule ? h("div", { class: "pick-rule" }, ruleTag(D, p.rule)) : null),
     h("div", { class: "pick-viz" },
       Number.isFinite(p.model_line) && Number.isFinite(p.line) ? numberLine(p.model_line, p.line, isTotal) : null,
       comparison(pickRows(p, game), "At selection · absolute errors in points"),
@@ -66,8 +68,11 @@ export function pickCard(p, game, D) {
                 ? "against the selected side" : "toward the selected side"))
         : null),
     h("div", { class: "stats-row" },
-      h("div", {}, h("span", { text: "EV" }), h("b", { text: fmt.pct(p.ev) })),
-      h("div", {}, h("span", { text: "Raw edge" }), h("b", { text: fmt.num(p.raw_edge) })),
+      // A rule pick was chosen by its rule; EV and edge are only the model's opinion of it.
+      h("div", { title: p.rule ? "The model's view of this bet. The rule, not the EV, selected it." : null },
+        h("span", { text: "EV" }), h("b", { text: fmt.pct(p.ev) }), p.rule ? h("small", { class: "model-view", text: "model view" }) : null),
+      h("div", { title: p.rule ? "The model's view of this bet. The rule, not the edge, selected it." : null },
+        h("span", { text: "Raw edge" }), h("b", { text: fmt.num(p.raw_edge) }), p.rule ? h("small", { class: "model-view", text: "model view" }) : null),
       h("div", {}, h("span", { text: "Stake" }), h("b", { text: p.units + "u" })),
       h("div", {}, h("span", { text: "Result" }), h("b", { text: p.result === "pending" ? "—" : p.result }))),
     h("div", { class: "pick-actions" },
@@ -157,12 +162,9 @@ export default function render(root, D) {
   if (todays.length) {
     root.append(h("div", { class: "picks" }, todays.map((p) => pickCard(p, gamesById[p.game_id], D))));
   } else if (D.meta.picks_paused) {
-    const paper = (D.shadow?.picks || []).filter((p) => p.date === day).length;
     root.append(h("div", { class: "empty" },
-      h("p", { text: "Picks are paused. A two-season backtest found the model has no edge over the closing line yet, so it isn't betting. The slate below still shows its numbers for every game while the research desk looks for an edge." }),
-      h("p", { style: "margin-top:8px" },
-        paper ? `${paper} paper pick${paper === 1 ? "" : "s"} today, no money: ` : "Candidate rules bet on paper, no money: ",
-        h("a", { href: "#paper", text: "see Paper trades →" }))));
+      h("p", { text: "Picks are paused until a paper-traded rule earns real money. The slate below still shows the model's numbers for every game." }),
+      (D.shadow?.rules || []).length || (D.shadow?.picks || []).length ? paperLine(D) : null));
   } else {
     root.append(empty("No plays today. The model only bets when its edge clears the vig after being shrunk toward the market — most days that's a handful of games, some days none."));
   }

@@ -1,6 +1,7 @@
 import { comparison, pickRows, gameRows, finalScore } from "../comparison.js";
 // Drill-down panel shared by Pick history and Games: ratings, projection, line timeline, result.
 import { h, fmt, tipTime, shortDate } from "../util.js";
+import { ruleName } from "../rules.js";
 
 const kv = (pairs) => h("div", { class: "kv" }, pairs.flatMap(([k, v]) => [h("span", { text: k }), h("span", { text: v })]));
 
@@ -46,7 +47,8 @@ export function gameDrill(g, pick, D) {
       ["Pick", `${pick.selection} ${fmt.price(pick.price)}`],
       ["Locked", pick.made_at.replace("T", " ").replace("Z", " UTC")],
       ["Model fair line", pick.market === "total" ? fmt.num(pick.model_line) : fmt.signed(pick.model_line)],
-      ["Win prob · EV", `${fmt.pct(pick.prob)} · ${fmt.pct(pick.ev)}`],
+      ...(pick.rule ? [["Rule", ruleName(D, pick.rule)]] : []),
+      [pick.rule ? "Win prob · EV (model view)" : "Win prob · EV", `${fmt.pct(pick.prob)} · ${fmt.pct(pick.ev)}`],
       ["Closing line · CLV", `${pick.close_line ?? "—"} · ${fmt.signed(pick.clv)}`],
       ["Result", `${pick.result}${pick.profit != null ? " " + fmt.units(pick.profit) : ""}`],
     ])));
