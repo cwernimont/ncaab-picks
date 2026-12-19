@@ -92,3 +92,24 @@ toward our side (`findings/2026-12-19-edge-rules.md`), so predict the open→clo
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
 | Predict the signed open→close move toward the edge model's side from what's known at the open (edge gap, opener juice and skew, spread/total size, attention: power conference, top-25, brand programs, weekday, slate size, season day, ATS streaks, efficiency vs four-factor disagreement); bet the open when the predicted move is big | The opener is hung off a generic number and fixed by limit-capped sharp money. Which openers get fixed is predictable: low-attention games with big gaps move most, high-attention games carry public money that moves against the number | both | keep watching: the move is predictable (holdout corr 0.33 vs 0.21) but bets barely improve; the opener has our efficiency number, so gap-rule bets driven by the luck/four-factor part win (spreads 64.7%, n=119): `findings/2026-12-19-line-movement.md` |
+
+### Availability: the #5 phantom edge (2026-12-19, `lab/studies/availability.py`)
+
+Written before the run. Our ratings come from team box scores and never see who is playing.
+ESPN's summary keeps per-player minutes for finished games (`boxscore.players`), so for 2026
+and 2027 each team-game gets: each player's season-to-date minutes share (earlier games only),
+**missing minutes** (share of the team's usual minutes from players who sat or played under
+half their usual minutes) and **key out** (a top-2 minutes player, 3+ games in, sat). Known
+pre-game injury lists are tested only if ESPN carries them for college games.
+Signed to the model's side: "our side's team" vs "the opponent". Pre-set thresholds, not tuned:
+missing minutes 25%+, key out as defined. Walk-forward rules = the shadow book's
+`edge-spread-open` (gap 3+) and `edge-total-open` (gap 4+) at DraftKings' open and prices.
+
+| Idea | Why the market might miss it | Market | Status |
+|---|---|---|---|
+| Key player out in the **previous** game on the model's side → the open→close line moves against the model (expected: yes, the move the model calls an edge is the market pricing the absence) | Our ratings average the season; the book adjusts for the absence (often only once news is confirmed, i.e. after the open), so our model-vs-open gap is partly a phantom | both | yes, small: −0.31 vs −0.63 pts toward the model (n=216): `findings/2026-12-19-availability.md` |
+| Drop edge-rule bets when the model's side had a key player out last game (expected: kept bets win more, dropped ones lose) | Same: a gap caused by an absence the ratings don't see is not an edge | both | dead: the dropped bets won 60.0% (35) spreads, 61.5% (91) totals |
+| Fade the side **against** an absence: the model's side faces an opponent missing a key player last game (expected: no effect, or the market overreacts) | The public and the book may over-move on a name; ratings that average the season may be closer to the truth | both | nothing (n=17) |
+| Oracle bound: the key player actually sits **this** game (ex post, not bettable) | Measures the most a perfect injury feed could add; if this is small, no injury source is worth building | both | dead: 59.3% (27) vs 58.3% with the player in; ESPN has no college injury data anyway |
+| Fade the team whose key player sat its previous game (found post hoc) | A team in turmoil (suspension, discipline, a star sitting) is overrated by ratings and line alike | spread | keep watching: 56.9% (536) at the open, Jan–Mar 2026 only; forward test 2027-01-01 on pre-registered in the findings |
+| Under at the open after a key player sat (either team) | Absences cut scoring more than the opener allows | total | keep watching: 53.5% (550), both seasons above break-even; same forward test |
