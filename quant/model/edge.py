@@ -10,7 +10,9 @@ Three additions to `core.project`, each tested walk-forward over 2017-2023 and 2
 2. **Four-factor gaps** (eFG%, turnovers, offensive rebounding, FT rate; each side's
    opponent-adjusted offense against the other's defense) nudge the margin.
 3. **Totals:** a pace model with a tempo interaction, the 3P-luck total, 3PA and FT rates,
-   FT%, each conference's scoring tendency, and an early-season term.
+   FT%, each conference's scoring tendency, an early-season term, a neutral-site term for
+   March-April (conference tournaments and the NCAA run ~2.5 points under) and a minor-postseason
+   term (NIT/CBI/CIT run ~4.5 over; lab/findings/2026-12-19-neutral-totals.md).
 
 Team factors are season-to-date as of the morning (games before the date only), shrunk
 3 games toward the league and opponent-adjusted additively. Standard library only.
@@ -19,7 +21,7 @@ of the season grades them.
 """
 import math
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from quant import config as C
 from quant.data.ratings import League, Rating
@@ -36,8 +38,9 @@ PARAMS = {
     "luck": (0.5, 0.5),  # (defense, offense): share of 3P% deviation treated as luck
     "pace": (-0.0129, 0.9839, 0.9688, 0.9224, 0.0057),  # log poss / league: 1, lh, la, lh*la, |lh-la|
     "margin": (0.9068, 0.1438, -0.1831, 0.1306, 0.0245),  # luck margin; eFG, TO, ORB, FTr gaps (pct pts)
-    # 1, pace total, luck total - pace total, 3PAr, 3PAr gap, FTr, FT%, conference, early season
-    "total": (6.2477, 0.9519, 1.3293, 0.0164, -0.0054, -0.075, -0.0138, 1.2278, 0.0882),
+    # 1, pace total, luck total - pace total, 3PAr, 3PAr gap, FTr, FT%, conference, early season,
+    # neutral site in March-April, minor postseason (lab/findings/2026-12-19-neutral-totals.md)
+    "total": (6.3389, 0.9521, 1.333, 0.0152, -0.0053, -0.0756, -0.0093, 1.2733, -0.0621, -2.541, 4.5176),
     # conference -> mean (actual - efficiency model) total in its conference games, shrunk n/(n+300)
     "conf": {"A10": 0.556, "ACC": 0.998, "AE": -0.178, "ASun": 1.621, "Amer": 1.614, "B10": 0.960,
              "B12": 1.305, "BE": 0.465, "BSky": 1.689, "BSth": 0.759, "BW": 1.703, "CAA": 0.586,
@@ -154,8 +157,12 @@ def conf_feature(home: Rating, away: Rating, conf_game: bool, table: dict) -> fl
 
 
 def features(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa: dict, lgf: dict,
-             season_day: int, conf_game: bool, params: dict) -> tuple[list[float], list[float], tuple]:
-    """(margin features, total features, (luck margin, luck total)) for one game."""
+             season_day: int, conf_game: bool, params: dict, late: bool = False,
+             minor_post: bool = False) -> tuple[list[float], list[float], tuple]:
+    """(margin features, total features, (luck margin, luck total)) for one game.
+
+    `late`: the game is in March or April (`is_late`); `minor_post`: an NIT/CBI/CIT-type game
+    (`minor_postseason`)."""
     ad, ao = params["luck"]
     lo_h, ld_h = luck(fh, lgf, ad, ao)
     lo_a, ld_a = luck(fa, lgf, ad, ao)
@@ -172,16 +179,49 @@ def features(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa
     ftr = expected(fh, fa, lgf, "ftr") + expected(fa, fh, lgf, "ftr") - 2 * lgf["ftr"]
     ft = fh["o"]["ft"] + fa["o"]["ft"] - 2 * lgf["ft"]
     t_feats = [1.0, pace_t, luck_t - pace_t, 100 * tpar, 100 * tpar_gap, 100 * ftr, 100 * ft,
-               conf_feature(home, away, conf_game, params["conf"]), 1.0 if season_day < EARLY_DAYS else 0.0]
+               conf_feature(home, away, conf_game, params["conf"]), 1.0 if season_day < EARLY_DAYS else 0.0,
+               1.0 if neutral and late else 0.0, 1.0 if minor_post else 0.0]
     return m_feats, t_feats, (luck_m, luck_t)
 
 
 def project(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa: dict, lgf: dict,
-            season_day: int, conf_game: bool, params: dict | None = None) -> tuple[float, float]:
+            season_day: int, conf_game: bool, params: dict | None = None, late: bool = False,
+            minor_post: bool = False) -> tuple[float, float]:
     """(margin, total) from the edge model."""
     params = params or PARAMS
-    m, t, _ = features(home, away, lg, neutral, fh, fa, lgf, season_day, conf_game, params)
+    m, t, _ = features(home, away, lg, neutral, fh, fa, lgf, season_day, conf_game, params, late, minor_post)
     return (sum(b * x for b, x in zip(params["margin"], m)), sum(b * x for b, x in zip(params["total"], t)))
+
+
+def is_late(day: str) -> bool:
+    """March or April: conference tournaments and the postseason. Neutral-site totals then run
+    about 3 points under the regular-season model (lab/findings/2026-12-19-neutral-totals.md)."""
+    return day[5:7] in ("03", "04")
+
+
+def selection_sunday(season: int) -> str:
+    """The NCAA field is announced on the Sunday between March 11 and 17 of the season's year."""
+    d = date(season, 3, 11)
+    return (d + timedelta((6 - d.weekday()) % 7)).isoformat()
+
+
+def minor_post_teams(rows: list[dict], season: int, day: str) -> set[str]:
+    """Teams that played a campus game after Selection Sunday and before `day`.
+
+    Every campus game after Selection Sunday is NIT/CBI/CIT (NCAA games are all at neutral
+    sites), so these teams are in a minor postseason event."""
+    sel = selection_sunday(season)
+    return {t for r in rows if sel < r["date"] < day and not r["neutral"] for t in (r["home"], r["away"])}
+
+
+def minor_postseason(season: int, day: str, home: str, away: str, neutral: bool, teams: set[str]) -> bool:
+    """True for an NIT/CBI/CIT-type game, as far as the snapshot can tell: after Selection Sunday,
+    a campus game, or a neutral game with a team already in a minor event (`minor_post_teams`).
+    Finds 448 of 557 such games 2016-2026 with no NCAA game flagged; the misses are neutral-site
+    first games (the CBI in Daytona). lab/findings/2026-12-19-neutral-totals.md"""
+    if day <= selection_sunday(season) or not is_late(day):
+        return False
+    return not neutral or home in teams or away in teams
 
 
 def season_day(rows: list[dict], day: str) -> int:

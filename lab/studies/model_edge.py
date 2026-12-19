@@ -175,7 +175,20 @@ def frame() -> list[dict]:
                        and abs(g["open_total"] - g["close_total"]) <= 5 else None)
         out.append(g)
     add_variance(out)
+    add_postseason(out)
     return out
+
+
+def add_postseason(rows: list[dict]) -> None:
+    """`late` (March-April) and `post_live` (edge.minor_postseason, the flag a snapshot can know)."""
+    camp = {}
+    for s in sorted({g["season"] for g in rows}):
+        sel = edge.selection_sunday(s)
+        camp[s] = [r for r in gamelog.load(s) if r["date"] > sel and not r["neutral"]]
+    for g in rows:
+        g["late"] = edge.is_late(g["date"])
+        teams = edge.minor_post_teams(camp[g["season"]], g["season"], g["date"]) if g["late"] else set()
+        g["post_live"] = edge.minor_postseason(g["season"], g["date"], g["home"], g["away"], g["neutral"], teams)
 
 
 def add_variance(rows: list[dict]) -> None:
@@ -425,11 +438,11 @@ def _edge_args(g):
 
 
 def edge_features(g, params):
-    return edge.features(*_edge_args(g), params)
+    return edge.features(*_edge_args(g), params, g.get("late", False), g.get("post_live", False))
 
 
 def edge_project(g, params):
-    return edge.project(*_edge_args(g), params)
+    return edge.project(*_edge_args(g), params, g.get("late", False), g.get("post_live", False))
 
 
 def walk_forward(rows: list[dict]) -> dict[int, dict]:
