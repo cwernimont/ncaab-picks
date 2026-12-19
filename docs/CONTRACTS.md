@@ -79,7 +79,7 @@ blanked after the fact. `flag` lists the `why`s. Consumers need do nothing: a bl
 day's lines the day before, long before the day's snapshot exists (it is created by the first
 full run of the day, 10:07 ET). So every full run records the next `LINES_AHEAD_DAYS` (2) days'
 quotes, and `python -m quant lines [--days N]` (`.github/workflows/lines.yml`: half-hourly
-10:37 AM-6:37 PM ET and hourly 12:07-9:07 AM ET, in season) records today's and the next N
+10:37 AM-11:37 PM ET, every 15 minutes 7-10 PM, hourly 12:07-9:07 AM ET, in season) records today's and the next N
 days' quotes, nothing else (no ratings, model, picks, shadow book, warehouse or site).
 A game already in its day's snapshot is updated there (lines, `tipoff`, `status`); any other D1
 game with a line goes to the day's pending file, `{date, season, games: {<id>: {id, tipoff,

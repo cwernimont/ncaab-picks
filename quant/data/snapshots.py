@@ -133,8 +133,8 @@ def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
 
 
 # --- Lines before the snapshot: the opener ------------------------------------
-# DraftKings posts most of a day's college lines the afternoon or evening before
-# (docs/CONTRACTS.md, "Pending lines"), long before the day's snapshot is created at
+# DraftKings posts a day's college lines the evening before (.github/workflows/lines.yml
+# has the measurements), long before the day's snapshot is created at
 # 10:07 ET, and they move. `quant lines` (and every full run, for the days ahead)
 # records each quote as soon as it exists: into the day's snapshot when the game is in
 # it, else into data/pending/<day>.json. When the full run creates the game's record

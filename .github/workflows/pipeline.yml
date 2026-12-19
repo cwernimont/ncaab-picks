@@ -5,8 +5,8 @@
 #   hourly    refresh lines (captures closing lines, catches late-posted lines), and
 #             record the lines already posted for the next two days (DraftKings' opener)
 #
-# lines.yml fills the gaps with a lean lines-only job: half-hourly while most openers
-# post, hourly overnight and early morning.
+# lines.yml fills the gaps with a lean lines-only job: half-hourly all day, every 15 minutes
+# in the evening when most openers post, hourly overnight and early morning.
 #
 # ESPN is the only source; the ratings are computed here from its box scores.
 # A failed fetch logs a warning and the run carries on.

@@ -87,4 +87,5 @@ git fetch origin store && git worktree add data store   # real data locally
 
 Production runs hourly 10:07 AM to 11:07 PM ET on GitHub Actions (`.github/workflows/pipeline.yml`).
 A lean lines-only job (`.github/workflows/lines.yml`) catches DraftKings' openers between them:
-half-hourly 10:37 AM to 6:37 PM ET and hourly 12:07 to 9:07 AM ET, in season.
+half-hourly 10:37 AM to 11:37 PM ET (every 15 minutes 7-10 PM, when most openers post) and hourly
+12:07 to 9:07 AM ET, in season.

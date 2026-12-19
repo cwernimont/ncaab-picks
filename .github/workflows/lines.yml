@@ -1,24 +1,28 @@
 # Lines only: catch DraftKings' opener whenever it posts (issue #28).
 #
 # The model's edge is at the true open and about half the move is gone by our 10:07 ET
-# look (lab/findings/2026-12-19-edge-rules.md). DraftKings posts most of a day's college
-# lines the day before, and keeps posting the rest overnight and in the morning
-# (docs/CONTRACTS.md, "Pending lines"). The full pipeline already records the next two
-# days' lines on every hourly run (10:07 AM - 11:47 PM ET); this lean job fills in:
-#   :37 past each hour, 10:37 AM - 6:37 PM ET   half-hourly with the full run, while most openers post
-#   :07 past each hour, 12:07 AM - 9:07 AM ET   overnight and early morning, when the full run is off
+# look (lab/findings/2026-12-19-edge-rules.md). DraftKings posts a day's college lines the
+# evening before: polling ESPN on Fri 2026-12-18, 56 of Saturday's 83 D1 games had lines by
+# 8:18 PM ET (44 already off the open), 16 more appeared by 8:38 and the last 11 by 8:58
+# (5 of those had moved within 20 minutes); Sunday's had none by 8:34 AM Saturday. The full
+# pipeline runs hourly at :07 from 10:07 AM to 11:07 PM ET and records the next two days'
+# lines; this lean job fills in around it:
+#   :37, 10:37 AM - 11:37 PM ET      half-hourly with the full run, all through the day before
+#   :22 and :52, 7:22 - 9:52 PM ET   every 15 minutes in the evening, when the last openers posted
+#   :07, 12:07 AM - 9:07 AM ET       overnight and early morning, when the full run is off
 #
 # `python -m quant lines` records quotes for today and the next two days into each day's
-# snapshot, or data/pending/<day>.json until the 10:07 run creates it. No ratings, model,
-# picks, shadow book, warehouse, site or deploy: about 30 seconds a run, ~19 runs a day in
-# season (~570 billed minutes a month; free on a public repo).
-# Shares the pipeline's concurrency group so only one job ever pushes to store at a time.
+# snapshot, or data/pending/<day>.json until the 10:07 run creates it. No tests, ratings,
+# model, picks, shadow book, warehouse, site or deploy: about 30 seconds a run, 30 runs a day
+# in season (~900 billed minutes a month; free on a public repo).
+# Shares the pipeline's concurrency group so the two never push to store at once.
 name: lines
 
 on:
   schedule:
-    - cron: "37 15-23 * 11,12,1,2,3,4 *" # 10:37 AM - 6:37 PM ET (EST), between the full runs
-    - cron: "7 5-14 * 11,12,1,2,3,4 *"   # 12:07 AM - 9:07 AM ET (EST), when the full run is off
+    - cron: "37 15-23,0-4 * 11,12,1,2,3,4 *" # 10:37 AM - 11:37 PM ET (EST), between the full runs
+    - cron: "22,52 0-2 * 11,12,1,2,3,4 *"    # 7:22 - 9:52 PM ET: every 15 minutes with the above
+    - cron: "7 5-14 * 11,12,1,2,3,4 *"       # 12:07 AM - 9:07 AM ET (EST), when the full run is off
   workflow_dispatch:
 
 permissions:
