@@ -83,7 +83,16 @@ and `close_line` change. Columns, in order:
 `neutral`, `market` (spread|total), `side` (home|away|over|under), `line`, `price`, `book`,
 `model_line` (calibrated fair line, bettor's side), `raw_edge` (points), `prob`, `ev`,
 `units`, `result` (pending|W|L|P|void), `away_score`, `home_score`, `profit` (units),
-`close_line` (bettor's side).
+`close_line` (bettor's side), `rule` (the shadow rule that made the pick, `""` for the EV picker
+and for rows written before the column existed).
+
+Who makes picks (`picker.make_picks`): nothing while `PICKS_PAUSED`. Otherwise, when
+`config.LIVE_RULES` lists shadow rule ids, those rules make every pick (`picker.rule_picks`) and the
+EV picker is idle: flat `MAX_UNITS` at the rule's entry line and price (as the shadow book would post
+it, `open_only` respected), one pick per game and market (first listed rule wins; rules on opposite
+sides skip the game-market), at most `MAX_PLAYS_PER_DAY` a day. For a rule pick `model_line`,
+`raw_edge`, `prob` and `ev` are the model's view of that bet, not what selected it. With
+`LIVE_RULES` empty the EV picker (`select`) makes picks as before.
 
 Closing-line value: spreads `line − close_line`; overs `close_line − line`; unders `line − close_line`.
 
@@ -103,6 +112,8 @@ against `side` from the open to entry; + = against us), `vetoed` (True when `mov
 `close_price`. CLV is computed as for picks (spreads and unders `line − close_line`, overs
 `close_line − line`).
 
+No rule fires on a minor postseason game (NIT/CBI/CIT: the snapshot's `proj.minor_post`).
+
 Entry points: `open` and `first` post at the first line we observed (`lines.first`) once it exists;
 an `open_only` rule posts only while that line is still the book's opener (`lines.open`) for its
 market, so its record measures the true open, while `first` takes whatever we saw first. `pregame`
@@ -111,6 +122,8 @@ rule sees only team context built from games before game day.
 
 `quant/betting/shadow_replay.json` (main, committed; `python -m lab.studies.shadow_replay --publish`):
 `{made, made_by, note, projection, rules: {<rule id>: Replay}}`, where `Replay` = `Stats` plus `seasons`,
+`per_week` (bets per week, each season's first to last bet), `per_week_by_month: {<month 1-12>: bets
+per week in that calendar month}` (absent in files made before 2026-12-19),
 `by_season: {<season>: Stats}`, `holdout: {seasons, ...Stats} | null` (the replay seasons after
 the ones the rule was found on), `veto: {move, kept: Stats, vetoed: Stats}`, and, for rules that
 use the model, `base: Replay` (the same rule on the efficiency model; the main numbers use
@@ -211,7 +224,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
 | `research.json` | `quant.research.report()` output | Research |
-| `shadow.json` | `quant.betting.shadow.report()` plus `replay_projection` (export adds the replay file's `projection`, the model behind the main replay numbers of model rules; their `replay.base` is the efficiency model; null when there's no replay file): `{updated, veto_move, promote, replay_made, replay_projection, rules: [{id, name, market, entry, source, explore, evidence (replay\|walk-forward\|forward-only: forward-only = no replay number that isn't its own fit or selection season), open_only, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above). Export writes `{updated: null, rules: [], picks: []}` when the module is missing or `report()` fails (a run-page warning). | Paper trades (rules: status, entry, evidence, open_only, live, live_kept, replay + holdout + base, bar; picks), Today (paper picks count) |
+| `shadow.json` | `quant.betting.shadow.report()` plus `replay_projection` (export adds the replay file's `projection`, the model behind the main replay numbers of model rules; their `replay.base` is the efficiency model; null when there's no replay file): `{updated, veto_move, promote, replay_made, replay_projection, rules: [{id, name, market, entry, source, explore, evidence (replay\|walk-forward\|forward-only: forward-only = no replay number that isn't its own fit or selection season), open_only, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], readiness: Readiness, picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above). `Readiness` (`shadow.readiness`, the go-live view; absent from the empty fallback) = `{asof, picks_paused, live_rules, season_end, opener: {days, spread: {n, at_open}, total: {n, at_open}} (share of the last 7 slates' first looks still at DraftKings' opener), rules: [{id, market, entry, status, listed (in LIVE_RULES), posted, pending, first_posted, per_week (expected bets this week), rate_from (forward\|replay), n, units, roi, win, clv_n, clv_mean, clv_lo, clv_hi, bar, need: {clv, roi} (bets still short of SHADOW_PROMOTE), eta: {clv, roi, ready} (date the bet counts are reached at that pace; null if not within 400 days), after_season}]}`, one row per candidate or live rule. Export writes `{updated: null, rules: [], picks: []}` when the module is missing or `report()` fails (a run-page warning). | Paper trades (rules: status, entry, evidence, open_only, live, live_kept, replay + holdout + base, bar; picks), Today (paper picks count) |
 | `outliers.json` | copy of `quant/research/outliers.json` (above); `{updated: null, noise: [], rows: []}` when missing or unreadable | Research (Positive outliers board) |
 
 ## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
@@ -240,7 +253,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 |---|---|
 | Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load/check_lines`, `linecheck.flags`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)`; `quant.model.edge.team_factors(rows, asof)` (morning team factors the live projection uses), `edge.minor_postseason(...)` / `edge.minor_post_teams(...)` (the `proj.minor_post` flag) |
-| Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report` |
+| Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/rule_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report/fires/readiness` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
 | Site | `quant.site.export.write(ledger, today, preview=None)` |
 
