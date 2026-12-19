@@ -31,6 +31,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, fields
 from datetime import date, datetime, timedelta
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 from quant import config as C
 from quant.betting import markets
@@ -128,15 +129,16 @@ def season_teams(season: int, before: str) -> Teams:
 
 def view(*, day: str, game_id: str, home: str, away: str, neutral: bool, entry: dict, opened: dict,
          m: float | None, t: float | None, h: dict, a: dict, h_conf: str, a_conf: str,
-         rubric: dict | None = None) -> dict:
+         rubric: dict | None = None, minor_post: bool = False) -> dict:
     """One game as every rule sees it, live or in the replay.
 
     entry / opened: {home_spread, home_price, away_price, total, over_price, under_price}
     (opened = the book's opening line, for moves). m, t: calibrated model margin and total.
-    rubric: {"home"|"away": {"score", "rank", "games"}} from that morning's team profiles."""
+    rubric: {"home"|"away": {"score", "rank", "games"}} from that morning's team profiles.
+    minor_post: an NIT/CBI/CIT-type game (the Model's `proj.minor_post`); no rule bets those."""
     return {"date": day, "month": int(day[5:7]), "game_id": game_id, "home": home, "away": away,
             "neutral": bool(neutral), "line": entry, "open": opened, "m": m, "t": t, "h": h, "a": a,
-            "h_conf": h_conf, "a_conf": a_conf, "rubric": rubric or {}}
+            "h_conf": h_conf, "a_conf": a_conf, "rubric": rubric or {}, "minor_post": bool(minor_post)}
 
 
 def side_line(line: dict, market: str, side: str) -> float | None:
@@ -519,7 +521,13 @@ BY_ID = {r.id: r for r in RULES}
 
 
 def fire(rule: Rule, g: dict) -> str | None:
-    """The side `rule` bets in game `g`, or None. Needs the entry line for its market."""
+    """The side `rule` bets in game `g`, or None. Needs the entry line for its market.
+
+    Minor postseason games (NIT/CBI/CIT) never fire: every rule was found on, and its replay
+    is mostly, regular-season games, and those events run on motivation and opt-outs no rule
+    sees (lab/findings/2026-12-19-edge-rules.md, "Minor postseason games: skip")."""
+    if g.get("minor_post"):
+        return None
     if side_line(g["line"], rule.market, "home" if rule.market == "spread" else "over") is None:
         return None
     try:
@@ -633,20 +641,19 @@ def _at_open(first: dict, bo: dict, market: str) -> bool:
     return bo.get(k) is not None and first.get(k) == bo[k]
 
 
-def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
-         profiles: dict | None = None) -> list[Paper]:
-    """New paper picks for today's slate. Open and first rules fire once the first line is seen
-    (an open_only rule only while that first line is the book's opener); pregame and close rules
-    within PREGAME_MINUTES of tip. Nothing posts after tip."""
+def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Teams | None = None,
+          at: str | None = None, profiles: dict | None = None):
+    """Yield (game record, rule, view, side, opened) for each rule that fires on today's slate
+    right now. Open and first rules fire once the first line is seen (an open_only rule only
+    while that first line is the book's opener); pregame and close rules within PREGAME_MINUTES
+    of tip at the latest line. Nothing fires after tip. `skip(rec, rule)` drops a pair before
+    any work (already posted). Shared by the shadow book and the desk's rule picks."""
     from quant.model import calibrated  # upstream (Model); imported here to keep module import light
-    at = at or slate.now()
-    now = _ts(at)
+    now = _ts(at or slate.now())
     teams = teams or season_teams(snap["season"], snap["date"])
     profiles = _profiles() if profiles is None else profiles
     rscores = rubric_scores(profiles) if profiles else {}
     cal = snap.get("calibration") or {}
-    taken = {p.shadow_id for p in book}
-    new = []
     for rec in snap["games"].values():
         lines = rec.get("lines") or {}
         if rec.get("status") != "STATUS_SCHEDULED" or not lines.get("first") or not rec.get("tipoff"):
@@ -661,9 +668,8 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
             if bo.get(k) is not None:
                 opened[k] = bo[k]
         hr, ar = (rec.get("ratings") or {}).get("home") or {}, (rec.get("ratings") or {}).get("away") or {}
-        for rule in RULES:
-            sid = f"{rec['id']}-{rule.id}"
-            if sid in taken:
+        for rule in rules:
+            if skip(rec, rule):
                 continue
             if rule.entry in ("open", "first"):
                 if rule.open_only and not _at_open(lines["first"], bo, rule.market):
@@ -679,18 +685,30 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
                      h=teams.context(rec["home"]), a=teams.context(rec["away"]),
                      h_conf=hr.get("conf") or teams.conf.get(rec["home"], ""),
                      a_conf=ar.get("conf") or teams.conf.get(rec["away"], ""),
-                     rubric=rubric_view(profiles, rscores, rec["home"], rec["away"]))
+                     rubric=rubric_view(profiles, rscores, rec["home"], rec["away"]),
+                     minor_post=(rec.get("proj") or {}).get("minor_post", False))
             side = fire(rule, g)
-            if side is None:
-                continue
-            mv = move_against(g, rule.market, side)
-            taken.add(sid)
-            new.append(Paper(
-                shadow_id=sid, rule=rule.id, date=snap["date"], posted_at=at, tipoff=rec["tipoff"],
-                game_id=rec["id"], away=rec["away"], home=rec["home"], neutral=bool(rec["neutral"]),
-                market=rule.market, side=side, entry=rule.entry, line=side_line(g["line"], rule.market, side),
-                price=side_price(g["line"], side) or C.DEFAULT_PRICE, book=lines.get("book", ""),
-                open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market)))
+            if side is not None:
+                yield rec, rule, g, side, opened
+
+
+def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
+         profiles: dict | None = None) -> list[Paper]:
+    """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game."""
+    at = at or slate.now()
+    taken = {p.shadow_id for p in book}
+    new = []
+    for rec, rule, g, side, opened in fires(snap, RULES, lambda rec, rule: f"{rec['id']}-{rule.id}" in taken,
+                                            teams, at, profiles):
+        sid = f"{rec['id']}-{rule.id}"
+        mv = move_against(g, rule.market, side)
+        taken.add(sid)
+        new.append(Paper(
+            shadow_id=sid, rule=rule.id, date=snap["date"], posted_at=at, tipoff=rec["tipoff"],
+            game_id=rec["id"], away=rec["away"], home=rec["home"], neutral=bool(rec["neutral"]),
+            market=rule.market, side=side, entry=rule.entry, line=side_line(g["line"], rule.market, side),
+            price=side_price(g["line"], side) or C.DEFAULT_PRICE, book=(rec.get("lines") or {}).get("book", ""),
+            open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market)))
     return new
 
 
@@ -762,8 +780,78 @@ def promotion(s: dict, entry: str) -> dict:
     return {"clv": clv_ok, "roi": roi_ok, "ready": roi_ok and (clv_ok or entry == "close")}
 
 
+def opener_share(today: date, days: int = 7) -> dict:
+    """How often our first look was still DraftKings' opener over the last `days` slates: the
+    open_only rules can only fire on those games, so this is what opener capture (#28) moves."""
+    n = {"spread": [0, 0], "total": [0, 0]}
+    for k in range(days):
+        snap = slate.load(today - timedelta(days=k)) or {}
+        for rec in (snap.get("games") or {}).values():
+            ls = rec.get("lines") or {}
+            first, bo = ls.get("first") or {}, ls.get("open") or {}
+            for m, key in (("spread", "home_spread"), ("total", "total")):
+                if first.get(key) is not None and bo.get(key) is not None:
+                    n[m][0] += first[key] == bo[key]
+                    n[m][1] += 1
+    return {"days": days, **{m: {"n": t, "at_open": round(a / t, 3) if t else None} for m, (a, t) in n.items()}}
+
+
+def readiness(rules: list[dict], book: list[Paper], today: date) -> dict:
+    """The go-live view for each candidate (or live) rule: forward bets so far, forward CLV and
+    ROI, how far it is from the SHADOW_PROMOTE bar, and when it gets there at its current bet rate.
+    The ETA counts bets only (pending ones count as nearly there); whether CLV and ROI hold is the
+    forward record's job. Rate: the replay's bets per week in each calendar month
+    (`replay.per_week_by_month`, so a Nov-Dec rule stops in January), scaled once the rule has a
+    week of forward bets to match its forward pace (`rate_from` "forward"), before that by the share
+    of first looks still at the opener (`opener_share`) for an open_only rule (`rate_from` "replay"). Real money also needs the owner's PR adding the id to LIVE_RULES and
+    PICKS_PAUSED False (lab/findings/2026-12-19-edge-rules.md, "Go-live checklist")."""
+    end = date(gamelog.season_for(today), *C.SEASON_LAST_DAY)
+    posted = defaultdict(list)
+    for p in book:
+        if p.result != "void":
+            posted[p.rule].append(p)
+    opener = opener_share(today)
+    out = []
+    for r in rules:
+        if r["status"] not in ("candidate", "live"):
+            continue
+        ps, s = posted[r["id"]], r["live"]
+        first = min((p.date for p in ps), default=None)
+        days = (today - date.fromisoformat(first)).days + 1 if first else 0
+        by_month = {int(m): w / 7 for m, w in ((r["replay"] or {}).get("per_week_by_month") or {}).items()}
+        span = [today - timedelta(days=k) for k in range(days)]
+        expect = sum(by_month.get(d.month, 0.0) for d in span)  # replay bets over the forward window
+        if days >= 7 and expect:
+            scale, source = len(ps) / expect, "forward"
+        else:
+            scale, source = (opener[r["market"]]["at_open"] or 0.0) if r["open_only"] else 1.0, "replay"
+        per_day = lambda d: by_month.get(d.month, 0.0) * scale  # noqa: E731
+        rate = 7 * per_day(today)
+        pending = sum(p.result == "pending" for p in ps)
+        need = {"clv": max(0, C.SHADOW_PROMOTE["clv_n"] - s["clv_n"]), "roi": max(0, C.SHADOW_PROMOTE["roi_n"] - s["n"])}
+
+        def eta(k):
+            left, d = max(0, need[k] - pending), today
+            while left > 0 and d < today + timedelta(days=400):  # rolls into next season if need be
+                d += timedelta(days=1)
+                left -= per_day(d)
+            return None if left > 0 else d.isoformat()
+        etas = {"clv": eta("clv"), "roi": eta("roi")}
+        keys = ("roi",) if r["entry"] == "close" else ("clv", "roi")
+        ready = None if any(etas[k] is None for k in keys) else max(etas[k] for k in keys)
+        out.append({"id": r["id"], "market": r["market"], "entry": r["entry"], "status": r["status"],
+                    "listed": r["id"] in C.LIVE_RULES, "posted": len(ps), "pending": pending, "first_posted": first,
+                    "per_week": round(rate, 1), "rate_from": source, "n": s["n"], "units": s["units"], "roi": s["roi"], "win": s["win"],
+                    "clv_n": s["clv_n"], "clv_mean": s["clv_mean"], "clv_lo": s["clv_lo"], "clv_hi": s["clv_hi"],
+                    "bar": r["bar"], "need": need, "eta": {**etas, "ready": ready},
+                    "after_season": ready is None or ready > end.isoformat()})
+    return {"asof": today.isoformat(), "picks_paused": C.PICKS_PAUSED, "live_rules": list(C.LIVE_RULES),
+            "season_end": end.isoformat(), "opener": opener, "rules": out}
+
+
 def report() -> dict:
-    """The shadow book for the dashboard: per-rule live and replay stats plus every paper pick."""
+    """The shadow book for the dashboard: per-rule live and replay stats, every paper pick, and
+    the go-live readiness of each candidate rule."""
     book = load()
     replay = json.loads(C.SHADOW_REPLAY.read_text()) if C.SHADOW_REPLAY.exists() else {}
     by_rule = defaultdict(list)
@@ -785,5 +873,8 @@ def report() -> dict:
               "close_line": p.close_line, "close_price": p.close_price,
               "clv": None if p.clv is None else round(p.clv, 2), "result": p.result, "profit": p.profit}
              for p in sorted(book, key=lambda p: (p.date, p.tipoff, p.shadow_id), reverse=True)]
-    return {"updated": slate.now(), "veto_move": C.SHADOW_VETO_MOVE, "promote": C.SHADOW_PROMOTE,
-            "replay_made": replay.get("made"), "rules": rules, "picks": picks}
+    updated = slate.now()
+    today = datetime.fromisoformat(updated.replace("Z", "+00:00")).astimezone(ZoneInfo(C.TIMEZONE)).date()
+    return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "promote": C.SHADOW_PROMOTE,
+            "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
+            "picks": picks}

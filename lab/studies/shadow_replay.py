@@ -23,6 +23,7 @@ on both. The #5 guard is measured at several thresholds on every rule.
     python -m lab.studies.shadow_replay            # print the table
     python -m lab.studies.shadow_replay --publish  # also write quant/betting/shadow_replay.json
     python -m lab.studies.shadow_replay timing portfolio   # entry-timing and staking sections
+    python -m lab.studies.shadow_replay minor              # every rule on NIT/CBI/CIT games
 """
 import hashlib
 import json
@@ -30,7 +31,7 @@ import pickle
 import sys
 from collections import defaultdict
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from lab.studies.strategy_replay import load
@@ -154,7 +155,11 @@ def rubric_days(season: int) -> dict[str, tuple[dict, dict]]:
 # --- the replay ---------------------------------------------------------------------------------
 
 def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float = FIRST_SHARE,
-           mode: str = "mid") -> list[dict]:
+           mode: str = "mid", minor: bool = True) -> list[dict]:
+    """Every bet each rule makes. `minor`: honour the live minor-postseason skip (edge.minor_postseason,
+    the flag a snapshot carries as proj.minor_post); False bets those games too, to measure them.
+    Each bet records `minor_post` either way."""
+    from quant.model import edge
     rules = rules or shadow.RULES
     by_day = defaultdict(list)
     for g in rows(seasons):
@@ -173,7 +178,10 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
                 T.add(log[i])
                 i += 1
             prof, scores = rub.get(day, ({}, {}))
+            # as annotate does: the season's games before today
+            mteams = edge.minor_post_teams(log[:i], season, day) if edge.is_late(day) else set()
             for g in by_day.get(day, []):
+                mp = edge.minor_postseason(season, day, g["home"], g["away"], g["neutral"], mteams)
                 hc, ac = conf.get(g["game_id"], ("", ""))
                 h, a = T.context(g["home"]), T.context(g["away"])
                 rv = shadow.rubric_view(prof, scores, g["home"], g["away"]) if prof else None
@@ -189,7 +197,7 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
                     v = shadow.view(day=day, game_id=g["game_id"], home=g["home"], away=g["away"],
                                     neutral=g["neutral"], entry=entry, opened=_line(g, "open"),
                                     m=g[f"{mk[0]}_{when}"], t=g[f"{mk[1]}_{when}"], h=h, a=a, h_conf=hc,
-                                    a_conf=ac, rubric=rv)
+                                    a_conf=ac, rubric=rv, minor_post=mp and minor)
                     side = shadow.fire(rule, v)
                     if side is None:
                         continue
@@ -203,7 +211,8 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
                     bets.append({"rule": rule.id, "season": season, "date": day, "game_id": g["game_id"],
                                  "side": side, "result": res, "line": line, "price": price,
                                  "profit": markets.payout(price) if res == "W" else -1.0 if res == "L" else 0.0,
-                                 "clv": clv, "move": shadow.move_against(v, rule.market, side), "market": rule.market})
+                                 "clv": clv, "move": shadow.move_against(v, rule.market, side), "market": rule.market,
+                                 "minor_post": mp})
     return bets
 
 
@@ -212,7 +221,20 @@ def holdout_seasons(rule, seasons=SEASONS) -> list[int]:
     return [s for s in seasons if s > last]
 
 
+def month_weeks(seasons=SEASONS) -> dict[int, float]:
+    """Weeks of each calendar month the replay covers (each season's first to last replay game)."""
+    out = defaultdict(float)
+    for s in seasons:
+        ds = sorted(g["date"] for g in rows(seasons) if g["season"] == s)
+        d, last = date.fromisoformat(ds[0]), date.fromisoformat(ds[-1])
+        while d <= last:
+            out[d.month] += 1 / 7
+            d += timedelta(days=1)
+    return out
+
+
 def summarize(bets: list[dict], seasons=SEASONS, rules=None) -> dict:
+    mw = month_weeks(seasons)
     by = defaultdict(list)
     for b in bets:
         by[b["rule"]].append(b)
@@ -222,7 +244,8 @@ def summarize(bets: list[dict], seasons=SEASONS, rules=None) -> dict:
         ho = holdout_seasons(rule, seasons)
         th = C.SHADOW_VETO_MOVE[rule.market]
         out[rule.id] = {
-            "seasons": seasons, **shadow.stats(bs),
+            "seasons": seasons, **shadow.stats(bs), "per_week": round(len(bs) / _weeks(bs), 1) if bs else 0.0,
+            "per_week_by_month": {str(m): round(sum(int(b["date"][5:7]) == m for b in bs) / w, 2) for m, w in sorted(mw.items())},
             "by_season": {str(s): shadow.stats([b for b in bs if b["season"] == s]) for s in seasons},
             "holdout": {"seasons": ho, **shadow.stats([b for b in bs if b["season"] in ho])} if ho else None,
             "veto": {"move": th,
@@ -365,9 +388,37 @@ def port_line(label: str, bets: list[dict]) -> str:
             f"maxDD {_drawdown(bets):.1f}  bets/wk {s['n'] / wk:.0f}  u/wk {s['units'] / wk:+.2f}  CLV {s['clv_mean']:+.2f}")
 
 
+CANDS = ["neutral-dog-open", "dk-dog-10-open", "model-under-open-3", "shade-agree-total-open"]
+EDGE_OPEN = ["edge-spread-open", "edge-total-open"]
+OPENER_SIX = EDGE_OPEN + CANDS  # the opener portfolio, priority order (edge rules first)
+
+
+def capped(bets: list[dict], order: list[str], per_day: int) -> list[dict]:
+    """At most `per_day` bets a day (MAX_PLAYS_PER_DAY), taken in rule priority, as picker.rule_picks does."""
+    rank = {r: i for i, r in enumerate(order)}
+    by = defaultdict(list)
+    for b in bets:
+        by[b["date"]].append(b)
+    return [b for d in by for b in sorted(by[d], key=lambda b: (rank[b["rule"]], b["game_id"]))[:per_day]]
+
+
+def minor_games() -> None:
+    """Every rule on NIT/CBI/CIT-type games (edge.minor_postseason): skip them, or not?"""
+    bets = [b for b in replay(minor=False) if b["minor_post"]]
+    print(f"\n== Minor postseason games (proj.minor_post), every rule, bets if not skipped: {len(bets)} ==")
+    by = defaultdict(list)
+    for b in bets:
+        by[b["rule"]].append(b)
+    for rule in shadow.RULES:
+        if by[rule.id]:
+            print(f"  {rule.id:<28}{rule.entry:<8}{_cell(shadow.stats(by[rule.id]))}")
+    print(port_line("all rules", bets))
+    print(port_line("opener six (portfolio)", portfolio(bets, OPENER_SIX)))
+    print(port_line("candidates (status)", [b for b in bets if shadow.BY_ID[b["rule"]].status == "candidate"]))
+
+
 def staking() -> None:
-    cands = ["neutral-dog-open", "dk-dog-10-open", "model-under-open-3", "shade-agree-total-open"]
-    edge_open = ["edge-spread-open", "edge-total-open"]
+    cands, edge_open = CANDS, EDGE_OPEN
     print("\n== Portfolio, flat 1u, one bet per game and market (DraftKings prices) ==")
     base = replay(rules=[shadow.BY_ID[i] for i in cands], projection="base")
     print("Cross-check, R&D Portfolio A (base model, first rule wins):")
@@ -389,6 +440,14 @@ def staking() -> None:
         # spreads vs totals
         for m in ("spread", "total"):
             print(port_line(f"  {m}s", [b for b in p if b["market"] == m]))
+        if rules_ is order:
+            print(port_line(f"  capped at MAX_PLAYS_PER_DAY={C.MAX_PLAYS_PER_DAY}", capped(p, order, C.MAX_PLAYS_PER_DAY)))
+            for s_ in SEASONS:
+                print(port_line(f"    {s_}", [b for b in capped(p, order, C.MAX_PLAYS_PER_DAY) if b["season"] == s_]))
+            last = max(b["date"] for b in p)
+            for lbl, lo in (("last 4 weeks", "2026-11-19"), ("last week", "2026-12-11")):
+                print(port_line(f"  {lbl} (from {lo})", [b for b in p if b["date"] >= lo]))
+            print(f"  (last replay date {last})")
     # what we can actually get: every rule at our modelled first look
     fr = [replace(shadow.BY_ID[i], id=i, entry="first", open_only=False) for i in allr]
     fb = replay(rules=fr)
@@ -428,6 +487,8 @@ def main() -> None:
         timing()
     if "portfolio" in args:
         staking()
+    if "minor" in args:
+        minor_games()
 
 
 if __name__ == "__main__":
