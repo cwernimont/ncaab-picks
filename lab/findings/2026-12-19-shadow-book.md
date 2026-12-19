@@ -125,3 +125,14 @@ March rule if the lab wants one.
 **Hand-off:** none opened here. Suggested for the lead: `div:site` to render `site/data/shadow.json`
 (`quant.betting.shadow.report()`, shape in docs/CONTRACTS.md); `div:model` to publish the residual
 model's coefficients as a standard-library scorer if its strong calls are to join the shadow book.
+
+## Update, 2026-12-19: edge projection, new rules, evidence flag
+
+The replay now runs model rules on the live edge projection, fit walk-forward, with the efficiency
+model kept under `base` in `shadow_replay.json`. `model-under-open-3` goes from +2.1% to +9.7% on
+its 2027 holdout and `shade-agree-total-open` from +7.0% to +10.9%; CLV roughly doubles. New
+candidates: `edge-spread-open`, `edge-total-open` (true open only) and `dk-dog-10-open` (R&D
+walk-forward). New watch rules: `edge-*-first`, `pace-spike-over`, `conf-totals-dk`,
+`rubric-no-shoot-disagree`, `conf-tourney-under-both-b2b`. The opening-line scan rows and
+`ats-skid-dog` are marked `evidence: "forward-only"`. Entry timing, the portfolio and the
+details are in [2026-12-19-edge-rules.md](2026-12-19-edge-rules.md).
