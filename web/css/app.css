@@ -518,3 +518,19 @@ table.data td .accuracy { min-width:510px }
 .clv-cell.replay .ci-dot { background:var(--surface); border-color:var(--ink-3) }
 .clv-cell.replay > .num { color:var(--ink-2) }
 .veto-tag { color:var(--ink-2); font-weight:650 }
+
+/* Matchup: projection source and the paper-rule hint (information, not a pick) */
+.score-big .proj-source { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.paper-rule { text-align: left; font-size: 14px; font-variant-numeric: tabular-nums; margin-block: 10px; }
+.paper-rule strong { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+.paper-rule-row { display: grid; grid-template-columns: 0.8fr 2fr 2fr 1.6fr; gap: 6px; align-items: baseline; padding-block: 5px; border-top: 1px solid var(--hair); }
+.paper-rule-row span { color: var(--ink-2); }
+.paper-rule-row .side { font-weight: 650; color: var(--ink); }
+.paper-rule-row .why { text-align: right; font-size: 13px; }
+.paper-rule-row.fires .why { color: var(--good-ink); font-weight: 650; }
+@media (max-width: 560px) {
+  .paper-rule-row { grid-template-columns: auto 1fr; }
+  .paper-rule-row span:nth-of-type(1) { grid-column: 2; }
+  .paper-rule-row .side { grid-column: 1 / -1; }
+  .paper-rule-row .why { grid-column: 1 / -1; text-align: left; }
+}

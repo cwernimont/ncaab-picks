@@ -36,7 +36,8 @@ lab protocol, then land here as code.
   totals model (pace interaction, 3PA/FT rates, FT%, conference scoring). Team factors come
   from the season game log as of the morning (`edge.team_factors`). Coefficients in
   `edge.PARAMS`, refit with `python -m lab.studies.model_edge fit` (2027 left out).
-  `web/js/stats.js` still shows the efficiency model (Site hand-off).
+  `web/js/stats.js` `edgeProject()` mirrors it from the site's `model.json` (Site re-checks parity
+  when `edge.py` changes; tell Site).
 - No measurable edge over the closing line, hence MODEL_WEIGHT 0.05 at the close. Against the
   DraftKings opener the edge model's gap share is +0.20 (spreads) and +0.40 (totals), CIs clear
   of zero, 2026-27; the efficiency model's was ~0 on spreads

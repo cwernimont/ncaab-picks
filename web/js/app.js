@@ -43,10 +43,10 @@ export function go(tab, params = {}) {
 }
 
 async function main() {
-  const [meta, gamesData, picksData, teamsData, researchData, outliersData, shadowData] = await Promise.all([
+  const [meta, gamesData, picksData, teamsData, researchData, outliersData, shadowData, modelData] = await Promise.all([
     load("meta", { today: new Date().toISOString().slice(0, 10), params: {} }),
     load("games", []), load("picks", []), load("teams", { teams: {} }), load("research", null),
-    load("outliers", null), load("shadow", { updated: null, rules: [], picks: [] }),
+    load("outliers", null), load("shadow", { updated: null, rules: [], picks: [] }), load("model", null),
   ]);
   // Keep stable keys in the JSON and accept links made before ESPN labels.
   const names = meta.display_names || {};
@@ -77,8 +77,12 @@ async function main() {
       p.matchup = `${p.away} at ${p.home}`;
     }
   }
+  // Edge-model team factors are keyed like teams.json; give them the same labels.
+  if (modelData && modelData.teams) {
+    modelData.teams = Object.fromEntries(Object.entries(modelData.teams).map(([key, f]) => [label(key), f]));
+  }
   const D = {
-    meta, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
+    meta, model: modelData, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
     go,
