@@ -1,0 +1,42 @@
+"""Real money from shadow rules: a rule posts a real pick only when it is in LIVE_RULES and picks aren't paused."""
+from quant import config as C
+from quant.betting import picker, shadow
+
+
+def _snap():
+    line = {"home_spread": -4.5, "home_price": -110, "away_price": -110, "total": 140.5,
+            "over_price": -105, "under_price": -115}
+    game = {"id": "1", "home": "Home U", "away": "Road St.", "neutral": False, "status": "STATUS_SCHEDULED",
+            "tipoff": "2026-12-19T00:00Z", "ratings": {"home": {}, "away": {}},
+            "proj": {"home_pts": 72.0, "away_pts": 68.0, "poss": 68.0, "margin": 4.0, "total": 140.0,
+                     "minor_post": False},
+            "lines": {"book": "DraftKings", "first": dict(line), "latest": {**line, "home_spread": -6.0},
+                      "open": {"home_spread": -4.5, "total": 140.5}}}
+    return {"date": "2026-12-18", "season": 2027, "games": {"1": game},
+            "calibration": {"spread_scale": 1.0, "total_scale": 1.0}}
+
+
+def test_live_rule_needs_listing_and_unpause(sandbox, monkeypatch):
+    road = shadow.Rule("probe-road", "probe", "spread", "open", lambda g: "away", "tests", "2026", open_only=True)
+    home = shadow.Rule("probe-home", "probe", "spread", "open", lambda g: "home", "tests", "2026")
+    monkeypatch.setattr(shadow, "BY_ID", {**shadow.BY_ID, road.id: road, home.id: home})
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T15:00:00Z")
+    snap = _snap()
+    assert all(r in shadow.BY_ID for r in C.LIVE_RULES)  # a typo'd live id would bet nothing, silently
+
+    monkeypatch.setattr(C, "LIVE_RULES", ["probe-road"])
+    assert picker.make_picks(snap, []) == []  # paused: nothing, even for a listed rule
+    monkeypatch.setattr(C, "PICKS_PAUSED", False)
+    monkeypatch.setattr(C, "LIVE_RULES", [])
+    assert picker.make_picks(snap, []) == []  # unlisted: the rule never bets (the EV picker finds nothing here)
+
+    monkeypatch.setattr(C, "LIVE_RULES", ["probe-road"])
+    [p] = picker.make_picks(snap, [])  # listed and unpaused: one flat pick at the opener, the EV picker idle
+    assert (p.pick_id, p.rule, p.side, p.line, p.price, p.units) == ("1-spread", "probe-road", "away", 4.5, -110, C.MAX_UNITS)
+    assert picker.make_picks(snap, [p]) == []  # never twice for the same game and market
+
+    monkeypatch.setattr(C, "LIVE_RULES", ["probe-road", "probe-home"])
+    assert picker.make_picks(snap, []) == []  # rules on opposite sides: no bet
+    snap["games"]["1"]["lines"]["first"]["home_spread"] = -5.0  # first look is off the opener
+    [p] = picker.make_picks(snap, [])
+    assert p.rule == "probe-home" and p.line == -5.0  # open_only rule sits out; the other bets the line we saw

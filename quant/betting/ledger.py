@@ -34,6 +34,7 @@ class Pick:
     home_score: int | None = None
     profit: float | None = None
     close_line: float | None = None  # last pre-tip line, bettor's perspective
+    rule: str = ""  # the shadow rule that made it (LIVE_RULES); "" = the EV picker
 
     @property
     def selection(self) -> str:

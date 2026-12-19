@@ -86,6 +86,12 @@ MIN_UNITS = 0.5
 # sizes up the worst bets (lab/findings/2026-12-18-betting-strategy.md, section 6).
 MAX_UNITS = 1.0
 VOID_AFTER_DAYS = 3  # a pending pick whose game never went final gets voided
+# Real picks from shadow rules (quant/betting/picker.rule_picks): ids from shadow.RULES whose
+# picks go to picks.csv at flat MAX_UNITS, at the rule's entry line. Non-empty = these rules
+# replace the EV picker (kept for the lab). Order is priority when two rules take the same game
+# and market. Empty until the owner's PR adds ids that clear the go-live checklist
+# (lab/findings/2026-12-19-edge-rules.md, "Go-live checklist"); PICKS_PAUSED still gates it.
+LIVE_RULES: list[str] = []
 # Shadow book (quant/betting/shadow.py): 1u paper trades on every R&D lead, posted even while
 # PICKS_PAUSED, so each rule builds a forward record before any real money follows it.
 SHADOW_LEDGER = DATA / "shadow.csv"                               # append-only, store branch

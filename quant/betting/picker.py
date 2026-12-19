@@ -27,10 +27,55 @@ def fair_line(p: Projection, market: str, side: str) -> float:
     return -p.margin if side == "home" else p.margin
 
 
-def make_picks(snap: dict, ledger: list[Pick]) -> list[Pick]:
+def make_picks(snap: dict, ledger: list[Pick], at: str | None = None) -> list[Pick]:
+    """Today's new real picks. Nothing while PICKS_PAUSED. With LIVE_RULES set, the listed shadow
+    rules make the picks (`rule_picks`) and the EV picker (`select`) is not used."""
     if C.PICKS_PAUSED:
         return []
+    if C.LIVE_RULES:
+        return rule_picks(snap, ledger, C.LIVE_RULES, at)
     return select(snap, ledger)
+
+
+def rule_picks(snap: dict, ledger: list[Pick], rule_ids: list[str], at: str | None = None) -> list[Pick]:
+    """Real picks from shadow rules, as the replay portfolio bets them (lab/studies/shadow_replay.py:
+    portfolio): flat MAX_UNITS at the rule's entry line and DraftKings' price, one pick per game and
+    market (the first rule in `rule_ids` that fires; rules on opposite sides skip the game-market),
+    never a game-market already in the ledger, at most MAX_PLAYS_PER_DAY a day. model_line,
+    raw_edge, prob and ev record the model's view of the bet; `rule` says which rule made it."""
+    from quant.betting import shadow
+    from quant.data import snapshots
+    rules = [shadow.BY_ID[i] for i in rule_ids if i in shadow.BY_ID]
+    at = at or snapshots.now()
+    taken = {p.pick_id for p in ledger}
+    room = C.MAX_PLAYS_PER_DAY - sum(p.date == snap["date"] for p in ledger)
+    by = {}  # (game id, market) -> [(rule, rec, view, side)], rules in priority order
+    for rec, rule, g, side, _ in shadow.fires(snap, rules, lambda rec, r: f"{rec['id']}-{r.market}" in taken, at=at):
+        by.setdefault((rec["id"], rule.market), []).append((rule, rec, g, side))
+    cal = snap.get("calibration") or {}
+    new = []
+    for (gid, market), hits in sorted(by.items(), key=lambda kv: (rules.index(kv[1][0][0]), kv[1][0][1]["tipoff"])):
+        if len(new) >= room:
+            break
+        if len({side for *_, side in hits}) > 1:
+            continue  # rules disagree: no bet
+        rule, rec, g, side = hits[0]
+        line = shadow.side_line(g["line"], market, side)
+        price = shadow.side_price(g["line"], side) or C.DEFAULT_PRICE
+        model_line, raw_edge, prob = line, 0.0, markets.implied(price)
+        if rec.get("proj") and cal:
+            p = calibrated(rec, cal)
+            hs, tot = g["line"].get("home_spread"), g["line"].get("total")
+            opts = markets.spread_options(p, hs, None, None) if market == "spread" else markets.total_options(p, tot, None, None)
+            o = next(o for o in opts if o.side == side)
+            model_line, raw_edge, prob = fair_line(p, market, side), o.raw_edge, o.prob
+        new.append(Pick(
+            pick_id=f"{gid}-{market}", date=snap["date"], made_at=at, tipoff=rec["tipoff"],
+            game_id=gid, away=rec["away"], home=rec["home"], neutral=rec["neutral"],
+            market=market, side=side, line=line, price=price, book=(rec.get("lines") or {}).get("book", ""),
+            model_line=model_line, raw_edge=raw_edge, prob=prob, ev=prob * markets.payout(price) - (1 - prob),
+            units=C.MAX_UNITS, rule=rule.id))
+    return new
 
 
 def select(snap: dict, ledger: list[Pick]) -> list[Pick]:
