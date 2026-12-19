@@ -20,7 +20,8 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
 {
   "date": "2026-12-18", "season": 2027, "created": "<UTC ISO>",
   "league": {"eff": 105.3, "tempo": 67.9},            // Data: D1 means, frozen at creation
-  "params": {...},                                       // Data: model settings at creation (audit)
+  "params": {"hca_eff", "model_weight", "spread_sigma", "total_sigma",
+             "projection"},                              // Data: model settings at creation (audit); projection = C.PROJECTION
   "calibration": {"spread_scale": 1.13, "total_scale": 1.01,
                   "n_spread": 32, "n_total": 32},        // Model: refit every run
   "games": {

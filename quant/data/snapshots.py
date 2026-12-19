@@ -64,7 +64,8 @@ def update(
             "created": now(),
             "league": asdict(lg),
             "params": {"hca_eff": C.HCA_EFF, "model_weight": C.MODEL_WEIGHT,
-                       "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA},
+                       "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA,
+                       "projection": C.PROJECTION},
             "games": {},
         }
 
