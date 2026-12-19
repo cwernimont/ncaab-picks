@@ -207,7 +207,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
             "hca_eff": C.HCA_EFF, "model_weight": C.MODEL_WEIGHT,
             "spread_sigma": C.SPREAD_SIGMA, "total_sigma": C.TOTAL_SIGMA,
             "min_ev": C.MIN_EV, "kelly_fraction": C.KELLY_FRACTION,
-            "max_units": C.MAX_UNITS, "max_raw_edge": C.MAX_RAW_EDGE,
+            "max_units": C.MAX_UNITS, "max_plays_per_day": C.MAX_PLAYS_PER_DAY, "max_raw_edge": C.MAX_RAW_EDGE,
         },
     })
     (out / ".nojekyll").write_text("")
