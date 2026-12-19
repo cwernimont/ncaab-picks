@@ -209,8 +209,11 @@
      "team": "Missouri St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 55,
+    "home_score": 69
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T02:30Z"
   },
   "401909804": {
@@ -681,8 +684,11 @@
      "team": "Air Force"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 114
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T01:30Z"
   },
   "401911353": {
@@ -1279,7 +1285,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-19T04:00Z"
   },
   "401918984": {
@@ -2211,8 +2217,11 @@
      "team": "Montana"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 64
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T02:00Z"
   },
   "401922514": {
@@ -2760,8 +2769,11 @@
      "team": "UC Santa Barbara"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 79,
+    "home_score": 103
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T02:00Z"
   },
   "401926150": {
