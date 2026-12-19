@@ -33,6 +33,11 @@ Shapes are in `docs/CONTRACTS.md`.
   `linecheck.py`); snapshots never store such a spread (`snapshots.guard`). A new column in
   the game log means `check_lines` refetches that season's lines once (automatic for the
   current season; `python -m quant history --seasons ...` for past ones).
+  That refetch is gentle (`REFETCH_WORKERS`, `REFETCH_TIMEOUT`) and gives up on a season after
+  `REFETCH_GIVE_UP` failures in a row (ESPN throttles GitHub's runners); the misses go to
+  `<season>.unchecked` and the next `history` run retries them. The history workflow saves each
+  season to store as it finishes and has its own concurrency group, so every store writer
+  pulls --rebase before pushing.
 - The game log (`gamelog.py`) fetches only days missing from `<season>.days`, in parallel
   (`FETCH_WORKERS`), so the first run of a season backfills it.
 - The opener is the edge (issue #28, `lab/findings/2026-12-19-edge-rules.md`). DraftKings posts

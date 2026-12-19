@@ -196,6 +196,9 @@ rewrites the file and checks it, refetching each game's lines from ESPN.
 
 `data/games/<season>.days` lists the dates already collected in full; each run fetches only
 the missing ones.
+`data/games/<season>.unchecked` (only while non-empty) lists games whose lines ESPN wouldn't serve
+for the feed checks: their `line_flag` holds the number checks only. `python -m quant history`
+retries them.
 
 ## `quant/data/priors/<season>.csv` (main)
 
