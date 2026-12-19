@@ -1,7 +1,8 @@
 {
- "made": "2026-12-18",
+ "made": "2026-12-19",
  "made_by": "python -m lab.studies.shadow_replay --publish",
- "note": "open = DraftKings open; pregame and close = the close. Lines cleaned as strategy_replay.",
+ "note": "open = DraftKings open; first = modelled first look (half-way from the open to the close); pregame and close = the close. Lines cleaned as strategy_replay. Model rules use the edge projection fit walk-forward (earlier seasons only); `base` = the efficiency model.",
+ "projection": "edge",
  "rules": {
   "ats-contrarian": {
    "by_season": {
@@ -275,6 +276,187 @@
    "w": 82,
    "win": 0.612
   },
+  "conf-totals-dk": {
+   "by_season": {
+    "2026": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 1765,
+     "l": 817,
+     "n": 1765,
+     "p": 0,
+     "roi": 0.026,
+     "units": 46.05,
+     "w": 948,
+     "win": 0.537
+    },
+    "2027": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 515,
+     "l": 238,
+     "n": 515,
+     "p": 0,
+     "roi": 0.027,
+     "units": 14.07,
+     "w": 277,
+     "win": 0.538
+    }
+   },
+   "clv_hi": 0.0,
+   "clv_lo": 0.0,
+   "clv_mean": 0.0,
+   "clv_n": 2280,
+   "holdout": {
+    "clv_hi": 0.0,
+    "clv_lo": 0.0,
+    "clv_mean": 0.0,
+    "clv_n": 515,
+    "l": 238,
+    "n": 515,
+    "p": 0,
+    "roi": 0.027,
+    "seasons": [
+     2027
+    ],
+    "units": 14.07,
+    "w": 277,
+    "win": 0.538
+   },
+   "l": 1055,
+   "n": 2280,
+   "p": 0,
+   "roi": 0.026,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 60.12,
+   "veto": {
+    "kept": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 1952,
+     "l": 895,
+     "n": 1952,
+     "p": 0,
+     "roi": 0.035,
+     "units": 67.94,
+     "w": 1057,
+     "win": 0.541
+    },
+    "move": 3.0,
+    "vetoed": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 328,
+     "l": 160,
+     "n": 328,
+     "p": 0,
+     "roi": -0.024,
+     "units": -7.83,
+     "w": 168,
+     "win": 0.512
+    }
+   },
+   "w": 1225,
+   "win": 0.537
+  },
+  "conf-tourney-under-both-b2b": {
+   "by_season": {
+    "2026": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 53,
+     "l": 18,
+     "n": 53,
+     "p": 0,
+     "roi": 0.258,
+     "units": 13.66,
+     "w": 35,
+     "win": 0.66
+    },
+    "2027": {
+     "clv_hi": null,
+     "clv_lo": null,
+     "clv_mean": null,
+     "clv_n": 0,
+     "l": 0,
+     "n": 0,
+     "p": 0,
+     "roi": null,
+     "units": 0,
+     "w": 0,
+     "win": null
+    }
+   },
+   "clv_hi": 0.0,
+   "clv_lo": 0.0,
+   "clv_mean": 0.0,
+   "clv_n": 53,
+   "holdout": {
+    "clv_hi": 0.0,
+    "clv_lo": 0.0,
+    "clv_mean": 0.0,
+    "clv_n": 53,
+    "l": 18,
+    "n": 53,
+    "p": 0,
+    "roi": 0.258,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": 13.66,
+    "w": 35,
+    "win": 0.66
+   },
+   "l": 18,
+   "n": 53,
+   "p": 0,
+   "roi": 0.258,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 13.66,
+   "veto": {
+    "kept": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 47,
+     "l": 15,
+     "n": 47,
+     "p": 0,
+     "roi": 0.297,
+     "units": 13.97,
+     "w": 32,
+     "win": 0.681
+    },
+    "move": 3.0,
+    "vetoed": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 6,
+     "l": 3,
+     "n": 6,
+     "p": 0,
+     "roi": -0.052,
+     "units": -0.31,
+     "w": 3,
+     "win": 0.5
+    }
+   },
+   "w": 35,
+   "win": 0.66
+  },
   "dk-dog-10-open": {
    "by_season": {
     "2026": {
@@ -364,6 +546,606 @@
    },
    "w": 883,
    "win": 0.536
+  },
+  "edge-spread-first": {
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": -0.23,
+      "clv_lo": -0.36,
+      "clv_mean": -0.3,
+      "clv_n": 475,
+      "l": 234,
+      "n": 475,
+      "p": 4,
+      "roi": -0.042,
+      "units": -19.75,
+      "w": 237,
+      "win": 0.503
+     },
+     "2027": {
+      "clv_hi": -0.04,
+      "clv_lo": -0.24,
+      "clv_mean": -0.14,
+      "clv_n": 297,
+      "l": 162,
+      "n": 297,
+      "p": 4,
+      "roi": -0.146,
+      "units": -42.91,
+      "w": 131,
+      "win": 0.447
+     }
+    },
+    "clv_hi": -0.18,
+    "clv_lo": -0.29,
+    "clv_mean": -0.24,
+    "clv_n": 772,
+    "holdout": null,
+    "l": 396,
+    "n": 772,
+    "p": 8,
+    "roi": -0.082,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": -62.66,
+    "veto": {
+     "kept": {
+      "clv_hi": -0.12,
+      "clv_lo": -0.22,
+      "clv_mean": -0.17,
+      "clv_n": 746,
+      "l": 381,
+      "n": 746,
+      "p": 8,
+      "roi": -0.078,
+      "units": -57.66,
+      "w": 357,
+      "win": 0.484
+     },
+     "move": 2.0,
+     "vetoed": {
+      "clv_hi": -1.97,
+      "clv_lo": -2.14,
+      "clv_mean": -2.06,
+      "clv_n": 26,
+      "l": 15,
+      "n": 26,
+      "p": 0,
+      "roi": -0.192,
+      "units": -5.0,
+      "w": 11,
+      "win": 0.423
+     }
+    },
+    "w": 368,
+    "win": 0.482
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 0.02,
+     "clv_lo": -0.15,
+     "clv_mean": -0.07,
+     "clv_n": 342,
+     "l": 142,
+     "n": 342,
+     "p": 4,
+     "roi": 0.106,
+     "units": 35.66,
+     "w": 196,
+     "win": 0.58
+    },
+    "2027": {
+     "clv_hi": 0.04,
+     "clv_lo": -0.18,
+     "clv_mean": -0.07,
+     "clv_n": 241,
+     "l": 120,
+     "n": 241,
+     "p": 1,
+     "roi": -0.048,
+     "units": -11.45,
+     "w": 120,
+     "win": 0.5
+    }
+   },
+   "clv_hi": -0.0,
+   "clv_lo": -0.13,
+   "clv_mean": -0.07,
+   "clv_n": 583,
+   "holdout": null,
+   "l": 262,
+   "n": 583,
+   "p": 5,
+   "roi": 0.042,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 24.21,
+   "veto": {
+    "kept": {
+     "clv_hi": 0.05,
+     "clv_lo": -0.07,
+     "clv_mean": -0.01,
+     "clv_n": 566,
+     "l": 253,
+     "n": 566,
+     "p": 5,
+     "roi": 0.046,
+     "units": 25.94,
+     "w": 308,
+     "win": 0.549
+    },
+    "move": 2.0,
+    "vetoed": {
+     "clv_hi": -1.97,
+     "clv_lo": -2.09,
+     "clv_mean": -2.03,
+     "clv_n": 17,
+     "l": 9,
+     "n": 17,
+     "p": 0,
+     "roi": -0.102,
+     "units": -1.73,
+     "w": 8,
+     "win": 0.471
+    }
+   },
+   "w": 316,
+   "win": 0.547
+  },
+  "edge-spread-open": {
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": 0.74,
+      "clv_lo": 0.45,
+      "clv_mean": 0.59,
+      "clv_n": 467,
+      "l": 229,
+      "n": 467,
+      "p": 0,
+      "roi": -0.035,
+      "units": -16.39,
+      "w": 238,
+      "win": 0.51
+     },
+     "2027": {
+      "clv_hi": 0.59,
+      "clv_lo": 0.18,
+      "clv_mean": 0.39,
+      "clv_n": 288,
+      "l": 157,
+      "n": 288,
+      "p": 0,
+      "roi": -0.136,
+      "units": -39.05,
+      "w": 131,
+      "win": 0.455
+     }
+    },
+    "clv_hi": 0.63,
+    "clv_lo": 0.39,
+    "clv_mean": 0.51,
+    "clv_n": 755,
+    "holdout": null,
+    "l": 386,
+    "n": 755,
+    "p": 0,
+    "roi": -0.073,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": -55.43,
+    "veto": {
+     "kept": {
+      "clv_hi": 0.63,
+      "clv_lo": 0.39,
+      "clv_mean": 0.51,
+      "clv_n": 755,
+      "l": 386,
+      "n": 755,
+      "p": 0,
+      "roi": -0.073,
+      "units": -55.43,
+      "w": 369,
+      "win": 0.489
+     },
+     "move": 2.0,
+     "vetoed": {
+      "clv_hi": null,
+      "clv_lo": null,
+      "clv_mean": null,
+      "clv_n": 0,
+      "l": 0,
+      "n": 0,
+      "p": 0,
+      "roi": null,
+      "units": 0,
+      "w": 0,
+      "win": null
+     }
+    },
+    "w": 369,
+    "win": 0.489
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 1.29,
+     "clv_lo": 0.95,
+     "clv_mean": 1.12,
+     "clv_n": 384,
+     "l": 157,
+     "n": 384,
+     "p": 0,
+     "roi": 0.122,
+     "units": 46.82,
+     "w": 227,
+     "win": 0.591
+    },
+    "2027": {
+     "clv_hi": 1.14,
+     "clv_lo": 0.71,
+     "clv_mean": 0.92,
+     "clv_n": 253,
+     "l": 117,
+     "n": 253,
+     "p": 0,
+     "roi": 0.02,
+     "units": 5.0,
+     "w": 136,
+     "win": 0.538
+    }
+   },
+   "clv_hi": 1.17,
+   "clv_lo": 0.91,
+   "clv_mean": 1.04,
+   "clv_n": 637,
+   "holdout": null,
+   "l": 274,
+   "n": 637,
+   "p": 0,
+   "roi": 0.081,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 51.82,
+   "veto": {
+    "kept": {
+     "clv_hi": 1.17,
+     "clv_lo": 0.91,
+     "clv_mean": 1.04,
+     "clv_n": 637,
+     "l": 274,
+     "n": 637,
+     "p": 0,
+     "roi": 0.081,
+     "units": 51.82,
+     "w": 363,
+     "win": 0.57
+    },
+    "move": 2.0,
+    "vetoed": {
+     "clv_hi": null,
+     "clv_lo": null,
+     "clv_mean": null,
+     "clv_n": 0,
+     "l": 0,
+     "n": 0,
+     "p": 0,
+     "roi": null,
+     "units": 0,
+     "w": 0,
+     "win": null
+    }
+   },
+   "w": 363,
+   "win": 0.57
+  },
+  "edge-total-first": {
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": -0.68,
+      "clv_lo": -0.88,
+      "clv_mean": -0.78,
+      "clv_n": 570,
+      "l": 293,
+      "n": 570,
+      "p": 2,
+      "roi": -0.076,
+      "units": -43.36,
+      "w": 275,
+      "win": 0.484
+     },
+     "2027": {
+      "clv_hi": -0.34,
+      "clv_lo": -0.62,
+      "clv_mean": -0.48,
+      "clv_n": 327,
+      "l": 166,
+      "n": 327,
+      "p": 2,
+      "roi": -0.067,
+      "units": -21.71,
+      "w": 159,
+      "win": 0.489
+     }
+    },
+    "clv_hi": -0.59,
+    "clv_lo": -0.75,
+    "clv_mean": -0.67,
+    "clv_n": 897,
+    "holdout": null,
+    "l": 459,
+    "n": 897,
+    "p": 4,
+    "roi": -0.073,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": -65.07,
+    "veto": {
+     "kept": {
+      "clv_hi": -0.45,
+      "clv_lo": -0.6,
+      "clv_mean": -0.52,
+      "clv_n": 847,
+      "l": 426,
+      "n": 847,
+      "p": 4,
+      "roi": -0.056,
+      "units": -47.53,
+      "w": 417,
+      "win": 0.495
+     },
+     "move": 3.0,
+     "vetoed": {
+      "clv_hi": -3.12,
+      "clv_lo": -3.26,
+      "clv_mean": -3.19,
+      "clv_n": 50,
+      "l": 33,
+      "n": 50,
+      "p": 0,
+      "roi": -0.351,
+      "units": -17.55,
+      "w": 17,
+      "win": 0.34
+     }
+    },
+    "w": 434,
+    "win": 0.486
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": -0.01,
+     "clv_lo": -0.24,
+     "clv_mean": -0.12,
+     "clv_n": 540,
+     "l": 284,
+     "n": 540,
+     "p": 4,
+     "roi": -0.103,
+     "units": -55.21,
+     "w": 252,
+     "win": 0.47
+    },
+    "2027": {
+     "clv_hi": -0.25,
+     "clv_lo": -0.56,
+     "clv_mean": -0.4,
+     "clv_n": 257,
+     "l": 131,
+     "n": 257,
+     "p": 0,
+     "roi": -0.064,
+     "units": -16.49,
+     "w": 126,
+     "win": 0.49
+    }
+   },
+   "clv_hi": -0.12,
+   "clv_lo": -0.31,
+   "clv_mean": -0.22,
+   "clv_n": 797,
+   "holdout": null,
+   "l": 415,
+   "n": 797,
+   "p": 4,
+   "roi": -0.09,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": -71.7,
+   "veto": {
+    "kept": {
+     "clv_hi": -0.03,
+     "clv_lo": -0.2,
+     "clv_mean": -0.11,
+     "clv_n": 770,
+     "l": 399,
+     "n": 770,
+     "p": 4,
+     "roi": -0.086,
+     "units": -65.7,
+     "w": 367,
+     "win": 0.479
+    },
+    "move": 3.0,
+    "vetoed": {
+     "clv_hi": -3.06,
+     "clv_lo": -3.24,
+     "clv_mean": -3.15,
+     "clv_n": 27,
+     "l": 16,
+     "n": 27,
+     "p": 0,
+     "roi": -0.222,
+     "units": -6.0,
+     "w": 11,
+     "win": 0.407
+    }
+   },
+   "w": 378,
+   "win": 0.477
+  },
+  "edge-total-open": {
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": 0.95,
+      "clv_lo": 0.45,
+      "clv_mean": 0.7,
+      "clv_n": 425,
+      "l": 211,
+      "n": 425,
+      "p": 0,
+      "roi": -0.041,
+      "units": -17.27,
+      "w": 214,
+      "win": 0.504
+     },
+     "2027": {
+      "clv_hi": 0.89,
+      "clv_lo": 0.27,
+      "clv_mean": 0.58,
+      "clv_n": 294,
+      "l": 137,
+      "n": 294,
+      "p": 0,
+      "roi": 0.017,
+      "units": 4.99,
+      "w": 157,
+      "win": 0.534
+     }
+    },
+    "clv_hi": 0.85,
+    "clv_lo": 0.46,
+    "clv_mean": 0.65,
+    "clv_n": 719,
+    "holdout": null,
+    "l": 348,
+    "n": 719,
+    "p": 0,
+    "roi": -0.017,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": -12.28,
+    "veto": {
+     "kept": {
+      "clv_hi": 0.85,
+      "clv_lo": 0.46,
+      "clv_mean": 0.65,
+      "clv_n": 719,
+      "l": 348,
+      "n": 719,
+      "p": 0,
+      "roi": -0.017,
+      "units": -12.28,
+      "w": 371,
+      "win": 0.516
+     },
+     "move": 3.0,
+     "vetoed": {
+      "clv_hi": null,
+      "clv_lo": null,
+      "clv_mean": null,
+      "clv_n": 0,
+      "l": 0,
+      "n": 0,
+      "p": 0,
+      "roi": null,
+      "units": 0,
+      "w": 0,
+      "win": null
+     }
+    },
+    "w": 371,
+    "win": 0.516
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 1.95,
+     "clv_lo": 1.56,
+     "clv_mean": 1.76,
+     "clv_n": 631,
+     "l": 293,
+     "n": 631,
+     "p": 0,
+     "roi": 0.021,
+     "units": 13.29,
+     "w": 338,
+     "win": 0.536
+    },
+    "2027": {
+     "clv_hi": 1.61,
+     "clv_lo": 0.94,
+     "clv_mean": 1.27,
+     "clv_n": 255,
+     "l": 111,
+     "n": 255,
+     "p": 0,
+     "roi": 0.076,
+     "units": 19.33,
+     "w": 144,
+     "win": 0.565
+    }
+   },
+   "clv_hi": 1.79,
+   "clv_lo": 1.45,
+   "clv_mean": 1.62,
+   "clv_n": 886,
+   "holdout": null,
+   "l": 404,
+   "n": 886,
+   "p": 0,
+   "roi": 0.037,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 32.62,
+   "veto": {
+    "kept": {
+     "clv_hi": 1.79,
+     "clv_lo": 1.45,
+     "clv_mean": 1.62,
+     "clv_n": 886,
+     "l": 404,
+     "n": 886,
+     "p": 0,
+     "roi": 0.037,
+     "units": 32.62,
+     "w": 482,
+     "win": 0.544
+    },
+    "move": 3.0,
+    "vetoed": {
+     "clv_hi": null,
+     "clv_lo": null,
+     "clv_mean": null,
+     "clv_n": 0,
+     "l": 0,
+     "n": 0,
+     "p": 0,
+     "roi": null,
+     "units": 0,
+     "w": 0,
+     "win": null
+    }
+   },
+   "w": 482,
+   "win": 0.544
   },
   "ft-tech-under": {
    "by_season": {
@@ -1001,21 +1783,40 @@
    "win": 0.567
   },
   "model-under-open-3": {
-   "by_season": {
-    "2026": {
-     "clv_hi": 0.73,
-     "clv_lo": 0.27,
-     "clv_mean": 0.5,
-     "clv_n": 468,
-     "l": 212,
-     "n": 468,
-     "p": 0,
-     "roi": 0.045,
-     "units": 21.04,
-     "w": 256,
-     "win": 0.547
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": 0.73,
+      "clv_lo": 0.27,
+      "clv_mean": 0.5,
+      "clv_n": 468,
+      "l": 212,
+      "n": 468,
+      "p": 0,
+      "roi": 0.045,
+      "units": 21.04,
+      "w": 256,
+      "win": 0.547
+     },
+     "2027": {
+      "clv_hi": 1.01,
+      "clv_lo": 0.36,
+      "clv_mean": 0.69,
+      "clv_n": 239,
+      "l": 111,
+      "n": 239,
+      "p": 0,
+      "roi": 0.021,
+      "units": 5.1,
+      "w": 128,
+      "win": 0.536
+     }
     },
-    "2027": {
+    "clv_hi": 0.75,
+    "clv_lo": 0.38,
+    "clv_mean": 0.56,
+    "clv_n": 707,
+    "holdout": {
      "clv_hi": 1.01,
      "clv_lo": 0.36,
      "clv_mean": 0.69,
@@ -1024,53 +1825,124 @@
      "n": 239,
      "p": 0,
      "roi": 0.021,
+     "seasons": [
+      2027
+     ],
      "units": 5.1,
      "w": 128,
      "win": 0.536
+    },
+    "l": 323,
+    "n": 707,
+    "p": 0,
+    "roi": 0.037,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": 26.14,
+    "veto": {
+     "kept": {
+      "clv_hi": 0.75,
+      "clv_lo": 0.38,
+      "clv_mean": 0.56,
+      "clv_n": 707,
+      "l": 323,
+      "n": 707,
+      "p": 0,
+      "roi": 0.037,
+      "units": 26.14,
+      "w": 384,
+      "win": 0.543
+     },
+     "move": 3.0,
+     "vetoed": {
+      "clv_hi": null,
+      "clv_lo": null,
+      "clv_mean": null,
+      "clv_n": 0,
+      "l": 0,
+      "n": 0,
+      "p": 0,
+      "roi": null,
+      "units": 0,
+      "w": 0,
+      "win": null
+     }
+    },
+    "w": 384,
+    "win": 0.543
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 1.63,
+     "clv_lo": 1.24,
+     "clv_mean": 1.44,
+     "clv_n": 602,
+     "l": 272,
+     "n": 602,
+     "p": 0,
+     "roi": 0.047,
+     "units": 28.02,
+     "w": 330,
+     "win": 0.548
+    },
+    "2027": {
+     "clv_hi": 1.53,
+     "clv_lo": 0.8,
+     "clv_mean": 1.17,
+     "clv_n": 200,
+     "l": 85,
+     "n": 200,
+     "p": 0,
+     "roi": 0.097,
+     "units": 19.4,
+     "w": 115,
+     "win": 0.575
     }
    },
-   "clv_hi": 0.75,
-   "clv_lo": 0.38,
-   "clv_mean": 0.56,
-   "clv_n": 707,
+   "clv_hi": 1.54,
+   "clv_lo": 1.2,
+   "clv_mean": 1.37,
+   "clv_n": 802,
    "holdout": {
-    "clv_hi": 1.01,
-    "clv_lo": 0.36,
-    "clv_mean": 0.69,
-    "clv_n": 239,
-    "l": 111,
-    "n": 239,
+    "clv_hi": 1.53,
+    "clv_lo": 0.8,
+    "clv_mean": 1.17,
+    "clv_n": 200,
+    "l": 85,
+    "n": 200,
     "p": 0,
-    "roi": 0.021,
+    "roi": 0.097,
     "seasons": [
      2027
     ],
-    "units": 5.1,
-    "w": 128,
-    "win": 0.536
+    "units": 19.4,
+    "w": 115,
+    "win": 0.575
    },
-   "l": 323,
-   "n": 707,
+   "l": 357,
+   "n": 802,
    "p": 0,
-   "roi": 0.037,
+   "roi": 0.059,
    "seasons": [
     2026,
     2027
    ],
-   "units": 26.14,
+   "units": 47.42,
    "veto": {
     "kept": {
-     "clv_hi": 0.75,
-     "clv_lo": 0.38,
-     "clv_mean": 0.56,
-     "clv_n": 707,
-     "l": 323,
-     "n": 707,
+     "clv_hi": 1.54,
+     "clv_lo": 1.2,
+     "clv_mean": 1.37,
+     "clv_n": 802,
+     "l": 357,
+     "n": 802,
      "p": 0,
-     "roi": 0.037,
-     "units": 26.14,
-     "w": 384,
-     "win": 0.543
+     "roi": 0.059,
+     "units": 47.42,
+     "w": 445,
+     "win": 0.555
     },
     "move": 3.0,
     "vetoed": {
@@ -1087,8 +1959,8 @@
      "win": null
     }
    },
-   "w": 384,
-   "win": 0.543
+   "w": 445,
+   "win": 0.555
   },
   "nec-home-under": {
    "by_season": {
@@ -1361,6 +2233,81 @@
    },
    "w": 245,
    "win": 0.566
+  },
+  "pace-spike-over": {
+   "by_season": {
+    "2026": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 30,
+     "l": 9,
+     "n": 30,
+     "p": 0,
+     "roi": 0.328,
+     "units": 9.85,
+     "w": 21,
+     "win": 0.7
+    },
+    "2027": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 11,
+     "l": 5,
+     "n": 11,
+     "p": 0,
+     "roi": 0.05,
+     "units": 0.55,
+     "w": 6,
+     "win": 0.545
+    }
+   },
+   "clv_hi": 0.0,
+   "clv_lo": 0.0,
+   "clv_mean": 0.0,
+   "clv_n": 41,
+   "holdout": null,
+   "l": 14,
+   "n": 41,
+   "p": 0,
+   "roi": 0.254,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 10.4,
+   "veto": {
+    "kept": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 37,
+     "l": 13,
+     "n": 37,
+     "p": 0,
+     "roi": 0.234,
+     "units": 8.67,
+     "w": 24,
+     "win": 0.649
+    },
+    "move": 3.0,
+    "vetoed": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 4,
+     "l": 1,
+     "n": 4,
+     "p": 0,
+     "roi": 0.433,
+     "units": 1.73,
+     "w": 3,
+     "win": 0.75
+    }
+   },
+   "w": 27,
+   "win": 0.659
   },
   "ppg-tpr-under": {
    "by_season": {
@@ -1722,22 +2669,132 @@
    "w": 637,
    "win": 0.544
   },
-  "shade-agree-spread": {
+  "rubric-no-shoot-disagree": {
    "by_season": {
     "2026": {
      "clv_hi": 0.0,
      "clv_lo": 0.0,
      "clv_mean": 0.0,
-     "clv_n": 534,
-     "l": 250,
-     "n": 534,
+     "clv_n": 1358,
+     "l": 640,
+     "n": 1358,
      "p": 0,
-     "roi": -0.014,
-     "units": -7.42,
-     "w": 284,
-     "win": 0.532
+     "roi": 0.01,
+     "units": 13.11,
+     "w": 718,
+     "win": 0.529
     },
     "2027": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 249,
+     "l": 109,
+     "n": 249,
+     "p": 0,
+     "roi": 0.074,
+     "units": 18.34,
+     "w": 140,
+     "win": 0.562
+    }
+   },
+   "clv_hi": 0.0,
+   "clv_lo": 0.0,
+   "clv_mean": 0.0,
+   "clv_n": 1607,
+   "holdout": {
+    "clv_hi": 0.0,
+    "clv_lo": 0.0,
+    "clv_mean": 0.0,
+    "clv_n": 1607,
+    "l": 749,
+    "n": 1607,
+    "p": 0,
+    "roi": 0.02,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": 31.45,
+    "w": 858,
+    "win": 0.534
+   },
+   "l": 749,
+   "n": 1607,
+   "p": 0,
+   "roi": 0.02,
+   "seasons": [
+    2026,
+    2027
+   ],
+   "units": 31.45,
+   "veto": {
+    "kept": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 1422,
+     "l": 661,
+     "n": 1422,
+     "p": 0,
+     "roi": 0.023,
+     "units": 32.73,
+     "w": 761,
+     "win": 0.535
+    },
+    "move": 2.0,
+    "vetoed": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 185,
+     "l": 88,
+     "n": 185,
+     "p": 0,
+     "roi": -0.007,
+     "units": -1.28,
+     "w": 97,
+     "win": 0.524
+    }
+   },
+   "w": 858,
+   "win": 0.534
+  },
+  "shade-agree-spread": {
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": 0.0,
+      "clv_lo": 0.0,
+      "clv_mean": 0.0,
+      "clv_n": 534,
+      "l": 250,
+      "n": 534,
+      "p": 0,
+      "roi": -0.014,
+      "units": -7.42,
+      "w": 284,
+      "win": 0.532
+     },
+     "2027": {
+      "clv_hi": 0.0,
+      "clv_lo": 0.0,
+      "clv_mean": 0.0,
+      "clv_n": 161,
+      "l": 64,
+      "n": 161,
+      "p": 0,
+      "roi": 0.118,
+      "units": 19.07,
+      "w": 97,
+      "win": 0.602
+     }
+    },
+    "clv_hi": 0.0,
+    "clv_lo": 0.0,
+    "clv_mean": 0.0,
+    "clv_n": 695,
+    "holdout": {
      "clv_hi": 0.0,
      "clv_lo": 0.0,
      "clv_mean": 0.0,
@@ -1746,88 +2803,178 @@
      "n": 161,
      "p": 0,
      "roi": 0.118,
+     "seasons": [
+      2027
+     ],
      "units": 19.07,
      "w": 97,
      "win": 0.602
+    },
+    "l": 314,
+    "n": 695,
+    "p": 0,
+    "roi": 0.017,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": 11.65,
+    "veto": {
+     "kept": {
+      "clv_hi": 0.0,
+      "clv_lo": 0.0,
+      "clv_mean": 0.0,
+      "clv_n": 434,
+      "l": 187,
+      "n": 434,
+      "p": 0,
+      "roi": 0.056,
+      "units": 24.43,
+      "w": 247,
+      "win": 0.569
+     },
+     "move": 2.0,
+     "vetoed": {
+      "clv_hi": 0.0,
+      "clv_lo": 0.0,
+      "clv_mean": 0.0,
+      "clv_n": 261,
+      "l": 127,
+      "n": 261,
+      "p": 0,
+      "roi": -0.049,
+      "units": -12.78,
+      "w": 134,
+      "win": 0.513
+     }
+    },
+    "w": 381,
+    "win": 0.548
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 479,
+     "l": 215,
+     "n": 479,
+     "p": 0,
+     "roi": 0.021,
+     "units": 10.16,
+     "w": 264,
+     "win": 0.551
+    },
+    "2027": {
+     "clv_hi": 0.0,
+     "clv_lo": 0.0,
+     "clv_mean": 0.0,
+     "clv_n": 134,
+     "l": 60,
+     "n": 134,
+     "p": 0,
+     "roi": 0.025,
+     "units": 3.32,
+     "w": 74,
+     "win": 0.552
     }
    },
    "clv_hi": 0.0,
    "clv_lo": 0.0,
    "clv_mean": 0.0,
-   "clv_n": 695,
+   "clv_n": 613,
    "holdout": {
     "clv_hi": 0.0,
     "clv_lo": 0.0,
     "clv_mean": 0.0,
-    "clv_n": 161,
-    "l": 64,
-    "n": 161,
+    "clv_n": 134,
+    "l": 60,
+    "n": 134,
     "p": 0,
-    "roi": 0.118,
+    "roi": 0.025,
     "seasons": [
      2027
     ],
-    "units": 19.07,
-    "w": 97,
-    "win": 0.602
+    "units": 3.32,
+    "w": 74,
+    "win": 0.552
    },
-   "l": 314,
-   "n": 695,
+   "l": 275,
+   "n": 613,
    "p": 0,
-   "roi": 0.017,
+   "roi": 0.022,
    "seasons": [
     2026,
     2027
    ],
-   "units": 11.65,
+   "units": 13.48,
    "veto": {
     "kept": {
      "clv_hi": 0.0,
      "clv_lo": 0.0,
      "clv_mean": 0.0,
-     "clv_n": 434,
-     "l": 187,
-     "n": 434,
+     "clv_n": 380,
+     "l": 163,
+     "n": 380,
      "p": 0,
-     "roi": 0.056,
-     "units": 24.43,
-     "w": 247,
-     "win": 0.569
+     "roi": 0.06,
+     "units": 22.68,
+     "w": 217,
+     "win": 0.571
     },
     "move": 2.0,
     "vetoed": {
      "clv_hi": 0.0,
      "clv_lo": 0.0,
      "clv_mean": 0.0,
-     "clv_n": 261,
-     "l": 127,
-     "n": 261,
+     "clv_n": 233,
+     "l": 112,
+     "n": 233,
      "p": 0,
-     "roi": -0.049,
-     "units": -12.78,
-     "w": 134,
-     "win": 0.513
+     "roi": -0.04,
+     "units": -9.2,
+     "w": 121,
+     "win": 0.519
     }
    },
-   "w": 381,
-   "win": 0.548
+   "w": 338,
+   "win": 0.551
   },
   "shade-agree-total-open": {
-   "by_season": {
-    "2026": {
-     "clv_hi": 0.9,
-     "clv_lo": 0.39,
-     "clv_mean": 0.64,
-     "clv_n": 338,
-     "l": 152,
-     "n": 338,
-     "p": 0,
-     "roi": 0.033,
-     "units": 11.32,
-     "w": 186,
-     "win": 0.55
+   "base": {
+    "by_season": {
+     "2026": {
+      "clv_hi": 0.9,
+      "clv_lo": 0.39,
+      "clv_mean": 0.64,
+      "clv_n": 338,
+      "l": 152,
+      "n": 338,
+      "p": 0,
+      "roi": 0.033,
+      "units": 11.32,
+      "w": 186,
+      "win": 0.55
+     },
+     "2027": {
+      "clv_hi": 1.59,
+      "clv_lo": 0.74,
+      "clv_mean": 1.16,
+      "clv_n": 147,
+      "l": 63,
+      "n": 147,
+      "p": 0,
+      "roi": 0.07,
+      "units": 10.29,
+      "w": 84,
+      "win": 0.571
+     }
     },
-    "2027": {
+    "clv_hi": 1.02,
+    "clv_lo": 0.58,
+    "clv_mean": 0.8,
+    "clv_n": 485,
+    "holdout": {
      "clv_hi": 1.59,
      "clv_lo": 0.74,
      "clv_mean": 1.16,
@@ -1836,53 +2983,124 @@
      "n": 147,
      "p": 0,
      "roi": 0.07,
+     "seasons": [
+      2027
+     ],
      "units": 10.29,
      "w": 84,
      "win": 0.571
+    },
+    "l": 215,
+    "n": 485,
+    "p": 0,
+    "roi": 0.045,
+    "seasons": [
+     2026,
+     2027
+    ],
+    "units": 21.62,
+    "veto": {
+     "kept": {
+      "clv_hi": 1.02,
+      "clv_lo": 0.58,
+      "clv_mean": 0.8,
+      "clv_n": 485,
+      "l": 215,
+      "n": 485,
+      "p": 0,
+      "roi": 0.045,
+      "units": 21.62,
+      "w": 270,
+      "win": 0.557
+     },
+     "move": 3.0,
+     "vetoed": {
+      "clv_hi": null,
+      "clv_lo": null,
+      "clv_mean": null,
+      "clv_n": 0,
+      "l": 0,
+      "n": 0,
+      "p": 0,
+      "roi": null,
+      "units": 0,
+      "w": 0,
+      "win": null
+     }
+    },
+    "w": 270,
+    "win": 0.557
+   },
+   "by_season": {
+    "2026": {
+     "clv_hi": 1.89,
+     "clv_lo": 1.47,
+     "clv_mean": 1.68,
+     "clv_n": 453,
+     "l": 198,
+     "n": 453,
+     "p": 0,
+     "roi": 0.058,
+     "units": 26.09,
+     "w": 255,
+     "win": 0.563
+    },
+    "2027": {
+     "clv_hi": 1.89,
+     "clv_lo": 0.94,
+     "clv_mean": 1.42,
+     "clv_n": 125,
+     "l": 51,
+     "n": 125,
+     "p": 0,
+     "roi": 0.109,
+     "units": 13.68,
+     "w": 74,
+     "win": 0.592
     }
    },
-   "clv_hi": 1.02,
-   "clv_lo": 0.58,
-   "clv_mean": 0.8,
-   "clv_n": 485,
+   "clv_hi": 1.82,
+   "clv_lo": 1.43,
+   "clv_mean": 1.62,
+   "clv_n": 578,
    "holdout": {
-    "clv_hi": 1.59,
-    "clv_lo": 0.74,
-    "clv_mean": 1.16,
-    "clv_n": 147,
-    "l": 63,
-    "n": 147,
+    "clv_hi": 1.89,
+    "clv_lo": 0.94,
+    "clv_mean": 1.42,
+    "clv_n": 125,
+    "l": 51,
+    "n": 125,
     "p": 0,
-    "roi": 0.07,
+    "roi": 0.109,
     "seasons": [
      2027
     ],
-    "units": 10.29,
-    "w": 84,
-    "win": 0.571
+    "units": 13.68,
+    "w": 74,
+    "win": 0.592
    },
-   "l": 215,
-   "n": 485,
+   "l": 249,
+   "n": 578,
    "p": 0,
-   "roi": 0.045,
+   "roi": 0.069,
    "seasons": [
     2026,
     2027
    ],
-   "units": 21.62,
+   "units": 39.77,
    "veto": {
     "kept": {
-     "clv_hi": 1.02,
-     "clv_lo": 0.58,
-     "clv_mean": 0.8,
-     "clv_n": 485,
-     "l": 215,
-     "n": 485,
+     "clv_hi": 1.82,
+     "clv_lo": 1.43,
+     "clv_mean": 1.62,
+     "clv_n": 578,
+     "l": 249,
+     "n": 578,
      "p": 0,
-     "roi": 0.045,
-     "units": 21.62,
-     "w": 270,
-     "win": 0.557
+     "roi": 0.069,
+     "units": 39.77,
+     "w": 329,
+     "win": 0.569
     },
     "move": 3.0,
     "vetoed": {
@@ -1899,8 +3117,8 @@
      "win": null
     }
    },
-   "w": 270,
-   "win": 0.557
+   "w": 329,
+   "win": 0.569
   },
   "summit-home-over": {
    "by_season": {
