@@ -1,11 +1,16 @@
 """The pipeline: runs every division in order. Owned by Data & Platform.
 
-Entry point: `python -m quant [run|export|prior|warehouse|sql] [--date YYYY-MM-DD]`.
+Entry point: `python -m quant [run|lines|export|prior|history|warehouse|sql] [--date YYYY-MM-DD]`.
 
 `run` is idempotent and safe to call as often as you like: it collects final
 scores for recent days, adds yesterday's box scores to the season game log,
 rates every team (once a day), refreshes today's slate and lines, locks any new
-picks, grades what has finished, and rebuilds the site.
+picks, grades what has finished, and rebuilds the site. It also records the lines
+already posted for the next `LINES_AHEAD_DAYS` days.
+
+`lines` is the cheap overnight mode: it only records quotes for today and the days
+ahead (no ratings, model, picks, shadow book, warehouse or site), so DraftKings'
+opener is caught whenever it posts (`snapshots.record_lines`).
 
 A failed fetch never stops the run: it is reported as a GitHub warning and the
 rest still happens, because ESPN drops lines once games finish and a skipped run
@@ -116,6 +121,9 @@ def run(today: date) -> None:
     elif games == []:
         log(f"no games on {today}")
 
+    ahead = attempt("lines for the days ahead", record_ahead, today, cross,
+                    rt.ratings_from_profiles(profiles) if profiles else None) or {}
+
     pending_dates = {p.date for p in book if p.result == "pending"}
     snaps = {d: slate.load(date.fromisoformat(d)) for d in pending_dates}
     n = picker.settle(book, snaps, today)
@@ -127,10 +135,49 @@ def run(today: date) -> None:
         log(f"shadow book: {posted[0]} paper picks posted, {posted[1]} graded")
     warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
     tomorrow = today + timedelta(days=1)
-    upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
+    upcoming = ahead.get(tomorrow)
+    if upcoming is None:
+        upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
     export.write(book, today, export.preview_rows(tomorrow, upcoming, cross))
     s = ledger.summarize(book)
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
+
+
+def saved_ratings() -> dict | None:
+    """Yesterday's (or today's) ratings from ratings.json, for the spread guard only."""
+    try:
+        return rt.ratings_from_profiles(json.loads(C.RATINGS.read_text())["teams"])
+    except Exception as e:
+        warn(f"no saved ratings for the spread guard ({e}); guarding on the moneyline alone")
+        return None
+
+
+def record_ahead(today: date, cross: dict[str, str], ratings, days: int | None = None,
+                 first: int = 1) -> dict[date, list]:
+    """Record the posted lines for days `first`..`days` after today (snapshots.record_lines).
+    Each scoreboard fetch may fail on its own. Returns the fetched scoreboards by day."""
+    days = C.LINES_AHEAD_DAYS if days is None else days
+    if ratings is None and first > 0:
+        ratings = saved_ratings()
+    fetched = {}
+    for k in range(first, days + 1):
+        d = today + timedelta(days=k)
+        games = attempt(f"scoreboard {d}", espn.fetch_scoreboard, d)
+        if games is None:
+            continue
+        fetched[d] = games
+        held, warns = slate.record_lines(d, games, cross, ratings)
+        for w in warns:
+            warn(w)
+        log(f"lines {d}: {held} D1 games with a line ({len(games)} on the scoreboard)")
+    slate.prune_pending(today)
+    return fetched
+
+
+def lines_only(today: date, days: int) -> None:
+    """`quant lines`: record quotes for today and the next `days` days, nothing else."""
+    cross = teams.load(C.TEAMS)
+    record_ahead(today, cross, saved_ratings(), days, first=0)
 
 
 def collect_history(first: int, last: int) -> None:
@@ -156,15 +203,19 @@ def build_prior(season: int) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quant")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "export", "prior", "history", "warehouse", "sql"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "lines", "export", "prior", "history", "warehouse", "sql"])
     ap.add_argument("query", nargs="?", help="for `sql`: a SQL string or a path to a .sql file")
     ap.add_argument("--date", type=date.fromisoformat, help="betting day (default: today, ET)")
     ap.add_argument("--season", type=int, help="for `prior`: the season to build a prior for (default: this one)")
     ap.add_argument("--seasons", help="for `history`: a range like 2015-2026")
+    ap.add_argument("--days", type=int, default=C.LINES_AHEAD_DAYS,
+                    help="for `lines`: days past today to record (default %(default)s)")
     a = ap.parse_args(argv)
     today = a.date or et_today()
     if a.command == "run":
         run(today)
+    elif a.command == "lines":
+        lines_only(today, a.days)
     elif a.command == "export":
         warehouse.build()
         export.write(ledger.load(C.LEDGER), today)

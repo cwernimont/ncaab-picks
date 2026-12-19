@@ -84,3 +84,39 @@ def test_full_day_cycle(sandbox, monkeypatch):
               "data/teams.json", "data/meta.json"):
         assert (site / f).exists(), f
 
+
+
+def test_overnight_opener_survives_the_full_run(sandbox, monkeypatch):
+    """`quant lines` records the opener before the day's snapshot exists; the 10:07 run must
+    keep it as `first` / `history[0]`, so open entries (shadow book) bet the true open."""
+    from quant.betting import shadow
+    from quant.data import espn, snapshots
+    day = date(2026, 12, 18)
+    probe = shadow.Rule("probe-away-open", "probe", "spread", "open", lambda g: "away", "tests", "2026")
+    monkeypatch.setattr(shadow, "RULES", [probe])
+
+    monkeypatch.setattr(snapshots, "now", lambda: "2026-12-18T02:00:00Z")  # 9 PM ET the night before
+    cli.lines_only(date(2026, 12, 17), 1)
+    first = snapshots.load_pending(day)["games"]["401925825"]["lines"]["first"]
+    assert first["home_spread"] == -1.5 and first["at"] == "2026-12-18T02:00:00Z"
+    assert not (C.SNAPSHOTS / "2026-12-18.json").exists()
+    assert not C.RATINGS.exists() and not C.LEDGER.exists() and not C.SITE.exists()  # lines only
+    before = snapshots.pending_path(day).read_text()
+    cli.lines_only(date(2026, 12, 17), 1)
+    assert snapshots.pending_path(day).read_text() == before  # idempotent
+
+    real = espn.fetch_scoreboard
+
+    def moved(d):  # by morning the line has moved two points
+        games = real(d)
+        next(g for g in games if g.id == "401925825").lines.home_spread = -3.5
+        return games
+    monkeypatch.setattr(espn, "fetch_scoreboard", moved)
+    monkeypatch.setattr(snapshots, "now", lambda: "2026-12-18T15:07:00Z")
+    cli.run(day)
+    L = json.loads((C.SNAPSHOTS / "2026-12-18.json").read_text())["games"]["401925825"]["lines"]
+    assert L["first"] == first and L["history"][0] == first
+    assert L["latest"]["home_spread"] == -3.5 and len(L["history"]) == 2
+    assert snapshots.load_pending(day) is None  # merged, then dropped
+    paper = next(p for p in shadow.load() if p.game_id == "401925825")
+    assert paper.line == 1.5  # the opener, not the 10:07 line

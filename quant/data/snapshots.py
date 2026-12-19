@@ -4,8 +4,10 @@ data/snapshots/<date>.json (on the `store` branch) holds, per game: frozen
 morning ratings, line history (open / first seen / latest pre-tip) and the
 final score. The Model division adds `proj` and the day's `calibration`.
 Schema: docs/CONTRACTS.md. Every run rewrites it, so `latest` ends up as the
-closing line.
+closing line. Lines seen before the day's snapshot exists wait in
+data/pending/<date>.json (`record_lines`) and seed the snapshot's line history.
 """
+import copy
 import json
 from dataclasses import asdict
 from datetime import date, datetime, timezone
@@ -51,7 +53,9 @@ def update(
     """Merge a fresh scoreboard into the day's snapshot. Returns (snapshot, warnings).
 
     With ratings=None only games already in the snapshot are updated (used when
-    collecting final scores for past days).
+    collecting final scores for past days). A game the lines-only mode saw before the
+    snapshot existed starts from its pending line history (`load_pending`), so the first
+    quote ever seen stays `history[0]` and `first`.
     """
     warnings = []
     if snap is None:
@@ -68,6 +72,7 @@ def update(
                        "projection": C.PROJECTION},
             "games": {},
         }
+    pending = (load_pending(d) or {}).get("games", {}) if ratings is not None else {}
 
     for g in games:
         hn, an = crosswalk.get(g.home_id), crosswalk.get(g.away_id)
@@ -80,39 +85,130 @@ def update(
             if hn not in ratings or an not in ratings:
                 warnings.append(f"no rating for {hn if hn not in ratings else an}")
                 continue
+            early = pending.get(g.id)
             rec = snap["games"][g.id] = {
                 "id": g.id, "tipoff": g.tipoff, "neutral": g.neutral,
                 "home": hn, "away": an,
                 "ratings": {"home": ratings[hn].to_dict(), "away": ratings[an].to_dict()},
-                "lines": {}, "result": None,
+                "lines": copy.deepcopy(early["lines"]) if early and early.get("lines") else {},
+                "result": None,
             }
-        rec["tipoff"], rec["status"] = g.tipoff, g.status
-        ln = g.lines
-        at = now()
-        try:
-            before_tip = _ts(at) < _ts(g.tipoff)
-        except (ValueError, TypeError, AttributeError):
-            before_tip = False
-        if (ln and g.state == "pre" and before_tip
-                and (ln.home_spread is not None or ln.total is not None)):
-            L = rec["lines"]
-            L["book"] = ln.book
-            L["open"] = {"home_spread": ln.home_spread_open, "total": ln.total_open}
-            cur = _line_state(ln, at)
-            warnings += guard(L, ln, cur, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
-            L.setdefault("first", cur)
-            if "history" not in L:  # snapshots from before history was kept
-                L["history"] = [L["first"]] + ([L["latest"]] if L.get("latest") and L["latest"] != L["first"] else [])
-
-            def same(x, y):
-                return {k: v for k, v in x.items() if k != "at"} == {k: v for k, v in y.items() if k != "at"}
-            if not same(L.get("latest", {}), cur):
-                L["latest"] = cur  # only touch the file when the number moves
-            if not same(L["history"][-1], cur):
-                L["history"].append(cur)
-        if g.final and g.home_score is not None:
-            rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
+        warnings += merge(rec, g, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
     return snap, sorted(set(warnings))
+
+
+def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
+    """Fold one scoreboard entry into a game record: tipoff, status, the line (guarded) and
+    the final score. A line is recorded only before tip; `history` grows only when the
+    number moves, so re-running with the same feed changes nothing."""
+    warnings = []
+    rec["tipoff"], rec["status"] = g.tipoff, g.status
+    ln = g.lines
+    at = now()
+    try:
+        before_tip = _ts(at) < _ts(g.tipoff)
+    except (ValueError, TypeError, AttributeError):
+        before_tip = False
+    if (ln and g.state == "pre" and before_tip
+            and (ln.home_spread is not None or ln.total is not None)):
+        L = rec["lines"]
+        L["book"] = ln.book
+        L["open"] = {"home_spread": ln.home_spread_open, "total": ln.total_open}
+        cur = _line_state(ln, at)
+        warnings += guard(L, ln, cur, proj, label)
+        L.setdefault("first", cur)
+        if "history" not in L:  # snapshots from before history was kept
+            L["history"] = [L["first"]] + ([L["latest"]] if L.get("latest") and L["latest"] != L["first"] else [])
+
+        def same(x, y):
+            return {k: v for k, v in x.items() if k != "at"} == {k: v for k, v in y.items() if k != "at"}
+        if not same(L.get("latest", {}), cur):
+            L["latest"] = cur  # only touch the file when the number moves
+        if not same(L["history"][-1], cur):
+            L["history"].append(cur)
+    if g.final and g.home_score is not None:
+        rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
+    return warnings
+
+
+# --- Lines before the snapshot: the opener ------------------------------------
+# DraftKings posts most of a day's college lines the afternoon or evening before
+# (docs/CONTRACTS.md, "Pending lines"), long before the day's snapshot is created at
+# 10:07 ET, and they move. `quant lines` (and every full run, for the days ahead)
+# records each quote as soon as it exists: into the day's snapshot when the game is in
+# it, else into data/pending/<day>.json. When the full run creates the game's record
+# it starts from that history, so `first` / `history[0]` is the true first quote.
+
+def pending_path(d: date) -> Path:
+    return C.PENDING / f"{d.isoformat()}.json"
+
+
+def load_pending(d: date) -> dict | None:
+    p = pending_path(d)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def _save_pending(doc: dict) -> None:
+    p = pending_path(date.fromisoformat(doc["date"]))
+    if not doc["games"]:
+        p.unlink(missing_ok=True)
+        return
+    C.PENDING.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(doc, indent=1, sort_keys=True))
+
+
+def record_lines(d: date, games: list[espn.Game], crosswalk: dict[str, str],
+                 ratings: dict[str, rt.Rating] | None = None) -> tuple[int, list[str]]:
+    """Record the quotes on `d`'s scoreboard, without ratings, model or picks. Games already
+    in the day's snapshot are updated there; the rest go to the pending file (only once
+    they have a line). `ratings` (yesterday's, from ratings.json) only feed the spread
+    guard's projection and are not stored. Returns (games with a line, warnings)."""
+    snap = load(d)
+    pend = load_pending(d) or {"date": d.isoformat(), "season": gamelog.season_for(d), "games": {}}
+    lg = rt.league(ratings) if ratings else None
+    warnings, touched_snap = [], False
+    for g in games:
+        hn, an = crosswalk.get(g.home_id), crosswalk.get(g.away_id)
+        if not hn or not an:
+            continue  # non-D1 opponent
+        rec = (snap or {}).get("games", {}).get(g.id)
+        if rec is not None:
+            warnings += merge(rec, g, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
+            touched_snap = True
+            continue
+        rec = pend["games"].get(g.id)
+        if rec is None:
+            if not (g.lines and (g.lines.home_spread is not None or g.lines.total is not None)):
+                continue  # nothing to record yet
+            rec = {"id": g.id, "tipoff": g.tipoff, "neutral": g.neutral, "home": hn, "away": an,
+                   "lines": {}, "result": None}
+        proj = None
+        if lg and hn in ratings and an in ratings:
+            proj = linecheck.margin(ratings[hn].to_dict(), ratings[an].to_dict(), lg.eff, lg.tempo, g.neutral)
+        warnings += merge(rec, g, proj, f"{an} @ {hn}")
+        if rec["lines"]:
+            pend["games"][g.id] = rec
+    if touched_snap:
+        save(snap)
+    _save_pending(pend)
+    held = [r for r in ((snap or {}).get("games", {}) | pend["games"]).values() if r["lines"].get("first")]
+    return len(held), sorted(set(warnings))
+
+
+def prune_pending(today: date) -> None:
+    """Drop pending files for days already past, and pending games a snapshot now holds."""
+    if not C.PENDING.exists():
+        return
+    for p in C.PENDING.glob("*.json"):
+        d = date.fromisoformat(p.stem)
+        if d < today:
+            p.unlink()
+            continue
+        snap = load(d)
+        if snap:
+            doc = json.loads(p.read_text())
+            doc["games"] = {k: v for k, v in doc["games"].items() if k not in snap["games"]}
+            _save_pending(doc)
 
 
 # --- Spreads pinned to the wrong team -----------------------------------------

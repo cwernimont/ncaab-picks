@@ -20,6 +20,8 @@ LEDGER = DATA / "picks.csv"
 RATINGS = DATA / "ratings.json"  # today's team profiles (our ratings + four factors)
 GAMES = DATA / "games"            # season game logs: ESPN box scores, the ratings' input
 SNAPSHOTS = DATA / "snapshots"
+PENDING = DATA / "pending"        # lines seen before a day's snapshot exists (quant lines; docs/CONTRACTS.md)
+LINES_AHEAD_DAYS = 2              # record lines for this many days past today (`quant lines`, and each run)
 WAREHOUSE = ROOT / "warehouse" / "quant.db"  # SQL warehouse, rebuilt every run (never committed)
 PREGAME_MINUTES = 60              # "pregame" line = the one on the board this long before tip
 STALE_RATINGS_DAYS = 3            # if today's ratings fail, keep using saved ones this long
