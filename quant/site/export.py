@@ -35,7 +35,7 @@ def games_rows() -> list[dict]:
                 "tipoff": g["tipoff"], "neutral": g["neutral"], "status": g.get("status", ""),
                 "home": g["home"], "away": g["away"],
                 "hr": {k: r["home"][k] for k in keep}, "ar": {k: r["away"][k] for k in keep},
-                "proj": g["proj"], "book": L.get("book"),
+                "proj": g["proj"], "proj_source": proj_source(snap, g), "book": L.get("book"),
                 # the numbers picks are actually made from (after slate calibration)
                 "model": {"home_line": round(-g["proj"]["margin"] * cal["spread_scale"], 1),
                           "total": round(g["proj"]["total"] * cal["total_scale"], 1)},
@@ -43,6 +43,70 @@ def games_rows() -> list[dict]:
                 "result": g.get("result"),
             })
     return out
+
+
+def proj_source(snap: dict, g: dict) -> str:
+    """Which model froze this game's `proj`: "edge" or "efficiency".
+
+    Snapshots don't record the projection yet, so re-run the efficiency model on the
+    snapshot's own ratings and home court (core.project's formula, but with the HCA the
+    snapshot was made with): a match means the efficiency model wrote it.
+    """
+    named = (snap.get("params") or {}).get("projection")
+    if named:
+        return named
+    from quant.data.ratings import Rating
+    try:
+        r = g["ratings"]
+        hca = (snap.get("params") or {}).get("hca_eff", C.HCA_EFF)
+        h, a = Rating(**r["home"]), Rating(**r["away"])
+        poss = h.adjt * a.adjt / snap["league"]["tempo"]
+        k = 0.0 if g["neutral"] else hca
+        eff = snap["league"]["eff"]
+        hp = h.adjoe * (1 + k) * a.adjde * (1 + k) / eff * poss / 100
+        ap = a.adjoe * (1 - k) * h.adjde * (1 - k) / eff * poss / 100
+    except (KeyError, TypeError, ZeroDivisionError):
+        return "unknown"
+    p = g["proj"]
+    same = abs(p["margin"] - (hp - ap)) < 0.02 and abs(p["total"] - (hp + ap)) < 0.02
+    return "efficiency" if same else "edge"
+
+
+def model_doc(today: date) -> dict:
+    """The live projection's inputs, so the Matchup tab can project any two teams.
+
+    Team factors are season-to-date as of this morning (games before `today`), exactly what
+    `quant.model.annotate` feeds `edge.project` for today's slate. `teams` is empty when the
+    projection isn't "edge" or there's no game log yet; the tab then falls back to the
+    efficiency model and says so.
+    """
+    doc = {"projection": C.PROJECTION, "asof": today.isoformat(), "season_start": None,
+           "hca_eff": C.HCA_EFF, "prior_games": C.PRIOR_GAMES, "early_days": None,
+           "coef": None, "league": {}, "teams": {}}
+    if C.PROJECTION != "edge":
+        return doc
+    try:
+        from quant.data import gamelog
+        from quant.model import edge
+        rows = gamelog.load(gamelog.season_for(today))
+        factors, lgf = edge.team_factors(rows, today.isoformat()) if rows else ({}, {})
+    except Exception as e:  # noqa: BLE001 - the Matchup tab degrades to the efficiency model
+        print(f"::warning::edge team factors failed: {e}", flush=True)
+        return doc
+    if not factors:
+        return doc
+
+    def r5(d):
+        return {k: round(v, 5) for k, v in d.items()}
+
+    doc.update(
+        season_start=min(r["date"] for r in rows), early_days=edge.EARLY_DAYS,
+        coef={k: (dict(v) if isinstance(v, dict) else list(v)) for k, v in edge.PARAMS.items()},
+        league=r5(lgf),
+        teams={t: {"g": f["g"], "o": r5(f["o"]), "d": r5(f["d"]),
+                   "tpa_o_pp": round(f["tpa_o_pp"], 5), "tpa_d_pp": round(f["tpa_d_pp"], 5)}
+               for t, f in factors.items()})
+    return doc
 
 
 def picks_rows(ledger: list[Pick]) -> list[dict]:
@@ -122,6 +186,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())
     dump("shadow.json", shadow_doc())
+    dump("model.json", model_doc(today))
     with C.TEAMS.open(encoding="utf-8") as source:
         names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
                  if r["espn_name"] and r["team"] != r["espn_name"]}
