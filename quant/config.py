@@ -26,6 +26,12 @@ WAREHOUSE = ROOT / "warehouse" / "quant.db"  # SQL warehouse, rebuilt every run 
 PREGAME_MINUTES = 60              # "pregame" line = the one on the board this long before tip
 STALE_RATINGS_DAYS = 3            # if today's ratings fail, keep using saved ones this long
 FETCH_WORKERS = 8                 # parallel ESPN requests when backfilling box scores
+# Refetching a whole season's lines (check_lines, `quant history`): gentler, and gives up instead
+# of grinding through a throttled feed. Misses are listed in games/<season>.unchecked and retried
+# by the next `quant history` run.
+REFETCH_WORKERS = 4
+REFETCH_TIMEOUT = 10              # seconds per request (2 tries)
+REFETCH_GIVE_UP = 40              # consecutive failures that end a season's refetch
 SEASON_FIRST_DAY = (10, 28)       # (month, day) the game log starts scanning, year before the season
 SEASON_LAST_DAY = (4, 15)
 # ESPN conference id -> short label. Membership in one of these marks a D1 team.

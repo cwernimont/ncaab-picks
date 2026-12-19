@@ -6,12 +6,15 @@ the dates already collected in full. Each run fetches only what is missing, in
 parallel, so the first run of a season backfills it and later runs add a day.
 """
 import csv
+import json
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
 from quant import config as C
-from quant.data import espn, linecheck, ratings as rt
+from quant.data import espn, linecheck, net, ratings as rt
 
 BOX = ("fgm", "fga", "tpm", "tpa", "ftm", "fta", "orb", "drb", "to", "ast")
 EXTRA = tuple(espn.BOX_EXTRAS.values())  # steals, blocks, fouls, ... (blank when ESPN lacks them)
@@ -110,40 +113,85 @@ def _add_model_flags(season: int, season_rows: list[dict], targets: list[dict]) 
             r["line_flag"] = linecheck.add(r["line_flag"], "close_model")
 
 
-def check_lines(season: int, log=print) -> int:
-    """Set `line_flag` on every row of a season, refetching each game's lines from ESPN
-    (the feed checks need the moneylines and other providers, which the log doesn't keep).
-    Run when the column is new to a season's file; safe to re-run. Returns rows flagged."""
-    rows = load(season)
-    lined = [r for r in rows if r["book"]]
+def _unchecked_path(season: int) -> Path:
+    return C.GAMES / f"{season}.unchecked"
+
+
+def unchecked(season: int) -> set[str]:
+    """Games whose lines couldn't be refetched for the feed checks (number checks only so far)."""
+    p = _unchecked_path(season)
+    return set(p.read_text().split()) if p.exists() else set()
+
+
+def _refetch(rows: list[dict], log=print) -> list:
+    """Each row's lines from ESPN's summary, None where the fetch failed. Backs off as failures
+    run on, and once REFETCH_GIVE_UP fail in a row stops asking (ESPN throttling a runner
+    otherwise costs ~25 s a game); the rest come back None."""
+    lock = threading.Lock()
+    state = {"streak": 0, "stopped": False}
 
     def fetch(r):
-        try:
-            return espn.fetch_game(r["game_id"])[1]
-        except (RuntimeError, ValueError):
+        if state["stopped"]:
             return None
-    with ThreadPoolExecutor(C.FETCH_WORKERS) as pool:
-        feeds = list(pool.map(fetch, lined))
-    missed = 0
-    for r in rows:
-        resigned = "close_side" in (r["line_flag"] or "")  # keep it if the refetch fails
-        r["line_flag"] = linecheck.flags(r, None)
-        if resigned:
-            r["line_flag"] = linecheck.add(r["line_flag"], "close_side")
+        try:
+            raw = net.get(espn.SUMMARY.format(id=r["game_id"]), retries=2, timeout=C.REFETCH_TIMEOUT)
+            ln = espn.parse_lines(json.loads(raw).get("pickcenter"))
+        except (RuntimeError, ValueError):
+            with lock:
+                state["streak"] += 1
+                if state["streak"] >= C.REFETCH_GIVE_UP and not state["stopped"]:
+                    state["stopped"] = True
+                    log(f"ESPN refused {state['streak']} summaries in a row; skipping the rest of the refetch")
+                wait = min(30, state["streak"])
+            time.sleep(wait)
+            return None
+        with lock:
+            state["streak"] = 0
+        return ln
+    with ThreadPoolExecutor(C.REFETCH_WORKERS) as pool:
+        return list(pool.map(fetch, rows))
+
+
+def check_lines(season: int, log=print, only: set[str] | None = None) -> int:
+    """Set `line_flag` on every row of a season, refetching each game's lines from ESPN
+    (the feed checks need the moneylines and other providers, which the log doesn't keep).
+    Run when the column is new to a season's file; safe to re-run. With `only`, recheck just
+    those games (the `.unchecked` list) and leave every other flag as it is. Games whose
+    refetch fails keep the number checks and are listed in `<season>.unchecked`.
+    Returns rows flagged."""
+    rows = load(season)
+    lined = [r for r in rows if r["book"] and (only is None or r["game_id"] in only)]
+    feeds = _refetch(lined, log)
+    if only is None:
+        for r in rows:
+            resigned = "close_side" in (r["line_flag"] or "")  # keep it if the refetch fails
+            r["line_flag"] = linecheck.flags(r, None)
+            if resigned:
+                r["line_flag"] = linecheck.add(r["line_flag"], "close_side")
+    missed = set()
     for r, ln in zip(lined, feeds):
-        missed += ln is None
-        if ln is not None:
-            linecheck.resign(r, ln)
-            r["line_flag"] = linecheck.flags(r, ln)
-    _add_model_flags(season, rows, rows)
+        if ln is None:
+            missed.add(r["game_id"])
+            continue
+        linecheck.resign(r, ln)
+        r["line_flag"] = linecheck.flags(r, ln)
+    _add_model_flags(season, rows, rows if only is None else [r for r in lined if r["game_id"] not in missed])
     _write(season, rows)
+    still = missed if only is None else (unchecked(season) - only) | missed
+    p = _unchecked_path(season)
+    if still:
+        p.write_text("\n".join(sorted(still)) + "\n")
+    else:
+        p.unlink(missing_ok=True)
     if missed:
-        log(f"{season}: {missed} games' lines could not be refetched; only the number checks ran on them")
+        log(f"{season}: {len(missed)} of {len(lined)} games' lines could not be refetched; only the number "
+            f"checks ran on them (listed in {p.name}; `quant history` retries them)")
     return sum(1 for r in rows if r["line_flag"])
 
 
-def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
-    """Collect every missing final game of `season` up to and including `through`."""
+def update(season: int, through: date, cross: dict[str, str], log=print, recheck: bool = False) -> int:
+    """Collect every missing final game of `season` up to and including `through`. With
+    `recheck`, first retry the feed checks on games listed in `<season>.unchecked`."""
     first, last = season_days(season)
     last = min(last, through)
     C.GAMES.mkdir(parents=True, exist_ok=True)
@@ -152,9 +200,13 @@ def update(season: int, through: date, cross: dict[str, str], log=print) -> int:
     p = path(season)
     if p.exists() and p.open().readline().strip().split(",") != FIELDS:
         old = load(season)  # columns were added: rewrite under the new header (new fields blank)
-        _write(season, old)
-        if any(r["line_flag"] is None for r in old):
+        if any(r["line_flag"] is None for r in old):  # check_lines rewrites it, only once it is done
             log(f"{season}: checked the logged lines, {check_lines(season, log)} flagged")
+        else:
+            _write(season, old)
+    elif recheck and unchecked(season):
+        n = len(unchecked(season))
+        log(f"{season}: rechecked {n} games' lines, {check_lines(season, log, only=unchecked(season))} flagged in all")
     have = {r["game_id"] for r in load(season)}
     days = [first + timedelta(n) for n in range((last - first).days + 1)]
     days = [d for d in days if d.isoformat() not in done]

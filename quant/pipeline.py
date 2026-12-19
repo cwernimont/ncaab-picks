@@ -184,7 +184,7 @@ def collect_history(first: int, last: int) -> None:
     """Fill the game log for past seasons (box scores + the book's lines) for research."""
     cross = teams.load(C.TEAMS)
     for season in range(last, first - 1, -1):
-        n = gamelog.update(season, gamelog.season_days(season)[1], cross)
+        n = gamelog.update(season, gamelog.season_days(season)[1], cross, log=log, recheck=True)
         log(f"{season}: +{n} games ({len(gamelog.load(season))} in the log)")
 
 
