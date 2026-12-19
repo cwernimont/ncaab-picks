@@ -8,7 +8,8 @@ The method is the standard tempo-free one (KenPom / T-Rank style):
    offense scaled by how good each opponent's defense is (league / opp AdjD),
    with home court removed. AdjD and tempo work the same way. Solved by
    iterating until nothing moves.
-3. Recent games count more: full weight for 40 days, sliding to 60% at 80 days.
+3. Recent games count more: full weight for 40 days, sliding to 60% at 80 days
+   (`RECENCY` for AdjO/AdjD, `RECENCY_TEMPO` for tempo; they can differ).
 4. Early season, each team starts from a prior (last season's final rating,
    pulled toward average) worth a few games; it fades as real games pile up.
 5. Barthag = chance of beating an average team = AdjO^11.5 / (AdjO^11.5 + AdjD^11.5).
@@ -115,8 +116,8 @@ def possessions(r: dict, s: str) -> float:
     return r[f"{s}_fga"] - r[f"{s}_orb"] + r[f"{s}_to"] + 0.475 * r[f"{s}_fta"]
 
 
-def recency(age_days: int) -> float:
-    full, floor_at, floor = C.RECENCY
+def recency(age_days: int, curve: tuple | None = None) -> float:
+    full, floor_at, floor = curve or C.RECENCY
     if age_days <= full:
         return 1.0
     return max(floor, 1 - (1 - floor) * (age_days - full) / (floor_at - full))
@@ -151,13 +152,14 @@ def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
     for r in games:
         poss = (possessions(r, "h") + possessions(r, "a")) / 2
         pace = poss * 40 / (40 + 5 * (r["periods"] - 2))
-        w = recency((asof - date.fromisoformat(r["date"])).days)
+        age = (asof - date.fromisoformat(r["date"])).days
+        w, wt = recency(age), recency(age, C.RECENCY_TEMPO)
         tot_pts += r["h_pts"] + r["a_pts"]
         tot_poss += 2 * poss
         paces.append(pace)
         for s, o, venue in (("h", "a", 0 if r["neutral"] else 1), ("a", "h", 0 if r["neutral"] else -1)):
             team, opp = (r["home"], r["away"]) if s == "h" else (r["away"], r["home"])
-            obs[team].append({"opp": opp, "venue": venue, "w": w, "poss": poss, "pace": pace,
+            obs[team].append({"opp": opp, "venue": venue, "w": w, "wt": wt, "poss": poss, "pace": pace,
                               "oe": 100 * r[f"{s}_pts"] / poss, "de": 100 * r[f"{o}_pts"] / poss,
                               "won": r[f"{s}_pts"] > r[f"{o}_pts"], "conf_game": r["conf_game"],
                               "me": {b: r[f"{s}_{b}"] for b in ("pts", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "orb", "drb", "to", "ast")},
@@ -238,7 +240,7 @@ def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
     ix = {t: i for i, t in enumerate(names)}
     n = len(names)
     hf = {1: (1 + k) ** 2, 0: 1.0, -1: (1 - k) ** 2}  # matches the model's home-court treatment
-    opp, ao, ad, at, base_o, base_d, base_t, sw = [], [], [], [], [], [], [], []
+    opp, ao, ad, at, base_o, base_d, base_t, sw, swt = [], [], [], [], [], [], [], [], []
     for t in names:
         gs = obs.get(t, ())
         pr = prior.get(t)
@@ -246,11 +248,12 @@ def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
         opp.append([ix[g["opp"]] for g in gs])
         ao.append([g["w"] * g["oe"] / hf[g["venue"]] * lg_e for g in gs])
         ad.append([g["w"] * g["de"] / hf[-g["venue"]] * lg_e for g in gs])
-        at.append([g["w"] * g["pace"] * lg_t for g in gs])
+        at.append([g["wt"] * g["pace"] * lg_t for g in gs])
         base_o.append(w0 * pr["adjoe"] if pr else 0.0)
         base_d.append(w0 * pr["adjde"] if pr else 0.0)
         base_t.append(w0 * pr["adjt"] if pr else 0.0)
         sw.append(w0 + sum(g["w"] for g in gs))
+        swt.append(w0 + sum(g["wt"] for g in gs))
 
     def start(t, key, fallback):
         src = warm.get(t) or prior.get(t)
@@ -264,7 +267,7 @@ def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
         og, dg, tg = o.__getitem__, d.__getitem__, tp.__getitem__
         no = [sqrt(o[i] * (base_o[i] + sum(map(div, ao[i], map(dg, opp[i])))) / sw[i]) for i in rng]
         nd = [sqrt(d[i] * (base_d[i] + sum(map(div, ad[i], map(og, opp[i])))) / sw[i]) for i in rng]
-        nt = [sqrt(tp[i] * (base_t[i] + sum(map(div, at[i], map(tg, opp[i])))) / sw[i]) for i in rng]
+        nt = [sqrt(tp[i] * (base_t[i] + sum(map(div, at[i], map(tg, opp[i])))) / swt[i]) for i in rng]
         if not prior:
             c = sqrt(sum(nd) / sum(no))
             no = [x * c for x in no]

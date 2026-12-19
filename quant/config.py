@@ -37,6 +37,7 @@ D1_CONFERENCES = {
 }
 # Ratings (quant/data/ratings.py). Tune with evidence from lab/ like any model number.
 RECENCY = (40, 80, 0.6)   # full weight to 40 days old, sliding to 60% at 80 days and older
+RECENCY_TEMPO = (40, 80, 0.6)  # the same curve, for tempo only
 PRIOR_GAMES = 5.0         # the preseason prior counts as this many games (lab/findings/2026-12-18-own-ratings.md)
 PRIOR_REGRESS = 0.3       # last season's final rating is pulled 30% of the way to average
 WAB_SIGMA = 11.0          # spread of game results around the projection, for wins above bubble

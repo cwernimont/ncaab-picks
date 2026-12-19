@@ -35,7 +35,7 @@ OUT = Path(__file__).resolve().parent.parent / "out" / "daily"
 
 def _key(season: int, prior: dict) -> str:
     h = hashlib.sha1()
-    h.update(repr((season, C.RECENCY, C.PRIOR_GAMES, C.HCA_EFF, rt.SOLVE_TOL)).encode())
+    h.update(repr((season, C.RECENCY, C.RECENCY_TEMPO, C.PRIOR_GAMES, C.HCA_EFF, rt.SOLVE_TOL)).encode())
     h.update(repr(sorted((t, tuple(sorted(v.items()))) for t, v in prior.items())).encode())
     h.update(inspect.getsource(rt).encode())
     p = gamelog.path(season)
@@ -74,14 +74,14 @@ def rating(team: str, v: tuple) -> rt.Rating:
 
 def _job(args):
     season, prior, settings = args
-    C.RECENCY, C.PRIOR_GAMES, C.HCA_EFF = settings
+    C.RECENCY, C.RECENCY_TEMPO, C.PRIOR_GAMES, C.HCA_EFF = settings
     return season, season_days(season, prior)
 
 
 def many(seasons, priors: dict[int, dict] | None = None, workers: int | None = None) -> dict[int, dict]:
     """season_days for several seasons in parallel (settings travel to the workers)."""
     priors = priors or {}
-    settings = (C.RECENCY, C.PRIOR_GAMES, C.HCA_EFF)
+    settings = (C.RECENCY, C.RECENCY_TEMPO, C.PRIOR_GAMES, C.HCA_EFF)
     jobs = [(s, priors.get(s), settings) for s in seasons if gamelog.path(s).exists()]
     if len(jobs) <= 1:
         return dict(map(_job, jobs))
