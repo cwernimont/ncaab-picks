@@ -31,22 +31,29 @@ order wrongly, and a flipped first quote could give the live desk a phantom edge
    | Code | Rule | Flagged |
    |---|---|---|
    | close_side | close favours the same book's moneyline underdog, or (no moneyline) most other providers' underdog; spreads 2+ | 595 (2015-23) |
-   | close_model | non-DK close 10+ from our pre-game ratings projection, both teams rated (strategy_replay's SUSPECT_GAP) | 522 (1.2%) |
+   | close_model | non-DK **neutral-site** close 10+ from our pre-game ratings projection, both teams rated (strategy_replay's SUSPECT_GAP), judged after re-signing | 70 |
    | open_side | DK opener contradicts DK's opening moneyline | 64 |
    | open_flip | open moved 7+ to the close, or mirrors it through 3+ | 79 |
    | open_total | open total 8+ from the close | 71 |
 
    `close_side` games behave like flipped lines: the line misses the margin by 15.3 points on
    average, our model by 9.2; our model's favourite is the flipped favourite in 460 of 564; the
-   flipped favourite won 417 of 595. `close_model` games: line misses by 16.1, model by 10.7
-   (the betting study's 15-18 vs 9-10). Clean non-DK closes: line 8.67, model 8.89.
-4. **What's left after the flag.** Share of 6+ point closes that fit far better flipped:
+   flipped favourite won 417 of 595. Clean non-DK closes: line 8.67, model 8.89.
+
+   The model check first flagged 522 games (1.2%, line miss 16.1 vs model 10.7, the betting
+   study's "1% wrong" lines). Once the `close_side` spreads are re-signed (point 6) most of those
+   are fixed, and what remains splits by venue: at home/away sites the line beats the model even
+   at 10+ point gaps (170 games, line 9.5 vs model 12.6), so flagging them would only throw away
+   the model's worst calls; at neutral sites the line is still the worse one (line 15.3 vs model
+   10.1, 70 games): flips no feed check can see. So the model check is neutral-site only.
+4. **What's left.** Share of 6+ point closes that fit far better flipped:
 
    | | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2026 | 2027 |
    |---|---|---|---|---|---|---|---|---|---|---|---|
    | home/away | 10% | 10% | 11% | 10% | 11% | 9% | 11% | 9% | 10% | 10% | 8% |
-   | neutral, raw | 12% | 17% | 15% | 21% | 13% | 33% | 19% | 26% | 24% | 10% | 12% |
-   | neutral, `close_ok` | 8% | 11% | 9% | 12% | 12% | 19% | 14% | 13% | 14% | 10% | 12% |
+   | neutral, as ESPN sent | 12% | 17% | 15% | 21% | 13% | 33% | 19% | 26% | 24% | 10% | 12% |
+   | neutral, as logged (re-signed) | 8% | 12% | 11% | 14% | 13% | 20% | 13% | 15% | 16% | 10% | 12% |
+   | neutral, `close_ok` only | 8% | 11% | 9% | 12% | 12% | 19% | 14% | 13% | 14% | 10% | 12% |
 
    Most of the excess is gone; 2020-23 neutral closes still run a few points high (some flips
    have every provider and the moneyline wrong together, which no feed check can see).
@@ -56,13 +63,23 @@ order wrongly, and a flipped first quote could give the live desk a phantom edge
    settled by our projection, which can blank the first observation after the fact. Regression
    test: `tests/test_lines.py`.
 
-**Verdict:** promoted (data hygiene). The numbers are left as ESPN sent them; consumers filter.
+6. **Re-signing.** For the older books the log stores a `close_side` spread re-signed from the
+   feed (R&D's March study reached the same fix independently: `lab/studies/march_data.py`).
+   Re-signed from the moneyline (475 games) they miss the margin by 9.1 points (15.0 as sent)
+   and 21% of 6+ point ones still fit far better flipped; re-signed from the other providers
+   when there's no moneyline (120 games, 2015-17), 8.5 points and 10%. Clean consensus closes
+   miss by 8.67. Usable as a best guess, not as clean: the flag stays on them.
+
+**Verdict:** promoted (data hygiene). Numbers are kept as sent except the re-signed `close_side`
+closes (older books only); consumers filter on the flag.
 
 **For the lab (not done here):** studies still filter with `spots.spread_ok` (drops every pre-2026
 neutral game) and `strategy_replay.suspect/bad_open`. They can switch to `line_flag`
-(`close_ok`/`open_ok`), which keeps ~85% of those neutral games; for 2020-23 neutral spreads keep
-some caution (row 4). `close_side` lines could also be sign-flipped instead of dropped (our model
-agrees with the flip 82% of the time), but that is a guess and the log doesn't make it.
+(`close_ok`/`open_ok`), which keeps ~85% of those neutral games (or use them as logged: the
+re-signed row of the table is
+nearly as clean); for 2020-23 neutral spreads keep
+some caution (row 4). `close_side` lines are re-signed (our model agrees with the flip 82% of the
+time), but they stay flagged: drop them for clean work, keep them where a best guess will do.
 
 **Hand-off:** issue #24. Seasons before 2027 get the flag once `python -m quant history --seasons
-2015-2026` runs (Actions → history), which refetches every game's lines (~25 min).
+2015-2026` runs (Actions → history), which refetches every game's lines (~3.5 min a season, ~40 min in all).

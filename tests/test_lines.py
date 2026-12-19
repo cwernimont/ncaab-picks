@@ -67,5 +67,7 @@ def test_consensus_flip_is_flagged_in_the_game_log():
     assert ln.home_spread == -19.0 and ln.close_side_suspect
     row = {"book": "consensus", "close_spread": -19.0, "open_spread": None, "open_total": None, "close_total": 136.5}
     assert linecheck.flags(row, ln) == "close_side"
+    assert linecheck.resign(row, ln) and row["close_spread"] == 19.0  # Duke -19, from the moneyline
+    assert linecheck.resign(row, ln) and row["close_spread"] == 19.0  # idempotent
     del odds[0]["homeTeamOdds"]["moneyLine"], odds[0]["awayTeamOdds"]["moneyLine"]
     assert espn.parse_lines(odds).close_side_suspect  # no moneyline: the other provider decides

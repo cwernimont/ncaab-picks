@@ -1,16 +1,23 @@
 """Line quality: one flag per game-log row saying which of its logged lines not to trust.
 
 `line_flag` in data/games/<season>.csv (and the warehouse's box_scores) is "" when every
-check passed, else `;`-joined codes. The numbers themselves are left as ESPN sent them.
+check passed, else `;`-joined codes. The numbers are kept as ESPN sent them, with one
+exception (close_side, below).
 
   close_side   the closing spread favours the team the same book's moneyline makes the
                underdog (or, with no moneyline, the team most other providers in the feed
                make the underdog). ESPN's pre-2026 consensus spread at neutral sites is
-               often attached to the wrong team this way.
-  close_model  a non-DraftKings closing spread 10+ points from our own pre-game ratings
-               projection: about 1% of the 2015-2023 consensus numbers are simply wrong
-               (lab/studies/strategy_replay.py: SUSPECT_GAP). DraftKings closes are not
-               judged this way: there the line beats the model even at 10+ point gaps.
+               often attached to the wrong team this way. For those older books the log
+               stores the spread re-signed (and its prices swapped): ESPN's number is
+               -close_spread. Re-signed, these lines miss the margin by ~9 points instead
+               of ~15, but they are still noisier than clean closes, so the flag stays.
+               DraftKings closes are never re-signed (none has failed this check).
+  close_model  a non-DraftKings neutral-site closing spread 10+ points from our own
+               pre-game ratings projection (the betting study's SUSPECT_GAP,
+               lab/studies/strategy_replay.py). After re-signing, these still miss the
+               margin by ~15 points to the model's ~11: flips the feed checks can't see.
+               Not applied at home/away sites, where the line beats the model even at
+               10+ point gaps (9.5 vs 12.6), nor to DraftKings.
   open_side    the opening spread contradicts the book's opening moneyline (DraftKings
                openers recorded for the other side).
   open_flip    the opening spread moved 7+ points to the close, or is the close's mirror
@@ -30,6 +37,16 @@ MODEL_MIN_GAMES = 5  # without a prior, a team's rating means little before this
 OPEN_MOVE = 7.0
 OPEN_MIRROR = 3.0
 OPEN_TOTAL_MOVE = 8.0
+
+
+def resign(row: dict, ln: espn.Lines | None) -> bool:
+    """Put a non-DraftKings closing spread pinned to the wrong team on the right one (see
+    close_side). Sets it from the feed, so running it twice changes nothing."""
+    if ln is None or ln.book == "DraftKings" or ln.home_spread is None or not ln.close_side_suspect:
+        return False
+    row["close_spread"] = -ln.home_spread
+    row["close_home_price"], row["close_away_price"] = ln.away_price, ln.home_price
+    return True
 
 
 def flags(row: dict, ln: espn.Lines | None, model_margin: float | None = None) -> str:
@@ -55,7 +72,7 @@ def flags(row: dict, ln: espn.Lines | None, model_margin: float | None = None) -
 def model_suspect(row: dict, model_margin: float | None) -> bool:
     c = row.get("close_spread")
     return (c is not None and model_margin is not None and row.get("book") != "DraftKings"
-            and abs(model_margin + c) >= MODEL_GAP)
+            and row.get("neutral") and abs(model_margin + c) >= MODEL_GAP)
 
 
 def add(flag: str | None, code: str) -> str:

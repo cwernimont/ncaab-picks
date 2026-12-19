@@ -91,6 +91,7 @@ def _row(g: espn.Game, d: date, cross: dict[str, str], box: dict, ln: espn.Lines
     r.update(_lines(ln))
     r.update({f"h_{k}": h.get(k) for k in EXTRA})
     r.update({f"a_{k}": a.get(k) for k in EXTRA})
+    linecheck.resign(r, ln)
     r["line_flag"] = linecheck.flags(r, ln)  # the model check is added in update()
     return r
 
@@ -125,10 +126,15 @@ def check_lines(season: int, log=print) -> int:
         feeds = list(pool.map(fetch, lined))
     missed = 0
     for r in rows:
+        resigned = "close_side" in (r["line_flag"] or "")  # keep it if the refetch fails
         r["line_flag"] = linecheck.flags(r, None)
+        if resigned:
+            r["line_flag"] = linecheck.add(r["line_flag"], "close_side")
     for r, ln in zip(lined, feeds):
         missed += ln is None
-        r["line_flag"] = linecheck.flags(r, ln)
+        if ln is not None:
+            linecheck.resign(r, ln)
+            r["line_flag"] = linecheck.flags(r, ln)
     _add_model_flags(season, rows, rows)
     _write(season, rows)
     if missed:

@@ -133,12 +133,14 @@ extras for each side (`h_`, `a_`: `stl blk pf tech fbp paint pts_off_to lead`, b
 lacks them) and `line_flag`.
 
 `line_flag` (`quant/data/linecheck.py`): `""` when the logged lines passed every check, else
-`;`-joined codes. The numbers are kept as ESPN sent them; filter on the flag.
+`;`-joined codes. The numbers are kept as ESPN sent them, except that a non-DraftKings close
+flagged `close_side` is stored re-signed onto the team the moneyline (or the other providers)
+favour, prices swapped; ESPN's number was `-close_spread`. Filter on the flag.
 
 | Code | Meaning | Drop it from |
 |---|---|---|
 | `close_side` | closing spread favours the same book's moneyline underdog (or, with no moneyline, the team most other providers make the underdog): ESPN's pre-2026 consensus at neutral sites | anything using the close |
-| `close_model` | a non-DraftKings closing spread 10+ points from our pre-game ratings projection (both teams rated) | anything using the close |
+| `close_model` | a non-DraftKings neutral-site closing spread 10+ points from our pre-game ratings projection (both teams rated) | anything using the close |
 | `open_side` | opening spread contradicts the opening moneyline | anything using the open |
 | `open_flip` | open spread moved 7+ to the close, or mirrors it (sign flipped, 3+ points) | anything using the open |
 | `open_total` | opening total 8+ points from the close | anything using the open total |
