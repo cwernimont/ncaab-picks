@@ -12,6 +12,22 @@ const STATUS = {
   watch: ["Watch", "Tracked on paper; not yet evidence of an edge"],
 };
 const STATUS_ORDER = { live: 0, candidate: 1, watch: 2 };
+// What each rule's evidence flag means; the chip shows the label, the tooltip the rest.
+const EVIDENCE = {
+  "walk-forward": ["Walk-forward", "Replayed on a model fit only on earlier seasons, so no season grades its own fit. The thresholds may have been chosen having seen the replay."],
+  holdout: ["Holdout", "Tested on replay seasons after the one the rule was found on."],
+  replay: ["Replay", "Backtested on past seasons at DraftKings' prices. Only the holdout seasons (after the one it was found on) are out of sample."],
+  "forward-only": ["Forward only", "No clean backtest; judged on forward results only. Any replay number is from the season the rule was found on."],
+};
+const ENTRY = { open: "opener", first: "first line seen", pregame: "pregame line", close: "close" };
+const ENTRY_HELP = {
+  open: "The first line we saw, filed as the opener; it may have moved since DraftKings opened it.",
+  first: "The first line we saw, whatever it has moved since the open. Our first look is usually hours after DraftKings opens.",
+  pregame: "The latest line in the last minutes before tip.",
+  close: "The closing line, so its CLV is zero by construction.",
+};
+const OPEN_ONLY_HELP = "Posts only while our first line still equals DraftKings' opener, so its record measures the true open. Games we first see after the line moved are skipped.";
+const PROJECTION = { edge: "Edge projection", efficiency: "Efficiency model" };
 const GRADED = new Set(["W", "L", "P"]);
 const marketColor = (m) => css(m === "total" ? "--series-2" : "--series-1");
 
@@ -31,6 +47,13 @@ export function selection(p) {
 }
 
 const lineText = (p, v) => (v == null ? "—" : p.market === "total" ? fmt.num(v, 1) : fmt.line(v));
+
+function evidenceChip(ev) {
+  if (!ev) return null;
+  const [label, help] = EVIDENCE[ev] || [ev, ""];
+  return h("span", { class: "ev-chip " + ev, title: help, text: label });
+}
+const evidenceText = (ev) => (ev ? (EVIDENCE[ev] ? EVIDENCE[ev].join(": ") : ev) : null);
 
 function statusChip(status) {
   const [label, help] = STATUS[status] || [status || "—", ""];
@@ -82,7 +105,7 @@ const promoteText = (r, P) => {
 
 const toneOf = (x) => (x > 0 ? " tone-up" : x < 0 ? " tone-down" : "");
 
-function ruleRow(r, span, picks, P, veto) {
+function ruleRow(r, span, picks, P, veto, proj) {
   const L = r.live || {}, K = r.live_kept || {}, R = r.replay || {}, HO = holdoutOf(r);
   const mine = picks.filter((p) => p.rule === r.id);
   const pending = mine.filter((p) => !GRADED.has(p.result) && p.result !== "void").length;
@@ -100,8 +123,9 @@ function ruleRow(r, span, picks, P, veto) {
         h("span", { class: "num" + toneOf(HO?.roi), text: HO ? pctSigned(HO.roi) : "" })),
       h("div", { class: "pt-rule" },
         h("b", { text: r.name || r.id }),
-        h("small", {}, mkt,
-          ` at the ${r.entry === "open" ? "opener" : r.entry === "close" ? "close" : "pregame line"}`)),
+        h("small", {}, mkt, ` at the ${ENTRY[r.entry] || r.entry}`,
+          r.open_only ? h("span", { class: "oo-tag", title: OPEN_ONLY_HELP, text: "opener only" }) : null,
+          evidenceChip(r.evidence))),
       h("div", { class: "pt-status" }, statusChip(r.status)),
       h("div", { class: "pt-n num" }, k("Forward"), record(L), pending ? h("small", { class: "muted", text: `+${pending} open` }) : null),
       h("div", { class: "pt-u num" + toneOf(L.n ? L.units : 0) }, k("Units"), units(L.n ? L.units : null)),
@@ -114,19 +138,51 @@ function ruleRow(r, span, picks, P, veto) {
     h("div", { class: "ol-more" },
       kv([
         ["Status", (STATUS[r.status] || [r.status, ""]).join(": ")],
+        ["Evidence", evidenceText(r.evidence)],
+        ["Entry", r.open_only ? `Opener only. ${OPEN_ONLY_HELP}` : ENTRY_HELP[r.entry] || r.entry],
         ["Forward (paper)", statsText(L) || "No graded paper bets yet"],
         [`Forward, #5 veto applied`, L.n ? `${statsText(K) || "every bet vetoed"}${vetoMove == null ? "" : ` · skips bets the line already moved ${vetoMove}+ pts against`}` : null],
         ["Promotion bar", promoteText(r, P)],
         [`Replay holdout${HO ? " (" + seasons(HO.seasons) + ")" : ""}`, statsText(HO) || (R.n ? "None: the replay covers only the season the rule was found on" : null)],
-        [`Replay, all seasons${R.seasons ? " (" + seasons(R.seasons) + ")" : ""}`, statsText(R)],
+        [`Replay, all seasons${R.seasons ? " (" + seasons(R.seasons) + ")" : ""}${R.base && PROJECTION[proj] ? ", " + PROJECTION[proj].toLowerCase() : ""}`, statsText(R)],
         ["Replay #5 veto split", R.veto ? `kept ${statsText(R.veto.kept) || "none"}; vetoed ${statsText(R.veto.vetoed) || "none"}` : null],
         ["Found on", r.explore ? seasons(r.explore) : null],
         ["Source", r.source],
         ["Rule id", r.id],
-      ])));
+      ]),
+      R.base ? baseTable(R, proj) : null));
 }
 
-function ruleTable(rules, picks, P, veto) {
+// The same rule replayed on the live projection and on the efficiency model (`base`), by season.
+function baseTable(R, proj) {
+  const B = R.base;
+  const cell = (x) => x?.n
+    ? h("td", { class: "num" },
+      h("span", { class: toneOf(x.roi).trim(), text: `${pctSigned(x.roi)} ROI` }),
+      h("small", { class: "muted", text: `${record(x)} · ${fmt.pct(x.win)}` }),
+      x.clv_mean == null ? null : h("small", { class: "muted", text: `CLV ${fmt.signed(x.clv_mean, 2)}` }))
+    : h("td", { class: "muted", text: "—" });
+  const diff = (a, b) => (a?.n && b?.n
+    ? h("td", { class: "num" },
+      h("span", { class: toneOf(a.roi - b.roi).trim(), text: `${fmt.signed((a.roi - b.roi) * 100, 1)} pts` }),
+      h("small", { class: "muted", text: a.clv_mean == null || b.clv_mean == null ? "" : `CLV ${fmt.signed(a.clv_mean - b.clv_mean, 2)}` }))
+    : h("td", { class: "muted", text: "—" }));
+  const keys = [...new Set([...Object.keys(R.by_season || {}), ...Object.keys(B.by_season || {})])].sort();
+  const rows = [
+    ...keys.map((k) => [k, R.by_season?.[k], B.by_season?.[k]]),
+    ...(R.holdout?.n || B.holdout?.n ? [[`Holdout (${seasons((R.holdout || B.holdout).seasons)})`, R.holdout, B.holdout]] : []),
+    ["All", R, B],
+  ];
+  const name = PROJECTION[proj] || "Main replay";
+  return h("div", { class: "pt-base" },
+    h("p", { class: "small muted", text: `${name} vs the efficiency model (base): the same rule, same games and prices, only the projection differs.` }),
+    h("table", { class: "pt-base-table" },
+      h("thead", {}, h("tr", {}, h("th", { text: "Season" }), h("th", { text: name }), h("th", { text: "Base" }), h("th", { text: "Difference" }))),
+      h("tbody", {}, rows.map(([k, a, b]) => h("tr", { class: k === "All" ? "total" : "" },
+        h("th", { scope: "row", text: k }), cell(a), cell(b), diff(a, b))))));
+}
+
+function ruleTable(rules, picks, P, veto, proj) {
   const span = Math.max(0.5, ...rules.flatMap((r) => { const c = (r.entry !== "close" && clvSource(r)[1]) || {}; return [c.clv_lo, c.clv_hi, c.clv_mean]; }).filter(Number.isFinite).map(Math.abs));
   const head = h("div", { class: "pt-head", "aria-hidden": "true" },
     h("span", { class: "pt-rule", text: "Rule" }), h("span", { class: "pt-status", text: "Status" }),
@@ -134,7 +190,7 @@ function ruleTable(rules, picks, P, veto) {
     h("span", { class: "pt-roi", text: "ROI" }), h("span", { class: "pt-kept", text: "Veto kept" }),
     h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
     h("span", { class: "pt-rep", text: "Holdout" }));
-  const row = (r) => ruleRow(r, span, picks, P, veto);
+  const row = (r) => ruleRow(r, span, picks, P, veto, proj);
   const watch = rules.filter((r) => r.status === "watch");
   if (!watch.length) return h("div", { class: "pt-list" }, head, rules.map(row));
   // Watch rules sit under a toggle. On desktop the toggle is hidden and the table runs
@@ -235,6 +291,11 @@ export default function render(root, D) {
     viewHead(root, "Paper trades", "Every candidate rule bets on paper at real DraftKings prices and is graded against the close.");
     root.append(h("p", { class: "note pt-caveat" },
       h("strong", { text: "Paper trades: no money. " }), "Real picks stay paused until a rule is promoted."));
+    root.append(h("p", { class: "note pt-timing" },
+      h("strong", { text: "Timing matters. " }),
+      "The model's edge lives at DraftKings' opener; our first look is usually after the line has moved (",
+      h("a", { href: "https://github.com/cwernimont/ncaab-picks/issues/28", target: "_blank", rel: "noopener", text: "#28" }),
+      "). Rules marked “opener only” bet just the games we catch at the open; “first line seen” rules take whatever we see first."));
     const allRules = S.rules || [], allPicks = S.picks || [];
     if (!allRules.length && !allPicks.length) {
       root.append(empty("The shadow book hasn't published yet. Once the Betting desk's rules start paper trading, their records, closing-line value and picks show up here."));
@@ -268,9 +329,9 @@ export default function render(root, D) {
       tile("Avg closing-line value", clv == null ? "—" : fmt.signed(clv, 2) + " pts", "bet line vs closing line", tone(clv))));
 
     const P = S.promote;
-    root.append(card("Rules", "Forward is the paper record since the rule went on the board; veto kept is the same record without the bets the #5 guard would skip; holdout is the replay on seasons after the one the rule was found on. CLV is forward once a rule has bets, the holdout (labeled) until then. Tap a rule for the full split.",
+    root.append(card("Rules", "Forward is the paper record since the rule went on the board; veto kept is the same record without the bets the #5 guard would skip; holdout is the replay on seasons after the one the rule was found on. CLV is forward once a rule has bets, the holdout (labeled) until then. The outlined chip says how the replay was tested (hover for what it means). Tap a rule for the full split.",
       P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets.` }) : null,
-      rules.length ? ruleTable(rules, picks, P, S.veto_move) : empty("No rules match these filters.")));
+      rules.length ? ruleTable(rules, picks, P, S.veto_move, S.replay_projection) : empty("No rules match these filters.")));
 
     const recent = graded.sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);
     root.append(h("div", { class: "grid plots", style: "margin-top:16px" },
