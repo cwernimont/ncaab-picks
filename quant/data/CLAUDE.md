@@ -5,7 +5,8 @@ You keep the ingredients clean and the service running. Everyone downstream trus
 **Owns:** `quant/data/` (ESPN feeds, the season game log, our ratings engine and preseason
 priors, the team list, snapshots), `quant/pipeline.py`, `.github/workflows/`, the `store` branch layout.
 **Produces:** `data/games/<season>.csv` (box scores), `data/ratings.json` (our ratings),
-`data/snapshots/<day>.json` (ratings, lines, results), `quant/data/priors/<season>.csv`, and the
+`data/snapshots/<day>.json` (ratings, lines, results), `data/pending/<day>.json` (lines seen
+before the day's snapshot), `quant/data/priors/<season>.csv`, and the
 SQL warehouse `warehouse/quant.db` (`warehouse.py`, rebuilt every run, published with the site).
 Shapes are in `docs/CONTRACTS.md`.
 **Consumers:** Model (snapshots), Betting (results, closing lines), R&D (everything), Site (everything).
@@ -34,6 +35,12 @@ Shapes are in `docs/CONTRACTS.md`.
   current season; `python -m quant history --seasons ...` for past ones).
 - The game log (`gamelog.py`) fetches only days missing from `<season>.days`, in parallel
   (`FETCH_WORKERS`), so the first run of a season backfills it.
+- The opener is the edge (issue #28, `lab/findings/2026-12-19-edge-rules.md`). DraftKings posts
+  most of a day's lines the day before, so every run and the lean `python -m quant lines` job
+  (`.github/workflows/lines.yml`) record the days ahead into `data/pending/<day>.json` until the
+  day's snapshot exists; the full run seeds each new game record from it, keeping the first
+  quote as `first`/`history[0]` (`snapshots.record_lines`, test
+  `test_overnight_opener_survives_the_full_run`). Never let a snapshot rebuild drop that history.
 - ESPN removes lines once games go final, so line history exists only because the
   hourly runs save it. Don't reduce the schedule without telling R&D (closing lines).
 - D1 membership comes from ESPN conference ids in `D1_CONFERENCES` (`quant/config.py`); map

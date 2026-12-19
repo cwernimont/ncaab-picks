@@ -76,6 +76,7 @@ Cloud sessions for this repo start with R, sqlite3 and the Python stats kit prei
 
 ```bash
 python -m quant run [--date YYYY-MM-DD]   # whole pipeline, idempotent
+python -m quant lines [--days N]          # lines only: record today's + next N days' quotes (openers)
 python -m quant export                    # rebuild warehouse + site/
 python -m quant prior --season YYYY       # each November: preseason ratings prior from last season
 python -m quant sql lab/sql/edge_buckets.sql   # query the warehouse
@@ -85,3 +86,5 @@ git fetch origin store && git worktree add data store   # real data locally
 ```
 
 Production runs hourly 10:07 AM to 11:07 PM ET on GitHub Actions (`.github/workflows/pipeline.yml`).
+A lean lines-only job (`.github/workflows/lines.yml`) catches DraftKings' openers between them:
+half-hourly 10:37 AM to 6:37 PM ET and hourly 12:07 to 9:07 AM ET, in season.

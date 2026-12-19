@@ -28,15 +28,16 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
     "<espn event id>": {
       "id": "...", "tipoff": "<UTC ISO>", "neutral": false, "status": "STATUS_SCHEDULED",
       "home": "<team name>", "away": "<team name>",   // names from quant/data/teams.csv
+      "event": "NIT - First Round" | null,               // Data: ESPN's notes headline (tournament, event), refreshed each run
       "ratings": {"home": Rating, "away": Rating},       // Data: frozen at first sight
       "proj": {"home_pts", "away_pts", "poss", "margin", "total",   // Model: raw, frozen once made
                "minor_post"},                    // true: NIT/CBI/CIT-type game (see below); absent before 2026-12-19
       "lines": {                                         // Data
         "book": "DraftKings",
         "open":   {"home_spread", "total"},              // book's opening line
-        "first":  LineState,                             // first time we saw it
+        "first":  LineState,                             // first time we saw it (maybe the day before; below)
         "latest": LineState,                             // last pre-tip value = closing line
-        "history": [LineState, ...],                     // every distinct line seen, oldest first
+        "history": [LineState, ...],                     // every distinct line seen, oldest first; [0] = first
         "flag": "quote_side;open_side",                  // only when a spread was rejected (below)
         "rejected": [{"home_spread", "at", "why"}]       // the rejected spreads, for audit
       },
@@ -58,6 +59,11 @@ are often sign-flipped, and event rules vary, so Betting should treat them as lo
 `Rating` = `{team, conf, record, rank, adjoe, adjde, adjt, barthag}`: our own ratings,
 computed by `quant/data/ratings.py` from the season game log (below).
 `LineState` = `{home_spread, home_price, away_price, total, over_price, under_price, at}`.
+`event` is the first `headline` in ESPN's competition `notes`: a tournament or event name such as
+"CBS Sports Classic", a conference tournament round, "NIT - First Round" or "Men's Basketball
+Championship - 1st Round"; `null` for most regular-season games and in snapshots written before it
+existed (read it with `.get`). It is a label for the desk and the model's postseason flags
+(`proj.minor_post`), not a parsed category.
 
 **Rejected spreads.** A spread ESPN attached to the wrong team is never stored: Data blanks
 `home_spread`/`home_price`/`away_price` in that `LineState` (the total stays) or blanks
@@ -68,6 +74,21 @@ backs the other side or can't tell; with nothing to compare, its favourite is th
 projection's underdog by 2.5+). An earlier quote, the first observation included, can be
 blanked after the fact. `flag` lists the `why`s. Consumers need do nothing: a blanked spread is
 `null` like a missing one. (`quant/data/snapshots.py: guard`, issue #24.)
+
+**Pending lines (`data/pending/<YYYY-MM-DD>.json`, store branch).** DraftKings posts most of a
+day's lines the day before, long before the day's snapshot exists (it is created by the first
+full run of the day, 10:07 ET). So every full run records the next `LINES_AHEAD_DAYS` (2) days'
+quotes, and `python -m quant lines [--days N]` (`.github/workflows/lines.yml`: half-hourly
+10:37 AM-6:37 PM ET and hourly 12:07-9:07 AM ET, in season) records today's and the next N
+days' quotes, nothing else (no ratings, model, picks, shadow book, warehouse or site).
+A game already in its day's snapshot is updated there (lines, `tipoff`, `status`); any other D1
+game with a line goes to the day's pending file, `{date, season, games: {<id>: {id, tipoff,
+neutral, status, event, home, away, lines, result}}}`, the snapshot's game shape without `ratings` or
+`proj`, `lines` exactly as above and guarded the same way. When the full run creates the game's
+snapshot record it starts from that `lines`, so `first` and `history[0]` are the first quote
+ever seen and later quotes append. The run then drops pending games its snapshot now holds
+and pending files for past days. Nothing but the pipeline reads `data/pending/`: consumers keep
+reading snapshots only. Lines-only runs are idempotent (the same feed changes no file).
 
 Derived from `history` (`snapshots.pregame_line`, `snapshots.held_line`): the **pregame** line is
 the one on the board `PREGAME_MINUTES` (60) before tip, what you'd see making picks an hour or
@@ -114,7 +135,8 @@ against `side` from the open to entry; + = against us), `vetoed` (True when `mov
 
 No rule fires on a minor postseason game (NIT/CBI/CIT: the snapshot's `proj.minor_post`).
 
-Entry points: `open` and `first` post at the first line we observed (`lines.first`) once it exists;
+Entry points: `open` and `first` post at the first line we observed (`lines.first`, which can be a quote
+from the night before, recorded before the snapshot existed; see Pending lines) once it exists;
 an `open_only` rule posts only while that line is still the book's opener (`lines.open`) for its
 market, so its record measures the true open, while `first` takes whatever we saw first. `pregame`
 and `close` post within `PREGAME_MINUTES` of tip at the latest line. Nothing posts after tip. Each
@@ -234,7 +256,7 @@ committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client
 
 | Object | Grain | Notes |
 |---|---|---|
-| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw; `proj_minor_post` 1/0, NULL before it existed); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores; `line_flag` (snapshot `lines.flag`, NULL when nothing was rejected) |
+| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw; `proj_minor_post` 1/0, NULL before it existed); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores; `line_flag` (snapshot `lines.flag`, NULL when nothing was rejected); `event` (snapshot `event`) |
 | `calibration` | one row per date | `spread_scale`, `total_scale`, `n_spread`, `n_total` |
 | `team_ratings_daily` | (date, team) | morning ratings of every team that played: a season-long trend |
 | `teams` | one row per team | latest full profile (four factors, shooting, SOS, WAB), `as_of` date |
@@ -251,7 +273,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 
 | Division | Public interface |
 |---|---|
-| Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load/check_lines`, `linecheck.flags`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
+| Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load/check_lines`, `linecheck.flags`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line/record_lines/load_pending/prune_pending`, `warehouse.build/query` |
 | Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)`; `quant.model.edge.team_factors(rows, asof)` (morning team factors the live projection uses), `edge.minor_postseason(...)` / `edge.minor_post_teams(...)` (the `proj.minor_post` flag) |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/rule_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report/fires/readiness` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
