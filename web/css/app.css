@@ -435,7 +435,7 @@ table.data td .accuracy { min-width:510px }
 
 /* ---- paper trades (shadow book) ---- */
 .pt-caveat { margin:0 0 16px; color:var(--ink); border-left:4px solid var(--series-2) }
-.pt-timing { margin:-8px 0 16px; color:var(--ink) }
+.pt-timing { margin:16px 0; color:var(--ink) }
 .ev-chip { display:inline-block; margin-left:6px; font-size:10.5px; font-weight:650; letter-spacing:.3px; text-transform:uppercase; padding:1px 6px; border-radius:2px; border:1px solid var(--axis); color:var(--ink-2); vertical-align:1px; cursor:help; white-space:nowrap }
 .ev-chip.forward-only { border-style:dashed; color:var(--ink-3) }
 .oo-tag { margin-left:6px; font-size:12px; font-weight:650; color:var(--ink); text-decoration:underline dotted var(--ink-3); text-underline-offset:3px; cursor:help; white-space:nowrap }
@@ -554,3 +554,90 @@ table.data td .accuracy { min-width:510px }
   .paper-rule-row .side { grid-column: 1 / -1; }
   .paper-rule-row .why { grid-column: 1 / -1; text-align: left; }
 }
+
+/* ---- road to live picks (Paper trades, from shadow.json readiness) ---- */
+.rd { border-top:4px solid var(--ink); margin-bottom:8px }
+.rd h4 { margin:0 0 8px; font-size:12px; font-weight:750; letter-spacing:.065em; text-transform:uppercase; color:var(--ink-2) }
+.rd-status { display:grid; gap:2px; padding:12px 16px; margin-bottom:18px; background:var(--surface-2); border-left:5px solid var(--series-2) }
+.rd-status.live { border-left-color:var(--good) }
+.rd-status b { font:700 clamp(18px,1.8vw,22px)/1.2 var(--display); letter-spacing:-.02em }
+.rd-status span { font-size:14px; color:var(--ink-2) }
+.rd-top { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:28px; margin-bottom:22px }
+.rd-checks { list-style:none; margin:0; padding:0; display:grid }
+.rd-check { display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; padding:9px 0; border-top:1px solid var(--hair) }
+.rd-check:first-child { border-top:0; padding-top:2px }
+.rd-mark { width:22px; height:22px; display:grid; place-items:center; border-radius:50%; font-size:13px; font-weight:800; border:1.5px solid var(--axis); color:var(--ink-3) }
+.rd-check.done .rd-mark { background:var(--good); border-color:var(--good); color:#fff }
+.rd-check.owner .rd-mark { border-style:dashed; color:var(--ink-2) }
+.rd-check b { font-weight:700 }
+.rd-state { margin-left:8px; font-size:11px; font-weight:750; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-3) }
+.rd-check.done .rd-state { color:var(--good-ink) }
+.rd-check p { margin:2px 0 0; font-size:13.5px; color:var(--ink-2) }
+.rd-opener p { margin:0 0 10px }
+.rd-gauge { margin-bottom:14px }
+.rd-gauge-head { display:flex; align-items:baseline; gap:8px; margin-bottom:6px }
+.rd-gauge-head b { font-size:24px; font-weight:750; letter-spacing:-.4px; line-height:1 }
+.rd-meter { position:relative; height:12px; background:var(--grid); border-radius:2px }
+.rd-fill { position:absolute; left:0; top:0; bottom:0; border-radius:2px; background:var(--series-1) }
+.rd-fill.total { background:var(--series-2) }
+.rd-target { position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px solid var(--ink) }
+.rd-gauge-foot { display:block; margin-top:4px; font-size:12px; color:var(--ink-2); font-weight:650 }
+.rd-sub { margin-top:4px !important }
+.rd-legend { margin:0 0 6px }
+.rd-legend i.rd-key { width:14px; height:8px; border-radius:1px }
+.rd-key.done, .rd-done { background:var(--ink-2) }
+.rd-key.open, .rd-open { background:repeating-linear-gradient(135deg, var(--axis) 0 2px, transparent 2px 4px); box-shadow:inset 0 0 0 1px var(--axis) }
+.rd-rows { display:grid; border-bottom:1px solid var(--hair) }
+.rd-head, .rd-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(130px,1fr) minmax(130px,1fr) minmax(150px,1.1fr) 92px 100px; gap:16px; align-items:center }
+.rd-head { font-size:11.5px; font-weight:650; color:var(--ink-2); text-transform:uppercase; letter-spacing:.4px; padding:6px 4px 8px; border-bottom:1px solid var(--hair) }
+.rd-head .r, .rd-roi, .rd-eta { text-align:right }
+.rd-row { padding:12px 4px; border-top:1px solid var(--hair) }
+.rd-row:nth-child(odd) { background:var(--surface-2) }
+.rd-row.ready { box-shadow:inset 4px 0 0 var(--good) }
+.rd-rule { display:grid; gap:3px; min-width:0 }
+.rd-rule a { font-weight:700; color:var(--ink); overflow-wrap:anywhere }
+.rd-rule a:hover { color:var(--series-1) }
+.rd-rule small { font-size:12px }
+.rd-rule .chip { font-size:10px; padding:1px 6px }
+.rd-rule .status-chip { margin-left:6px; font-size:10px; padding:1px 6px }
+.rd-prog-head { display:flex; align-items:baseline; gap:6px }
+.rd-prog-head b { font-weight:700 }
+.rd-met { font-size:11.5px; font-weight:750; color:var(--good-ink) }
+.rd-track { position:relative; height:8px; margin:4px 0 3px; background:var(--grid); border-radius:1px; overflow:hidden }
+.rd-track i { position:absolute; top:0; bottom:0; left:0 }
+.rd-prog small { font-size:11.5px }
+.rd-roi b, .rd-eta b { display:block; font-weight:700; font-size:15px }
+.rd-roi b.tone-up { color:var(--good-ink) } .rd-roi b.tone-down { color:var(--bad-ink) }
+.rd-roi small, .rd-eta small { display:block; font-size:11.5px }
+.rd-row .k { display:none }
+.pt-row.focus { box-shadow:inset 4px 0 0 var(--series-1) }
+@media (max-width:960px) {
+  .rd-top { grid-template-columns:1fr; gap:18px }
+  .rd-head { display:none }
+  .rd-row { grid-template-columns:1fr 1fr; gap:10px 16px; padding:14px 8px }
+  .rd-rule { grid-column:1/-1 }
+  .rd-clv { grid-column:1/-1 }
+  .rd-roi, .rd-eta { text-align:left }
+  .rd-row .k { display:block; font-size:11px; font-weight:650; color:var(--ink-2); text-transform:uppercase; letter-spacing:.4px }
+  .rd-prog-head { flex-wrap:wrap }
+  .rd-prog-head .k { flex-basis:100% }
+}
+
+/* Rule label on real picks (Today cards, Pick history) and the "model view" marker */
+.rule-tag { display:inline-flex; align-items:baseline; gap:5px; font-size:12.5px; font-weight:650; color:var(--ink); border:1px solid var(--axis); border-radius:2px; padding:1px 7px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+.rule-tag .k { font-size:10.5px; font-weight:750; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-2) }
+.rule-tag:hover { border-color:var(--series-1); text-decoration:none }
+.model-view { display:block; font-size:10.5px; font-weight:650; letter-spacing:.3px; text-transform:uppercase; color:var(--ink-3) }
+
+/* Today, while picks are paused: one line about the paper book */
+.paper-line { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; align-items:center; margin-top:10px; padding:10px 14px; background:var(--surface); border:1px solid var(--hair); color:var(--ink); font-weight:650 }
+.paper-line small { grid-column:1; font-size:12.5px; font-weight:400; color:var(--ink-2) }
+.paper-line b { grid-column:2; grid-row:1 / span 2; color:var(--series-1); font-size:18px }
+.paper-line:hover { text-decoration:none; border-color:var(--series-1) }
+.pick-rule { margin-top:6px }
+td .rule-tag { white-space:normal; min-width:170px; max-width:240px }
+td .rule-tag .k { display:none }
+.pt-row { scroll-margin-top:150px }
+td .rule-tag { white-space:normal; min-width:170px; max-width:240px }
+td .rule-tag .k { display:none }
+.pt-row { scroll-margin-top:150px }

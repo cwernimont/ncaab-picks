@@ -3,6 +3,7 @@
 import { h, fmt, tile, tone, card, empty, segmented, shortDate, tipTime, resultBadge } from "../util.js";
 import { sparkline } from "../charts.js";
 import { viewHead } from "../app.js";
+import { readinessPanel } from "./readiness.js";
 
 const state = { market: "all", status: "all", watchOpen: true };
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -114,7 +115,7 @@ function ruleRow(r, span, picks, P, veto, proj) {
   const k = (text) => h("span", { class: "k", text });
   const vetoMove = veto?.[r.market];
   const mkt = h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" });
-  return h("details", { class: "pt-row " + (r.status || "") },
+  return h("details", { class: "pt-row " + (r.status || ""), id: "rule-" + r.id },
     h("summary", {},
       // Phones show watch rules as this one line until tapped: name, market, holdout record and ROI.
       h("div", { class: "pt-mini", title: "Holdout record and ROI" },
@@ -284,13 +285,16 @@ function pickList(picks, rulesById, { showDate }) {
   }));
 }
 
-export default function render(root, D) {
+export default function render(root, D, params = {}) {
   const S = D.shadow || { rules: [], picks: [] };
+  // #paper?rule=<id> (from a pick's rule label or the readiness table): show every rule
+  // and open that one.
+  const focus = params.rule || null;
+  if (focus) Object.assign(state, { market: "all", status: "all", watchOpen: true });
   const draw = () => {
     root.replaceChildren();
     viewHead(root, "Paper trades", "Every candidate rule bets on paper at real DraftKings prices and is graded against the close.");
-    root.append(h("p", { class: "note pt-caveat" },
-      h("strong", { text: "Paper trades: no money. " }), "Real picks stay paused until a rule is promoted."));
+    if (S.readiness || (S.rules || []).length) root.append(readinessPanel(S, D));
     root.append(h("p", { class: "note pt-timing" },
       h("strong", { text: "Timing matters. " }),
       "The model's edge lives at DraftKings' opener; our first look is usually after the line has moved (",
@@ -342,4 +346,11 @@ export default function render(root, D) {
         recent.length ? pickList(recent, rulesById, { showDate: true }) : empty("Nothing graded yet. Results land the morning after each slate."))));
   };
   draw();
+  const row = focus && document.getElementById("rule-" + focus);
+  if (row) {
+    row.open = true;
+    row.classList.add("focus");
+    // The router scrolls to the top after rendering; scroll to the rule after that.
+    setTimeout(() => row.scrollIntoView({ block: "start" }), 0);
+  }
 }
