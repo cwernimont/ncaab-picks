@@ -20,13 +20,18 @@ Shapes are in `docs/CONTRACTS.md`.
   rest carries on (lines are lost for good if a run is skipped). Ratings fall back to the
   saved `ratings.json` for up to `STALE_RATINGS_DAYS`.
 - The ratings are ours (we dropped Torvik because barttorvik.com blocks GitHub's servers).
-  The method lives in the `ratings.py` docstring. Changing `RECENCY`, `PRIOR_GAMES`,
+  The method lives in the `ratings.py` docstring. Changing `RECENCY`, `RECENCY_TEMPO`, `PRIOR_GAMES`,
   `PRIOR_REGRESS`, `WAB_SIGMA` or the formula needs a lab study: the baseline is
   `lab/findings/2026-12-18-own-ratings.md`, the check is
   `python -m lab.studies.ratings_backtest <season> [--grid]`.
 - Each November, before the season starts, build its prior from last season's game log:
   `python -m quant prior --season <season>`, then commit `quant/data/priors/<season>.csv`.
   Without one the run warns and early-season ratings are noisy.
+- ESPN's feed can pin a spread to the wrong team (old neutral-site consensus closes, ~1% of
+  DraftKings openers). The game log keeps the numbers and flags them (`line_flag`,
+  `linecheck.py`); snapshots never store such a spread (`snapshots.guard`). A new column in
+  the game log means `check_lines` refetches that season's lines once (automatic for the
+  current season; `python -m quant history --seasons ...` for past ones).
 - The game log (`gamelog.py`) fetches only days missing from `<season>.days`, in parallel
   (`FETCH_WORKERS`), so the first run of a season backfills it.
 - ESPN removes lines once games go final, so line history exists only because the
