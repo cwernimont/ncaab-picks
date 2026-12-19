@@ -57,5 +57,9 @@ jobs:
             echo "No new lines."
           else
             git commit -q -m "lines: $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
-            git push origin store
+            for try in 1 2 3; do  # history.yml may push past seasons meanwhile
+              git pull -q --rebase origin store && git push origin store && break
+              [ "$try" = 3 ] && exit 1
+              sleep 5
+            done
           fi

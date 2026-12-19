@@ -1,14 +1,23 @@
 # Collect past seasons into the game log on the store branch (box scores plus the
 # book's opening/closing lines), so the published SQL warehouse and the lab have
-# every season. Run once by hand; re-running only fetches what's missing.
-# Shares the pipeline's concurrency group so the two never push to store at once.
+# every season. Run by hand (Actions -> history -> Run workflow); re-running only fetches
+# what's missing and retries the games whose line checks failed (<season>.unchecked).
+#
+# One season at a time, newest first, each committed and pushed to store as soon as it is
+# done, so a cancelled or timed-out run keeps every finished season. ESPN can throttle
+# GitHub's runners: the refetch backs off and gives up on a season after REFETCH_GIVE_UP
+# failures in a row (quant/config.py), leaving those games for the next run.
+#
+# Its own concurrency group, so a long backfill never holds up the hourly pipeline or the
+# lines job (they would otherwise queue and be dropped). Every writer pulls --rebase before
+# it pushes; this job writes only past seasons' games/ files, which nothing else touches.
 name: history
 
 on:
   workflow_dispatch:
     inputs:
       seasons:
-        description: "Seasons to collect, FIRST-LAST (named by the year they end)"
+        description: "Past seasons to collect, FIRST-LAST (named by the year they end)"
         default: "2015-2026"
         required: true
 
@@ -16,51 +25,56 @@ permissions:
   contents: write
 
 concurrency:
-  group: pipeline
+  group: history
   cancel-in-progress: false
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
-      - name: Check the input
-        env:
-          SEASONS: ${{ inputs.seasons }}
-        run: |
-          [[ "$SEASONS" =~ ^20[0-9]{2}-20[0-9]{2}$ ]] || { echo "seasons must look like 2015-2026"; exit 1; }
-
       - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
+      - name: Check the input
+        env:
+          SEASONS: ${{ inputs.seasons }}
+        run: |
+          [[ "$SEASONS" =~ ^(20[0-9]{2})-(20[0-9]{2})$ ]] || { echo "seasons must look like 2015-2026"; exit 1; }
+          current=$(python -c "from datetime import date; from quant.data import gamelog; print(gamelog.season_for(date.today()))")
+          (( ${BASH_REMATCH[2]} < current )) || { echo "past seasons only: the pipeline keeps $current"; exit 1; }
+
       - name: Check out the store branch into ./data
         run: |
           git config --global user.name "quant-bot"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin store >/dev/null; then
-            git fetch --depth=1 origin store:refs/remotes/origin/store
-            git worktree add -B store data origin/store
-          else
-            git worktree add --orphan -b store data
-          fi
+          git fetch --depth=1 origin store:refs/remotes/origin/store
+          git worktree add -B store data origin/store
 
-      - name: Collect
-        env:
-          SEASONS: ${{ inputs.seasons }}
-        run: python -m quant history --seasons "$SEASONS"
-
-      - name: Save
-        working-directory: data
+      - name: Collect, saving each season
         env:
           SEASONS: ${{ inputs.seasons }}
         run: |
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing new."
-          else
-            git commit -q -m "data: history $SEASONS"
-            git push origin store
-          fi
+          first=${SEASONS%-*}; last=${SEASONS#*-}
+          for (( s = last; s >= first; s-- )); do
+            echo "::group::season $s"
+            python -m quant history --seasons "$s" || echo "::warning::season $s failed; carrying on"
+            (
+              cd data
+              git add -A games
+              if git diff --cached --quiet; then
+                echo "season $s: nothing new"
+              else
+                git commit -q -m "data: history $s"
+                for try in 1 2 3 4; do
+                  git pull -q --rebase origin store && git push -q origin store && break
+                  [ "$try" = 4 ] && echo "::warning::season $s could not be pushed"
+                  sleep 10
+                done
+              fi
+            )
+            echo "::endgroup::"
+          done
