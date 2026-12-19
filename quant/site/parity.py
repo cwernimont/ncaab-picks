@@ -26,7 +26,7 @@ const [stats, modelPath, casesPath] = process.argv.slice(1);
 const { edgeProject } = await import(stats);
 const M = JSON.parse(readFileSync(modelPath)), cases = JSON.parse(readFileSync(casesPath));
 console.log(JSON.stringify(cases.map((c) => {
-  const p = edgeProject(c.home, c.away, c.league, c.neutral, M, c.date);
+  const p = edgeProject(c.home, c.away, c.league, c.neutral, M, c.date, c.minor_post);
   return p ? [p.margin, p.total] : null;
 })));
 """
@@ -42,9 +42,12 @@ def cases(snap: dict) -> list[dict]:
         h, a = Rating(**rec["ratings"]["home"]), Rating(**rec["ratings"]["away"])
         fh = factors.get(h.team) or edge.league_team(lgf)
         fa = factors.get(a.team) or edge.league_team(lgf)
-        m, t = edge.project(h, a, lg, rec["neutral"], fh, fa, lgf, day, h.conf == a.conf)
+        minor = bool((rec.get("proj") or {}).get("minor_post"))
+        m, t = edge.project(h, a, lg, rec["neutral"], fh, fa, lgf, day, h.conf == a.conf,
+                            late=edge.is_late(snap["date"]), minor_post=minor)
         out.append({"game": f"{a.team} at {h.team}", "home": rec["ratings"]["home"], "away": rec["ratings"]["away"],
-                    "neutral": rec["neutral"], "date": snap["date"], "league": snap["league"], "py": [m, t]})
+                    "neutral": rec["neutral"], "date": snap["date"], "league": snap["league"],
+                    "minor_post": minor, "py": [m, t]})
     return out
 
 

@@ -88,7 +88,8 @@ export function league(teams) {
 // The live projection, quant/model/edge.py `project` (PROJECTION = "edge"), from model.json:
 // 3P% luck regressed out of AdjO/AdjD, four-factor gaps on the margin, and the totals model.
 // `home`/`away` are teams.json profiles (team, conf, adjoe, adjde, adjt); `day` is the game's
-// date. Returns null when model.json carries no team factors. Keep in step with edge.py.
+// date; `minorPost` is the snapshot's `proj.minor_post` (an NIT/CBI/CIT-type game; false for a
+// what-if matchup). Returns null when model.json carries no team factors. Keep in step with edge.py.
 const FF = ["efg", "tov", "orb", "ftr"];
 
 export function hasEdge(M) {
@@ -114,7 +115,10 @@ function pts(oh, dh, oa, da, poss, lg, k) {
 
 const dot = (b, x) => b.reduce((s, v, i) => s + v * x[i], 0);
 
-export function edgeProject(home, away, lg, neutral, M, day) {
+// edge.is_late: March or April, when neutral-site totals run under the regular-season model.
+const isLate = (day) => ["03", "04"].includes(String(day).slice(5, 7));
+
+export function edgeProject(home, away, lg, neutral, M, day, minorPost = false) {
   if (!hasEdge(M)) return null;
   const lgf = M.league, c = M.coef, k = neutral ? 0 : M.hca_eff;
   const fh = M.teams[home.team] || leagueTeam(lgf), fa = M.teams[away.team] || leagueTeam(lgf);
@@ -133,7 +137,8 @@ export function edgeProject(home, away, lg, neutral, M, day) {
   // annotate.py treats a same-conference pairing as a conference game
   const conf = home.conf === away.conf ? c.conf[home.conf] ?? 0 : 0.25 * ((c.conf[home.conf] ?? 0) + (c.conf[away.conf] ?? 0));
   const seasonDay = Math.round((Date.parse(day) - Date.parse(M.season_start)) / 864e5);
-  const tFeats = [1, paceT, hp + ap - paceT, 100 * tpar, 100 * tparGap, 100 * ftr, 100 * ft, conf, seasonDay < M.early_days ? 1 : 0];
+  const tFeats = [1, paceT, hp + ap - paceT, 100 * tpar, 100 * tparGap, 100 * ftr, 100 * ft, conf,
+    seasonDay < M.early_days ? 1 : 0, neutral && isLate(day) ? 1 : 0, minorPost ? 1 : 0];
   const margin = dot(c.margin, mFeats), total = dot(c.total, tFeats);
   return { homePts: (total + margin) / 2, awayPts: (total - margin) / 2, poss, margin, total };
 }

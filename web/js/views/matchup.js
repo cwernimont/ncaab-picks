@@ -110,7 +110,7 @@ function gamePicker(D, games, value, onPick) {
 // The projection shown, and its label. Order: the slate's frozen `proj`, the live edge model
 // from model.json, the efficiency model. `edgeP` is the edge projection for the paper rule.
 function projection(D, H, A, neutral, hca, slate, day) {
-  const live = edgeProject(H, A, D.lg, neutral, D.model, day);
+  const live = edgeProject(H, A, D.lg, neutral, D.model, day, Boolean(slate?.proj?.minor_post));
   if (slate) {
     const q = slate.proj;
     const p = { homePts: q.home_pts, awayPts: q.away_pts, poss: q.poss, margin: q.margin, total: q.total };
