@@ -1,0 +1,61 @@
+# Lines only: catch DraftKings' opener whenever it posts (issue #28).
+#
+# The model's edge is at the true open and about half the move is gone by our 10:07 ET
+# look (lab/findings/2026-12-19-edge-rules.md). DraftKings posts most of a day's college
+# lines the day before, and keeps posting the rest overnight and in the morning
+# (docs/CONTRACTS.md, "Pending lines"). The full pipeline already records the next two
+# days' lines on every hourly run (10:07 AM - 11:47 PM ET); this lean job fills in:
+#   :37 past each hour, 10:37 AM - 6:37 PM ET   half-hourly with the full run, while most openers post
+#   :07 past each hour, 12:07 AM - 9:07 AM ET   overnight and early morning, when the full run is off
+#
+# `python -m quant lines` records quotes for today and the next two days into each day's
+# snapshot, or data/pending/<day>.json until the 10:07 run creates it. No ratings, model,
+# picks, shadow book, warehouse, site or deploy: about 30 seconds a run, ~19 runs a day in
+# season (~570 billed minutes a month; free on a public repo).
+# Shares the pipeline's concurrency group so only one job ever pushes to store at a time.
+name: lines
+
+on:
+  schedule:
+    - cron: "37 15-23 * 11,12,1,2,3,4 *" # 10:37 AM - 6:37 PM ET (EST), between the full runs
+    - cron: "7 5-14 * 11,12,1,2,3,4 *"   # 12:07 AM - 9:07 AM ET (EST), when the full run is off
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  lines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check out the store branch into ./data
+        run: |
+          git config --global user.name "quant-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin store:refs/remotes/origin/store
+          git worktree add -B store data origin/store
+
+      - name: Record lines
+        run: python -m quant lines
+
+      - name: Save data
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No new lines."
+          else
+            git commit -q -m "lines: $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
+            git push origin store
+          fi
