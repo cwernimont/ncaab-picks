@@ -88,6 +88,10 @@ Gap share is the slope of (actual - line) on (model - line), 95% CI, over all ga
 | split+postL | 13.267 | +0.283 | 13.525 | +0.076 | +0.413 | 13.533 |
 | **late+postL (adopted)** | **13.268** | **+0.277 ±0.070** | **13.523** | **+0.077 ±0.129** | **+0.415 ±0.143** | **13.517** |
 
+- **Rerun after rebasing on main.** Main had rebuilt the 2027 prior, and 6 more finals came in
+  (holdout n=6,121). Explore is unchanged. Holdout goes from edge to late+postL as MAE 13.538 →
+  13.520, DK close +0.067 → +0.074, DK open +0.406 → +0.421, with 2027 MAE 13.501 → 13.501.
+  PARAMS are unchanged.
 - **Every neutral variant beats edge on every pooled measure**, explore and holdout.
 - **The plain neutral term hurts the season in progress.** 2027 total MAE goes 13.518 → 13.552:
   it takes 2 points off holiday games that no longer run low, leaving them +1.57 on the holdout.
