@@ -72,7 +72,7 @@ price on every rule in `shadow.RULES` (R&D's leads), posted every run even while
 `profit`, `close_line` and `close_price` change. One row per (game, rule). Columns, in order:
 
 `shadow_id` (`<game id>-<rule id>`), `rule`, `date`, `posted_at` (UTC), `tipoff`, `game_id`, `away`,
-`home`, `neutral`, `market` (spread|total), `side`, `entry` (open|pregame|close), `line` (bettor's
+`home`, `neutral`, `market` (spread|total), `side`, `entry` (open|first|pregame|close), `line` (bettor's
 side), `price`, `book`, `open_line` (the book's opener, bettor's side), `move` (points the line moved
 against `side` from the open to entry; + = against us), `vetoed` (True when `move` ≥
 `SHADOW_VETO_MOVE`, the #5 guard; still posted so the guard can be measured), `units` (1.0),
@@ -80,14 +80,19 @@ against `side` from the open to entry; + = against us), `vetoed` (True when `mov
 `close_price`. CLV is computed as for picks (spreads and unders `line − close_line`, overs
 `close_line − line`).
 
-Entry points: `open` posts once the first line we observed exists (`lines.first`), `pregame` and
-`close` post within `PREGAME_MINUTES` of tip at the latest line. Nothing posts after tip. Each
+Entry points: `open` and `first` post at the first line we observed (`lines.first`) once it exists;
+an `open_only` rule posts only while that line is still the book's opener (`lines.open`) for its
+market, so its record measures the true open, while `first` takes whatever we saw first. `pregame`
+and `close` post within `PREGAME_MINUTES` of tip at the latest line. Nothing posts after tip. Each
 rule sees only team context built from games before game day.
 
 `quant/betting/shadow_replay.json` (main, committed; `python -m lab.studies.shadow_replay --publish`):
-`{made, made_by, note, rules: {<rule id>: Replay}}`, where `Replay` = `Stats` plus `seasons`,
+`{made, made_by, note, projection, rules: {<rule id>: Replay}}`, where `Replay` = `Stats` plus `seasons`,
 `by_season: {<season>: Stats}`, `holdout: {seasons, ...Stats} | null` (the replay seasons after
-the ones the rule was found on), `veto: {move, kept: Stats, vetoed: Stats}`.
+the ones the rule was found on), `veto: {move, kept: Stats, vetoed: Stats}`, and, for rules that
+use the model, `base: Replay` (the same rule on the efficiency model; the main numbers use
+`projection`, fit walk-forward on earlier seasons only). Replay entries: `open` = DraftKings'
+open, `first` = a modelled first look half-way from the open to the close, `pregame`/`close` = the close.
 `Stats` = `{n, w, l, p, units, roi, win, clv_n, clv_mean, clv_lo, clv_hi}` (ROI per unit risked at the
 book's prices; CLV interval is 95%).
 
@@ -163,7 +168,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history |
 | `teams.json` | copy of `ratings.json` | Matchup, Rubric |
 | `research.json` | `quant.research.report()` output | Research |
-| `shadow.json` | `quant.betting.shadow.report()`: `{updated, veto_move, promote, replay_made, rules: [{id, name, market, entry, source, explore, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above). Export writes `{updated: null, rules: [], picks: []}` when the module is missing or `report()` fails (a run-page warning). | Paper trades (rules: status, live, live_kept, replay + holdout, bar; picks), Today (paper picks count) |
+| `shadow.json` | `quant.betting.shadow.report()`: `{updated, veto_move, promote, replay_made, rules: [{id, name, market, entry, source, explore, evidence (replay\|walk-forward\|forward-only: forward-only = no replay number that isn't its own fit or selection season), open_only, status (watch\|candidate\|live), bar: {clv, roi, ready}, live: Stats, live_kept: Stats (vetoed picks left out), replay: Replay \| null}], picks: [{date, game_id, matchup, rule, market, side, entry, line, price, posted_at, tipoff, open_line, move, vetoed, close_line, close_price, clv, result, profit}]}` (newest first; shapes in the shadow book section above). Export writes `{updated: null, rules: [], picks: []}` when the module is missing or `report()` fails (a run-page warning). | Paper trades (rules: status, live, live_kept, replay + holdout, bar; picks), Today (paper picks count) |
 | `outliers.json` | copy of `quant/research/outliers.json` (above); `{updated: null, noise: [], rows: []}` when missing or unreadable | Research (Positive outliers board) |
 
 ## SQL warehouse (`warehouse/quant.db`, published as `site/data/quant.db`)
