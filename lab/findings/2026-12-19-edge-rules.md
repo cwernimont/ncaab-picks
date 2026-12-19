@@ -194,3 +194,133 @@ Paths to the open, in order of cost:
    Contract in `docs/CONTRACTS.md`. All additions are backward compatible.
 3. **div:research:** re-run `python -m lab.studies.shadow_replay timing` once January has hourly
    history, replacing the modelled first look with the measured one.
+
+## 2026-12-19 (later): rule picks, minor postseason, replay refresh, go-live checklist
+
+**What changed.** The Model's edge totals gained two terms (neutral site in March-April −2.54,
+minor postseason +4.52, refit `PARAMS`; [neutral totals](2026-12-19-neutral-totals.md)), and the
+snapshot now carries `proj.minor_post`. The desk can now turn a shadow rule into real picks
+(`config.LIVE_RULES`, `picker.rule_picks`), and `shadow.report()` has a `readiness` section. Nothing
+is live: `LIVE_RULES = []`, `PICKS_PAUSED = True`.
+
+**Data:** as above. `python -m lab.studies.shadow_replay --publish` and
+`python -m lab.studies.shadow_replay minor portfolio`, 2026 and 2027 through 2026-12-17, 6,459 games.
+The edge projection is refit walk-forward with the new terms (2026 on 2016-2025, 2027 on 2016-2026).
+
+### Minor postseason games: skip
+
+Every rule, replayed without the skip, on games `edge.minor_postseason` flags (only 2026 has any):
+
+| set | bets | record | ROI | units | CLV |
+|---|---|---|---|---|---|
+| all rules | 88 | 45-43 | −2.4% | −2.1 | +0.55 |
+| the six-rule opener portfolio | 14 | 8-6 | +8.5% | +1.2 | +1.36 |
+| the six candidates, each on its own | 16 | 10-6 | +19.0% | +3.0 | +1.50 |
+
+Fourteen portfolio bets a season can't show anything either way, and no rule was found on these
+games. The events run on motivation and opt-outs that no rule sees. A down-weight would need a stake
+size, and every rule bets flat 1u. So **every rule now skips them** (`shadow.fire`). The portfolio gives
+up about 14 bets a season, worth about +1u in the replay. Among the six candidates, the skip removes
+16 bets: dk-dog-10 5, shade-agree totals 4, edge spread 3, edge total 3, model-under 1. The rest of
+the change in the tables below comes from the refit edge model.
+
+### Candidates on the refit edge model (DraftKings prices, at the true open)
+
+Cells: bets · win · ROI · mean CLV. "was" = the same rule in the replay published earlier today.
+
+| rule | 2026 | 2027 | both | units | CLV 95% (both) | was |
+|---|---|---|---|---|---|---|
+| `edge-spread-open` (gap 3+, open_only) | 381 · 58.8% · +11.6% · +1.12 | 243 · 53.5% · +1.5% · +0.95 | 624 · 56.7% · +7.7% | +47.8 | [+0.92, +1.19] | 637 · +8.1% |
+| `edge-total-open` (gap 4+, open_only) | 616 · 54.4% · +3.7% · +1.84 | 258 · 56.6% · +7.8% · +1.22 | 874 · 55.0% · +4.9% | +42.6 | [+1.49, +1.83] | 886 · +3.7% |
+| `model-under-open-3` | 601 · 55.1% · +5.2% · +1.39 | 200 · 57.5% · +9.7% · +1.17 | 801 · 55.7% · +6.3% | +50.4 | [+1.17, +1.51] | 802 · +5.9% |
+| `shade-agree-total-open` | 452 · 56.9% · +6.8% · +1.65 | 126 · 59.5% · +11.5% · +1.40 | 578 · 57.4% · +7.9% | +45.5 | [+1.40, +1.79] | 578 · +6.9% |
+| `neutral-dog-open` (no model) | 184 · 57.1% · +9.2% · +0.27 | 249 · 56.2% · +6.7% · +0.53 | 433 · 56.6% · +7.8% | +33.7 | [+0.26, +0.58] | unchanged |
+| `dk-dog-10-open` (no model) | 1,134 · 53.4% · +1.9% · −0.02 | 509 · 53.8% · +2.7% · +0.66 | 1,643 · 53.6% · +2.1% | +35.1 | [+0.11, +0.27] | 1,647 · +2.2% |
+
+The new total terms help the total rules: edge-total +3.7% → +4.9%, model-under +5.9% → +6.3%,
+shade-agree totals +6.9% → +7.9%. The spread rule moves only through the refit (+8.1% → +7.7%). All
+six still win in both seasons with CLV intervals above zero. The 2027 column is out of sample for the
+model coefficients, but not for the rules: their thresholds were set having seen it.
+
+### The six-rule opener portfolio, flat 1u
+
+Edge rules first, then the four candidates. Same game and market = one bet; rules on opposite sides =
+no bet (101 conflicts).
+
+| portfolio | record | ROI | units | max DD | bets/wk | u/wk | CLV |
+|---|---|---|---|---|---|---|---|
+| 2026 | 1,389-1,130 · 55.1% | +5.0% | +125.9 | 31.5 | 136 | +6.8 | +0.78 |
+| 2027 (Nov-Dec) | 632-516 · 55.1% | +4.8% | +55.0 | 21.7 | 244 | +11.7 | +0.84 |
+| **both** | **2,021-1,646 · 55.1%** | **+4.9%** | **+180.9** | **31.5** | **157** | **+7.8** | **+0.80** |
+| … spreads | 1,241-1,039 · 54.4% | +3.7% | +83.4 | 20.9 | 98 | +3.6 | +0.41 |
+| … totals | 780-607 · 56.2% | +7.0% | +97.5 | 24.3 | 60 | +4.2 | +1.45 |
+| … capped at `MAX_PLAYS_PER_DAY` = 8 (priority order) | 585-501 · 53.9% | +2.5% | +26.9 | 41.1 | 47 | +1.2 | +1.16 |
+| … last 4 weeks (from 2026-11-19) | 544-435 · 55.6% | +5.7% | +56.1 | 21.7 | 236 | +13.5 | +0.88 |
+| … last week (2026-12-11 to 12-17) | 92-86 · 51.7% | −1.7% | −3.1 | 18.0 | 178 | −3.1 | +0.58 |
+| same six at the modelled first look (half the move) | 1,774-1,668-45 · 51.5% | −1.7% | −57.7 | 91.2 | 147 | −2.4 | −0.07 |
+
+Before the refit, the portfolio was 2,023-1,657, +4.7%, +171.8u, max DD 32.0. The model change adds
+about 9 units, nearly all of it on totals. The first-look row has not moved: **the edge is still at the
+open and only at the open.**
+
+`rule_picks` keeps the existing `MAX_PLAYS_PER_DAY` = 8 guardrail. In the replay, that cap keeps 47
+of 157 bets a week and halves the ROI, to +2.5%. Raising it is the owner's call when going live. The
+uncapped row is the evidence for that change.
+
+### Go-live readiness (`shadow.report()["readiness"]`, as of 2026-12-18)
+
+No forward shadow bets exist yet: there is no `shadow.csv` on the store, and its first run is this
+week. Each ETA therefore uses the replay's bets per week for that calendar month. For an `open_only`
+rule, that rate is scaled by the share of first looks still at the opener: 50% of spreads and 38% of
+totals, from one slate. Once a rule has a week of forward bets, its forward pace replaces this estimate.
+
+| rule | bets/wk now | CLV bar (60 bets) | ROI bar (200 bets) | ready |
+|---|---|---|---|---|
+| `dk-dog-10-open` | 99 | 2026-12-23 | 2027-01-02 | 2027-01-02 |
+| `model-under-open-3` | 27 | 2027-01-02 | 2027-01-21 | 2027-01-21 |
+| `shade-agree-total-open` | 21 | 2027-01-05 | 2027-02-02 | 2027-02-02 |
+| `edge-total-open` | 11 | 2027-01-15 | 2027-11-02 | next season |
+| `edge-spread-open` | 16 | 2027-01-19 | 2027-11-21 | next season |
+| `neutral-dog-open` (Nov-Dec only) | 16 | 2027-11-03 | 2027-11-16 | next season |
+
+These dates count bets only. Whether CLV and ROI hold up is what the forward record will show.
+
+- The two edge rules reach the CLV bar in mid-January. They don't reach 200 bets this season unless
+  opener capture (#28) raises the share of games still at the opener. At 100% opener share their
+  pace roughly doubles to triples.
+- The four non-`open_only` candidates post forward at our *first look*. Their CLV bar is reached
+  quickly, but it measures what we can actually get. The replay says that loses unless the first look
+  is the opener.
+
+### Go-live checklist (per rule; the owner decides)
+
+1. **Opener capture (#28) is live:** `readiness.opener.spread.at_open` and `.total.at_open` stay at or
+   above about 0.8 for a week, so the forward record and the real picks are made at DraftKings' opener.
+2. **N forward bets:** at least `SHADOW_PROMOTE["clv_n"]` (60) graded forward paper bets with a close,
+   at the same entry the real pick would use.
+3. **CLV:** the forward CLV 95% interval is above 0 (`bar.clv`). The ROI bar (`bar.roi`, ROI > 0 on
+   200 bets) is required too, unless the owner records in the PR that CLV alone is accepted for that rule.
+4. **Sizing settled:** the PR states `MAX_UNITS` (1u flat) and `MAX_PLAYS_PER_DAY` (8 now; see the
+   capped row). Rules are not held to `MAX_ABS_SPREAD`, so the dog rules back 30-point dogs
+   (Missouri St. +30.5 on 2026-12-18). The edge rules keep it.
+5. **The owner's merge:** a PR by the owner adds the ids to `LIVE_RULES` in priority order and sets
+   `PICKS_PAUSED = False`, citing the readiness numbers. No agent does this step.
+
+### How it would have affected recent picks
+
+- **Real picks: none.** `LIVE_RULES` is empty and picks are paused. `make_picks` returns [] as before.
+- **Shadow book:** no minor postseason games in December, so nothing changes until mid-March.
+- **If the six rules had been listed and unpaused on 2026-12-18** (10:07 ET, store snapshot):
+  25 picks uncapped (dk-dog-10 12, neutral-dog 4, model-under 3, and 2 each for edge-spread,
+  edge-total and shade-agree). The 8-pick cap keeps the 4 edge picks (FAU +2.5, Montana +3.5,
+  W&M @ Richmond o162.5, Campbell @ ECU o148.5) and 4 neutral dogs (Colorado St. +4.5,
+  Grand Canyon +10.5, Drake +3.5, Missouri St. +30.5).
+
+### Hand-offs (for the lead to file)
+
+1. **div:site:** show `rule` on real pick cards and in pick history. For a rule pick, label EV and
+   raw edge as "model view" (picks.csv `rule`, picks.json passes it through). Render
+   `shadow.json` `readiness` as the go-live table (per rule: forward bets, CLV with interval, ROI,
+   bets still needed, ETA), plus the opener share. Contract in `docs/CONTRACTS.md`.
+2. **div:data (#28):** opener capture is the first item on the checklist. The readiness `opener`
+   share tracks it.
