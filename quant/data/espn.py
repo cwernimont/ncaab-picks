@@ -95,6 +95,7 @@ class Game:
     conference_game: bool = False
     home_conf: str = ""        # ESPN conference id
     away_conf: str = ""
+    event: str = ""            # the competition's notes headline: a tournament, "NIT - First Round", ...
 
     @property
     def final(self) -> bool:
@@ -205,10 +206,22 @@ def parse_scoreboard(payload: dict) -> list[Game]:
                 conference_game=bool(c.get("conferenceCompetition")),
                 home_conf=str(h["team"].get("conferenceId", "")),
                 away_conf=str(a["team"].get("conferenceId", "")),
+                event=headline(c.get("notes")),
             ))
         except (KeyError, IndexError, TypeError):
             continue
     return games
+
+
+def headline(notes) -> str:
+    """The first event headline in a competition's `notes` ("" for none). A note of another
+    shape is ignored rather than allowed to drop the game: the headline is a label, and a
+    skipped game loses its lines for good."""
+    for n in notes if isinstance(notes, list) else []:
+        h = n.get("headline") if isinstance(n, dict) else None
+        if isinstance(h, str) and h.strip():
+            return h.strip()
+    return ""
 
 
 def fetch_scoreboard(d: date) -> list[Game]:

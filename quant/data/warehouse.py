@@ -31,6 +31,7 @@ CREATE TABLE games (
   {", ".join(f"{w}_{k} {'TEXT' if k == 'at' else 'REAL'}" for w in LINE_POINTS for k in LINE)},
   home_score INT, away_score INT,
   line_flag TEXT,  -- quotes the live guard rejected (snapshots: lines.flag); NULL when none
+  event TEXT,      -- ESPN's event headline (snapshots: event), e.g. a tournament; NULL when none
   PRIMARY KEY (date, game_id)
 );
 CREATE TABLE calibration (date TEXT PRIMARY KEY, spread_scale REAL, total_scale REAL, n_spread INT, n_total INT);
@@ -142,7 +143,7 @@ def build(path: Path | None = None) -> Path:
                 L.get("book"), opn.get("home_spread"), opn.get("total"),
                 *(first.get(k) for k in LINE), *(snapshots.pregame_line(g).get(k) for k in LINE),
                 *(snapshots.held_line(g).get(k) for k in LINE), *(close.get(k) for k in LINE),
-                res.get("home_score"), res.get("away_score"), L.get("flag") or None,
+                res.get("home_score"), res.get("away_score"), L.get("flag") or None, g.get("event"),
             ))
     db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})" if games else "SELECT 1", games if games else [])
     db.executemany("INSERT INTO calibration VALUES (?,?,?,?,?)", cals)

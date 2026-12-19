@@ -98,11 +98,12 @@ def update(
 
 
 def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
-    """Fold one scoreboard entry into a game record: tipoff, status, the line (guarded) and
-    the final score. A line is recorded only before tip; `history` grows only when the
+    """Fold one scoreboard entry into a game record: tipoff, status, event headline, the line
+    (guarded) and the final score. A line is recorded only before tip; `history` grows only when the
     number moves, so re-running with the same feed changes nothing."""
     warnings = []
     rec["tipoff"], rec["status"] = g.tipoff, g.status
+    rec["event"] = g.event or None
     ln = g.lines
     at = now()
     try:
