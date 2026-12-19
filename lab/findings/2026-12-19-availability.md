@@ -17,6 +17,8 @@ Lines are `strategy_replay`'s cleaned DraftKings open and close at real prices (
 through 2026-12-17, 6,459 games). The model is the walk-forward edge projection, as in
 `shadow_replay`.
 
+Edge-rule numbers are from main after the minor-postseason skip (a692c0e).
+
 `python -m lab.studies.availability [fetch]`, about 2 seconds once the boxes are cached.
 
 ## Feasibility: what ESPN has
@@ -64,21 +66,21 @@ DraftKings open, real prices, walk-forward edge model (`shadow_replay`):
 
 | Rule | all | our side key out last game | our side none out | our side missing 25%+ |
 |---|---|---|---|---|
-| edge-spread-open (gap 3+) | 627, 56.9%, +8.1% | **35, 60.0%, +14.0%** | 532, 58.3%, +10.5% | 40, 70.0%, +32.5% |
-| edge-spread-first (modelled first look) | 576, 54.6%, +4.1% | 36, 50.0%, −4.7% | 482, 56.2%, +7.1% | 46, 65.2%, +24.0% |
+| edge-spread-open (gap 3+) | 624, 56.7%, +7.7% | **35, 60.0%, +14.0%** | 529, 58.0%, +10.1% | 40, 70.0%, +32.5% |
+| edge-spread-first (modelled first look) | 575, 54.6%, +4.0% | 36, 50.0%, −4.7% | 481, 56.1%, +6.9% | 46, 65.2%, +24.0% |
 
 | Rule | all | a key player out last game | none out |
 |---|---|---|---|
-| edge-total-open (gap 4+) | 877, 55.0%, +4.7% | 91, 61.5%, +17.1% (under 42, 73.8%; over 49, 51.0%) | 726, 54.0%, +2.9% |
-| edge-total-first | 788, 47.4%, −9.6% | 72, 56.9%, +8.7% | 653, 45.8%, −12.6% |
+| edge-total-open (gap 4+) | 874, 55.0%, +4.9% | 91, 61.5%, +17.1% (under 42, 73.8%; over 49, 51.0%) | 723, 54.1%, +3.1% |
+| edge-total-first | 786, 47.4%, −9.6% | 72, 56.9%, +8.7% | 651, 45.8%, −12.6% |
 
 Dropping the flagged games would have cost money at the open in both markets. The flagged bets
 are few (35-91), so one more filter on a 600-bet rule buys nothing measurable.
 
 **Oracle bound (ex post, not bettable).** We also split by whether the key player sat *this* game.
-edge-spread-open won 59.3% (27) when our side's key player sat, against 58.3% (540) when he played.
+edge-spread-open won 59.3% (27) when our side's key player sat, against 58.1% (537) when he played.
 Its CLV was +0.19 vs +1.16, so the close knew, but the result didn't. edge-total-open won 53.1% /
-60.0% (over/under) when a key player sat, against 52.5% / 56.8% when nobody did. **A perfect
+60.0% (over/under) when a key player sat, against 52.7% / 56.8% when nobody did. **A perfect
 injury feed would not have improved the edge rules over these two seasons.**
 
 ### 3. Market only: does DraftKings price absences?
