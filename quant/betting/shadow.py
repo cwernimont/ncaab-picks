@@ -7,7 +7,11 @@ DraftKings price when a rule fires and its entry line exists, locks it, then gra
 like a real pick and records the closing line and CLV. It runs even with PICKS_PAUSED.
 
 Entry points:
-  open     the first line we observed (snapshot `lines.first`); in the replay, DraftKings' open
+  open     the first line we observed (snapshot `lines.first`); in the replay, DraftKings' open.
+           A rule with `open_only` posts only when that first line still is the book's opener
+           (`lines.open`) for its market, so its forward record measures the true open.
+  first    the first line we observed, whatever it is (what we can actually get, from 10:07 ET);
+           in the replay, a point part-way from the open to the close (lab/studies/shadow_replay.py)
   pregame  the line on the board within PREGAME_MINUTES of tip; in the replay, the close
   close    the last line we can see before tip (in practice the same run as pregame); replay: the close
 
@@ -66,7 +70,7 @@ class Teams:
             pts, opp = r[f"{s}_pts"], r[f"{o}_pts"]
             self.conf[team] = C.D1_CONFERENCES.get(r[f"{'home' if s == 'h' else 'away'}_conf"], "")
             chaos = sum(r.get(f"{s}_{k}") or 0 for k in ("stl", "blk", "pf", "tech"))
-            self.games[team].append({"date": r["date"], "venue": v, "cover": cv, "over": over,
+            self.games[team].append({"date": r["date"], "venue": v, "cover": cv, "over": over, "poss": poss,
                                      "em": 100 * (pts - opp) / poss if poss else 0.0, "chaos": chaos})
             t = self.tot[team]
             for k in self.BOX:
@@ -94,6 +98,8 @@ class Teams:
             ats += w
         ems = [g["em"] for g in gs]
         stand = next((i for i, g in enumerate(reversed(gs)) if g["venue"] != 1), n)
+        # last game's possessions vs the mean of the team's earlier games (needs 4+ games)
+        pace_dev = gs[-1]["poss"] - st.mean(g["poss"] for g in gs[:-1]) if n >= 4 else None
         return {
             "g": n, "ats_streak": ats,
             "ats_rate": sum(c > 0 for c in covers) / len(covers) if covers else None,
@@ -105,6 +111,7 @@ class Teams:
             "ast_o": pct("ast", "fgm"), "ftr_d": pct("opp_fta", "opp_fga"), "ppg": t["pts"] / n,
             "opp_tech": t["opp_tech"] / t["n_opp_tech"] if t["n_opp_tech"] else None,
             "chaos": st.mean(g["chaos"] for g in gs),
+            "last_pace_dev": pace_dev, "last_date": gs[-1]["date"],
         }
 
 
@@ -120,14 +127,16 @@ def season_teams(season: int, before: str) -> Teams:
 # --- the game a rule sees ---------------------------------------------------------
 
 def view(*, day: str, game_id: str, home: str, away: str, neutral: bool, entry: dict, opened: dict,
-         m: float | None, t: float | None, h: dict, a: dict, h_conf: str, a_conf: str) -> dict:
+         m: float | None, t: float | None, h: dict, a: dict, h_conf: str, a_conf: str,
+         rubric: dict | None = None) -> dict:
     """One game as every rule sees it, live or in the replay.
 
     entry / opened: {home_spread, home_price, away_price, total, over_price, under_price}
-    (opened = the book's opening line, for moves). m, t: calibrated model margin and total."""
+    (opened = the book's opening line, for moves). m, t: calibrated model margin and total.
+    rubric: {"home"|"away": {"score", "rank", "games"}} from that morning's team profiles."""
     return {"date": day, "month": int(day[5:7]), "game_id": game_id, "home": home, "away": away,
             "neutral": bool(neutral), "line": entry, "open": opened, "m": m, "t": t, "h": h, "a": a,
-            "h_conf": h_conf, "a_conf": a_conf}
+            "h_conf": h_conf, "a_conf": a_conf, "rubric": rubric or {}}
 
 
 def side_line(line: dict, market: str, side: str) -> float | None:
@@ -289,6 +298,113 @@ def _total_known(g):
     return g["line"].get("total") is not None
 
 
+def _edge(market, gap):
+    """The model's side at the entry line when the gap is `gap`+ and inside the desk's guardrails
+    (MAX_RAW_EDGE; spreads also |spread| <= MAX_ABS_SPREAD). lab/findings/2026-12-19-model-edge.md"""
+    def pick(g):
+        s, e = model_side(g, market)
+        if s is None or e < gap or e > C.MAX_RAW_EDGE[market]:
+            return None
+        if market == "spread" and abs(g["line"]["home_spread"]) > C.MAX_ABS_SPREAD:
+            return None
+        return s
+    return pick
+
+
+def _pace_spike_over(g):
+    """Both teams' last game ran 6+ possessions above their own earlier average: over."""
+    if not _total_known(g):
+        return None
+    return "over" if g["h"]["last_pace_dev"] >= 6 and g["a"]["last_pace_dev"] >= 6 else None
+
+
+# The conference levels R&D's walk-forward chose for 2027 (trained through 2026), frozen.
+# lab/findings/2026-12-19-edge-portfolio.md, family F1.
+CONF_TOTALS = {"game": {"over": {"ACC", "BSky", "Horz", "Slnd", "Sum"}, "under": {"Metro", "NEC", "SWAC"}},
+               "home": {"over": {"BSky", "BSth", "CAA", "Slnd", "Sum"}, "under": {"Metro", "NEC"}},
+               "away": {"over": {"ASun", "BSky", "Pat", "Slnd", "Sum"}, "under": {"Metro", "NEC", "SWAC"}}}
+
+
+def _conf_totals(g):
+    if not _total_known(g):
+        return None
+    vote = 0
+    for level, conf in (("game", g["h_conf"] if g["h_conf"] and g["h_conf"] == g["a_conf"] else None),
+                        ("home", g["h_conf"]), ("away", g["a_conf"])):
+        vote += (conf in CONF_TOTALS[level]["over"]) - (conf in CONF_TOTALS[level]["under"])
+    return "over" if vote > 0 else "under" if vote < 0 else None
+
+
+def _days_since(g, side):
+    last = (g["h"] if side == "h" else g["a"]).get("last_date")
+    return None if not last else (date.fromisoformat(g["date"]) - date.fromisoformat(last)).days
+
+
+def _tired_conf_tourney_under(g):
+    """March, same-conference game, both teams played yesterday: the conference tournament
+    (the live feed carries no tournament tag; R&D tagged games from ESPN's notes): under."""
+    if not _total_known(g) or g["month"] != 3 or not g["h_conf"] or g["h_conf"] != g["a_conf"]:
+        return None
+    return "under" if _days_since(g, "h") == 1 and _days_since(g, "a") == 1 else None
+
+
+# The frozen no-eFG rubric (lab/findings/2026-12-19-rubric-walkforward.md): offense 40 / defense 60,
+# inside each turnovers 40, offensive rebounding 30, FT rate 30. Percentiles as web/js/stats.js.
+RUBRIC = [{"weight": 50, "factors": {"to_o": 40, "orb_o": 30, "ftr_o": 30}},
+          {"weight": 75, "factors": {"to_d": 40, "orb_d": 30, "ftr_d": 30}}]
+RUBRIC_LOW = {"to_o", "efg_d", "orb_d", "ftr_d", "tp_d", "twp_d"}  # lower is better
+RUBRIC_MIN_GAMES = 5
+
+
+def _weighted(pairs):
+    tot = cnt = 0
+    for w, v in pairs:
+        if w and v is not None:
+            tot += w * v
+            cnt += w
+    return tot / cnt if cnt else None
+
+
+def rubric_scores(profiles: dict[str, dict], cats=RUBRIC) -> dict[str, float | None]:
+    """Each team's rubric score from that morning's profiles (ratings.json shape), as
+    lab/studies/rubric.py:scores and the Rubric tab compute it (ties share a percentile)."""
+    pct = defaultdict(dict)
+    for key in {k for c in cats for k, w in c["factors"].items() if w and c["weight"]}:
+        vals = sorted((t[key], name) for name, t in profiles.items() if t.get(key) is not None)
+        n, lo, i = len(vals), 0, 0
+        while i < n:
+            j = i
+            while j < n and vals[j][0] == vals[i][0]:
+                j += 1
+            hi = lo + (j - i)
+            q = .5 if n == 1 else (lo + hi - 1) / (2 * (n - 1))
+            for _, team in vals[i:j]:
+                pct[team][key] = 1 - q if key in RUBRIC_LOW else q
+            lo, i = hi, j
+    return {t: _weighted((c["weight"], _weighted((w, pct[t].get(k)) for k, w in c["factors"].items()))
+                         for c in cats) for t in profiles}
+
+
+def rubric_view(profiles: dict[str, dict], scores: dict, home: str, away: str) -> dict:
+    out = {}
+    for side, team in (("home", home), ("away", away)):
+        p = profiles.get(team) or {}
+        out[side] = {"score": scores.get(team), "rank": p.get("rank"), "games": p.get("games")}
+    return out
+
+
+def _rubric_disagree(g):
+    """Back the team the frozen rubric ranks higher when our power rank says the other one."""
+    r = g["rubric"]
+    h, a = r.get("home") or {}, r.get("away") or {}
+    if g["line"].get("home_spread") is None or min(h.get("games") or 0, a.get("games") or 0) < RUBRIC_MIN_GAMES:
+        return None
+    gap = h["score"] - a["score"]
+    if gap * (h["rank"] - a["rank"]) <= 0:  # rank: lower is better, so agreement gives <= 0
+        return None
+    return "home" if gap > 0 else "away"
+
+
 @dataclass(frozen=True)
 class Rule:
     id: str
@@ -302,17 +418,27 @@ class Rule:
     # (lab/findings/2026-12-19-shadow-book.md); live only by a PR. Forward results can raise
     # watch to candidate in report(), never to live.
     status: str = "watch"
+    # What backs it: "replay" (a replay holdout), "walk-forward" (R&D's walk-forward grade), or
+    # "forward-only" (every replay number is its own fit season or the season that picked it, so
+    # only forward shadow bets count; lab/findings/2026-12-19-edge-portfolio.md).
+    evidence: str = "replay"
+    open_only: bool = False  # entry "open" only when our first line is still the book's opener
 
 
 SIT = "lab/findings/2026-12-18-situations-and-market.md"
 STRAT = "lab/findings/2026-12-18-betting-strategy.md"
 SCAN = "lab/findings/2026-12-18-outlier-hunt.md"
+EDGE = "lab/findings/2026-12-19-model-edge.md"
+PORT = "lab/findings/2026-12-19-edge-portfolio.md"
+RUBRIC_WF = "lab/findings/2026-12-19-rubric-walkforward.md"
+MARCH = "lab/findings/2026-12-19-march.md"
 
 RULES = [
     # issue #25 and its comments
     Rule("neutral-dog-open", "Nov-Dec neutral-site underdog at the DraftKings opener (skip if already 1.5+ toward the dog)",
          "spread", "open", _neutral_dog, SIT, "2026", "candidate"),
-    Rule("ats-skid-dog", "Underdog on 4+ straight non-covers", "spread", "pregame", _ats_skid_dog, SIT, "2015-2022"),
+    Rule("ats-skid-dog", "Underdog on 4+ straight non-covers", "spread", "pregame", _ats_skid_dog, SIT, "2015-2022",
+         evidence="forward-only"),  # out of sample 51.6% (589), PORT
     Rule("lopsided-open-juice", "Opening juice -120 or worse vs -105 or better: back the dear side",
          "spread", "open", _lopsided, SIT, "2026"),
     Rule("model-under-open-3", "Model under at the opener, gap 3+", "total", "open", _model("total", 3, "under"), STRAT, "2026",
@@ -321,10 +447,12 @@ RULES = [
          "spread", "close", _model("spread", 2, price_at_most=-115), STRAT, "2026"),
     Rule("shade-agree-total-open", "Model total side at the opener, gap 3+, priced -112 or worse",
          "total", "open", _model("total", 3, price_at_most=-112), STRAT, "2026", "candidate"),
+    # walk-forward 649-529 (55.1%), +5.1%, p 0.033, 3/3 blocks, CLV +0.31 (PORT)
     Rule("dk-dog-10-open", "Underdog of 10+ at the DraftKings opener", "spread", "open",
-         lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, STRAT, "2026"),
+         lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, PORT, "2026", "candidate",
+         evidence="walk-forward"),
     Rule("ats-contrarian", "Fade covering teams: road team covering 38% or less, back it at the opener",
-         "spread", "open", _when(lambda g: g["a"]["ats_rate"] <= 0.381, "away"), SCAN, "2026"),
+         "spread", "open", _when(lambda g: g["a"]["ats_rate"] <= 0.381, "away"), SCAN, "2026", evidence="forward-only"),
     # the rest of the outlier board (quant/research/outliers.json, HOLDS / THIN rows)
     Rule("home-dog-12", "Home underdog of 12+", "spread", "close",
          _when(lambda g: g["line"]["home_spread"] >= 12, "home"), SCAN, "2015-2023"),
@@ -345,25 +473,47 @@ RULES = [
     Rule("ivy-road-away", "Ivy League road team: back it", "spread", "close",
          _when(lambda g: g["line"].get("home_spread") is not None and g["a_conf"] == "Ivy", "away"), SCAN, "2015-2023"),
     Rule("road-form-slump", "Road team's last-5 efficiency margin 6.4+ below its season: back it at the opener",
-         "spread", "open", _when(lambda g: g["a"]["form5_em"] <= -6.43, "away"), SCAN, "2026"),
+         "spread", "open", _when(lambda g: g["a"]["form5_em"] <= -6.43, "away"), SCAN, "2026", evidence="forward-only"),
     Rule("road-over-homestand", "Road team's points past the total x homestand gap (z) <= -0.345: back it at the opener",
          "spread", "open", _when(lambda g: _zprod(_z(g["a"]["over_avg"], Z_OPEN_SPREAD["a_over_avg"]),
                                                   _z(_d(g, "home_stand"), Z_OPEN_SPREAD["d_home_stand"])) <= -0.345,
-                                 "away"), SCAN, "2026"),
+                                 "away"), SCAN, "2026", evidence="forward-only"),
     Rule("tpr-gap-under", "3-point attempt rate gap (home - road) <= -6.73: under at the opener", "total", "open",
-         _when(lambda g: _total_known(g) and _d(g, "tpr_o") <= -6.73, "under"), SCAN, "2026"),
+         _when(lambda g: _total_known(g) and _d(g, "tpr_o") <= -6.73, "under"), SCAN, "2026", evidence="forward-only"),
     Rule("ppg-tpr-under", "Combined ppg x 3PA-rate gap (z) >= 0.512: under at the opener", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ppg"), Z_OPEN_TOTAL["s_ppg"]),
                                                     _z(_d(g, "tpr_o"), Z_OPEN_TOTAL["d_tpr_o"])) >= 0.512,
-               "under"), SCAN, "2026"),
+               "under"), SCAN, "2026", evidence="forward-only"),
     Rule("road-assist-under", "Road team's assist rate 57.5+: under at the opener", "total", "open",
-         _when(lambda g: _total_known(g) and g["a"]["ast_o"] >= 57.5, "under"), SCAN, "2026"),
+         _when(lambda g: _total_known(g) and g["a"]["ast_o"] >= 57.5, "under"), SCAN, "2026", evidence="forward-only"),
     Rule("ft-tech-under", "Combined FT% x opponents' technicals gap (z) <= -0.459: under at the opener", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ft_o"), Z_OPEN_TOTAL["s_ft_o"]),
                                                     _z(_d(g, "opp_tech"), Z_OPEN_TOTAL["d_opp_tech"])) <= -0.459,
-               "under"), SCAN, "2026"),
+               "under"), SCAN, "2026", evidence="forward-only"),
     Rule("wild-blend-open", "Outrageous-weight blend of 9 ATS/shooting features, bottom 20%: back the road team at the opener",
-         "spread", "open", _when(lambda g: _wild_open(g) <= WILD_OPEN_CUT, "away"), SCAN, "2026"),
+         "spread", "open", _when(lambda g: _wild_open(g) <= WILD_OPEN_CUT, "away"), SCAN, "2026", evidence="forward-only"),
+    # the edge projection at our first line (EDGE section 2; lab/findings/2026-12-19-edge-rules.md).
+    # "open" posts only when our first look is still DraftKings' opener; "first" bets whatever we saw first.
+    # Candidates: coefficients fit walk-forward (never on the graded season) and every pre-set gap
+    # (2/3/4 spreads, 3/4/6 totals) wins in both seasons with CLV 95% above 0. The thresholds were
+    # picked having seen both seasons, so there is no clean single-season holdout (explore 2026-2027).
+    Rule("edge-spread-open", "Edge model's spread side at the opener, gap 3+", "spread", "open", _edge("spread", 3),
+         EDGE, "2026-2027", "candidate", evidence="walk-forward", open_only=True),
+    Rule("edge-total-open", "Edge model's total side at the opener, gap 4+", "total", "open", _edge("total", 4),
+         EDGE, "2026-2027", "candidate", evidence="walk-forward", open_only=True),
+    Rule("edge-spread-first", "Edge model's spread side at our first line, gap 3+", "spread", "first",
+         _edge("spread", 3), EDGE, "2026-2027"),
+    Rule("edge-total-first", "Edge model's total side at our first line, gap 4+", "total", "first",
+         _edge("total", 4), EDGE, "2026-2027"),
+    # R&D 2026-12-19 watch rules
+    Rule("pace-spike-over", "Both teams' last game 6+ possessions above their own average pace: over", "total",
+         "pregame", _pace_spike_over, PORT, "2018-2027"),
+    Rule("conf-totals-dk", "Conference totals table (R&D's walk-forward set for 2027): net vote over / under",
+         "total", "pregame", _conf_totals, PORT, "2019-2026"),
+    Rule("rubric-no-shoot-disagree", "No-eFG rubric (O40/D60; TO/ORB/FTR) ranks a team above where our power rank does: back it",
+         "spread", "close", _rubric_disagree, RUBRIC_WF, "2015-2023"),
+    Rule("conf-tourney-under-both-b2b", "March conference game, both teams played yesterday (conference tournament): under",
+         "total", "close", _tired_conf_tourney_under, MARCH, "2015-2023"),
 ]
 BY_ID = {r.id: r for r in RULES}
 
@@ -469,13 +619,31 @@ def _state(ls: dict | None) -> dict:
     return {k: ls.get(k) for k in ("home_spread", "home_price", "away_price", "total", "over_price", "under_price")}
 
 
-def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None) -> list[Paper]:
-    """New paper picks for today's slate. Open rules fire once the first line is seen;
-    pregame and close rules within PREGAME_MINUTES of tip. Nothing posts after tip."""
+def _profiles() -> dict[str, dict]:
+    """Today's team profiles (Data's ratings.json: four factors, power rank, games)."""
+    try:
+        doc = json.loads(C.RATINGS.read_text())
+    except (OSError, ValueError):
+        return {}
+    return doc.get("teams") or {}
+
+
+def _at_open(first: dict, bo: dict, market: str) -> bool:
+    k = "home_spread" if market == "spread" else "total"
+    return bo.get(k) is not None and first.get(k) == bo[k]
+
+
+def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
+         profiles: dict | None = None) -> list[Paper]:
+    """New paper picks for today's slate. Open and first rules fire once the first line is seen
+    (an open_only rule only while that first line is the book's opener); pregame and close rules
+    within PREGAME_MINUTES of tip. Nothing posts after tip."""
     from quant.model import calibrated  # upstream (Model); imported here to keep module import light
     at = at or slate.now()
     now = _ts(at)
     teams = teams or season_teams(snap["season"], snap["date"])
+    profiles = _profiles() if profiles is None else profiles
+    rscores = rubric_scores(profiles) if profiles else {}
     cal = snap.get("calibration") or {}
     taken = {p.shadow_id for p in book}
     new = []
@@ -497,7 +665,9 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
             sid = f"{rec['id']}-{rule.id}"
             if sid in taken:
                 continue
-            if rule.entry == "open":
+            if rule.entry in ("open", "first"):
+                if rule.open_only and not _at_open(lines["first"], bo, rule.market):
+                    continue
                 state = lines["first"]
             elif now >= tip - C.PREGAME_MINUTES * 60:
                 state = lines.get("latest")
@@ -508,7 +678,8 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
                      m=proj.margin if proj else None, t=proj.total if proj else None,
                      h=teams.context(rec["home"]), a=teams.context(rec["away"]),
                      h_conf=hr.get("conf") or teams.conf.get(rec["home"], ""),
-                     a_conf=ar.get("conf") or teams.conf.get(rec["away"], ""))
+                     a_conf=ar.get("conf") or teams.conf.get(rec["away"], ""),
+                     rubric=rubric_view(profiles, rscores, rec["home"], rec["away"]))
             side = fire(rule, g)
             if side is None:
                 continue
@@ -605,7 +776,7 @@ def report() -> dict:
         status = ("live" if r.status == "live" else
                   "candidate" if r.status == "candidate" or bar["clv"] or bar["roi"] else "watch")
         rules.append({"id": r.id, "name": r.name, "market": r.market, "entry": r.entry, "source": r.source,
-                      "explore": r.explore, "status": status, "bar": bar, "live": live,
+                      "explore": r.explore, "evidence": r.evidence, "open_only": r.open_only, "status": status, "bar": bar, "live": live,
                       "live_kept": stats([b for b in by_rule[r.id] if not b["vetoed"]]),
                       "replay": (replay.get("rules") or {}).get(r.id)})
     picks = [{"date": p.date, "game_id": p.game_id, "matchup": p.matchup, "rule": p.rule, "market": p.market,
