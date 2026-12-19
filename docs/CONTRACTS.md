@@ -29,7 +29,8 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
       "id": "...", "tipoff": "<UTC ISO>", "neutral": false, "status": "STATUS_SCHEDULED",
       "home": "<team name>", "away": "<team name>",   // names from quant/data/teams.csv
       "ratings": {"home": Rating, "away": Rating},       // Data: frozen at first sight
-      "proj": {"home_pts", "away_pts", "poss", "margin", "total"},  // Model: raw, frozen once made
+      "proj": {"home_pts", "away_pts", "poss", "margin", "total",   // Model: raw, frozen once made
+               "minor_post"},                    // true: NIT/CBI/CIT-type game (see below); absent before 2026-12-19
       "lines": {                                         // Data
         "book": "DraftKings",
         "open":   {"home_spread", "total"},              // book's opening line
@@ -44,6 +45,15 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
   }
 }
 ```
+
+`proj.minor_post` (`quant.model.edge.minor_postseason`): the game is in a minor postseason event
+(NIT, CBI, CIT and the like), as far as the snapshot can tell: after Selection Sunday (the Sunday
+between March 11 and 17), a campus game, or a neutral game involving a team that already played a
+campus game after Selection Sunday. It finds 448 of 557 such games 2016-2026 and flags no NCAA game;
+neutral-site first games (the CBI in Daytona) are missed. These games' totals run ~4.5 points over
+the regular-season model (the projection includes that term), pre-2026 consensus spreads for them
+are often sign-flipped, and event rules vary, so Betting should treat them as low-confidence
+(lab/findings/2026-12-19-neutral-totals.md). Older snapshots lack the key: read it as false.
 
 `Rating` = `{team, conf, record, rank, adjoe, adjde, adjt, barthag}`: our own ratings,
 computed by `quant/data/ratings.py` from the season game log (below).
@@ -211,7 +221,7 @@ committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client
 
 | Object | Grain | Notes |
 |---|---|---|
-| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores; `line_flag` (snapshot `lines.flag`, NULL when nothing was rejected) |
+| `games` | one row per (date, game_id) | snapshot flattened: `home_/away_` rank, adjoe, adjde, adjt, barthag; `proj_*` (raw; `proj_minor_post` 1/0, NULL before it existed); `model_home_line`, `model_total` (calibrated); `open_*`, `first_*`, `pregame_*`, `held_*`, `close_*` lines and prices; scores; `line_flag` (snapshot `lines.flag`, NULL when nothing was rejected) |
 | `calibration` | one row per date | `spread_scale`, `total_scale`, `n_spread`, `n_total` |
 | `team_ratings_daily` | (date, team) | morning ratings of every team that played: a season-long trend |
 | `teams` | one row per team | latest full profile (four factors, shooting, SOS, WAB), `as_of` date |
@@ -229,7 +239,7 @@ Adding a column is a contract change: update this table and `lab/r/quant.R` help
 | Division | Public interface |
 |---|---|
 | Data | `espn.fetch_scoreboard`, `espn.fetch_game`, `gamelog.update/load/check_lines`, `linecheck.flags`, `ratings.compute/load_prior/make_prior/ratings_from_profiles`, `teams.load`, `snapshots.load/save/update/pregame_line/held_line`, `warehouse.build/query` |
-| Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)`; `quant.model.edge.team_factors(rows, asof)` (morning team factors the live projection uses) |
+| Model | `quant.model`: `project`, `annotate(snap)`, `calibrated(rec, cal)`, `cover_prob(raw_edge, market)`; `quant.model.edge.team_factors(rows, asof)` (morning team factors the live projection uses), `edge.minor_postseason(...)` / `edge.minor_post_teams(...)` (the `proj.minor_post` flag) |
 | Betting | `markets.spread_options/total_options/is_bet/grade/payout`, `picker.make_picks/settle`, `ledger.load/save/summarize`, `shadow.update/load/report` |
 | R&D | `quant.research.load_rows()`, `quant.research.report()` |
 | Site | `quant.site.export.write(ledger, today, preview=None)` |
