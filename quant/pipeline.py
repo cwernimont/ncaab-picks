@@ -121,8 +121,8 @@ def run(today: date) -> None:
     elif games == []:
         log(f"no games on {today}")
 
-    ahead = attempt("lines for the days ahead", record_ahead, today, cross,
-                    rt.ratings_from_profiles(profiles) if profiles else None) or {}
+    ahead = attempt("lines for the days ahead", lambda: record_ahead(
+        today, cross, rt.ratings_from_profiles(profiles) if profiles else None)) or {}
 
     pending_dates = {p.date for p in book if p.result == "pending"}
     snaps = {d: slate.load(date.fromisoformat(d)) for d in pending_dates}
