@@ -2,8 +2,8 @@
  "calibration": {
   "n_spread": 33,
   "n_total": 33,
-  "spread_scale": 1.0599,
-  "total_scale": 0.9932
+  "spread_scale": 1.0587,
+  "total_scale": 0.9934
  },
  "created": "2026-12-20T06:06:56Z",
  "date": "2026-12-20",
@@ -134,8 +134,11 @@
      "team": "Georgia"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 50,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401906858": {
@@ -265,7 +268,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401909560": {
@@ -897,7 +900,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401912237": {
@@ -1262,8 +1265,11 @@
      "team": "Minnesota"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 113
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401917582": {
@@ -1478,7 +1484,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401919045": {
@@ -1741,7 +1747,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401920163": {
@@ -1973,8 +1979,11 @@
      "team": "Dartmouth"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 63,
+    "home_score": 89
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920360": {
@@ -2086,7 +2095,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401920433": {
@@ -2243,7 +2252,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401920699": {
@@ -3332,7 +3341,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401925884": {
@@ -3694,8 +3703,11 @@
      "team": "FIU"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 93
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401929008": {
