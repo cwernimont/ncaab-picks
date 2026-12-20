@@ -133,7 +133,7 @@ def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
 
 
 # --- Lines before the snapshot: the opener ------------------------------------
-# DraftKings posts a day's college lines the evening before (.github/workflows/lines.yml
+# DraftKings posts a day's college lines the evening before (quant/data/desk.py
 # has the measurements), long before the day's snapshot is created at
 # 10:07 ET, and they move. `quant lines` (and every full run, for the days ahead)
 # records each quote as soon as it exists: into the day's snapshot when the game is in
@@ -297,10 +297,10 @@ def guard(L: dict, ln: espn.Lines, cur: dict, proj: float | None, label: str) ->
 
 
 # --- Which line to judge a game by -------------------------------------------
-# `history` holds every distinct line the hourly runs saw, oldest first. Two
+# `history` holds every distinct line the desk's runs saw, oldest first. Two
 # readings of it matter more than the last-second close:
 #   pregame: the line on the board PREGAME_MINUTES before tip, i.e. what you'd see
-#            making picks an hour or two out (hourly runs always catch this window)
+#            making picks an hour or two out (lines every 10-15 minutes catch this window)
 #   held:    the line that stood for the longest time before tip
 
 def _ts(s: str) -> datetime:

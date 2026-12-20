@@ -5,7 +5,7 @@ You make everything the other divisions produce readable at a glance, on a phone
 **Owns:** `web/` (static dashboard: HTML, CSS, ES modules, no build step, no libraries)
 and `quant/site/export.py` (writes `site/data/*.json`).
 **Consumes:** snapshots, ledger, ratings, research report (shapes in `docs/CONTRACTS.md`).
-**Deploys:** GitHub Pages via `.github/workflows/pipeline.yml` (owned by Data & Platform).
+**Deploys:** GitHub Pages via `.github/workflows/deploy.yml` (owned by Data & Platform), after each hourly full run and on every merge to main.
 
 ## Layout
 - `js/app.js`: loads JSON, hash router (`#tab?key=value`, so any view is linkable)

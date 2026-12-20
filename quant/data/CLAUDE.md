@@ -41,13 +41,22 @@ Shapes are in `docs/CONTRACTS.md`.
 - The game log (`gamelog.py`) fetches only days missing from `<season>.days`, in parallel
   (`FETCH_WORKERS`), so the first run of a season backfills it.
 - The opener is the edge (issue #28, `lab/findings/2026-12-19-edge-rules.md`). DraftKings posts
-  most of a day's lines the day before, so every run and the lean `python -m quant lines` job
-  (`.github/workflows/lines.yml`) record the days ahead into `data/pending/<day>.json` until the
+  most of a day's lines the day before, so every run and the lean `python -m quant lines` pass
+  (the desk runs it every 10-15 minutes) record the days ahead into `data/pending/<day>.json` until the
   day's snapshot exists; the full run seeds each new game record from it, keeping the first
   quote as `first`/`history[0]` (`snapshots.record_lines`, test
   `test_overnight_opener_survives_the_full_run`). Never let a snapshot rebuild drop that history.
 - ESPN removes lines once games go final, so line history exists only because the
-  hourly runs save it. Don't reduce the schedule without telling R&D (closing lines).
+  desk saves it. Don't reduce the schedule without telling R&D (closing lines).
+- Production is the desk (`quant/data/desk.py`, `.github/workflows/pipeline.yml`), not a cron
+  per run: GitHub fired 5 of ~18 scheduled pipeline runs and 8 of ~35 lines runs on
+  2026-12-19/20. One job loops for `DESK_MINUTES`, each step in its own process (a crash is a
+  warning; its unsaved data is dropped), pushes to store after every step, dispatches
+  `deploy.yml` after each full run, refreshes the code from main before each step, and
+  dispatches its successor at the end. Its first job skips when a desk is already running,
+  so the backup crons never stack desks. `python -m quant desk --dry-run` prints the plan.
+  The desk job's concurrency group `pipeline` must hold no other workflow: GitHub keeps
+  only one pending job per group, and a newcomer would cancel the queued successor.
 - D1 membership comes from ESPN conference ids in `D1_CONFERENCES` (`quant/config.py`); map
   any new or renamed conference there. When the run warns about a team in a D1 conference
   missing from `teams.csv` (`team,espn_id,espn_name`), add a row for it and commit.

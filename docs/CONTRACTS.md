@@ -78,8 +78,8 @@ blanked after the fact. `flag` lists the `why`s. Consumers need do nothing: a bl
 **Pending lines (`data/pending/<YYYY-MM-DD>.json`, store branch).** DraftKings posts most of a
 day's lines the day before, long before the day's snapshot exists (it is created by the first
 full run of the day, 10:07 ET). So every full run records the next `LINES_AHEAD_DAYS` (2) days'
-quotes, and `python -m quant lines [--days N]` (`.github/workflows/lines.yml`: half-hourly
-10:37 AM-11:37 PM ET, every 15 minutes 7-10 PM, hourly 12:07-9:07 AM ET, in season) records today's and the next N
+quotes, and `python -m quant lines [--days N]` (run by the desk, `quant/data/desk.py`: every 15
+minutes, every 10 from 6 PM to midnight ET, in season) records today's and the next N
 days' quotes, nothing else (no ratings, model, picks, shadow book, warehouse or site).
 A game already in its day's snapshot is updated there (lines, `tipoff`, `status`); any other D1
 game with a line goes to the day's pending file, `{date, season, games: {<id>: {id, tipoff,
@@ -243,7 +243,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | File | Shape | Consumers |
 |---|---|---|
 | `meta.json` | `{generated, today, picks_paused, params, display_names, preview}`; `params` = `{hca_eff, model_weight, spread_sigma, total_sigma, min_ev, kelly_fraction, max_units, max_plays_per_day, max_raw_edge: {spread, total}}` from `quant/config.py` | every tab (Rubric: the betting rules; Paper trades: sizing on the go-live checklist) |
-| `meta.json` details | `display_names` maps internal team keys to ESPN labels for browser rendering only. `preview` lists tomorrow's scheduled D1 games as `{id,date,tipoff,home,away,neutral,first:{home_spread,total}\|null}` (`first` null until the book posts a spread or total), empty on fetch failure or offline export. Excluded from snapshots and grading. | Matchup (game picker, market line) |
+| `meta.json` details | `display_names` maps internal team keys to ESPN labels for browser rendering only. `preview` lists tomorrow's scheduled D1 games as `{id,date,tipoff,home,away,neutral,first:{home_spread,total}\|null}` (`first` null until the book posts a spread or total), empty on fetch failure or offline export (`quant export` without `--preview`; the deploy workflow passes it). Excluded from snapshots and grading. | Matchup (game picker, market line) |
 | `games.json` | list of games: snapshot game fields flattened + `date`, `season`, `hr`/`ar` (ratings incl. record/conf), `first`, `close`, `model: {home_line, total}` (calibrated), `proj_source` (`"edge"` \| `"efficiency"` \| `"unknown"`: which model froze `proj`; the snapshot's `params.projection` when present, else inferred by re-running the efficiency model on the snapshot's ratings and `params.hca_eff`) | Today, Games, Pick history drill-downs, Matchup (frozen projection + its label) |
 | `model.json` | the live projection's inputs, for projecting any two teams in the browser: `{projection, asof, season_start, hca_eff, prior_games, early_days, coef: edge.PARAMS (luck, pace, margin, total, conf), league: {efg, tov, orb, ftr, tpar, tp, ft}, teams: {team: {g, o: {factor: rate}, d: {factor: rate}, tpa_o_pp, tpa_d_pp}}}`. `teams`/`league` are `quant.model.edge.team_factors(game log, asof)` (games before `asof` = export day), rates rounded to 5 decimals. `teams` is `{}` (and `coef` null) when `PROJECTION` isn't `"edge"` or there's no game log; the tab then shows the efficiency model. `web/js/stats.js` `edgeProject()` must match `edge.project` to 0.01 points. | Matchup |
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history (`rule` labels a rule pick and links to it in Paper trades; its `ev` and `raw_edge` show as "model view") |

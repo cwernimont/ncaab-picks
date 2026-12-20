@@ -38,8 +38,8 @@ ESPN box scores ─► our ratings ─► edge projection ─┼─► shadow bo
    on margin and total error ([model edge](lab/findings/2026-12-19-model-edge.md),
    [neutral totals](lab/findings/2026-12-19-neutral-totals.md)). Each run calibrates
    one scale for margins and one for totals to the day's slate.
-3. **Lines**: a lean lines-only run records DraftKings quotes from the evening before
-   (every 15 minutes 7-10 PM ET, half-hourly otherwise). A game's first quote is the
+3. **Lines**: the desk records DraftKings quotes from the evening before
+   (every 10 minutes 6 PM to midnight ET, every 15 otherwise). A game's first quote is the
    opener, and every quote passes a guard that rejects spreads contradicting the book's
    own moneyline ([line hygiene](lab/findings/2026-12-19-line-hygiene.md)).
 4. **Shadow book** (`quant/betting/shadow.py`): about 30 research rules post flat 1u
@@ -87,12 +87,17 @@ and `store` doubles as the audit trail.
 
 ## Schedule
 
-- `.github/workflows/pipeline.yml`: hourly, 10:07 AM to 11:07 PM ET. Refreshes ratings,
+- `.github/workflows/pipeline.yml`, the desk (`python -m quant desk`): GitHub drops most
+  scheduled runs, so in season one job runs for about 5h40m and then dispatches its
+  successor. Full run at :07 every hour, 10:07 AM to 11:07 PM ET: refreshes ratings,
   grades results, projects the slate, posts paper picks (and real ones, if any rule is
-  live), records line moves, and redeploys the site.
-- `.github/workflows/lines.yml` (Nov-Apr): records lines only, about 30 seconds a run.
-  Every 15 minutes 7-10 PM ET when the next day's openers post, half-hourly during the
-  day, hourly overnight.
+  live), records line moves. Lines only (about 30 seconds) every 15 minutes in between,
+  every 10 from 6 PM to midnight ET when the next day's openers post. Every step is
+  pushed to `store` as it finishes. Crons every 2 hours restart a desk that stopped; out
+  of season, one pass a day. Run workflow by hand to start a desk (`desk`) or make one
+  pass (`once`) when none is running.
+- `.github/workflows/deploy.yml`: rebuilds the site from `store` and publishes it to
+  Pages after each full run and on every merge to main.
 - `.github/workflows/history.yml` (manual): backfills or re-checks past seasons, one
   season at a time, each pushed as it finishes.
 
