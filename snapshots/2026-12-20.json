@@ -1969,16 +1969,25 @@
       "over_price": -115,
       "total": 139.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-20T18:52:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -7.5,
+      "over_price": -109,
+      "total": 140.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-20T18:37:00Z",
+     "at": "2026-12-20T18:52:00Z",
      "away_price": -112,
      "home_price": -108,
      "home_spread": -7.5,
-     "over_price": -115,
-     "total": 139.5,
-     "under_price": -105
+     "over_price": -109,
+     "total": 140.5,
+     "under_price": -111
     },
     "open": {
      "home_spread": -5.5,
@@ -2424,8 +2433,11 @@
      "team": "Colgate"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 82,
+    "home_score": 102
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T17:00Z"
   },
   "401920910": {
@@ -2555,7 +2567,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401922026": {
@@ -2891,7 +2903,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401923404": {
@@ -3003,7 +3015,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401924848": {
