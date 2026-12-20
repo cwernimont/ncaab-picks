@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-21",
+ "games": {
+  "401906767": {
+   "away": "Alabama",
+   "event": "Bad Boy Mowers Series",
+   "home": "Iowa",
+   "id": "401906767",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-20T19:52:00Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": 2.5,
+     "over_price": -114,
+     "total": 154.5,
+     "under_price": -106
+    },
+    "history": [
+     {
+      "at": "2026-12-20T19:52:00Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": 2.5,
+      "over_price": -114,
+      "total": 154.5,
+      "under_price": -106
+     }
+    ],
+    "latest": {
+     "at": "2026-12-20T19:52:00Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": 2.5,
+     "over_price": -114,
+     "total": 154.5,
+     "under_price": -106
+    },
+    "open": {
+     "home_spread": 2.5,
+     "total": 154.5
+    }
+   },
+   "neutral": true,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-22T00:00Z"
+  },
+  "401909692": {
+   "away": "Texas Tech",
+   "event": null,
+   "home": "Duke",
+   "id": "401909692",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-20T19:52:00Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": -2.5,
+     "over_price": -116,
+     "total": 140.5,
+     "under_price": -104
+    },
+    "history": [
+     {
+      "at": "2026-12-20T19:52:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -2.5,
+      "over_price": -116,
+      "total": 140.5,
+      "under_price": -104
+     }
+    ],
+    "latest": {
+     "at": "2026-12-20T19:52:00Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": -2.5,
+     "over_price": -116,
+     "total": 140.5,
+     "under_price": -104
+    },
+    "open": {
+     "home_spread": -1.5,
+     "total": 140.5
+    }
+   },
+   "neutral": true,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-22T00:00Z"
+  }
+ },
+ "season": 2027
+}
