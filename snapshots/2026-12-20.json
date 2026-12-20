@@ -1770,8 +1770,11 @@
      "team": "Nebraska"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 57,
+    "home_score": 99
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401920163": {
@@ -2127,8 +2130,11 @@
      "team": "Harvard"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 58
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401920433": {
@@ -2905,7 +2911,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T23:00Z"
   },
   "401923313": {
@@ -3379,8 +3385,11 @@
      "team": "North Texas"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 62
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T21:00Z"
   },
   "401925884": {
@@ -3510,7 +3519,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T23:00Z"
   },
   "401925920": {
