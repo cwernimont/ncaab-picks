@@ -2284,8 +2284,11 @@
      "team": "Virginia"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 70
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401920699": {
@@ -3610,7 +3613,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T21:30Z"
   },
   "401926760": {
@@ -3825,12 +3828,21 @@
       "over_price": -112,
       "total": 140.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-20T22:32:08Z",
+      "away_price": -105,
+      "home_price": -116,
+      "home_spread": -1.5,
+      "over_price": -112,
+      "total": 140.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-20T21:52:00Z",
-     "away_price": -111,
-     "home_price": -109,
+     "at": "2026-12-20T22:32:08Z",
+     "away_price": -105,
+     "home_price": -116,
      "home_spread": -1.5,
      "over_price": -112,
      "total": 140.5,
