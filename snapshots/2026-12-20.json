@@ -651,8 +651,11 @@
      "team": "Fordham"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 57,
+    "home_score": 75
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401911236": {
@@ -1971,7 +1974,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920360": {
@@ -2378,8 +2381,11 @@
      "team": "Robert Morris"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 43
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920779": {
@@ -2650,8 +2656,11 @@
      "team": "Bryant"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 94,
+    "home_score": 99
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401922026": {
@@ -2753,8 +2762,11 @@
      "team": "North Dakota St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 68,
+    "home_score": 89
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401923266": {
