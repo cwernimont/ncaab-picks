@@ -7,7 +7,7 @@
    "home": "Iowa",
    "id": "401906767",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T19:52:00Z",
      "away_price": -109,
@@ -62,7 +62,7 @@
    "home": "Duke",
    "id": "401909692",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T19:52:00Z",
      "away_price": -114,
@@ -153,7 +153,7 @@
    "home": "Pittsburgh",
    "id": "401909715",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -107,
@@ -208,7 +208,7 @@
    "home": "Arizona",
    "id": "401909748",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -116,
@@ -254,7 +254,7 @@
    "home": "Iowa St.",
    "id": "401909781",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -104,
@@ -309,7 +309,7 @@
    "home": "Kansas St.",
    "id": "401909805",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -105,
@@ -364,7 +364,7 @@
    "home": "George Washington",
    "id": "401911216",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T21:07:01Z",
      "away_price": -105,
@@ -383,12 +383,21 @@
       "over_price": -106,
       "total": 157.5,
       "under_price": -114
+     },
+     {
+      "at": "2026-12-20T22:17:08Z",
+      "away_price": -115,
+      "home_price": -105,
+      "home_spread": 8.5,
+      "over_price": -106,
+      "total": 157.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-20T21:07:01Z",
-     "away_price": -105,
-     "home_price": -115,
+     "at": "2026-12-20T22:17:08Z",
+     "away_price": -115,
+     "home_price": -105,
      "home_spread": 8.5,
      "over_price": -106,
      "total": 157.5,
@@ -410,7 +419,7 @@
    "home": "Air Force",
    "id": "401911343",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -110,
@@ -492,7 +501,7 @@
    "home": "North Carolina",
    "id": "401913103",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -107,
@@ -538,7 +547,7 @@
    "home": "Boise St.",
    "id": "401917583",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -105,
@@ -593,7 +602,7 @@
    "home": "San Francisco",
    "id": "401917677",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -106,
@@ -657,7 +666,7 @@
    "home": "Wichita St.",
    "id": "401919038",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -116,
@@ -712,7 +721,7 @@
    "home": "Purdue",
    "id": "401920347",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -108,
@@ -731,13 +740,22 @@
       "over_price": -112,
       "total": 135.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-20T22:17:08Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": -24.5,
+      "over_price": -112,
+      "total": 135.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-20T20:07:00Z",
+     "at": "2026-12-20T22:17:08Z",
      "away_price": -108,
      "home_price": -112,
-     "home_spread": -23.5,
+     "home_spread": -24.5,
      "over_price": -112,
      "total": 135.5,
      "under_price": -108
@@ -758,7 +776,7 @@
    "home": "Virginia Tech",
    "id": "401920408",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T22:07:02Z",
      "away_price": -105,
@@ -777,13 +795,22 @@
       "over_price": -113,
       "total": 146.5,
       "under_price": -107
+     },
+     {
+      "at": "2026-12-20T22:17:08Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -25.5,
+      "over_price": -113,
+      "total": 146.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-20T22:07:02Z",
-     "away_price": -105,
-     "home_price": -116,
-     "home_spread": -24.5,
+     "at": "2026-12-20T22:17:08Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -25.5,
      "over_price": -113,
      "total": 146.5,
      "under_price": -107
@@ -804,7 +831,7 @@
    "home": "UMKC",
    "id": "401921016",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:52:00Z",
      "away_price": -111,
@@ -850,7 +877,7 @@
    "home": "Vanderbilt",
    "id": "401921829",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -107,
@@ -896,7 +923,7 @@
    "home": "Illinois St.",
    "id": "401922517",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -105,
@@ -960,7 +987,7 @@
    "home": "Northern Iowa",
    "id": "401922518",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:52:00Z",
      "away_price": -107,
@@ -1024,7 +1051,7 @@
    "home": "Monmouth",
    "id": "401924725",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -109,
@@ -1070,7 +1097,7 @@
    "home": "Pepperdine",
    "id": "401924863",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -106,
@@ -1143,7 +1170,7 @@
    "home": "Michigan",
    "id": "401925735",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:07:00Z",
      "away_price": -110,
@@ -1207,7 +1234,7 @@
    "home": "Missouri St.",
    "id": "401928628",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:52:00Z",
      "away_price": -105,
@@ -1271,7 +1298,7 @@
    "home": "South Dakota St.",
    "id": "401928810",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T20:37:00Z",
      "away_price": -114,
@@ -1335,7 +1362,7 @@
    "home": "Oregon St.",
    "id": "401929194",
    "lines": {
-    "book": "DraftKings",
+    "book": "Draft Kings",
     "first": {
      "at": "2026-12-20T21:22:00Z",
      "away_price": 100,
