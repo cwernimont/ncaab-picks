@@ -34,6 +34,15 @@ REFETCH_TIMEOUT = 10              # seconds per request (2 tries)
 REFETCH_GIVE_UP = 40              # consecutive failures that end a season's refetch
 SEASON_FIRST_DAY = (10, 28)       # (month, day) the game log starts scanning, year before the season
 SEASON_LAST_DAY = (4, 15)
+# The desk (`quant desk`, .github/workflows/pipeline.yml): one long job that keeps the pipeline
+# going, because GitHub drops most scheduled runs (5 of ~18 pipeline and 8 of ~35 lines runs
+# fired 2026-12-19 12:00 to 2026-12-20 16:20 UTC). Times are ET.
+DESK_MINUTES = 340                # one desk job's loop; GitHub ends a job at 6 hours
+DESK_FULL_HOURS = (10, 23)        # full `quant run` once an hour, 10 AM through the 11 PM hour
+DESK_FULL_MINUTE = 7              # ... at :07, as the old cron did
+DESK_LINES_EVERY = 15             # minutes between `quant lines` passes
+DESK_LINES_EVERY_EVENING = 10     # ... from DESK_EVENING, when the next day's openers post
+DESK_EVENING = (18, 24)           # 6 PM to midnight ET
 # ESPN conference id -> short label. Membership in one of these marks a D1 team.
 D1_CONFERENCES = {
     "1": "AE", "2": "ACC", "3": "A10", "4": "BE", "5": "BSky", "6": "BSth", "7": "B10",

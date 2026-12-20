@@ -1,6 +1,6 @@
 """The pipeline: runs every division in order. Owned by Data & Platform.
 
-Entry point: `python -m quant [run|lines|export|prior|history|warehouse|sql] [--date YYYY-MM-DD]`.
+Entry point: `python -m quant [run|lines|desk|export|prior|history|warehouse|sql] [--date YYYY-MM-DD]`.
 
 `run` is idempotent and safe to call as often as you like: it collects final
 scores for recent days, adds yesterday's box scores to the season game log,
@@ -11,6 +11,9 @@ already posted for the next `LINES_AHEAD_DAYS` days.
 `lines` is the cheap overnight mode: it only records quotes for today and the days
 ahead (no ratings, model, picks, shadow book, warehouse or site), so DraftKings'
 opener is caught whenever it posts (`snapshots.record_lines`).
+
+`desk` is how production calls the two: one long job that runs `lines` every 10-15 minutes
+and `run` hourly, saving to store after each (quant/data/desk.py).
 
 A failed fetch never stops the run: it is reported as a GitHub warning and the
 rest still happens, because ESPN drops lines once games finish and a skipped run
@@ -202,14 +205,20 @@ def build_prior(season: int) -> None:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["desk"]:  # its own options: python -m quant desk --help
+        from quant.data import desk
+        return desk.main(argv[1:])
     ap = argparse.ArgumentParser(prog="quant")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "lines", "export", "prior", "history", "warehouse", "sql"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "lines", "desk", "export", "prior", "history", "warehouse", "sql"])
     ap.add_argument("query", nargs="?", help="for `sql`: a SQL string or a path to a .sql file")
     ap.add_argument("--date", type=date.fromisoformat, help="betting day (default: today, ET)")
     ap.add_argument("--season", type=int, help="for `prior`: the season to build a prior for (default: this one)")
     ap.add_argument("--seasons", help="for `history`: a range like 2015-2026")
     ap.add_argument("--days", type=int, default=C.LINES_AHEAD_DAYS,
                     help="for `lines`: days past today to record (default %(default)s)")
+    ap.add_argument("--preview", action="store_true",
+                    help="for `export`: fetch tomorrow's scoreboard for the Matchup preview (the deploy job)")
     a = ap.parse_args(argv)
     today = a.date or et_today()
     if a.command == "run":
@@ -218,7 +227,12 @@ def main(argv=None) -> int:
         lines_only(today, a.days)
     elif a.command == "export":
         warehouse.build()
-        export.write(ledger.load(C.LEDGER), today)
+        preview = None
+        if a.preview:
+            tomorrow = today + timedelta(days=1)
+            games = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
+            preview = export.preview_rows(tomorrow, games, teams.load(C.TEAMS))
+        export.write(ledger.load(C.LEDGER), today, preview)
     elif a.command == "warehouse":
         log(f"built {warehouse.build()}")
     elif a.command == "sql":
