@@ -399,7 +399,7 @@
    "home": "Washington",
    "id": "401909756",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -112,
@@ -586,8 +586,11 @@
      "team": "Purdue"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 70,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T22:30Z"
   },
   "401909793": {
@@ -1129,8 +1132,11 @@
      "team": "Liberty"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T23:00Z"
   },
   "401911215": {
@@ -2840,7 +2846,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T01:00Z"
   },
   "401917581": {
@@ -2849,7 +2855,7 @@
    "home": "Loyola Marymount",
    "id": "401917581",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -105,
@@ -2904,16 +2910,25 @@
       "over_price": -112,
       "total": 148.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-20T01:24:17Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -7.5,
+      "over_price": -108,
+      "total": 151.5,
+      "under_price": -112
      }
     ],
     "latest": {
-     "at": "2026-12-20T00:48:07Z",
+     "at": "2026-12-20T01:24:17Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": -7.5,
-     "over_price": -112,
-     "total": 148.5,
-     "under_price": -108
+     "over_price": -108,
+     "total": 151.5,
+     "under_price": -112
     },
     "open": {
      "home_spread": -6.5,
@@ -3152,7 +3167,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T01:00Z"
   },
   "401917957": {
@@ -3346,7 +3361,7 @@
    "home": "Cincinnati",
    "id": "401918081",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -106,
@@ -4574,7 +4589,7 @@
    "home": "St. John's",
    "id": "401920466",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -106,
@@ -4629,16 +4644,25 @@
       "over_price": -114,
       "total": 146.5,
       "under_price": -106
+     },
+     {
+      "at": "2026-12-20T01:24:17Z",
+      "away_price": -113,
+      "home_price": -107,
+      "home_spread": -11.5,
+      "over_price": -106,
+      "total": 145.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-20T00:48:07Z",
+     "at": "2026-12-20T01:24:17Z",
      "away_price": -113,
      "home_price": -107,
      "home_spread": -11.5,
-     "over_price": -114,
-     "total": 146.5,
-     "under_price": -106
+     "over_price": -106,
+     "total": 145.5,
+     "under_price": -114
     },
     "open": {
      "home_spread": -11.5,
@@ -4868,7 +4892,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T01:00Z"
   },
   "401920573": {
@@ -5373,8 +5397,11 @@
      "team": "East Texas A&M"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 96,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T23:00Z"
   },
   "401920883": {
@@ -6168,7 +6195,7 @@
    "home": "San Diego St.",
    "id": "401921677",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -111,
@@ -6356,7 +6383,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T00:00Z"
   },
   "401922052": {
@@ -6740,8 +6767,11 @@
      "team": "UT Arlington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 100,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T23:00Z"
   },
   "401922237": {
@@ -7637,8 +7667,11 @@
      "team": "UT Rio Grande Valley"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 70,
+    "home_score": 74
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T22:30Z"
   },
   "401925843": {
@@ -7832,7 +7865,7 @@
    "home": "Tulsa",
    "id": "401925870",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -107,
