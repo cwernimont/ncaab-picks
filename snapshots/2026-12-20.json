@@ -518,8 +518,11 @@
      "team": "Florida St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 70
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401911207": {
@@ -1678,16 +1681,25 @@
       "over_price": -114,
       "total": 148.5,
       "under_price": -106
+     },
+     {
+      "at": "2026-12-20T20:22:00Z",
+      "away_price": -110,
+      "home_price": -109,
+      "home_spread": -33.5,
+      "over_price": -109,
+      "total": 148.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-20T16:41:39Z",
+     "at": "2026-12-20T20:22:00Z",
      "away_price": -110,
      "home_price": -109,
      "home_spread": -33.5,
-     "over_price": -114,
+     "over_price": -109,
      "total": 148.5,
-     "under_price": -106
+     "under_price": -111
     },
     "open": {
      "home_spread": -33.5,
@@ -1790,16 +1802,25 @@
       "over_price": -113,
       "total": 168.5,
       "under_price": -107
+     },
+     {
+      "at": "2026-12-20T20:22:00Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": -8.5,
+      "over_price": -107,
+      "total": 169.5,
+      "under_price": -113
      }
     ],
     "latest": {
-     "at": "2026-12-20T16:41:39Z",
-     "away_price": -110,
-     "home_price": -110,
-     "home_spread": -9.5,
-     "over_price": -113,
-     "total": 168.5,
-     "under_price": -107
+     "at": "2026-12-20T20:22:00Z",
+     "away_price": -108,
+     "home_price": -112,
+     "home_spread": -8.5,
+     "over_price": -107,
+     "total": 169.5,
+     "under_price": -113
     },
     "open": {
      "home_spread": -7.5,
@@ -3178,7 +3199,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401925835": {
