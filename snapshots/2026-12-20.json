@@ -2,8 +2,8 @@
  "calibration": {
   "n_spread": 33,
   "n_total": 33,
-  "spread_scale": 1.0616,
-  "total_scale": 0.9934
+  "spread_scale": 1.0599,
+  "total_scale": 0.9936
  },
  "created": "2026-12-20T06:06:56Z",
  "date": "2026-12-20",
@@ -135,7 +135,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401906858": {
@@ -385,8 +385,11 @@
      "team": "Boston College"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 46,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T17:00Z"
   },
   "401909703": {
@@ -516,7 +519,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401911207": {
@@ -646,7 +649,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401911236": {
@@ -990,8 +993,11 @@
      "team": "Rutgers"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 54,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T17:00Z"
   },
   "401913533": {
@@ -1082,12 +1088,21 @@
       "over_price": -109,
       "total": 170.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-20T19:07:00Z",
+      "away_price": -106,
+      "home_price": -115,
+      "home_spread": 19.5,
+      "over_price": -109,
+      "total": 170.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-20T17:52:00Z",
-     "away_price": -111,
-     "home_price": -109,
+     "at": "2026-12-20T19:07:00Z",
+     "away_price": -106,
+     "home_price": -115,
      "home_spread": 19.5,
      "over_price": -109,
      "total": 170.5,
@@ -1233,7 +1248,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401917582": {
@@ -1578,7 +1593,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401919766": {
@@ -1914,7 +1929,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920360": {
@@ -2295,7 +2310,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920779": {
@@ -2567,7 +2582,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401922026": {
@@ -2670,7 +2685,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401923266": {
@@ -2903,7 +2918,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401923404": {
@@ -3015,7 +3030,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401924848": {
@@ -3109,7 +3124,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401925835": {
@@ -3173,13 +3188,22 @@
       "over_price": -112,
       "total": 142.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-20T19:07:00Z",
+      "away_price": -107,
+      "home_price": -113,
+      "home_spread": -9.5,
+      "over_price": -112,
+      "total": 142.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-20T17:37:00Z",
-     "away_price": -115,
-     "home_price": -105,
-     "home_spread": -10.5,
+     "at": "2026-12-20T19:07:00Z",
+     "away_price": -107,
+     "home_price": -113,
+     "home_spread": -9.5,
      "over_price": -112,
      "total": 142.5,
      "under_price": -108
@@ -3575,7 +3599,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401929008": {
