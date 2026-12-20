@@ -4,11 +4,25 @@ Change a number in a PR that names the evidence (usually a Research tab study
 or a lab/ write-up). Defaults are deliberately conservative: public efficiency
 ratings are already priced into lines, so the model is shrunk hard toward the
 market and only bets when the remaining edge clears the vig.
+
+This is the NCAAB desk of The Quant (QUANT.md). The NBA desk (cwernimont/nba-picks)
+has the same layout and the same names for the same things.
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TIMEZONE = "America/New_York"  # the betting day, and ESPN's scoreboard dates
+
+# === The Quant (umbrella; QUANT.md) ============================================
+# This repository's sport, and every sport desk the dashboard's sport switcher links to.
+# Keep the list identical in every desk's config (QUANT.md, "Sports").
+SPORT = "ncaab"
+SPORTS = [
+    {"id": "ncaab", "label": "NCAAB", "name": "College basketball", "repo": "cwernimont/ncaab-picks",
+     "url": "https://cwernimont.github.io/ncaab-picks/"},
+    {"id": "nba", "label": "NBA", "name": "NBA", "repo": "cwernimont/nba-picks",
+     "url": "https://cwernimont.github.io/nba-picks/"},
+]
 
 # === Data & Platform (quant/data, quant/pipeline.py) ==========================
 TEAMS = ROOT / "quant" / "data" / "teams.csv"  # our team names <-> ESPN ids (D1 only)

@@ -298,7 +298,7 @@ export default function render(root, D, params = {}) {
     root.append(h("p", { class: "note pt-timing" },
       h("strong", { text: "Timing matters. " }),
       "The model's edge lives at DraftKings' opener; our first look is usually after the line has moved (",
-      h("a", { href: "https://github.com/cwernimont/ncaab-picks/issues/28", target: "_blank", rel: "noopener", text: "#28" }),
+      h("a", { href: `https://github.com/cwernimont/${D.sport.repo}/issues${D.sport.id === "ncaab" ? "/28" : ""}`, target: "_blank", rel: "noopener", text: D.sport.id === "ncaab" ? "#28" : "issues" }),
       "). Rules marked “opener only” bet just the games we catch at the open; “first line seen” rules take whatever we see first."));
     const allRules = S.rules || [], allPicks = S.picks || [];
     if (!allRules.length && !allPicks.length) {

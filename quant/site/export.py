@@ -80,7 +80,7 @@ def model_doc(today: date) -> dict:
     projection isn't "edge" or there's no game log yet; the tab then falls back to the
     efficiency model and says so.
     """
-    doc = {"projection": C.PROJECTION, "asof": today.isoformat(), "season_start": None,
+    doc = {"sport": C.SPORT, "projection": C.PROJECTION, "asof": today.isoformat(), "season_start": None,
            "hca_eff": C.HCA_EFF, "prior_games": C.PRIOR_GAMES, "early_days": None,
            "coef": None, "league": {}, "teams": {}}
     if C.PROJECTION != "edge":
@@ -198,7 +198,10 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     with C.TEAMS.open(encoding="utf-8") as source:
         names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
                  if r["espn_name"] and r["team"] != r["espn_name"]}
+    sport = next(x for x in C.SPORTS if x["id"] == C.SPORT)
     dump("meta.json", {
+        "sport": {"id": C.SPORT, "label": sport["label"], "name": sport["name"]},
+        "sports": C.SPORTS,
         "display_names": names, "preview": preview or [],
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "today": today.isoformat(),

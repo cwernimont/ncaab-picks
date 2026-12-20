@@ -11,7 +11,7 @@ const toneOf = (x) => (x > 0 ? " tone-up" : x < 0 ? " tone-down" : "");
 const marketChip = (m) => h("span", { class: "chip" + (m === "total" ? " total" : ""), text: m === "total" ? "Total" : "Spread" });
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const day = (iso, end) => shortDate(iso) + (end && iso > end ? ", " + iso.slice(0, 4) : "");
-const ISSUE_28 = "https://github.com/cwernimont/ncaab-picks/issues/28";
+const issueLink = (D) => `https://github.com/cwernimont/${D.sport.repo}/issues${D.sport.id === "ncaab" ? "/28" : ""}`;
 
 // A checklist mark: done, still to do, or the owner's call. Text label, never color alone.
 const MARK = { done: ["✓", "Done"], todo: ["○", "Not yet"], owner: ["◇", "Owner's call"] };
@@ -124,7 +124,7 @@ export function readinessPanel(S, D) {
   const checklist = h("ol", { class: "rd-checks" },
     check(openerMet ? "done" : "todo", "Opener capture is live",
       `Spread ${op.spread?.at_open == null ? "—" : fmt.pct(op.spread.at_open, 0)}, total ${op.total?.at_open == null ? "—" : fmt.pct(op.total.at_open, 0)} of first looks at DraftKings' opener over the last ${op.days ?? 7} slates. Needs 80%+ for a week (`,
-      h("a", { href: ISSUE_28, target: "_blank", rel: "noopener", text: "#28" }), ")."),
+      h("a", { href: issueLink(D), target: "_blank", rel: "noopener", text: D.sport.id === "ncaab" ? "#28" : "issues" }), ")."),
     check(countMet ? "done" : "todo", `${P.clv_n}+ forward bets`,
       countMet ? `${plural(countMet, "rule")} past ${P.clv_n} graded bets with a close.`
         : closest ? `Closest: ${name(closest)}, ${closest.clv_n} of ${P.clv_n}${closest.eta?.clv ? `, ~${day(closest.eta.clv, R.season_end)}` : ""}.` : "No candidate rules yet."),

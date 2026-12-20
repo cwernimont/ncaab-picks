@@ -641,3 +641,12 @@ td .rule-tag .k { display:none }
 td .rule-tag { white-space:normal; min-width:170px; max-width:240px }
 td .rule-tag .k { display:none }
 .pt-row { scroll-margin-top:150px }
+
+/* Sport toggle (js/sports.js): The Quant's desks, one page. Sits beside the brand, like a
+   sports site's league switcher; wraps under it on phones. */
+.sports { display:flex; gap:2px; padding:3px; border:1px solid #426066; border-radius:999px; background:#0b2125 }
+.sports .sport { appearance:none; border:0; background:none; color:#c7dbdc; font:700 13px/1 var(--sans, system-ui); letter-spacing:.06em; padding:8px 14px; border-radius:999px; cursor:pointer; min-height:32px }
+.sports .sport:hover { color:#fff }
+.sports .sport.on { background:#ff8659; color:#102c32 }
+.sports .sport:focus-visible { outline:2px solid #fff; outline-offset:2px }
+@media (max-width: 600px) { .brand { flex-wrap:wrap; row-gap:10px } .sports { order:3 } }
