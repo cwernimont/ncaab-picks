@@ -142,8 +142,10 @@ class Store:
         if not self.unpushed:
             return
         for attempt in range(3):  # history.yml may push past seasons meanwhile
-            pull = git(C.DATA, "pull", "-q", "--rebase", "origin", "store", check=False)
-            if pull.returncode:
+            # A new desk's first push creates store: there is nothing to pull yet.
+            remote = git(C.DATA, "ls-remote", "--exit-code", "--heads", "origin", "store", check=False).returncode != 2
+            pull = git(C.DATA, "pull", "-q", "--rebase", "origin", "store", check=False) if remote else None
+            if pull is not None and pull.returncode:
                 git(C.DATA, "rebase", "--abort", check=False)
                 warn(f"desk: pull --rebase failed: {pull.stderr.strip()}")
             elif git(C.DATA, "push", "-q", "origin", "HEAD:store", check=False).returncode == 0:
