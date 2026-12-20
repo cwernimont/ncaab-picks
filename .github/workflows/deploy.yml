@@ -37,8 +37,13 @@ jobs:
 
       - name: Check out the store branch into ./data
         run: |
-          git fetch --depth=1 origin store:refs/remotes/origin/store
-          git worktree add --detach data origin/store
+          if git ls-remote --exit-code --heads origin store >/dev/null; then
+            git fetch --depth=1 origin store:refs/remotes/origin/store
+            git worktree add --detach data origin/store
+          else
+            echo "No store branch yet (a new desk): publishing the site with no data."
+            mkdir data
+          fi
 
       - name: Build the site
         run: python -m quant export --preview

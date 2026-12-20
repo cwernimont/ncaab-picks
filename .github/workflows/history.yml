@@ -51,8 +51,13 @@ jobs:
         run: |
           git config --global user.name "quant-bot"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch --depth=1 origin store:refs/remotes/origin/store
-          git worktree add -B store data origin/store
+          if git ls-remote --exit-code --heads origin store >/dev/null; then
+            git fetch --depth=1 origin store:refs/remotes/origin/store
+            git worktree add -B store data origin/store
+          else
+            echo "No store branch yet: starting one."  # a new desk; the desk merges into it
+            git worktree add --orphan -b store data
+          fi
 
       - name: Collect, saving each season
         env:
@@ -70,7 +75,9 @@ jobs:
               else
                 git commit -q -m "data: history $s"
                 for try in 1 2 3 4; do
-                  git pull -q --rebase origin store && git push -q origin store && break
+                  # pull only once store exists (a new desk's first season creates it)
+                  { ! git ls-remote --exit-code --heads origin store >/dev/null || git pull -q --rebase origin store; } \
+                    && git push -q origin store && break
                   [ "$try" = 4 ] && echo "::warning::season $s could not be pushed"
                   sleep 10
                 done
