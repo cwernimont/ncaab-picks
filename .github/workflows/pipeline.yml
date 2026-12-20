@@ -1,12 +1,26 @@
-# The whole service. Runs on GitHub's servers on a schedule; no app or AI involved.
+# The whole service: the desk. Runs on GitHub's servers; no app or AI involved.
 #
-#   10:07 ET  add yesterday's ESPN box scores, recompute our ratings, grade last
-#             night, lock today's picks
-#   hourly    refresh lines (captures closing lines, catches late-posted lines), and
-#             record the lines already posted for the next two days (DraftKings' opener)
+# GitHub drops or delays most scheduled runs (2026-12-19 12:00 to 2026-12-20 16:20 UTC it
+# fired 5 of ~18 hourly pipeline runs and 8 of ~35 lines runs), and the opener, where the
+# edge is, posts whenever it likes. So in season one job, the desk (`python -m quant desk`,
+# quant/data/desk.py), runs for about 5h40m and then dispatches its own successor:
 #
-# lines.yml fills the gaps with a lean lines-only job: half-hourly all day, every 15 minutes
-# in the evening when most openers post, hourly overnight and early morning.
+#   :07, 10:07 AM - 11:07 PM ET   full run: yesterday's box scores, our ratings (once a day),
+#                                 today's slate and lines, picks, grading, shadow book, the next
+#                                 two days' lines; then the deploy workflow publishes the site
+#   every 15 minutes otherwise    `quant lines`: today's and the next two days' quotes
+#   every 10 minutes, 6 PM - midnight ET, when the next day's openers post
+#
+# Each step is pushed to the `store` branch as soon as it finishes. A step that crashes is a
+# warning and the desk goes on; the code is refreshed from main before every step, so a merge
+# reaches the data within 15 minutes (the site deploys on merge: deploy.yml).
+#
+# The crons below are only backups that restart a desk that has stopped (a failed hand-off
+# or a hard failure): their first job checks for a running desk and, finding one, stops.
+# Out of season the desk makes one full pass and stops; one cron a day keeps that going.
+#
+# Run workflow by hand: mode `desk` starts a desk; mode `once` makes one full pass and stops.
+# Either does nothing while a desk is running, which already runs the full pipeline hourly.
 #
 # ESPN is the only source; the ratings are computed here from its box scores.
 # A failed fetch logs a warning and the run carries on.
@@ -18,28 +32,58 @@ name: pipeline
 
 on:
   schedule:
-    - cron: "7 15-23,0-4 * * *" # hourly 10:07 AM - 11:07 PM ET (Eastern Standard Time)
-    - cron: "47 3,4 * 11,12,1,2,3,4 *" # late-season coverage, 10:47 and 11:47 PM EST
+    - cron: "41 */2 * 11,12,1,2,3,4 *" # in season, every 2 hours: restart the desk if it stopped
+    - cron: "7 15 * 5-10 *"            # off-season: one full pass a day, 11:07 AM EDT
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["quant/**", "web/**", ".github/workflows/pipeline.yml"]
+    inputs:
+      mode:
+        description: "desk: the loop (starts only if none is running); once: one full pass"
+        type: choice
+        options: [desk, once]
+        default: desk
+      handoff:
+        description: "set by the desk when it starts its successor (skips the running-desk check)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pipeline
-  cancel-in-progress: false
+  actions: write  # the desk dispatches deploy.yml hourly and its own successor
 
 jobs:
-  run:
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HANDOFF: ${{ inputs.handoff }}
+        run: |
+          if [ "$HANDOFF" = "true" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and (.status | IN(\"queued\", \"in_progress\", \"pending\", \"waiting\", \"requested\")))] | length")
+          if [ "$busy" -gt 0 ]; then
+            echo "::notice::A desk is already running or queued; nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  desk:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355  # the loop stops at 340 minutes (DESK_MINUTES); GitHub's limit is 360
+    concurrency:          # the only store writer besides history.yml (which has its own group)
+      group: pipeline
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
 
       - uses: actions/setup-python@v6
         with:
@@ -60,35 +104,11 @@ jobs:
             git worktree add --orphan -b store data
           fi
 
-      - name: Run
-        run: python -m quant run
-
-      - name: Save data
-        working-directory: data
+      - name: Desk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
         run: |
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No data changes."
-          else
-            git commit -q -m "data: $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
-            for try in 1 2 3; do  # history.yml may push past seasons meanwhile
-              git pull -q --rebase origin store && git push origin store && break
-              [ "$try" = 3 ] && exit 1
-              sleep 5
-            done
+          if [ "$MODE" = "once" ]; then python -m quant desk --once
+          else python -m quant desk --pull --handoff
           fi
-
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
-
-  deploy:
-    needs: run
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

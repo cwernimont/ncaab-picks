@@ -8,8 +8,8 @@
 # GitHub's runners: the refetch backs off and gives up on a season after REFETCH_GIVE_UP
 # failures in a row (quant/config.py), leaving those games for the next run.
 #
-# Its own concurrency group, so a long backfill never holds up the hourly pipeline or the
-# lines job (they would otherwise queue and be dropped). Every writer pulls --rebase before
+# Its own concurrency group, so a long backfill never holds up the desk (pipeline.yml), and
+# never sits in the desk's group, where it would cancel the desk's queued successor. Every writer pulls --rebase before
 # it pushes; this job writes only past seasons' games/ files, which nothing else touches.
 name: history
 

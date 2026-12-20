@@ -1,0 +1,59 @@
+# Publish the dashboard to GitHub Pages: rebuild the warehouse and site/ from the store branch
+# with main's code. Read-only on store, so it never waits for the desk (pipeline.yml), which
+# dispatches it after each hourly full run. A merge to main that touches the code or the
+# site deploys straight away.
+name: deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["quant/**", "web/**", ".github/workflows/deploy.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:  # a newer deploy replaces a queued one
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test the money math
+        run: pip install -q pytest && python -m pytest -q
+
+      - name: Check out the store branch into ./data
+        run: |
+          git fetch --depth=1 origin store:refs/remotes/origin/store
+          git worktree add --detach data origin/store
+
+      - name: Build the site
+        run: python -m quant export --preview
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
