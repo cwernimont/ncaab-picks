@@ -3,7 +3,7 @@
   "n_spread": 33,
   "n_total": 33,
   "spread_scale": 1.0599,
-  "total_scale": 0.9936
+  "total_scale": 0.9932
  },
  "created": "2026-12-20T06:06:56Z",
  "date": "2026-12-20",
@@ -135,7 +135,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401906858": {
@@ -649,7 +649,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401911236": {
@@ -891,7 +891,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401912237": {
@@ -1257,7 +1257,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401917582": {
@@ -1472,7 +1472,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401919045": {
@@ -1610,8 +1610,11 @@
      "team": "Oklahoma St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 96
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401919766": {
@@ -1947,7 +1950,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920360": {
@@ -2216,7 +2219,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T20:00Z"
   },
   "401920699": {
@@ -2355,7 +2358,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401920779": {
@@ -2730,7 +2733,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401923266": {
@@ -2962,8 +2965,11 @@
      "team": "New Hampshire"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 55
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T18:00Z"
   },
   "401923404": {
@@ -3172,7 +3178,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401925835": {
@@ -3656,7 +3662,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-20T19:00Z"
   },
   "401929008": {
