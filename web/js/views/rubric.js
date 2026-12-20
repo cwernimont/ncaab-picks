@@ -42,6 +42,9 @@ function downloadWeights(rubric) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Stats this desk's ratings publish (the NBA has no wins above bubble).
+const has = (D, k) => D.teamNames.some((t) => D.teams[t][k] != null);
+
 function catScore(pct, cat) {
   let tot = 0, wsum = 0;
   for (const [k, w] of Object.entries(cat.factors)) {
@@ -86,14 +89,14 @@ function pearson(xs, ys) {
   return sxy / Math.sqrt(sxx * syy);
 }
 
-function walkthrough(P) {
+function walkthrough(P, sport) {
   const steps = [
     ["Start from opponent-adjusted ratings", h("span", {}, "Each morning we compute every team's ", h("code", { text: "AdjO" }), ", ", h("code", { text: "AdjD" }), " and ", h("code", { text: "tempo" }), " from the season's ESPN box scores, adjusted for opponent and home court. They already account for strength of schedule. The four factors below are the reasons a team has the AdjO/AdjD it has.")],
-    ["Estimate possessions", h("span", {}, h("code", { text: "tempo A × tempo B ÷ D1 average tempo" }), ". Two fast teams play a fast game; one slow team drags it down.")],
-    ["Project points", h("span", {}, h("code", { text: "offense × opponent defense ÷ D1 average × possessions ÷ 100" }), `. Home court nudges each side ${fmt.num((P.hca_eff ?? 0.014) * 100, 1)}% (about 3 points); neutral sites get nothing.`)],
+    ["Estimate possessions", h("span", {}, h("code", { text: "tempo A × tempo B ÷ league average tempo" }), ". Two fast teams play a fast game; one slow team drags it down.")],
+    ["Project points", h("span", {}, h("code", { text: "offense × opponent defense ÷ league average × possessions ÷ 100" }), `. Home court nudges each side ${fmt.num((P.hca_eff ?? 0.014) * 100, 1)}%; neutral sites get nothing.`)],
     ["Turn that into a line and a total", "The margin becomes the model's fair spread, and the two scores add up to its fair total."],
     ["Respect the market", `Books see the same ratings, plus injury news. So we only trust ${Math.round((P.model_weight ?? 0.35) * 100)}% of any gap between our number and the line.`],
-    ["Convert to a win probability", `College results land about ${P.spread_sigma ?? 11} points either side of the spread (${P.total_sigma ?? 15} for totals), which turns the remaining gap into a probability.`],
+    ["Convert to a win probability", `${sport?.id === "ncaab" ? "College" : sport?.label || ""} results land about ${P.spread_sigma ?? 11} points either side of the spread (${P.total_sigma ?? 15} for totals), which turns the remaining gap into a probability.`],
     ["Bet only with a real edge", `Expected value at the posted price must be at least ${fmt.pct(P.min_ev ?? 0.03, 0)}. A raw gap above ${(P.max_raw_edge || {}).spread ?? 8} points (spread) is treated as missing information, not value, and skipped.`],
     ["Size the stake", `${P.kelly_fraction ?? 0.25}× Kelly on a 100-unit bankroll, rounded down to half units, capped at ${P.max_units ?? 3}u.`],
     ["Grade it, then learn", "The next morning every pick is graded and compared with the closing line. The Research tab tests whether these settings should change."],
@@ -107,13 +110,13 @@ export default function render(root, D, params) {
   if (!D.teamNames.length) return root.append(empty("Team ratings haven't been published yet."));
 
   root.append(h("div", { class: "grid g2" },
-    card("How a pick gets made", "The live model, step by step, with its current settings.", walkthrough(D.meta.params || {})),
-    card("The evaluation template", "What we grade every team on. Grades are D1 percentiles: A+ is top 7%, C+ is average.",
+    card("How a pick gets made", "The live model, step by step, with its current settings.", walkthrough(D.meta.params || {}, D.sport)),
+    card("The evaluation template", "What we grade every team on. Grades are league percentiles: A+ is top 7%, C+ is average.",
       h("div", { class: "note", style: "margin-bottom:12px" },
         "The live model works from AdjO/AdjD/tempo directly (step 3). This rubric breaks those down into the parts behind them so you can judge a team for yourself. Changing weights here is a sandbox: it re-ranks teams on this page but does not change the picks. If a weighting disagrees with the power rating in a way that keeps turning out right, that is a hypothesis for the Research tab."),
       h("div", { class: "template" }, PRESETS.default.cats.map((c) =>
         h("div", {}, h("b", { text: `${c.label} · default weight ${c.weight}` }),
-          h("span", { text: Object.entries(c.factors).map(([k, w]) => `${STATS[k].label} ${w}`).join(" · ") })))))));
+          h("span", { text: Object.entries(c.factors).filter(([k]) => has(D, k)).map(([k, w]) => `${STATS[k].label} ${w}`).join(" · ") })))))));
 
   let rubric = loadRubric();
   let team = D.teams[params.team] ? params.team : D.teamNames.find((n) => D.teams[n].rank === 1) || D.teamNames[0];
@@ -132,7 +135,7 @@ export default function render(root, D, params) {
     pick.addEventListener("change", () => { if (D.teams[pick.value]) { team = pick.value; draw(); } });
     const presetSel = h("select", { class: "input", style: "min-width:200px" },
       h("option", { value: "", text: "Load a preset…" }),
-      Object.entries(PRESETS).map(([k, v]) => h("option", { value: k, text: v.label })));
+      Object.entries(PRESETS).filter(([k]) => k !== "march" || D.sport.id === "ncaab").map(([k, v]) => h("option", { value: k, text: v.label })));
     presetSel.addEventListener("change", () => { if (PRESETS[presetSel.value]) { rubric = clone(PRESETS[presetSel.value]); saveRubric(rubric); draw(); } });
 
     const cats = rubric.cats.map((c, ci) => {
@@ -142,7 +145,7 @@ export default function render(root, D, params) {
           h("h4", { text: c.label }), h("span", { class: "small muted", text: c.help }),
           h("span", { class: "score", text: cs == null ? "—" : `${letter(cs)} · ${Math.round(cs * 100)}` })),
         h("div", { style: "max-width:320px;margin-bottom:6px" }, slider(c.weight, (v) => { rubric.cats[ci].weight = v; saveRubric(rubric); redrawSoon(); })),
-        Object.entries(c.factors).map(([k, w]) => {
+        Object.entries(c.factors).filter(([k]) => has(D, k)).map(([k, w]) => {
           const p = pct[k];
           return h("div", { class: "factor", title: STATS[k].help || "" },
             h("span", { text: STATS[k].label }),
@@ -178,7 +181,7 @@ export default function render(root, D, params) {
               h("div", { class: "small muted", text: rRank[team] < T.rank ? "Your weights like this team more than our ratings do." : rRank[team] > T.rank ? "Your weights like this team less than our ratings do." : "Your weights agree with our ratings exactly." }))),
           cats),
         h("div", { class: "grid", style: "align-content:start" },
-          card("Rubric score vs efficiency margin", r == null ? null : `Every D1 team. Agreement with our AdjEM: r = ${r.toFixed(2)}. ${team} highlighted.`, scatterEl),
+          card("Rubric score vs efficiency margin", r == null ? null : `Every ${D.sport.league} team. Agreement with our AdjEM: r = ${r.toFixed(2)}. ${team} highlighted.`, scatterEl),
           card("Biggest disagreements with Power rank", "Where your weights and our ratings part ways most. Click to grade.",
             movers.map((m) => h("div", { class: "mover", onclick: () => { team = m.t; draw(); } },
               h("span", { text: m.t }),

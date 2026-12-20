@@ -7,13 +7,29 @@ and `quant/site/export.py` (writes `site/data/*.json`).
 **Consumes:** snapshots, ledger, ratings, research report (shapes in `docs/CONTRACTS.md`).
 **Deploys:** GitHub Pages via `.github/workflows/deploy.yml` (owned by Data & Platform), after each hourly full run and on every merge to main.
 
+**`web/` is shared core of The Quant** (`QUANT.md`): the same files ship in every desk's
+repository, so one page serves every sport. Change it in both `nba-picks` and `ncaab-picks`
+in step (label `quant`); never fork it per sport. Sport differences are data, not code:
+`meta.json` names the sport, `js/sports.js` lists the desks, and views branch on `D.sport`.
+
+## One page, every sport
+- The toggle in the header (`#sports`) switches desks without leaving the page. The page's own
+  desk loads from `data/`; another desk loads from `../<repo>/data/`, which is the same origin
+  on GitHub Pages (`cwernimont.github.io/<repo>/`). Each desk's data is cached once loaded.
+- The chosen sport rides in the hash (`#today?sport=nba`) so links keep it, then in
+  localStorage (`quant.sport`), else the page's own desk.
+- A desk whose data can't load (not deployed, private repo without Pages) shows a short
+  "not published" view instead of breaking the page.
+- Adding a sport: an entry in `js/sports.js` and in `SPORTS` (`quant/config.py`) in every desk.
+
 ## Layout
-- `js/app.js`: loads JSON, hash router (`#tab?key=value`, so any view is linkable)
+- `js/app.js`: loads each sport's JSON, hash router (`#tab?key=value&sport=id`, so any view is linkable), sport toggle
+- `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
 - `js/charts.js`: SVG line, bar (+CI whiskers), scatter, histogram, with hover tooltips
 - `js/stats.js`: stat catalogue, percentiles, and JS copies of the Model's projections:
-  `edgeProject()` (the live `quant/model/edge.py`, from `model.json`) and `project()` (the
-  efficiency model, the fallback and what pre-edge snapshots froze)
+  `edgeProject()` (the live `quant/model/edge.py`, from `model.json`; `model.json`'s `sport`
+  picks the NBA or NCAAB formula) and `project()` (the efficiency model, the fallback)
 - `css/app.css`: tokens at the top; light by default, a separate dark theme
 
 ## Rules
@@ -27,6 +43,6 @@ and `quant/site/export.py` (writes `site/data/*.json`).
   real slate: `python -m quant.site.parity` after an export) and `project()` must match
   `quant/model/core.py`. Matchup shows a slate game's frozen `proj` first and always labels
   which model made the number. If Model changes the formula, they'll open a `div:site` issue; if you notice drift, open a `div:model` one.
-- Check changes in a browser at desktop and 390px widths, light and dark.
+- Check changes in a browser at desktop and 390px widths, light and dark, with both sports.
 
 Open work: issues labeled `div:site`.

@@ -138,8 +138,8 @@ export default function render(root, D) {
       ["Pick ledger", "Date and game ID link a selection to its game, if one exists."],
       ["Evaluation", "Final scores grade picks. Closing lines measure price movement."],
     ])));
-  // Archived results from lab/studies/march.py, independent of the live sample.
-  root.append(h("details", { class: "maps" },
+  // Archived results from the NCAAB desk's lab/studies/march.py, independent of the live sample.
+  if (D.sport.id === "ncaab") root.append(h("details", { class: "maps" },
     h("summary", { text: "NCAA tournament · five historical tests" }),
     h("p", { text: "ESPN marked all 189 games neutral from the round of 64 onward. Records are wins and losses at the closing line. Every sample is too small to guide picks." }),
     flow("2022 and 2023 combined / 2026 holdout", [
@@ -150,7 +150,7 @@ export default function render(root, D) {
       ["Title game · favorite", "1–1 (n=2) / 0–1 (n=1)"],
     ])));
   if (!R || !R.games) {
-    root.append(empty("The research dataset fills up as games finish. Each day adds every D1 game with its model numbers, lines and final score. Expect something meaningful after a few hundred games, a few weeks into collecting."));
+    root.append(empty(`The research dataset fills up as games finish. Each day adds every ${D.sport.league} game with its model numbers, lines and final score. Expect something meaningful after a few hundred games, a few weeks into collecting.`));
     return;
   }
   const b = R.bias;
@@ -172,7 +172,7 @@ export default function render(root, D) {
     [["Edge buckets", "If the model knows something the market doesn't, bars should rise from left to right and clear the breakeven line. Flat bars at about 50% mean the market already has it priced in."],
      ["Closing-line value", "If the line tends to move toward the model's side after we see it, the model is spotting what sharp money spots. This shows up long before the win-loss record means anything."],
      ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: our ratings add nothing the market lacks. Higher than the current setting: we're being too timid."],
-     ["Next studies", "Tempo mismatches on totals, early-season vs conference play, line movement direction, and rest/travel. See the open GitHub issues."],
+     ["Next studies", D.sport.id === "nba" ? "Back-to-backs and rest, injury news vs the opener, playoff totals, line movement direction. See lab/IDEAS.md and the open GitHub issues." : "Tempo mismatches on totals, early-season vs conference play, line movement direction, and rest/travel. See the open GitHub issues."],
     ].map(([t, d], i) => h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", { text: d })))))));
   requestAnimationFrame(() => { bucketChart(sEl, R.spread_buckets); bucketChart(tEl, R.total_buckets); });
 }

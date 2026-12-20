@@ -11,7 +11,7 @@ export default function render(root, D, params) {
   const picksByGame = new Map(D.picks.map((p) => [p.date + ":" + p.game_id, p]));
   const draw = () => {
     root.replaceChildren();
-    viewHead(root, "Games", "Every D1 game the model has projected — the research dataset. Click a dot or row for detail.");
+    viewHead(root, "Games", `Every ${D.sport.league} game the model has projected — the research dataset. Click a dot or row for detail.`);
     if (params.id) {
       const g = [...D.games].reverse().find((x) => String(x.id) === params.id);
       if (g) root.append(card(`${g.away} at ${g.home}`, `${shortDate(g.date)} · ${tipTime(g.tipoff)}`, gameDrill(g, picksByGame.get(g.date + ":" + g.id), D)),

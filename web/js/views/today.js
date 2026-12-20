@@ -186,7 +186,7 @@ export default function render(root, D) {
   drawSeg();
   const stories = trends(D.games, day);
   root.append(h("div", { class: stories.length ? "sheet" : "sheet solo" },
-    card(`Full slate · ${slate.length} D1 games`, "Home-team lines. Model line vs DraftKings; bar shows the gap. Click a game to compare the teams.",
+    card(`Full slate · ${slate.length} ${D.sport.league} games`, "Home-team lines. Model line vs DraftKings; bar shows the gap. Click a game to compare the teams.",
       h("div", { class: "filters" }, segWrap, search), list), stories.length ? notebook(stories) : null));
   draw();
 }

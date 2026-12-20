@@ -1,7 +1,14 @@
-# The Quant: how this repo is organized
+# The Quant · NCAAB desk: how this repo is organized
 
-An NCAAB betting-research shop, run as five divisions in one repository. Every
-agent reads this file first, then the `CLAUDE.md` in the folder it's working in.
+The Quant is a sports betting research company with one desk per sport
+([`QUANT.md`](QUANT.md) is the company charter, identical in every desk). This repository is the
+**NCAAB desk**. The NBA desk lives in `cwernimont/nba-picks` and is built the same way. The
+two desks work independently, under the same rules, and share one dashboard page with a sport
+toggle.
+
+Inside the desk, five divisions share one repository. Every agent reads this file first, then
+`QUANT.md` when the work touches more than this desk, then the `CLAUDE.md` in the folder it's
+working in.
 
 ## The divisions
 
@@ -60,6 +67,11 @@ divisions are written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That fil
    Add a test only when it guards real money or a real past bug.
 7. **Things you can't finish:** open an issue with the right `div:` label instead
    of leaving a TODO.
+8. **The company comes first for shared things.** Shared core files (QUANT.md, "Shared
+   core") are kept in step with the NBA desk: fix a bug in both. A change to `QUANT.md`, the
+   sign conventions or `web/` is labeled `quant` and made in both repositories.
+9. **Evidence is per sport.** An NBA finding is an NCAAB hypothesis until it is proven on
+   college games. Cite NCAAB findings (`lab/findings/`) for NCAAB settings.
 
 ## Tools for the statistical divisions (R&D, Model)
 
