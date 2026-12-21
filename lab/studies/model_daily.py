@@ -123,7 +123,7 @@ def games(seasons, priors: dict[int, dict] | None = None, min_day: int = 0) -> l
                  "lg_eff": lg[r["date"]][0], "lg_tempo": lg[r["date"]][1],
                  "h_pts": r["h_pts"], "a_pts": r["a_pts"], "periods": r["periods"],
                  "margin": r["h_pts"] - r["a_pts"], "total": r["h_pts"] + r["a_pts"]}
-            g["book"] = r.get("book", "")
+            g["book"], g["line_flag"] = r.get("book", ""), r.get("line_flag")
             for k in _LINE_KEYS:
                 g[k] = r.get(k)
             out.append(g)

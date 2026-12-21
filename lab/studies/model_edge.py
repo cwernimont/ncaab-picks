@@ -9,7 +9,7 @@ Four questions (lab/findings/2026-12-19-model-edge.md):
 
 Walk-forward everywhere: each test season is predicted by a model fit only on earlier seasons
 (2016 on; 2024-25 have results but no lines, so they train and are never graded against a
-line). Explore = test seasons 2017-2023 (consensus closing lines away from neutral sites),
+line). Explore = test seasons 2017-2023 (consensus closing lines the game log does not flag),
 holdout = 2026-2027 (DraftKings open and close, with prices).
 
     python -m lab.studies.model_edge                 # every section
@@ -30,6 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lab import lines
 from lab.studies import model_daily
 from lab.studies.model_review import MARKETS
 from quant import config as C
@@ -163,16 +164,15 @@ def frame() -> list[dict]:
             g[f"{side}_raw_o_tp"] = float(day["raw_o_tp"][i])
         g["lgf"] = day["lg"]
         g["act_poss"] = box.get(g["game_id"])
-        market = g["book"] in MARKETS and not (g["book"] == "consensus" and g["neutral"])
-        g["close_m"] = -g["close_spread"] if g["close_spread"] is not None and market else None
+        market = g["book"] in MARKETS
+        g["close_m"] = -g["close_spread"] if g["close_spread"] is not None and market and lines.close_ok(g) else None
         g["close_t"] = g["close_total"] if market else None
         dk = g["book"] == "DraftKings"
-        # ~1% of DK opening spreads (4.5% of totals) are for the other side or bad records:
-        # drop openers more than 5 points from the close (as model_review does).
+        # DraftKings openers the game log flags (other side's number, or far from the close) are out
         g["open_m"] = (-g["open_spread"] if dk and g["open_spread"] is not None and g["close_spread"] is not None
-                       and abs(g["open_spread"] - g["close_spread"]) <= 5 else None)
+                       and lines.open_ok(g) else None)
         g["open_t"] = (g["open_total"] if dk and g["open_total"] is not None and g["close_total"] is not None
-                       and abs(g["open_total"] - g["close_total"]) <= 5 else None)
+                       and lines.open_total_ok(g) else None)
         out.append(g)
     add_variance(out)
     add_postseason(out)
@@ -493,7 +493,7 @@ def section_models(rows, wf):
         by[g["season"]].append(g)
     names = [k for k in wf[TEST_HOLDOUT[0]] if not k.startswith("_")]
     print("\n== Walk-forward: MAE vs actual, and share of the gap vs the line that is real (slope, 95% CI) ==")
-    print("   explore = test seasons 2017-23 (consensus close, no neutral sites); holdout = 2026-27 (DraftKings)")
+    print("   explore = test seasons 2017-23 (consensus close, flagged closes out); holdout = 2026-27 (DraftKings)")
     for part, seasons in (("explore", TEST_EXPLORE), ("holdout", TEST_HOLDOUT)):
         print(f"\n  [{part}]")
         print(f"  {'model':<9} {'mMAE':>6} {'tMAE':>6}   {'spread gap share @close':>23} {'win':>12}   "

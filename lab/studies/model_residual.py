@@ -24,6 +24,7 @@ import sys
 import numpy as np
 
 from lab.features import FEATURES, table
+from lab import lines
 from lab.studies import model_daily
 from lab.studies.model_review import proj
 
@@ -42,8 +43,8 @@ def dataset():
         if g["close_spread"] is None or f is None:
             continue
         # market lines only (see model_review.add_proj): numberFire / TeamRankings are models, and
-        # ESPN's consensus line for neutral-site games is sign-flipped ~5% of the time
-        if not (g["book"] == "DraftKings" or (g["book"] == "consensus" and not g["neutral"])):
+        # closes the game log flags (lab/lines.py) are out
+        if g["book"] not in ("DraftKings", "consensus") or not lines.close_ok(g):
             continue
         pm, pt = proj(g)
         x = {k: f.get(k) for k in FEATURES}

@@ -1,12 +1,12 @@
 """March games with a trustworthy spread sign, for lab/studies/march.py.
 
 ESPN's pre-2026 "consensus" closes at neutral sites are often pinned to the wrong team
-(lab/findings/2026-12-18-situations-and-market.md). The game log keeps only the number,
-but each ESPN summary also carries the consensus `details` string ("CONN -6.5"), which
-names the favorite by abbreviation, plus `favorite` flags and moneylines. This module
-re-derives the home spread's sign from those fields for every pre-2026 neutral-site
-tournament game, and tags every March game with its event (conference tournament, NCAA
-round, NIT and other postseason) from the scoreboard `notes` headline.
+(lab/findings/2026-12-18-situations-and-market.md). This module used to re-derive the sign
+from each game's ESPN summary (`consensus`, kept for reference); since issue #24 the game log
+does that itself (quant/data/linecheck.py) and flags the line, and the spread here is the
+log's close when it passes lab/lines.py. Every March game is tagged with its event
+(conference tournament, NCAA round, NIT and other postseason) from the scoreboard `notes`
+headline.
 
     python -m lab.studies.march_data          # fetch and cache (lab/out/march), print the audit
 
@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
+from lab import lines
 from quant.data import espn, gamelog, net
 
 CACHE = Path(__file__).resolve().parent.parent / "out" / "march"
@@ -149,26 +150,19 @@ def consensus(summ: dict) -> dict | None:
 def season_rows(season: int) -> list[dict]:
     """Every game-log game in late Feb-Apr with its tournament tag and checked spread.
 
-    `spread` is the close to grade against: DraftKings from the log for 2026, the summary's
-    re-derived consensus for earlier neutral-site tournament games, and the log's consensus
-    close otherwise (campus games carry no excess sign flips). `spread_src` says which."""
+    `spread` is the log's close when it passes the line checks (lab/lines.py), else None. The
+    log re-signs pre-2026 consensus closes pinned to the wrong team from the moneyline (the
+    same rule as `consensus` below) and flags them, so flagged closes are left out here.
+    `spread_src` is the book, or "flagged"."""
     tg = tags(season)
-    log = [r for r in gamelog.load(season) if r["date"] >= f"{season}-02-24"]
-    need = [r["game_id"] for r in log
-            if r["game_id"] in tg and r["neutral"] and r["book"] != "DraftKings" and r["close_spread"] is not None]
-    with ThreadPoolExecutor(8) as pool:
-        summ = dict(zip(need, pool.map(summary, need)))
     out = []
-    for r in log:
+    for r in gamelog.load(season):
+        if r["date"] < f"{season}-02-24":
+            continue
         g = dict(r, season=season, **(tg.get(r["game_id"]) or {"kind": "regular", "round": "", "headline": ""}))
-        g["spread"], g["spread_src"] = r["close_spread"], r["book"] or None
-        if r["game_id"] in summ:
-            cs = consensus(summ[r["game_id"]])
-            g["summary_line"] = cs
-            if cs and cs["home_spread"] is not None:
-                g["spread"], g["spread_src"] = cs["home_spread"], f"summary {cs['how']}"
-            else:
-                g["spread"], g["spread_src"] = None, "unverified"
+        ok = lines.close_ok(r)
+        g["spread"] = r["close_spread"] if ok else None
+        g["spread_src"] = (r["book"] or None) if ok else "flagged"
         out.append(g)
     return out
 
@@ -179,18 +173,16 @@ def load(seasons=SEASONS) -> list[dict]:
 
 
 def audit(rows: list[dict]) -> None:
-    """How often the log's neutral consensus close disagrees in sign with the re-derived one."""
-    from collections import Counter
-    print("season  kind        n   checked  flipped  (log sign wrong)  how")
+    """How many neutral-site tournament closes the game log flags, by season and kind."""
+    print("season  kind        n  neutral  flagged")
     for s in sorted({g["season"] for g in rows}):
         for kind in ("conf", "ncaa", "post_other"):
-            gs = [g for g in rows if g["season"] == s and g["kind"] == kind and "summary_line" in g]
+            gs = [g for g in rows if g["season"] == s and g["kind"] == kind and g["close_spread"] is not None]
             if not gs:
                 continue
-            ok = [g for g in gs if g["spread"] is not None]
-            flip = [g for g in ok if g["close_spread"] and g["spread"] and (g["close_spread"] > 0) != (g["spread"] > 0)]
-            how = Counter(g["spread_src"] for g in gs)
-            print(f"{s}  {kind:<10} {len(gs):>4} {len(ok):>8} {len(flip):>8}  {len(flip) / max(1, len(ok)):>6.1%}   {dict(how)}")
+            neu = [g for g in gs if g["neutral"]]
+            bad = [g for g in neu if g["spread_src"] == "flagged"]
+            print(f"{s}  {kind:<10} {len(gs):>4} {len(neu):>8} {len(bad):>8}  {len(bad) / max(1, len(neu)):>6.1%}")
 
 
 if __name__ == "__main__":

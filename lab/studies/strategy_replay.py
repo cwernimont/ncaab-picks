@@ -13,20 +13,16 @@ Also the desk's yardsticks: grading at a given line and price, ROI, intervals.
 Lines: DraftKings open + close with prices for 2026-2027; 2015-2023 have a
 consensus closing number only (no open, no prices: graded at -110).
 
-Data quality: about 1% of the 2015-2023 consensus spreads are wrong (stale, or for
-the other side): in games where that number and the model differ by 10+ points
-the consensus line misses the final margin by 15-18 points on average and the
-model by 9-10, while in the DraftKings seasons the line still beats the model
-there. Left in, they show up as a fake 87% "edge" for the model's biggest gaps.
-`load()` drops them by default (clean=True); the live desk would never bet them
-(MAX_RAW_EDGE).
-
-DraftKings' recorded opening number has its own problem: in about 1% of games
-(mostly neutral-site November events) the open spread is for the other side
-(+7.5 at the open, -7.5 at the close; the open misses the final margin by 15
-points, the close by 8), and some opening totals are 8-13 points off the close.
-Left in, they fake a huge "bet the open" edge and CLV. clean=True blanks those
-opens (spread moved 7+ or flipped sign through 3+, total moved 8+).
+Data quality: the game log's `line_flag` (quant/data/linecheck.py, read through
+lab/lines.py) marks the lines not to trust: 2015-2023 consensus closes pinned to the
+wrong team or far from our own model at neutral sites (close_side, close_model), and
+DraftKings openers recorded for the other side or far from the close (open_side,
+open_flip, open_total). Left in, they fake an 87% "edge" for the model's biggest gaps
+and a huge "bet the open" CLV (lab/findings/2026-12-19-line-hygiene.md). `load()`
+blanks each flagged line and its prices by default (clean=True); the game and its other
+lines stay. Before issue #24 this module had its own filter, which also dropped every
+game, DraftKings included, whose close sat 10+ points from the model: see
+lab/findings/2026-12-21-line-flags.md for what the switch changed.
 """
 import math
 import pickle
@@ -35,6 +31,7 @@ from datetime import date, timedelta
 from multiprocessing import Pool
 from pathlib import Path
 
+from lab import lines
 from quant.data import gamelog, ratings as rt
 from quant.model import project
 from quant.model.core import Projection, calibrate, scaled
@@ -43,7 +40,6 @@ OUT = Path(__file__).resolve().parents[1] / "out" / "strategy"
 SEASONS = [s for s in range(2015, 2028) if s not in (2024, 2025)]  # seasons with lines
 EXPLORE = [s for s in SEASONS if s <= 2023]
 HOLDOUT = [2026, 2027]
-SUSPECT_GAP = 10.0  # model-vs-closing-spread gap that marks a consensus line as suspect
 _ROWS: dict[int, list[dict]] = {}
 _PRIOR: dict[int, dict] = {}
 
@@ -90,7 +86,7 @@ def build(season: int) -> list[dict]:
             h, a = R[r["home"]], R[r["away"]]
             p = project(h, a, lg, r["neutral"])
             g = {k: r[k] for k in ("date", "game_id", "home", "away", "neutral", "conf_game", "h_pts", "a_pts",
-                                   "book", *gamelog.LINES)}
+                                   "book", "line_flag", *gamelog.LINES)}
             g.update(season=season, margin=r["h_pts"] - r["a_pts"], total=r["h_pts"] + r["a_pts"],
                      raw_margin=p.margin, raw_total=p.total, poss=p.poss,
                      h_rank=h.rank, a_rank=a.rank, h_em=h.adjem, a_em=a.adjem, n_slate=len(todays))
@@ -106,28 +102,9 @@ def build(season: int) -> list[dict]:
     return out
 
 
-def suspect(g: dict) -> bool:
-    return g["close_spread"] is not None and abs(g["m_close"] + g["close_spread"]) >= SUSPECT_GAP
-
-
-def bad_open(g: dict) -> bool:
-    o, c = g["open_spread"], g["close_spread"]
-    if o is not None and c is not None:
-        if abs(c - o) >= 7 or (o * c < 0 and abs(o + c) <= 2 and abs(o) >= 3):
-            return True
-    ot, ct = g["open_total"], g["close_total"]
-    return ot is not None and ct is not None and abs(ct - ot) >= 8
-
-
-def _blank_open(g: dict) -> dict:
-    for k in ("spread", "home_price", "away_price", "total", "over_price", "under_price"):
-        g[f"open_{k}"] = None
-    return g
-
-
 def load(seasons=SEASONS, refresh: bool = False, clean: bool = True) -> list[dict]:
     """Cached replay rows for these seasons (built when missing or older than the game log).
-    clean drops games whose closing spread looks wrong (see the module note)."""
+    clean blanks the lines the game log flags (see the module note)."""
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for s in seasons:
@@ -139,7 +116,7 @@ def load(seasons=SEASONS, refresh: bool = False, clean: bool = True) -> list[dic
         rows += pickle.loads(f.read_bytes())
     if not clean:
         return rows
-    return [_blank_open(g) if bad_open(g) else g for g in rows if not suspect(g)]
+    return [lines.clean(g) for g in rows]
 
 
 # --- the desk's yardsticks ---------------------------------------------------------

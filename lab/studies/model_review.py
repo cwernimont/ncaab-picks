@@ -20,6 +20,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from lab import lines
 from lab.studies import model_daily
 from quant import config as C
 
@@ -44,9 +45,9 @@ MARKETS = ("DraftKings", "consensus")  # numberfire / teamrankings rows are mode
 def add_proj(rows: list[dict], hca: float | None = None) -> None:
     for g in rows:
         g["pm"], g["pt"] = proj(g, hca)
-        # ESPN's consensus lines for neutral-site games are sign-flipped ~5% of the time
-        # (model says home by 8+, "line" makes home the dog, result sides with the model 80%).
-        market = g["book"] in MARKETS and not (g["book"] == "consensus" and g["neutral"])
+        # closes the game log flags are out (lab/lines.py): ESPN's consensus lines for neutral-site
+        # games were often pinned to the wrong team (model says home by 8+, "line" makes home the dog)
+        market = g["book"] in MARKETS and lines.close_ok(g)
         g["mkt_m"] = -g["close_spread"] if g["close_spread"] is not None and market else None
         g["mkt_t"] = g["close_total"] if market else None
 

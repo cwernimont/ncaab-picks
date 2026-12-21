@@ -2,8 +2,8 @@
 
 Same code path as the live book: shadow.Teams builds each team's context from earlier
 games only, shadow.view / shadow.fire decide the bet, quant.betting.markets grades it at
-DraftKings' real price. Lines are strategy_replay's cleaned rows (flipped opens blanked,
-suspect closes dropped). Replay entry points: open = DraftKings' open, pregame and close
+DraftKings' real price. Lines are strategy_replay's cleaned rows (each line the game log
+flags is blanked, lab/lines.py). Replay entry points: open = DraftKings' open, pregame and close
 = the close (the game log has no pregame line), so a pregame rule's replay CLV is 0.
 `first` (our first observed line, 10:07 ET at the earliest) has no history before
 2026-12-18, so it is modelled: the line FIRST_SHARE of the way from the open to the
@@ -478,7 +478,7 @@ def main() -> None:
             doc = {"made": date.today().isoformat(), "made_by": "python -m lab.studies.shadow_replay --publish",
                    "projection": C.PROJECTION,
                    "note": ("open = DraftKings open; first = modelled first look (half-way from the open to the "
-                            "close); pregame and close = the close. Lines cleaned as strategy_replay. Model rules use "
+                            "close); pregame and close = the close. Lines the game log flags are blanked (lab/lines.py). Model rules use "
                             "the edge projection fit walk-forward (earlier seasons only); `base` = the efficiency model."),
                    "rules": out}
             C.SHADOW_REPLAY.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")

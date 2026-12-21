@@ -15,7 +15,7 @@ on every season, with each morning's profiles built from games before that day:
 
 A game is graded when the rubric and the power rank disagree on who is better: back the
 rubric's team against the close. Both teams need 5+ games (fixed before any run). Pre-2026
-neutral-site consensus closes are skipped (lab/studies/spots.py spread_ok). Consensus seasons
+closes the game log flags are skipped (lab/lines.py). Consensus seasons
 are graded at -110, DraftKings 2026-27 at the real closing price.
 
 Walk-forward: for season S, choose the weighting with the best cover rate on the seasons
@@ -35,6 +35,7 @@ import numpy as np
 from quant import config as C
 from quant.data import gamelog, ratings as rt
 
+from lab import lines
 from lab.studies.model_daily import OUT, season_days
 from lab.studies.rubric import LOW, scores
 
@@ -225,8 +226,8 @@ def season_arrays(season):
     for r in gamelog.load(season):
         if r["date"] not in dix or r["close_spread"] is None:
             continue
-        if r["neutral"] and r["book"] != "DraftKings":
-            continue  # spots.spread_ok
+        if not lines.close_ok(r):
+            continue  # flagged close (lab/lines.py)
         p = prof[r["date"]]
         if p.get(r["home"], {}).get("games", 0) < MIN_GAMES or p.get(r["away"], {}).get("games", 0) < MIN_GAMES:
             continue

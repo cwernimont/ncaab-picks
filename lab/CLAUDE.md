@@ -41,6 +41,8 @@ pip install -e ".[lab]"                           # pandas, numpy, scipy, statsm
 - No R locally? Actions → **lab** → Run workflow with the study path. It runs on GitHub with
   R, SQL and the Python kit installed, and attaches `lab/out/` to the run.
 - Need a table or column the warehouse doesn't have? Open a `div:data` + `handoff` issue.
+- Bad lines: filter through `lab/lines.py` (`close_ok`, `open_ok`, `open_total_ok`, `clean`), which reads
+  the game log's `line_flag`. Don't write a study's own line filter; ask Data to add a check instead.
 
 Don't tune on the holdout. If you look at it and then change the study, the
 holdout becomes explore data: say so in the write-up and wait for new games.

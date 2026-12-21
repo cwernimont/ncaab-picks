@@ -22,6 +22,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+from lab import lines
 from quant import config as C
 from quant.data import gamelog
 
@@ -295,11 +296,12 @@ def season_rows(season: int) -> list[dict]:
     for r in rows:
         d = date.fromisoformat(r["date"])
         margin, total = r["h_pts"] - r["a_pts"], r["h_pts"] + r["a_pts"]
+        # Lines the game log flags (lab/lines.py): a flagged close keeps its number as a feature but
+        # gives no cover result, for the target or for either team's ATS history; flagged opens are
+        # blanked with their prices. Totals' closes are never flagged.
+        spread_ok = lines.close_ok(r)
+        r = {**lines.clean(r), **{k: r[k] for k in ("close_spread", "close_home_price", "close_away_price")}}
         cs, ct = r["close_spread"], r["close_total"]
-        # Pre-2026 neutral-site spreads are often pinned to the wrong team (15-33% sign-flipped,
-        # lab/findings/2026-12-18-situations-and-market.md): no cover result from them, for the
-        # target or for either team's ATS history. Totals are unaffected.
-        spread_ok = not (r["neutral"] and season < 2026)
         cover = margin + cs if cs is not None and spread_ok else None
         over = total - ct if ct is not None else None
         hs, as_ = teams[r["home"]].stats(d), teams[r["away"]].stats(d)

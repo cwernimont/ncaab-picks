@@ -5,9 +5,8 @@ Walk-forward: each test unit is graded with a side (and threshold) chosen only f
 earlier units. Closing-line rules use seasons (2015-2023, 2026, 2027; 2024-25 have no
 lines). Opening-line rules exist only for DraftKings 2026-27, so they use four blocks:
 2026 Nov-Dec, 2026 Jan-Feb, 2026 Mar-Apr, 2027 Nov-Dec. Prices: DraftKings' where we
-have them (2026-27), -110 before. Data cleaning as the earlier studies: pre-2026 neutral
-spreads skipped (lab/features.py), bad DraftKings opens blanked (strategy_replay.bad_open),
-suspect 2015-23 consensus spreads dropped from spread bets (strategy_replay.suspect).
+have them (2026-27), -110 before. Lines the game log flags (lab/lines.py) give no result:
+lab/features.py blanks them.
 
 Pre-registered in lab/IDEAS.md ("Edge portfolio"). A rule SURVIVES when its pooled
 walk-forward record beats 52.38% with one-sided binomial p < 0.05, at least 60% of its
@@ -72,12 +71,6 @@ def frame(refresh: bool = False) -> pd.DataFrame:
     if cache.exists() and not refresh:
         return pd.read_pickle(cache)
     df = pd.DataFrame(table())
-    # bad DraftKings opens (about 1%: other side's number, or totals 8+ off)
-    o, c = df["open_spread"], df["spread"]
-    bad = ((c - o).abs() >= 7) | ((o * c < 0) & ((o + c).abs() <= 2) & (o.abs() >= 3))
-    df.loc[bad, ["open_spread", "cover_open", "px_home_open", "px_away_open"]] = np.nan
-    badt = (df["total"] - df["open_total"]).abs() >= 8
-    df.loc[badt, ["open_total", "over_open", "px_over_open", "px_under_open"]] = np.nan
     # last-game pace / total
     ex = {}
     for s in SEASONS:
@@ -87,18 +80,14 @@ def frame(refresh: bool = False) -> pd.DataFrame:
     df = df.merge(exf, left_on="game_id", right_index=True, how="left")
     # live-model replay: calibrated projections at open and close, our ratings and ranks
     rep = pd.DataFrame(sr.load(SEASONS, clean=False))
-    rep["suspect"] = rep.apply(sr.suspect, axis=1)
     keep = ["game_id", "date", "m_open", "t_open", "m_close", "t_close", "raw_margin", "raw_total",
-            "h_em", "a_em", "h_rank", "a_rank", "suspect"]
+            "h_em", "a_em", "h_rank", "a_rank"]
     rep = rep[keep].rename(columns={"h_em": "r_h_em", "a_em": "r_a_em"})  # features' h_em is the raw season margin
     df = df.merge(rep, on=["game_id", "date"], how="left")
     pri = {s: _prior_em(s) for s in SEASONS}
     df["h_prior_em"] = [pri[s].get(t) for s, t in zip(df["season"], df["home"])]
     df["a_prior_em"] = [pri[s].get(t) for s, t in zip(df["season"], df["away"])]
     df["lag"] = (df["r_h_em"] - df["h_prior_em"]) - (df["r_a_em"] - df["a_prior_em"])
-    # pre-2026 suspect consensus spreads: no spread bets on them
-    sus = (df["suspect"] == True) & (df["season"] < 2026)  # noqa: E712
-    df.loc[sus, ["cover"]] = np.nan
     m = pd.to_datetime(df["date"]).dt.month
     df["block"] = np.where(df["season"] == 2026, np.where(m.isin([11, 12]), "2026a", np.where(m.isin([1, 2]), "2026b", "2026c")),
                            np.where(df["season"] == 2027, "2027a", df["season"].astype(str)))

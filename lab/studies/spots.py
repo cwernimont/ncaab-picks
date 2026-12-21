@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Callable
 
+from lab import lines
 from quant.data import gamelog
 
 from lab.features import OUT
@@ -117,7 +118,8 @@ def _side(r, s, o, teams, d, schedule, meetings, idx) -> dict:
 
 
 def season_games(season: int) -> list[dict]:
-    rows = sorted(gamelog.load(season), key=lambda r: (r["date"], r["game_id"]))
+    # flagged lines (lab/lines.py) are blanked up front: no bet on them and no ATS history from them
+    rows = sorted((lines.clean(r) for r in gamelog.load(season)), key=lambda r: (r["date"], r["game_id"]))
     if not rows:
         return []
     first = date.fromisoformat(rows[0]["date"])
@@ -146,7 +148,7 @@ def season_games(season: int) -> list[dict]:
                  "margin": r["h_pts"] - r["a_pts"], "points": r["h_pts"] + r["a_pts"]}
             for k in gamelog.LINES:
                 g[k] = r[k]
-            g["book"] = r["book"]
+            g["book"], g["line_flag"] = r["book"], r["line_flag"]
             g["h"] = _side(r, "h", "a", teams, d, schedule, meetings, idx)
             g["a"] = _side(r, "a", "h", teams, d, schedule, meetings, idx)
             ctx.append((r, g))
@@ -260,11 +262,11 @@ class Spot:
 
 
 def spread_ok(g: dict) -> bool:
-    """Pre-2026 closes come from ESPN's consensus feed, and at neutral sites a share of them
-    (15-33% by season, vs ~10% elsewhere) fit the result far better with the sign flipped:
-    the number is pinned to the wrong team. Spread studies skip those games; DraftKings
-    seasons are clean. See lab/findings/2026-12-18-situations-and-market.md."""
-    return not (g["neutral"] and g["book"] != "DraftKings")
+    """The closing spread passed the game log's checks (lab/lines.py). Pre-2026 consensus
+    closes at neutral sites were often pinned to the wrong team (15-33% by season,
+    lab/findings/2026-12-18-situations-and-market.md); the log re-signs and flags those.
+    season_games already blanks flagged lines, so this only guards rows built elsewhere."""
+    return lines.close_ok(g)
 
 
 def _bets(spot: Spot, rows, choice, line):

@@ -17,6 +17,7 @@ from datetime import timedelta
 import numpy as np
 
 from lab.studies import model_daily
+from lab import lines
 from lab.studies.model_review import proj
 from quant import config as C
 from quant.data import gamelog, ratings as rt
@@ -50,9 +51,9 @@ def evaluate(label: str, priors: dict | None = None, hca_proj: float | None = No
             pt = np.array([proj(g, hca_proj)[1] for g in gs])
             m = np.array([g["margin"] for g in gs])
             t = np.array([g["total"] for g in gs])
-            # market lines only: DraftKings, or ESPN consensus away from neutral sites (see model_review)
-            lined = np.array([g["close_spread"] is not None and (g["book"] == "DraftKings" or (
-                g["book"] == "consensus" and not g["neutral"])) for g in gs])
+            # market lines only: DraftKings or ESPN consensus, flagged closes out (see model_review)
+            lined = np.array([g["close_spread"] is not None and g["book"] in ("DraftKings", "consensus")
+                              and lines.close_ok(g) for g in gs])
             cl = np.array([-g["close_spread"] if g["close_spread"] is not None else np.nan for g in gs])
             home = np.array([not g["neutral"] for g in gs]) & lined
             out[(part, when)] = {
