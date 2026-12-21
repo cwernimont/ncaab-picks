@@ -1214,7 +1214,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-21T00:30Z"
   },
   "401916311": {
@@ -1413,8 +1413,11 @@
      "team": "Arizona St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 78
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T00:00Z"
   },
   "401918062": {
@@ -4047,8 +4050,11 @@
      "team": "Kent St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 63,
+    "home_score": 56
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T00:00Z"
   },
   "401930158": {
@@ -4121,12 +4127,21 @@
       "over_price": -106,
       "total": 141.5,
       "under_price": -114
+     },
+     {
+      "at": "2026-12-21T02:07:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -6.5,
+      "over_price": -106,
+      "total": 141.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-21T00:37:00Z",
-     "away_price": -108,
-     "home_price": -111,
+     "at": "2026-12-21T02:07:00Z",
+     "away_price": -112,
+     "home_price": -108,
      "home_spread": -6.5,
      "over_price": -106,
      "total": 141.5,
@@ -4170,7 +4185,7 @@
    },
    "result": null,
    "status": "STATUS_SCHEDULED",
-   "tipoff": "2026-12-21T02:00Z"
+   "tipoff": "2026-12-21T02:20Z"
   }
  },
  "league": {
