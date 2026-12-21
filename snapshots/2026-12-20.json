@@ -4189,8 +4189,11 @@
      "team": "UTEP"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 67,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T02:30Z"
   }
  },
