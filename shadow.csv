@@ -520,7 +520,7 @@ shadow_id,rule,date,posted_at,tipoff,game_id,away,home,neutral,market,side,entry
 401921829-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:00Z,401921829,Milwaukee,Vanderbilt,False,spread,away,open,32.5,-107,DraftKings,32.5,0.0,False,1.0,pending,,,,31.5,-108
 401921829-ppg-tpr-under,ppg-tpr-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:00Z,401921829,Milwaukee,Vanderbilt,False,total,under,open,155.5,-112,DraftKings,155.5,0.0,False,1.0,pending,,,,153.5,-114
 401917583-ft-tech-under,ft-tech-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:30Z,401917583,Santa Clara,Boise St.,True,total,under,open,165.5,-113,DraftKings,165.5,0.0,False,1.0,pending,,,,168.5,-113
-401917583-neutral-dog-open,neutral-dog-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:30Z,401917583,Santa Clara,Boise St.,True,spread,away,open,4.5,-105,DraftKings,4.5,0.0,False,1.0,pending,,,,4.5,-108
+401917583-neutral-dog-open,neutral-dog-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:30Z,401917583,Santa Clara,Boise St.,True,spread,away,open,4.5,-105,DraftKings,4.5,0.0,False,1.0,pending,,,,4.5,-114
 401917583-road-assist-under,road-assist-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T22:30Z,401917583,Santa Clara,Boise St.,True,total,under,open,165.5,-113,DraftKings,165.5,0.0,False,1.0,pending,,,,168.5,-113
 401909781-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T23:00Z,401909781,Northern Arizona,Iowa St.,False,spread,away,open,28.5,-104,DraftKings,28.5,0.0,False,1.0,pending,,,,28.5,-113
 401909781-ft-tech-under,ft-tech-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-21T23:00Z,401909781,Northern Arizona,Iowa St.,False,total,under,open,137.5,-109,DraftKings,137.5,0.0,False,1.0,pending,,,,137.5,-113
@@ -547,7 +547,7 @@ shadow_id,rule,date,posted_at,tipoff,game_id,away,home,neutral,market,side,entry
 401909692-road-over-homestand,road-over-homestand,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401909692,Texas Tech,Duke,True,spread,away,open,2.5,-114,DraftKings,1.5,1.0,False,1.0,pending,,,,3.5,-109
 401909692-wild-blend-open,wild-blend-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401909692,Texas Tech,Duke,True,spread,away,open,2.5,-114,DraftKings,1.5,1.0,False,1.0,pending,,,,3.5,-109
 401909715-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401909715,Cleveland St.,Pittsburgh,False,spread,away,open,25.5,-107,DraftKings,25.5,0.0,False,1.0,pending,,,,25.5,-110
-401911247-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401911247,Lafayette,Richmond,False,spread,away,open,13.5,-116,DraftKings,13.5,0.0,False,1.0,pending,,,,13.5,-112
+401911247-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401911247,Lafayette,Richmond,False,spread,away,open,13.5,-116,DraftKings,13.5,0.0,False,1.0,pending,,,,13.5,-117
 401911247-shade-agree-total-open,shade-agree-total-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401911247,Lafayette,Richmond,False,total,over,open,146.5,-116,DraftKings,146.5,0.0,False,1.0,pending,,,,146.5,-114
 401911247-tpr-gap-under,tpr-gap-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401911247,Lafayette,Richmond,False,total,under,open,146.5,-104,DraftKings,146.5,0.0,False,1.0,pending,,,,146.5,-106
 401917910-ft-tech-under,ft-tech-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401917910,Queens,West Georgia,False,total,under,open,165.5,-113,DraftKings,165.5,0.0,False,1.0,pending,,,,163.5,-115
@@ -572,9 +572,9 @@ shadow_id,rule,date,posted_at,tipoff,game_id,away,home,neutral,market,side,entry
 401924725-ppg-tpr-under,ppg-tpr-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924725,Cornell,Monmouth,False,total,under,open,156.5,-113,DraftKings,156.5,0.0,False,1.0,pending,,,,156.5,-113
 401924725-road-assist-under,road-assist-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924725,Cornell,Monmouth,False,total,under,open,156.5,-113,DraftKings,156.5,0.0,False,1.0,pending,,,,156.5,-113
 401924725-tpr-gap-under,tpr-gap-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924725,Cornell,Monmouth,False,total,under,open,156.5,-113,DraftKings,156.5,0.0,False,1.0,pending,,,,156.5,-113
-401924863-ats-contrarian,ats-contrarian,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-110
-401924863-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-110
-401924863-road-form-slump,road-form-slump,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-110
+401924863-ats-contrarian,ats-contrarian,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-116
+401924863-dk-dog-10-open,dk-dog-10-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-116
+401924863-road-form-slump,road-form-slump,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924863,Quinnipiac,Pepperdine,False,spread,away,open,15.5,-106,DraftKings,15.5,0.0,False,1.0,pending,,,,14.5,-116
 401924943-edge-spread-first,edge-spread-first,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924943,Bucknell,Hofstra,False,spread,home,first,-7.5,-110,DraftKings,-7.5,0.0,False,1.0,pending,,,,-6.5,-112
 401924943-edge-spread-open,edge-spread-open,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924943,Bucknell,Hofstra,False,spread,home,open,-7.5,-110,DraftKings,-7.5,0.0,False,1.0,pending,,,,-6.5,-112
 401924943-ppg-tpr-under,ppg-tpr-under,2026-12-21,2026-12-21T15:07:01Z,2026-12-22T00:00Z,401924943,Bucknell,Hofstra,False,total,under,open,132.5,-108,DraftKings,132.5,0.0,False,1.0,pending,,,,130.5,-112
