@@ -3,7 +3,7 @@
   "n_spread": 33,
   "n_total": 33,
   "spread_scale": 1.0397,
-  "total_scale": 0.9927
+  "total_scale": 0.9932
  },
  "created": "2026-12-20T06:06:56Z",
  "date": "2026-12-20",
@@ -2943,8 +2943,11 @@
      "team": "Florida Atlantic"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 96
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-20T23:00Z"
   },
   "401923313": {
@@ -4045,7 +4048,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-21T00:00Z"
   },
   "401930158": {
