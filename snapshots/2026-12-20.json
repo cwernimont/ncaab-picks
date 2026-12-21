@@ -1214,7 +1214,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-21T00:30Z"
   },
   "401916311": {
@@ -4106,16 +4106,25 @@
       "over_price": -114,
       "total": 140.5,
       "under_price": -106
+     },
+     {
+      "at": "2026-12-21T00:37:00Z",
+      "away_price": -108,
+      "home_price": -111,
+      "home_spread": -6.5,
+      "over_price": -106,
+      "total": 141.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-20T22:07:01Z",
+     "at": "2026-12-21T00:37:00Z",
      "away_price": -108,
      "home_price": -111,
      "home_spread": -6.5,
-     "over_price": -114,
-     "total": 140.5,
-     "under_price": -106
+     "over_price": -106,
+     "total": 141.5,
+     "under_price": -114
     },
     "open": {
      "home_spread": -7.5,
