@@ -16,7 +16,7 @@ export function phase(g, now = Date.now()) {
   if (f?.state === "post") return "final";
   if (f?.state === "in") return "live";
   if (!(tip <= now)) return LIVE.has(g.status) ? "live" : "next";
-  return now - tip < 3.5 * HOUR ? "live" : "waiting";
+  return now - tip < 2.4 * HOUR ? "live" : "waiting"; // no score to go by: past the usual length it is probably over
 }
 export const started = (g, now) => phase(g, now) !== "next";
 
@@ -25,6 +25,12 @@ export function scoreOf(g) {
   if (finalScore(g.result)) return { away: g.result.away_score, home: g.result.home_score, final: true, text: "Final" };
   const f = feed.get(String(g.id));
   return f && f.state !== "pre" && !f.off ? { away: f.away, home: f.home, final: f.state === "post", text: f.text, period: f.period, clock: f.clock } : null;
+}
+
+// The game as played: once the feed has a final, wear it as the result until ours lands.
+export function played(g) {
+  const sc = finalScore(g.result) ? null : scoreOf(g);
+  return sc?.final ? { ...g, result: { ...g.result, home_score: sc.home, away_score: sc.away }, early: true } : g;
 }
 
 // Points a bet is ahead of its number by (negative: behind).

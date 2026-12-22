@@ -145,7 +145,7 @@ function marketRow(g, market, a, D) {
     h("span", {}, Number.isFinite(book) ? show(book) : "no line", " → ", h("b", { text: show(model) })));
 }
 
-const PHASE = { live: "Under way", waiting: "Awaiting the final", final: "Final", off: "Called off" };
+const PHASE = { live: "Tipped, no live score", waiting: "Awaiting the final", final: "Final", off: "Called off" };
 const shownScores = new Map(); // so a number swells only when it changes
 function gameCard(g, D, A = {}) {
   const ph = phase(g), sc = scoreOf(g), said = Boolean(sc);
@@ -170,9 +170,9 @@ const BETS = [["open", "Number still there"], ["moved", "Number gone"], ["live",
 function ticket(a, D) {
   const p = a.bet, day = p.date > D.meta.today ? "Tomorrow " : "", at = stageOf(a), o = cameOut(a), sc = a.g && scoreOf(a.g);
   return h("a", { class: "ticket " + at, "data-key": p.date + p.game_id + p.market, href: a.g ? "#matchup?" + new URLSearchParams({ game: p.game_id, away: p.away, home: p.home, neutral: a.g.neutral ? 1 : 0 }) : "#paper?" + new URLSearchParams({ rule: a.rules[0] }), title: a.rules.map((r) => ruleName(D, r)).join("\n") },
-    h("small", {}, h("span", { class: "chip " + p.market, text: p.market }), " " + (sc ? `${sc.away}-${sc.home}, ${sc.text}` : day + tipTime(p.tipoff))),
+    h("small", {}, h("span", { class: "chip " + p.market, text: p.market }), " " + (sc?.final ? "Final" : sc ? `${sc.away}-${sc.home}, ${sc.text}` : day + tipTime(p.tipoff))),
     h("div", { class: "ticket-sel" }, p.market === "spread" ? crest(D, p.side === "home" ? p.home : p.away, 34) : h("span", { class: "pair" }, crest(D, p.away, 26), crest(D, p.home, 26)), h("b", { text: selection(p) })),
-    h("small", { text: p.matchup || `${p.away} at ${p.home}` }), h("small", { text: modelText(a) }), h("small", { text: ruleText(D, a) }),
+    h("small", { text: (p.matchup || `${p.away} at ${p.home}`) + (sc?.final ? `, ${sc.away}-${sc.home}` : "") }), h("small", { text: modelText(a) }), h("small", { text: ruleText(D, a) }),
     o ? h("span", { class: "stamp " + o.tone, text: o.text }) : null,
     h("div", { class: "foot" }, h("span", { text: fmt.price(p.price) }), h("span", { class: "muted", text: numberText(a, D) })));
 }
@@ -221,22 +221,23 @@ export default function render(root, D) {
       : "Each ball is a game, landing on the gap in points between our number and the line. Faded games have tipped." + (todayT.length ? " A white ring marks a paper pick." : "");
     gapBoard(board, result ? F.games : slate, state.board, { D, open: openGame, result, still, pick: (g, m) => (g.date === day && isPick(g, m) ? selection(of(g)[m].bet) : null) });
   };
-  const fact = h("dl", { class: "facts" });
+  const fact = h("dl", { class: "facts" }), anyScore = () => slate.some((g) => phase(g) === "live" && scoreOf(g));
   const count = (k) => todayT.filter((a) => stageOf(a) === k).length;
   const drawFacts = () => {
     const live = slate.filter((g) => phase(g) === "live").length, next = slate.filter((g) => phase(g) === "next").sort((a, b) => a.tipoff.localeCompare(b.tipoff))[0];
     const one = (k, v, c) => h("div", {}, h("dt", { text: k }), h("dd", { class: c }, v));
-    fact.replaceChildren(...[one(slate.length === 1 ? "game today" : "games today", String(slate.length)), live ? one("under way", String(live)) : null,
+    fact.replaceChildren(...[one(slate.length === 1 ? "game today" : "games today", String(slate.length)), live ? one(anyScore() ? "under way" : "tipped off", String(live)) : null,
       next ? one(live ? "to the next tip" : "to tip-off", countdown(next, tipped), "clock") : null,
       hasPaper && todayT.length ? one(`of ${todayT.length} paper pick${todayT.length === 1 ? "" : "s"} still there`, String(count("open"))) : null].filter(Boolean));
   };
   const asOf = h("p", { class: "as-of" });
   const drawAsOf = () => {
-    const at = Math.max(scoresAt(), Date.parse(D.meta.generated) || 0);
-    asOf.textContent = `Lines as of ${tipTime(D.meta.generated)}` + (slate.some((g) => phase(g) !== "next") ? ` · scores as of ${tipTime(new Date(at).toISOString())}` : "");
+    asOf.textContent = `Lines as of ${tipTime(D.meta.generated)}` + (scoresAt() ? ` · scores as of ${tipTime(new Date(scoresAt()).toISOString())}`
+      : slate.some((g) => phase(g) !== "next") ? " · no live scores right now, so finals arrive with our next update" : "");
   };
+  let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
   const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null,
-    h("div", { class: "board-head" }, h("div", {}, head, said), pickMarket), board, D.meta.picks_paused && hasPaper ? paperLine(D) : null);
+    h("div", { class: "board-head" }, h("div", {}, head, said), pickMarket), board, paper);
   hero.querySelector(".stage-head").append(fact);
   hero.querySelector(".stage-head h2").after(asOf);
   root.append(hero);
@@ -292,7 +293,7 @@ export default function render(root, D) {
       state.whole || gs.length <= page() ? null : h("button", { type: "button", class: "btn more", onclick: () => { state.whole = true; flip(list, draw); }, text: `Show all ${gs.length} games` }));
     const group = (name, gs, body) => (gs.length ? h("section", {}, h("h4", {}, name, h("span", { text: gs.length })), body || cards(gs)) : null);
     const showFinals = state.finals ?? (state.slate === "paper" || !!q || !(live.length + next.length));
-    const parts = [group("Under way", live, some(live)),
+    const parts = [group(anyScore() ? "Under way" : "Tipped off", live, some(live)),
       group(live.length || done.length ? "Up next" : "Coming up", next, some(next)),
       done.length ? h("details", { open: showFinals }, h("summary", { onclick: (e) => { state.finals = !e.currentTarget.parentNode.open; } }, "Finished", h("span", { text: done.length })), cards(done)) : null].filter(Boolean);
     list.replaceChildren(...(parts.length ? parts : [empty(slate.length ? "No games match." : "No games today. Good night to look at last night, or spin a surprise matchup.")]));
@@ -315,6 +316,7 @@ export default function render(root, D) {
   const refresh = () => {
     const key = document.activeElement?.closest?.("[data-key]")?.dataset.key;
     flip(list, draw); drawBets(); drawFacts(); drawAsOf();
+    if (paper) { const now = paperLine(D); paper.replaceWith(now); paper = now; }
     if (state.mode === "result") { if (finals().when === "today") drawBoard(true); } else drawBoard(true);
     if (key) root.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };

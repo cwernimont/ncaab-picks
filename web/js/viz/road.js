@@ -32,11 +32,12 @@ export function road(el, rows, { P, name, open }) {
     const spin = s("path", { transform: "scale(.7)", fill: "none", stroke: "#000", "stroke-opacity": 0.4, "stroke-width": 1.5, d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" });
     const turn = s("g", {}, spin), ball = s("g", { transform: `translate(${cx.toFixed(1)} ${cy})` },
       s("circle", { r: 11, fill: blocked ? "var(--surface)" : c, stroke: c, "stroke-width": blocked ? 2 : 0 }), blocked ? null : turn, r.bar?.clv || r.bar?.roi ? s("circle", { r: 14.5, class: "pick-ring" }) : null);
+    const count = s("tspan", { class: "road-n", text: `${small ? "" : "  "}${p.have} of ${p.want}${blocked ? ", blocked by history" : ""}` });
     const g = s("g", { class: "road-lane" + (blocked ? " blocked" : ""), tabindex: 0, role: "button", "aria-label": `${label} bets${blocked ? ", blocked by its history" : ""}${r.n ? `, ${fmt.signed((r.roi || 0) * 100, 1)}% return` : ""}. Open its record.`,
       onclick: () => open(r), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(r); } } },
       s("rect", { class: "hit", x: 4, y: cy - lane / 2 - (small ? 8 : 0), width: W - 8, height: lane, rx: 8 }),
       s("line", { class: "trail", x1: x0, x2: cx, y1: cy, y2: cy, stroke: c }), ball,
-      s("text", { class: "road-name", x: small ? 12 : right ? cx + 19 : cx - 19, y: small ? cy - 16 : cy + 4.5, "text-anchor": right ? "start" : "end" }, clip(name(r), small ? Math.floor((W - 90) / 6.6) : 80), s("tspan", { class: "road-n", text: `  ${p.have} of ${p.want}${blocked ? ", blocked by history" : ""}` })));
+      s("text", { class: "road-name", x: small ? 12 : right ? cx + 19 : cx - 19, y: small ? cy - 16 : cy + 4.5, "text-anchor": right ? "start" : "end" }, clip(small ? name(r).replace(/ at the (DraftKings )?opener/, "") : name(r), small ? Math.floor((W - 44) / 6.9) : 80), small ? null : count), small ? s("text", { class: "road-name", x: cx + 19, y: cy + 4.5 }, count) : null);
     svg.append(g);
     if (!reduced() && ball.animate && p.share > 0) {
       const t = { duration: 900 + 900 * p.share, delay: 250 + i * 90, easing: "cubic-bezier(.3,.1,.2,1)", fill: "backwards" };

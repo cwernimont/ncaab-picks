@@ -1,11 +1,12 @@
 // Paper trades: the Betting desk's shadow book (site/data/shadow.json). Rules bet on
 // paper, graded against the real close, until one earns promotion to real money.
-import { book, HISTORY, historyChip, seasonsRun } from "../rules.js";
+import { book, HISTORY, historyChip, seasonsRun, tonight } from "../rules.js";
+import { standing } from "../score.js";
 import { term, words } from "../terms.js";
 import { road } from "../viz/road.js";
 import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, tipTime, resultBadge } from "../util.js";
 import { sparkline, showTip, hideTip } from "../charts.js";
-import { reduced, reveal } from "../motion.js";
+import { reduced, reveal, turn } from "../motion.js";
 import { forest } from "../viz/forest.js";
 import { readinessPanel } from "./readiness.js";
 
@@ -250,10 +251,10 @@ function runs(picks) {
 
 function multiples(rules, picks) {
   const by = runs(picks);
-  const ranked = rules.filter((r) => by.has(r.id))
+  const ranked = rules.filter((r) => by.get(r.id)?.size > 1) // one day is a dot, not a line
     .sort((a, b) => (by.get(b.id).size - by.get(a.id).size) || ((b.live?.units ?? 0) - (a.live?.units ?? 0)))
     .slice(0, 6);
-  if (!ranked.length) return empty("No graded paper picks yet. Each rule gets a running-units panel after its first result.");
+  if (!ranked.length) return empty("Each rule gets a running-units line after its second day of graded bets.");
   const series = ranked.map((r) => ({
     r, points: [...by.get(r.id)].map(([d, v]) => ({
       x: Date.parse(d + "T12:00:00Z"), y: v.y, label: `${v.w}-${v.l}${v.pu ? "-" + v.pu : ""} that day`,
@@ -288,9 +289,9 @@ function multiples(rules, picks) {
     grid);
 }
 
-function pickList(picks, rulesById, { showDate }) {
+function pickList(picks, rulesById, { showDate, now = null, minutes = 40 }) {
   return h("div", { class: "pt-picks" }, picks.map((p) => {
-    const r = rulesById[p.rule];
+    const r = rulesById[p.rule], t = now?.get(p);
     return h("div", { class: "pt-pick" },
       h("div", { class: "pt-pick-main" },
         h("b", {}, selection(p), h("small", { class: "muted", text: " " + fmt.price(p.price) })),
@@ -298,14 +299,16 @@ function pickList(picks, rulesById, { showDate }) {
         h("small", {},
           h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
           " ", r?.name || p.rule,
-          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · #5 veto${p.move == null ? "" : `, moved ${fmt.num(p.move, 1)}`}` }) : null,
+          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · the veto would skip it${p.move == null ? "" : `, line moved ${fmt.num(p.move, 1)}`}` }) : null,
           p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null)),
       h("div", { class: "pt-pick-num num" },
         h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
         h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),
       h("div", { class: "pt-pick-num num" + (p.clv > 0 ? " tone-up" : p.clv < 0 ? " tone-down" : "") },
         h("span", { class: "k", text: "CLV" }), p.clv == null ? "—" : fmt.signed(p.clv, 1)),
-      h("div", { class: "pt-pick-res" }, resultBadge(p.result || "pending"),
+      t ? h("div", { class: "pt-pick-res" }, t.o ? resultBadge(t.o.tone) : h("span", { class: "badge" }, h("span", { class: "dot" }), { live: "Under way", next: tipTime(p.tipoff), waiting: "Awaiting score" }[t.at]),
+        h("span", { class: "num", text: t.o ? `${t.sc.away}-${t.sc.home}` : t.sc ? `${t.sc.away}-${t.sc.home}${standing(p, t.sc, minutes) ? ", " + standing(p, t.sc, minutes).toLowerCase() : ""}` : "" }))
+      : h("div", { class: "pt-pick-res" }, resultBadge(p.result || "pending"),
         h("span", { class: "num" + (p.profit > 0 ? " tone-up" : p.profit < 0 ? " tone-down" : ""), text: p.profit == null ? "" : fmt.units(p.profit) })));
   }));
 }
@@ -317,15 +320,52 @@ function lastSlate(graded, rulesById, today) {
   const rows = graded.filter((p) => p.date === day).sort((a, b) => "WPL".indexOf(a.result) - "WPL".indexOf(b.result) || a.rule.localeCompare(b.rule));
   const n = (r) => rows.filter((p) => p.result === r).length, won = rows.reduce((a, p) => a + (p.profit || 0), 0);
   const games = new Set(rows.map((p) => p.game_id)).size;
-  const grid = h("div", { class: "waffle" }, rows.map((p, i) => {
+  return card(`${shortDate(day)}, bet by bet`, `${n("W")}-${n("L")}${n("P") ? "-" + n("P") : ""} for ${fmt.units(won)} across ${rows.length} paper bet${rows.length === 1 ? "" : "s"} on ${games} game${games === 1 ? "" : "s"}.${rows.length > games ? ` Rules overlap on the same games, so these are far from ${rows.length} independent results.` : ""}`,
+    reveal(waffle(rows, rulesById, (p) => openRule(p.rule))), h("div", { class: "legend" }, h("span", {}, h("i", { class: "sq W" }), "Won"), h("span", {}, h("i", { class: "sq L" }), "Lost"), n("P") ? h("span", {}, h("i", { class: "sq P" }), "Pushed") : null));
+}
+
+// One square per graded bet, readable on hover, focus or tap.
+export function waffle(rows, rulesById, open) {
+  return h("div", { class: "waffle" }, rows.map((p, i) => {
     const said = { W: "Won", L: "Lost", P: "Pushed" }[p.result];
     const tip = (e) => showTip(e.clientX ? e : (({ left, bottom }) => ({ clientX: left, clientY: bottom }))(e.target.getBoundingClientRect()), [{ value: `${selection(p)} ${fmt.price(p.price)}` }, { value: p.matchup },
       { value: said, label: fmt.units(p.profit) }, { value: rulesById[p.rule]?.name || p.rule }]);
     return h("button", { type: "button", class: p.result, style: `--i:${i}`, "aria-label": `${selection(p)}, ${p.matchup}: ${said}`, onpointermove: tip, onfocus: tip, onpointerleave: hideTip, onblur: hideTip,
-      onclick: () => openRule(p.rule) });
+      onclick: () => open(p) });
   }));
-  return card(`${shortDate(day)}, bet by bet`, `${n("W")}-${n("L")}${n("P") ? "-" + n("P") : ""} for ${fmt.units(won)} across ${rows.length} paper bet${rows.length === 1 ? "" : "s"} on ${games} game${games === 1 ? "" : "s"}.${rows.length > games ? ` Rules overlap on the same games, so these are far from ${rows.length} independent results.` : ""}`,
-    reveal(grid), h("div", { class: "legend" }, h("span", {}, h("i", { class: "sq W" }), "Won"), h("span", {}, h("i", { class: "sq L" }), "Lost"), n("P") ? h("span", {}, h("i", { class: "sq P" }), "Pushed") : null));
+}
+
+// How many bets are still out, or how today went once none are.
+function outFact(D, picks) {
+  const T = tonight(D, picks), out = T.riding.length + T.waiting.length;
+  return !out && T.early.length ? ["today, not graded yet", T.tally] : ["bets still out", String(out)];
+}
+
+// Today's bets: a square each, turning over as its game ends. Early answers come from the live
+// score and are marked so; the record above only moves when the desk grades.
+const turned = new Set();
+function todayCard(D, picks, rulesById, few) {
+  const box = h("section", { class: "card", id: "riding" });
+  let whole = false;
+  const draw = () => {
+    const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, done: 3 };
+    const rank = (p) => STATUS_ORDER[rulesById[p.rule]?.status] ?? 9;
+    const rows = T.rows.filter((r) => !r.graded).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
+    const tiles = [...T.rows].sort((a, b) => "WPL".indexOf(a.o?.tone || "P") - "WPL".indexOf(b.o?.tone || "P")).map((r) => {
+      const el = h("i", { class: r.o?.tone || "wait", title: `${selection(r.p)}, ${r.p.matchup || ""}` }), key = [r.p.date, r.p.game_id, r.p.rule, r.p.market].join();
+      if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
+      return el;
+    });
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}` }),
+      h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." })),
+    ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
+    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
+  };
+  draw();
+  const onScores = () => (box.isConnected ? draw() : document.removeEventListener("scores", onScores));
+  document.addEventListener("scores", onScores);
+  return box;
 }
 
 // Open a rule's row in the table and bring it into view.
@@ -361,7 +401,6 @@ export default function render(root, D, params = {}) {
     const picks = allPicks.filter((p) => ids.has(p.rule) || (!rulesById[p.rule] && (state.market === "all" || p.market === state.market) && state.status === "all"));
     // The record is bets written while their quote stood. Late rows stay listed, uncounted.
     const B = book(picks, D.meta.today), graded = B.graded;
-    const open = B.open.sort((a, b) => a.date.localeCompare(b.date) || (STATUS_ORDER[rulesById[a.rule]?.status] ?? 9) - (STATUS_ORDER[rulesById[b.rule]?.status] ?? 9) || (a.tipoff || "").localeCompare(b.tipoff || ""));
     const statuses = ["live", "candidate", "watch", "retired"].filter((s) => allRules.some((r) => r.status === s));
 
     const go = (id) => () => { const el = document.getElementById(id); for (const d of el?.querySelectorAll(":scope > details") || []) d.open = true; el?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }); };
@@ -369,13 +408,19 @@ export default function render(root, D, params = {}) {
     const court = h("div", { class: "road-host" }), names = Object.fromEntries(allRules.map((r) => [r.id, r.name || r.id]));
     const onFloor = (R?.rules || []).filter((r) => state.market === "all" || r.market === state.market);
     const top = stage("Paper trades", "Every rule bets pretend units at real DraftKings prices, until one earns real money.",
-      [["record so far", B.record], ["paper units", graded.length ? fmt.units(B.units) : "—"], ["bets riding", String(open.length)]],
-      h("nav", { class: "leaps", "aria-label": "On this page" }, [["results", "Results"], ["riding", "Riding now"], ["road", "Road to live"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
+      [["record so far", B.record], ["paper units", graded.length ? fmt.units(B.units) : "—"], outFact(D, picks)],
+      h("nav", { class: "leaps", "aria-label": "On this page" }, [["results", "Results"], ["riding", "Today's bets"], ["road", "Road to live"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
       h("h3", { text: "The road to live" }),
       h("p", { class: "sub", text: "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A white ring marks a test already passed." }),
       court, h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule")));
     top.classList.add("plain");
     root.append(top);
+    const last = top.querySelector(".facts > :last-child"), recount = () => {
+      if (!top.isConnected) return document.removeEventListener("scores", recount);
+      const [label, value] = outFact(D, picks);
+      last.replaceChildren(h("dt", { text: label }), h("dd", { text: value }));
+    };
+    document.addEventListener("scores", recount);
     requestAnimationFrame(() => road(court, onFloor.sort((a, b) => b.n / (b.bar?.roi_n || 200) - a.n / (a.bar?.roi_n || 200)), { P, name: (r) => names[r.id] || r.id, open: (r) => openRule(r.id) }));
 
     root.append(h("div", { class: "filters" },
@@ -391,11 +436,10 @@ export default function render(root, D, params = {}) {
     const few = innerWidth < 700 ? 4 : 6;
     const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
     root.append(h("div", { class: "grid", id: "results", style: "margin-bottom:16px;grid-template-columns:minmax(0,1fr)" },
+      todayCard(D, picks, rulesById, few),
       lastSlate(graded, rulesById, D.meta.today),
-      card("Recently graded", recent.length ? "Newest first. Results land the morning after each slate." : null,
-        recent.length ? longList(recent, rulesById, few) : empty("Nothing graded yet. Results land the morning after each slate.")),
-      h("section", { class: "card", id: "riding" }, h("header", { class: "card-head" }, h("h3", { text: `Riding now: ${open.length}` }), h("p", { class: "muted", text: "Candidate rules first. The closing line and value fill in once the game tips." })),
-        open.length ? longList(open, rulesById, few) : empty("No paper bets riding. Rules only fire when their spot comes up.")),
+      card("Recently graded", recent.length ? "Newest first." : null,
+        recent.length ? longList(recent, rulesById, few) : empty("Nothing graded yet. Results land in the hours after each game.")),
       card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, graded))));
 
     if (S.readiness || allRules.length) root.append(readinessPanel(S, D));

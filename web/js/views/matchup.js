@@ -227,6 +227,7 @@ export default function render(root, D, params) {
       : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" }),
     h("button", { class: "btn surprise", type: "button", onclick: (e) => surprise(e.currentTarget), text: "Surprise me" }));
 
+  if (unknown && !picked) return root.append(h("section", { class: "stage" }, court(), h("h2", { text: "Which team?" }), help, controls));
   const A = D.teams[away], H = D.teams[home];
   const hca = D.meta.params.hca_eff ?? 0.014;
   const sigma = D.meta.params.spread_sigma ?? 11;
@@ -246,7 +247,7 @@ export default function render(root, D, params) {
   const ours = [p.awayPts, p.homePts].map((v) => fmt.num(v, 0)), said = h("div", { class: "meta" });
   const drawNow = () => {
     const sc = g && scoreOf(g), show = sc ? [String(sc.away), String(sc.home)] : ours;
-    now.replaceChildren(sc && !sc.final ? h("span", { class: "live" }, h("i"), sc.text) : sc ? "Final" : ph === "live" ? "Under way. Our projection:" : "Our projection");
+    now.replaceChildren(sc && !sc.final ? h("span", { class: "live" }, h("i"), sc.text) : sc ? "Final" : ph === "live" ? "Tipped, no live score. Our projection:" : "Our projection");
     big.forEach((el, k) => { if (el.textContent !== show[k]) { const first = !el.textContent; el.textContent = show[k]; if (!first) bump(el); } });
     pts.setAttribute("aria-label", `${sc ? "Score" : "Projected"}: ${away} ${show[0]}, ${home} ${show[1]}`);
     said.textContent = `${sc ? `We said ${ours.join("-")}: ` : ""}${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions`;

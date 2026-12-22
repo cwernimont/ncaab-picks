@@ -65,10 +65,10 @@ function step(label, spread, total, at) {
     `${fmt.line(spread)} · ${total ?? "—"}`);
 }
 
-const PAGE = 50; // rows at first; "Show more" adds four times as many
+const PAGE = 50, POCKET = 12; // rows at first, and on a phone; "Show more" adds four times as many
 // `stack`: on a phone each row becomes a small labeled card, and the headings a strip to sort by.
 export function sortableTable(cols, rows, { sortKey, sortDir = -1, detail, rowKey, stack = false }) {
-  let key = sortKey, dir = sortDir, open = new Set(), shown = PAGE;
+  let key = sortKey, dir = sortDir, open = new Set(), step = stack && innerWidth < 700 ? POCKET : PAGE, shown = step;
   const table = h("table", { class: "data" + (stack ? " stack" : "") }), more = h("div");
   const draw = () => {
     const col = cols.find((c) => c.key === key) || cols[0];
@@ -77,7 +77,7 @@ export function sortableTable(cols, rows, { sortKey, sortDir = -1, detail, rowKe
       return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
     });
     const head = h("tr", {}, cols.map((c) => h("th", {
-      class: [c.right ? "r" : "", c.key === key ? "sorted" + (dir > 0 ? " asc" : "") : ""].join(" "),
+      class: [c.only ? c.only + "-only" : "", c.right ? "r" : "", c.key === key ? "sorted" + (dir > 0 ? " asc" : "") : ""].join(" "),
       onclick: () => { if (key === c.key) dir = -dir; else { key = c.key; dir = -1; } draw(); },
       text: c.label,
     })));
@@ -85,11 +85,11 @@ export function sortableTable(cols, rows, { sortKey, sortDir = -1, detail, rowKe
     for (const r of sorted.slice(0, shown)) {
       const id = rowKey(r);
       body.append(h("tr", { class: "row", onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } },
-        cols.map((c) => { const v = c.render ? c.render(r) : r[c.key]; return h("td", { class: [c.right ? "r" : "", v === "" || v == null || /^[—\s]*$/.test(v instanceof Node ? v.textContent : v) ? "none" : "", c.wide ? "wide-cell" : ""].filter(Boolean).join(" "), "data-label": c.label }, v instanceof Node ? v : String(v ?? "—")); })));
+        cols.map((c) => { const v = c.render ? c.render(r) : r[c.key]; return h("td", { class: [c.right ? "r" : "", v === "" || v == null || /^[—\s]*$/.test(v instanceof Node ? v.textContent : v) ? "none" : "", c.wide ? "wide-cell" : "", c.only ? c.only + "-only" : ""].filter(Boolean).join(" "), "data-label": c.label }, v instanceof Node ? v : String(v ?? "—")); })));
       if (open.has(id)) body.append(h("tr", { class: "detail" }, h("td", { colspan: cols.length }, detail(r))));
     }
     table.replaceChildren(h("thead", {}, head), body);
-    more.replaceChildren(...(rows.length > shown ? [h("button", { type: "button", class: "btn more", onclick: () => { shown += 4 * PAGE; draw(); }, text: `Show more (${shown} of ${rows.length})` })] : []));
+    more.replaceChildren(...(rows.length > shown ? [h("button", { type: "button", class: "btn more", onclick: () => { shown += 4 * step; draw(); }, text: `Show more (${shown} of ${rows.length})` })] : []));
   };
   draw();
   return h("div", {}, h("div", { class: "table-wrap" }, table), more);

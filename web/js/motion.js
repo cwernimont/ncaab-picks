@@ -135,6 +135,12 @@ export function bump(el) {
   el.animate([{ transform: "scale(1.45)" }, { transform: "scale(1)" }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 
+// A tile turning over, for a bet that just got its answer.
+export function turn(el, delay = 0) {
+  if (reduced() || !el.animate) return;
+  el.animate([{ transform: "rotateX(180deg) scale(1.25)", background: "var(--axis)" }, { transform: "none" }], { duration: 620, delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+}
+
 // Riffle through names like a departures board, slowing down, then settle on `last`.
 export function riffle(el, names, last, ms = 1100) {
   if (reduced()) { el.textContent = last; return Promise.resolve(); }

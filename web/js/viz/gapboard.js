@@ -31,7 +31,7 @@ export function lean(g, market, gap) {
 }
 
 // Rest each ball as low as it can go without overlapping one already placed.
-function settle(xs, r, mid) {
+export function settle(xs, r, mid) {
   const placed = [];
   for (const [i, x] of xs.map((x, i) => [i, x]).sort((a, b) => Math.abs(a[1] - mid) - Math.abs(b[1] - mid))) {
     const near = placed.filter((q) => Math.abs(q.x - x) < 2 * r);
@@ -60,6 +60,9 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
   let r = few ? (small ? 21 : 30) : small ? 13 : 17, spots;
   do { spots = settle(rows.map((q) => x(q.at)), r, W / 2); } while (Math.max(...spots.map((q) => q.y)) + r > floor - (few ? 30 : 16) && --r > 4);
   const from = result ? settle(rows.map((q) => x(q.gap)), r, W / 2) : null;
+  // Leans bunch up near zero, so the pile they start from is pressed down to fit the board.
+  const peak = from ? Math.max(...from.map((q) => q.y)) - r : 0, press = Math.min(1, (floor - 16 - 2 * r) / (peak || 1));
+  from?.forEach((q) => { q.y = r + (q.y - r) * press; });
 
   const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "group", tabindex: 0 });
   svg.append(s("defs", {},

@@ -83,7 +83,7 @@ export function cameOut(a) {
 // Can the number still be had? Once the game tips, how is it going?
 export function numberText(a, D) {
   const at = stageOf(a);
-  if (at === "final") { const o = cameOut(a); return !o ? "Awaiting the final" : o.graded ? `${{ W: "Won", L: "Lost", P: "Push" }[o.tone]} ${fmt.units(a.bet.profit)}` : "Graded in the morning"; }
+  if (at === "final") { const o = cameOut(a); return !o ? "Awaiting the final" : o.graded ? `${{ W: "Won", L: "Lost", P: "Push" }[o.tone]} ${fmt.units(a.bet.profit)}` : "Not graded yet"; }
   if (at === "live") return standing(a.bet, scoreOf(gameOf(a)), D.sport.minutes) || "Under way";
   if (a.expected) return "Placed near tip if it holds";
   if (a.now == null) return "Placed";
@@ -95,7 +95,7 @@ export function adviceNotes(A, D) {
   const all = [A.spread, A.total].filter(Boolean), watch = all.filter((a) => !a.lead && !a.split);
   return [...all.filter((a) => a.lead).sort((a, b) => a.split - b.split).map((a) => note(a, D)),
     watch.length ? h("div", { class: "advice watch", title: watch.flatMap((a) => a.rules.map((r) => ruleName(D, r))).join("\n") },
-      h("small", {}, "Watch rules: ", h("b", { text: watch.map((a) => selection(a.bet) + (a.expected ? " near tip" : "")).join(", ") }))) : null];
+      h("small", {}, "Watch rules: ", h("b", { text: watch.map((a) => { const o = cameOut(a); return selection(a.bet) + (o ? ` (${o.text.toLowerCase()})` : a.expected ? " near tip" : ""); }).join(", ") }))) : null];
 }
 function note(a, D) {
   const names = a.rules.map((r) => ruleName(D, r)).join("\n");

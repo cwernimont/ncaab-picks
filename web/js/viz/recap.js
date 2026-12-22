@@ -20,7 +20,12 @@ export function lastFinals(D) {
   return { date, games: done.filter((g) => g.date === date) };
 }
 
-function story(D, label, g, big, small) {
+// How far off our score was, both teams together, from the rounded score we show.
+export const miss = (g) => Math.abs(Math.round(g.proj.home_pts) - g.result.home_score) + Math.abs(Math.round(g.proj.away_pts) - g.result.away_score);
+export const off = (g) => { const m = miss(g); return m ? `${m} point${m === 1 ? "" : "s"} off` : "On the nose"; };
+export const both = (g) => `We said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}. It finished ${g.result.away_score}-${g.result.home_score}.`;
+
+export function story(D, label, g, big, small) {
   return h("a", { class: "story", href: "#matchup?" + new URLSearchParams({ game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }) },
     h("small", { text: label }),
     h("div", { class: "story-teams" }, crest(D, g.away, 34), crest(D, g.home, 34), h("b", { text: big })),
@@ -46,11 +51,9 @@ export function recap(D) {
     if (close && D.teams) items.push(story(D, "Closest call", close.g, outcome(close.p, close.sc).text, `${selection(close.p)}, and it finished ${close.sc.away}-${close.sc.home}.`));
   }
   if (L.date === date && L.games.length > 1) {
-    const miss = (g) => Math.abs(g.proj.home_pts - g.result.home_score) + Math.abs(g.proj.away_pts - g.result.away_score);
     const by = [...L.games].sort((a, b) => miss(a) - miss(b)), best = by[0], worst = by.at(-1);
-    const both = (g) => `We said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}. It finished ${g.result.away_score}-${g.result.home_score}.`;
-    items.push(story(D, "Closest to the pin", best, `${fmt.num(miss(best))} points off`, both(best)),
-      story(D, "Our worst miss", worst, `${fmt.num(miss(worst), 0)} points off`, both(worst)));
+    items.push(story(D, "Closest to the pin", best, off(best), both(best)),
+      story(D, "Our worst miss", worst, off(worst), both(worst)));
   }
   if (!items.length) return null;
   return h("section", { class: "recap", "aria-label": nightName(D, date) },

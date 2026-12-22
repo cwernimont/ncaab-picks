@@ -1,6 +1,7 @@
 // Shadow rules as they appear outside the Paper trades tab: a rule's display name, a link
 // to its row there, and the paper book's one-line summary for Today.
 import { h, fmt, shortDate, tile, tone } from "./util.js";
+import { outcome, phase, scoreOf } from "./score.js";
 
 // What past seasons say about a rule (shadow.json `bar.history`): [label, meaning].
 export const HISTORY = {
@@ -48,10 +49,25 @@ export function lastNight(D) {
   return date ? { date, ...book((D.shadow.picks || []).filter((p) => p.date === date), D.meta.today) } : null;
 }
 
+// Today's paper bets as they stand: `rows` with an early answer (`o`) where the game is over but
+// the desk hasn't graded it yet. The tally is for watching; the record only moves on a grade.
+export function tonight(D, picks = D.shadow?.picks || []) {
+  const B = book(picks, D.meta.today), games = new Map(D.games.map((g) => [g.date + ":" + g.id, g]));
+  const rows = [...B.graded.filter((p) => p.date === D.meta.today), ...B.open].map((p) => {
+    const g = games.get(p.date + ":" + p.game_id) || { id: p.game_id, tipoff: p.tipoff }, sc = scoreOf(g), ph = phase(g), graded = GRADED.has(p.result);
+    const o = graded ? { tone: p.result } : sc?.final ? outcome(p, sc) : null;
+    return { p, g, sc, ph, o, graded, at: o ? "done" : ph === "final" || ph === "waiting" ? "waiting" : ph === "live" ? "live" : "next" };
+  });
+  const n = (t) => rows.filter((r) => r.o?.tone === t).length, is = (...ks) => rows.filter((r) => ks.includes(r.at));
+  const [w, l, x] = ["W", "L", "P"].map(n);
+  return { rows, w, l, p: x, tally: `${w}-${l}${x ? "-" + x : ""}`, riding: is("live", "next"), waiting: is("waiting"), done: is("done"), early: rows.filter((r) => r.o && !r.graded) };
+}
+
 export function paperLine(D) {
-  const B = book(D.shadow?.picks || [], D.meta.today), n = B.open.length, rules = new Set(B.open.map((p) => p.rule)).size;
-  const parts = [n ? `${n} paper bet${n === 1 ? "" : "s"} riding, from ${rules} rule${rules === 1 ? "" : "s"}` : "No paper bets riding right now"];
-  if (B.graded.length) parts.push(`${B.record} so far, ${fmt.units(B.units)}`);
+  const B = book(D.shadow?.picks || [], D.meta.today), T = tonight(D), n = T.riding.length;
+  const parts = [n ? `${n} paper bet${n === 1 ? "" : "s"} riding` : T.waiting.length ? `${T.waiting.length} paper bet${T.waiting.length === 1 ? "" : "s"} waiting on a final score` : T.early.length ? `Today's paper bets are in: ${T.tally}, not graded yet` : "No paper bets riding right now"];
+  if (T.done.length && (n || T.waiting.length || !T.early.length)) parts.push(`${T.tally} so far today`);
+  if (B.graded.length) parts.push(`${B.record} on the record, ${fmt.units(B.units)}`);
   const ready = (D.shadow?.readiness?.rules || []).map((r) => r.eta?.ready).filter(Boolean).sort()[0];
   return h("a", { class: "paper-line", href: "#paper" },
     h("span", { class: "num" }, parts.join(" · ")),

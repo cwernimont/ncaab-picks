@@ -48,9 +48,11 @@ export function parseHash() {
   return { tab: tab || "today", params: Object.fromEntries(new URLSearchParams(q || "")) };
 }
 
-// The sport on screen: the link's `sport`, else the last one picked here, else the home desk.
+// The sport on screen: the link's `sport`, else the one this page was already showing, else the
+// desk whose address this is, so a bookmark always opens what it says.
+let showing = null;
 function currentSport(params) {
-  const want = params.sport || localStorage.getItem("quant.sport") || HOME;
+  const want = params.sport || history.state?.sport || showing || HOME;
   return byId(want) ? want : HOME;
 }
 
@@ -196,7 +198,7 @@ async function main() {
     toggle.append(h("button", {
       type: "button", class: "sport", "data-sport": s.id, text: s.label, title: s.name,
       onclick: () => {
-        localStorage.setItem("quant.sport", s.id);
+        showing = s.id;
         const { tab } = parseHash();
         const q = s.id === HOME ? "" : "?sport=" + s.id;
         location.hash = (tab || "today") + q;
@@ -212,7 +214,8 @@ async function main() {
     openMenu(false);
     const { tab, params } = parseHash();
     const id = currentSport(params);
-    localStorage.setItem("quant.sport", id);
+    showing = id;
+    history.replaceState({ ...history.state, sport: id }, "");
     for (const b of toggle.querySelectorAll("button")) {
       b.classList.toggle("on", b.dataset.sport === id);
       b.setAttribute("aria-pressed", String(b.dataset.sport === id));
@@ -225,7 +228,7 @@ async function main() {
     if (mine !== seq) return;  // a newer click won
     const entry = VIEWS.find((v) => v[0] === tab) || VIEWS[0];
     const extra = VIEWS.indexOf(entry) > 3;
-    more.textContent = extra ? entry[1] : "More";
+    more.setAttribute("aria-label", extra ? `More, on ${entry[1]}` : "More");
     more.classList.toggle("on", extra);
     for (const a of document.querySelectorAll("#tabs a, .more-menu a")) {
       a.classList.toggle("on", a.dataset.tab === entry[0]);
