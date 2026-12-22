@@ -17,7 +17,10 @@
      "roi": 0.033,
      "units": 30.23,
      "w": 498,
-     "win": 0.541
+     "win": 0.541,
+     "worth": -0.0371,
+     "worth_hi": -0.0309,
+     "worth_lo": -0.0434
     },
     "2027": {
      "clv_hi": 0.46,
@@ -30,7 +33,10 @@
      "roi": 0.125,
      "units": 49.95,
      "w": 236,
-     "win": 0.589
+     "win": 0.589,
+     "worth": -0.0248,
+     "worth_hi": -0.0143,
+     "worth_lo": -0.0354
     }
    },
    "clv_hi": 0.26,
@@ -51,7 +57,10 @@
     ],
     "units": 49.95,
     "w": 236,
-    "win": 0.589
+    "win": 0.589,
+    "worth": -0.0248,
+    "worth_hi": -0.0143,
+    "worth_lo": -0.0354
    },
    "l": 588,
    "n": 1322,
@@ -83,7 +92,10 @@
      "roi": 0.061,
      "units": 80.18,
      "w": 734,
-     "win": 0.555
+     "win": 0.555,
+     "worth": -0.0334,
+     "worth_hi": -0.028,
+     "worth_lo": -0.0388
     },
     "move": 2.0,
     "vetoed": {
@@ -97,11 +109,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 734,
-   "win": 0.555
+   "win": 0.555,
+   "worth": -0.0334,
+   "worth_hi": -0.028,
+   "worth_lo": -0.0388
   },
   "ats-skid-dog": {
    "by_season": {
@@ -116,7 +134,10 @@
      "roi": -0.001,
      "units": -0.09,
      "w": 78,
-     "win": 0.523
+     "win": 0.523,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2016": {
      "clv_hi": 0.0,
@@ -129,7 +150,10 @@
      "roi": -0.045,
      "units": -8.18,
      "w": 90,
-     "win": 0.5
+     "win": 0.5,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2017": {
      "clv_hi": 0.0,
@@ -142,7 +166,10 @@
      "roi": 0.069,
      "units": 10.36,
      "w": 84,
-     "win": 0.56
+     "win": 0.56,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2018": {
      "clv_hi": 0.0,
@@ -155,7 +182,10 @@
      "roi": 0.038,
      "units": 6.09,
      "w": 87,
-     "win": 0.544
+     "win": 0.544,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -168,7 +198,10 @@
      "roi": -0.008,
      "units": -2.09,
      "w": 144,
-     "win": 0.52
+     "win": 0.52,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -181,7 +214,10 @@
      "roi": 0.047,
      "units": 11.18,
      "w": 130,
-     "win": 0.549
+     "win": 0.549,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -194,7 +230,10 @@
      "roi": 0.101,
      "units": 19.09,
      "w": 109,
-     "win": 0.577
+     "win": 0.577,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -207,7 +246,10 @@
      "roi": -0.005,
      "units": -1.45,
      "w": 148,
-     "win": 0.521
+     "win": 0.521,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -220,7 +262,10 @@
      "roi": -0.061,
      "units": -18.73,
      "w": 151,
-     "win": 0.492
+     "win": 0.492,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -233,7 +278,10 @@
      "roi": -0.005,
      "units": -1.2,
      "w": 116,
-     "win": 0.523
+     "win": 0.523,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -246,7 +294,10 @@
      "roi": 0.026,
      "units": 2.32,
      "w": 48,
-     "win": 0.539
+     "win": 0.539,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -269,7 +320,10 @@
     ],
     "units": -17.61,
     "w": 315,
-    "win": 0.51
+    "win": 0.51,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 1059,
    "n": 2281,
@@ -310,7 +364,10 @@
      "roi": 0.003,
      "units": 7.09,
      "w": 1161,
-     "win": 0.526
+     "win": 0.526,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 2.0,
     "vetoed": {
@@ -324,11 +381,17 @@
      "roi": 0.292,
      "units": 10.2,
      "w": 24,
-     "win": 0.686
+     "win": 0.686,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 1185,
-   "win": 0.528
+   "win": 0.528,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "bigsouth-home-over": {
    "by_season": {
@@ -343,7 +406,10 @@
      "roi": -0.47,
      "units": -8.45,
      "w": 5,
-     "win": 0.278
+     "win": 0.278,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -356,7 +422,10 @@
      "roi": -0.03,
      "units": -3.55,
      "w": 61,
-     "win": 0.508
+     "win": 0.508,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -369,7 +438,10 @@
      "roi": 0.101,
      "units": 13.82,
      "w": 79,
-     "win": 0.577
+     "win": 0.577,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -382,7 +454,10 @@
      "roi": -0.072,
      "units": -7.82,
      "w": 53,
-     "win": 0.486
+     "win": 0.486,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -395,7 +470,10 @@
      "roi": 0.067,
      "units": 9.09,
      "w": 76,
-     "win": 0.559
+     "win": 0.559,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -408,7 +486,10 @@
      "roi": 0.057,
      "units": 7.45,
      "w": 72,
-     "win": 0.554
+     "win": 0.554,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -421,7 +502,10 @@
      "roi": 0.142,
      "units": 15.14,
      "w": 64,
-     "win": 0.598
+     "win": 0.598,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -434,7 +518,10 @@
      "roi": 0.233,
      "units": 7.22,
      "w": 20,
-     "win": 0.645
+     "win": 0.645,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -456,7 +543,10 @@
     ],
     "units": 22.36,
     "w": 84,
-    "win": 0.609
+    "win": 0.609,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 358,
    "n": 795,
@@ -494,7 +584,10 @@
      "roi": 0.049,
      "units": 38.28,
      "w": 426,
-     "win": 0.55
+     "win": 0.55,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -508,11 +601,17 @@
      "roi": -0.413,
      "units": -5.37,
      "w": 4,
-     "win": 0.308
+     "win": 0.308,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 430,
-   "win": 0.546
+   "win": 0.546,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "conf-totals-dk": {
    "by_season": {
@@ -527,7 +626,10 @@
      "roi": -0.022,
      "units": -20.27,
      "w": 476,
-     "win": 0.512
+     "win": 0.512,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -540,7 +642,10 @@
      "roi": 0.004,
      "units": 6.27,
      "w": 899,
-     "win": 0.526
+     "win": 0.526,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -553,7 +658,10 @@
      "roi": 0.029,
      "units": 49.18,
      "w": 911,
-     "win": 0.539
+     "win": 0.539,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -566,7 +674,10 @@
      "roi": 0.014,
      "units": 16.45,
      "w": 644,
-     "win": 0.531
+     "win": 0.531,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -579,7 +690,10 @@
      "roi": 0.026,
      "units": 43.91,
      "w": 914,
-     "win": 0.537
+     "win": 0.537,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -592,7 +706,10 @@
      "roi": 0.044,
      "units": 79.64,
      "w": 994,
-     "win": 0.547
+     "win": 0.547,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -605,7 +722,10 @@
      "roi": 0.025,
      "units": 44.34,
      "w": 945,
-     "win": 0.537
+     "win": 0.537,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -618,7 +738,10 @@
      "roi": 0.02,
      "units": 12.15,
      "w": 319,
-     "win": 0.534
+     "win": 0.534,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -639,7 +762,10 @@
     ],
     "units": 12.15,
     "w": 319,
-    "win": 0.534
+    "win": 0.534,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 5317,
    "n": 11511,
@@ -677,7 +803,10 @@
      "roi": 0.022,
      "units": 242.0,
      "w": 5929,
-     "win": 0.535
+     "win": 0.535,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -691,11 +820,17 @@
      "roi": -0.03,
      "units": -10.34,
      "w": 173,
-     "win": 0.509
+     "win": 0.509,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 6102,
-   "win": 0.534
+   "win": 0.534,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "conf-tourney-under-both-b2b": {
    "by_season": {
@@ -710,7 +845,10 @@
      "roi": -0.017,
      "units": -1.18,
      "w": 35,
-     "win": 0.515
+     "win": 0.515,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -723,7 +861,10 @@
      "roi": 0.134,
      "units": 9.27,
      "w": 41,
-     "win": 0.594
+     "win": 0.594,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -736,7 +877,10 @@
      "roi": -0.455,
      "units": -9.55,
      "w": 6,
-     "win": 0.286
+     "win": 0.286,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -749,7 +893,10 @@
      "roi": 0.005,
      "units": 0.36,
      "w": 40,
-     "win": 0.526
+     "win": 0.526,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -762,7 +909,10 @@
      "roi": 0.044,
      "units": 2.82,
      "w": 35,
-     "win": 0.547
+     "win": 0.547,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -775,7 +925,10 @@
      "roi": 0.078,
      "units": 4.82,
      "w": 35,
-     "win": 0.565
+     "win": 0.565,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -788,7 +941,10 @@
      "roi": 0.258,
      "units": 13.66,
      "w": 35,
-     "win": 0.66
+     "win": 0.66,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": null,
@@ -801,7 +957,10 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -823,7 +982,10 @@
     ],
     "units": 13.66,
     "w": 35,
-    "win": 0.66
+    "win": 0.66,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 186,
    "n": 418,
@@ -861,7 +1023,10 @@
      "roi": 0.05,
      "units": 20.51,
      "w": 224,
-     "win": 0.55
+     "win": 0.55,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -875,11 +1040,17 @@
      "roi": -0.052,
      "units": -0.31,
      "w": 3,
-     "win": 0.5
+     "win": 0.5,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 227,
-   "win": 0.55
+   "win": 0.55,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "dk-dog-10-open": {
    "by_season": {
@@ -894,7 +1065,10 @@
      "roi": 0.017,
      "units": 19.82,
      "w": 614,
-     "win": 0.533
+     "win": 0.533,
+     "worth": -0.0489,
+     "worth_hi": -0.0429,
+     "worth_lo": -0.055
     },
     "2027": {
      "clv_hi": 0.76,
@@ -907,7 +1081,10 @@
      "roi": 0.026,
      "units": 15.26,
      "w": 315,
-     "win": 0.538
+     "win": 0.538,
+     "worth": -0.0033,
+     "worth_hi": 0.0062,
+     "worth_lo": -0.0129
     }
    },
    "clv_hi": 0.26,
@@ -928,7 +1105,10 @@
     ],
     "units": 15.26,
     "w": 315,
-    "win": 0.538
+    "win": 0.538,
+    "worth": -0.0033,
+    "worth_hi": 0.0062,
+    "worth_lo": -0.0129
    },
    "l": 808,
    "n": 1737,
@@ -960,7 +1140,10 @@
      "roi": 0.02,
      "units": 35.08,
      "w": 929,
-     "win": 0.535
+     "win": 0.535,
+     "worth": -0.0336,
+     "worth_hi": -0.0283,
+     "worth_lo": -0.0388
     },
     "move": 2.0,
     "vetoed": {
@@ -974,11 +1157,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 929,
-   "win": 0.535
+   "win": 0.535,
+   "worth": -0.0336,
+   "worth_hi": -0.0283,
+   "worth_lo": -0.0388
   },
   "edge-luck-spread-open": {
    "by_season": {
@@ -993,7 +1182,10 @@
      "roi": 0.21,
      "units": 16.83,
      "w": 51,
-     "win": 0.637
+     "win": 0.637,
+     "worth": 0.0444,
+     "worth_hi": 0.0689,
+     "worth_lo": 0.02
     },
     "2027": {
      "clv_hi": 1.9,
@@ -1006,7 +1198,10 @@
      "roi": 0.146,
      "units": 5.82,
      "w": 24,
-     "win": 0.6
+     "win": 0.6,
+     "worth": 0.0456,
+     "worth_hi": 0.0771,
+     "worth_lo": 0.0141
     }
    },
    "clv_hi": 1.71,
@@ -1044,7 +1239,10 @@
      "roi": 0.189,
      "units": 22.66,
      "w": 75,
-     "win": 0.625
+     "win": 0.625,
+     "worth": 0.0448,
+     "worth_hi": 0.0641,
+     "worth_lo": 0.0255
     },
     "move": 2.0,
     "vetoed": {
@@ -1058,11 +1256,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 75,
-   "win": 0.625
+   "win": 0.625,
+   "worth": 0.0448,
+   "worth_hi": 0.0641,
+   "worth_lo": 0.0255
   },
   "edge-luck-total-open": {
    "by_season": {
@@ -1077,7 +1281,10 @@
      "roi": 0.087,
      "units": 32.95,
      "w": 216,
-     "win": 0.57
+     "win": 0.57,
+     "worth": 0.0609,
+     "worth_hi": 0.0716,
+     "worth_lo": 0.0503
     },
     "2027": {
      "clv_hi": 1.89,
@@ -1090,7 +1297,10 @@
      "roi": 0.189,
      "units": 20.59,
      "w": 68,
-     "win": 0.624
+     "win": 0.624,
+     "worth": 0.0182,
+     "worth_hi": 0.0386,
+     "worth_lo": -0.0022
     }
    },
    "clv_hi": 2.41,
@@ -1128,7 +1338,10 @@
      "roi": 0.11,
      "units": 53.54,
      "w": 284,
-     "win": 0.582
+     "win": 0.582,
+     "worth": 0.0514,
+     "worth_hi": 0.061,
+     "worth_lo": 0.0418
     },
     "move": 3.0,
     "vetoed": {
@@ -1142,11 +1355,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 284,
-   "win": 0.582
+   "win": 0.582,
+   "worth": 0.0514,
+   "worth_hi": 0.061,
+   "worth_lo": 0.0418
   },
   "edge-spread-first": {
    "base": {
@@ -1162,7 +1381,10 @@
       "roi": -0.048,
       "units": -22.16,
       "w": 232,
-      "win": 0.5
+      "win": 0.5,
+      "worth": -0.065,
+      "worth_hi": -0.0604,
+      "worth_lo": -0.0695
      },
      "2027": {
       "clv_hi": -0.13,
@@ -1175,7 +1397,10 @@
       "roi": -0.173,
       "units": -54.34,
       "w": 136,
-      "win": 0.433
+      "win": 0.433,
+      "worth": -0.06,
+      "worth_hi": -0.054,
+      "worth_lo": -0.0661
      }
     },
     "clv_hi": -0.22,
@@ -1213,7 +1438,10 @@
       "roi": -0.098,
       "units": -73.41,
       "w": 356,
-      "win": 0.473
+      "win": 0.473,
+      "worth": -0.0591,
+      "worth_hi": -0.0557,
+      "worth_lo": -0.0626
      },
      "move": 2.0,
      "vetoed": {
@@ -1227,11 +1455,17 @@
       "roi": -0.119,
       "units": -3.09,
       "w": 12,
-      "win": 0.462
+      "win": 0.462,
+      "worth": -0.1747,
+      "worth_hi": -0.1626,
+      "worth_lo": -0.1868
      }
     },
     "w": 368,
-    "win": 0.473
+    "win": 0.473,
+    "worth": -0.063,
+    "worth_hi": -0.0593,
+    "worth_lo": -0.0666
    },
    "by_season": {
     "2026": {
@@ -1245,7 +1479,10 @@
      "roi": 0.088,
      "units": 28.72,
      "w": 187,
-     "win": 0.57
+     "win": 0.57,
+     "worth": -0.0471,
+     "worth_hi": -0.0413,
+     "worth_lo": -0.0528
     },
     "2027": {
      "clv_hi": -0.03,
@@ -1258,7 +1495,10 @@
      "roi": -0.06,
      "units": -14.36,
      "w": 119,
-     "win": 0.494
+     "win": 0.494,
+     "worth": -0.0536,
+     "worth_hi": -0.0466,
+     "worth_lo": -0.0606
     }
    },
    "clv_hi": -0.03,
@@ -1296,7 +1536,10 @@
      "roi": 0.029,
      "units": 16.09,
      "w": 298,
-     "win": 0.54
+     "win": 0.54,
+     "worth": -0.0463,
+     "worth_hi": -0.042,
+     "worth_lo": -0.0505
     },
     "move": 2.0,
     "vetoed": {
@@ -1310,11 +1553,17 @@
      "roi": -0.102,
      "units": -1.73,
      "w": 8,
-     "win": 0.471
+     "win": 0.471,
+     "worth": -0.1673,
+     "worth_hi": -0.1555,
+     "worth_lo": -0.1792
     }
    },
    "w": 306,
-   "win": 0.538
+   "win": 0.538,
+   "worth": -0.0498,
+   "worth_hi": -0.0454,
+   "worth_lo": -0.0543
   },
   "edge-spread-open": {
    "base": {
@@ -1330,7 +1579,10 @@
       "roi": -0.023,
       "units": -10.65,
       "w": 243,
-      "win": 0.516
+      "win": 0.516,
+      "worth": -0.0152,
+      "worth_hi": -0.0058,
+      "worth_lo": -0.0246
      },
      "2027": {
       "clv_hi": 0.44,
@@ -1343,7 +1595,10 @@
       "roi": -0.122,
       "units": -36.91,
       "w": 140,
-      "win": 0.462
+      "win": 0.462,
+      "worth": -0.0323,
+      "worth_hi": -0.02,
+      "worth_lo": -0.0447
      }
     },
     "clv_hi": 0.56,
@@ -1381,7 +1636,10 @@
       "roi": -0.061,
       "units": -47.56,
       "w": 383,
-      "win": 0.495
+      "win": 0.495,
+      "worth": -0.0219,
+      "worth_hi": -0.0144,
+      "worth_lo": -0.0294
      },
      "move": 2.0,
      "vetoed": {
@@ -1395,11 +1653,17 @@
       "roi": null,
       "units": 0,
       "w": 0,
-      "win": null
+      "win": null,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "w": 383,
-    "win": 0.495
+    "win": 0.495,
+    "worth": -0.0219,
+    "worth_hi": -0.0144,
+    "worth_lo": -0.0294
    },
    "by_season": {
     "2026": {
@@ -1413,7 +1677,10 @@
      "roi": 0.103,
      "units": 40.44,
      "w": 229,
-     "win": 0.581
+     "win": 0.581,
+     "worth": 0.0202,
+     "worth_hi": 0.0305,
+     "worth_lo": 0.0098
     },
     "2027": {
      "clv_hi": 0.96,
@@ -1426,7 +1693,10 @@
      "roi": 0.014,
      "units": 3.44,
      "w": 133,
-     "win": 0.534
+     "win": 0.534,
+     "worth": -0.0014,
+     "worth_hi": 0.0121,
+     "worth_lo": -0.015
     }
    },
    "clv_hi": 1.09,
@@ -1464,7 +1734,10 @@
      "roi": 0.068,
      "units": 43.88,
      "w": 362,
-     "win": 0.563
+     "win": 0.563,
+     "worth": 0.0118,
+     "worth_hi": 0.0201,
+     "worth_lo": 0.0035
     },
     "move": 2.0,
     "vetoed": {
@@ -1478,11 +1751,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 362,
-   "win": 0.563
+   "win": 0.563,
+   "worth": 0.0118,
+   "worth_hi": 0.0201,
+   "worth_lo": 0.0035
   },
   "edge-total-first": {
    "base": {
@@ -1498,7 +1777,10 @@
       "roi": -0.072,
       "units": -40.14,
       "w": 273,
-      "win": 0.487
+      "win": 0.487,
+      "worth": -0.0817,
+      "worth_hi": -0.0771,
+      "worth_lo": -0.0864
      },
      "2027": {
       "clv_hi": -0.36,
@@ -1511,7 +1793,10 @@
       "roi": -0.07,
       "units": -25.13,
       "w": 174,
-      "win": 0.487
+      "win": 0.487,
+      "worth": -0.0669,
+      "worth_hi": -0.0609,
+      "worth_lo": -0.0729
      }
     },
     "clv_hi": -0.6,
@@ -1549,7 +1834,10 @@
       "roi": -0.053,
       "units": -45.73,
       "w": 430,
-      "win": 0.497
+      "win": 0.497,
+      "worth": -0.0693,
+      "worth_hi": -0.0659,
+      "worth_lo": -0.0727
      },
      "move": 3.0,
      "vetoed": {
@@ -1563,11 +1851,17 @@
       "roi": -0.376,
       "units": -19.55,
       "w": 17,
-      "win": 0.327
+      "win": 0.327,
+      "worth": -0.1875,
+      "worth_hi": -0.1828,
+      "worth_lo": -0.1921
      }
     },
     "w": 447,
-    "win": 0.487
+    "win": 0.487,
+    "worth": -0.0759,
+    "worth_hi": -0.0723,
+    "worth_lo": -0.0796
    },
    "by_season": {
     "2026": {
@@ -1581,7 +1875,10 @@
      "roi": -0.105,
      "units": -54.44,
      "w": 243,
-     "win": 0.469
+     "win": 0.469,
+     "worth": -0.052,
+     "worth_hi": -0.0466,
+     "worth_lo": -0.0573
     },
     "2027": {
      "clv_hi": -0.25,
@@ -1594,7 +1891,10 @@
      "roi": -0.049,
      "units": -13.68,
      "w": 139,
-     "win": 0.498
+     "win": 0.498,
+     "worth": -0.0624,
+     "worth_hi": -0.0555,
+     "worth_lo": -0.0694
     }
    },
    "clv_hi": -0.15,
@@ -1632,7 +1932,10 @@
      "roi": -0.079,
      "units": -61.12,
      "w": 371,
-     "win": 0.482
+     "win": 0.482,
+     "worth": -0.0509,
+     "worth_hi": -0.0469,
+     "worth_lo": -0.0549
     },
     "move": 3.0,
     "vetoed": {
@@ -1646,11 +1949,17 @@
      "roi": -0.25,
      "units": -7.0,
      "w": 11,
-     "win": 0.393
+     "win": 0.393,
+     "worth": -0.1863,
+     "worth_hi": -0.1805,
+     "worth_lo": -0.1922
     }
    },
    "w": 382,
-   "win": 0.479
+   "win": 0.479,
+   "worth": -0.0556,
+   "worth_hi": -0.0514,
+   "worth_lo": -0.0599
   },
   "edge-total-open": {
    "base": {
@@ -1666,7 +1975,10 @@
       "roi": -0.035,
       "units": -15.84,
       "w": 227,
-      "win": 0.507
+      "win": 0.507,
+      "worth": -0.0194,
+      "worth_hi": -0.0085,
+      "worth_lo": -0.0302
      },
      "2027": {
       "clv_hi": 0.86,
@@ -1679,7 +1991,10 @@
       "roi": 0.036,
       "units": 11.77,
       "w": 180,
-      "win": 0.544
+      "win": 0.544,
+      "worth": -0.0229,
+      "worth_hi": -0.0101,
+      "worth_lo": -0.0357
      }
     },
     "clv_hi": 0.79,
@@ -1717,7 +2032,10 @@
       "roi": -0.005,
       "units": -4.06,
       "w": 407,
-      "win": 0.522
+      "win": 0.522,
+      "worth": -0.0209,
+      "worth_hi": -0.0126,
+      "worth_lo": -0.0291
      },
      "move": 3.0,
      "vetoed": {
@@ -1731,11 +2049,17 @@
       "roi": null,
       "units": 0,
       "w": 0,
-      "win": null
+      "win": null,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "w": 407,
-    "win": 0.522
+    "win": 0.522,
+    "worth": -0.0209,
+    "worth_hi": -0.0126,
+    "worth_lo": -0.0291
    },
    "by_season": {
     "2026": {
@@ -1749,7 +2073,10 @@
      "roi": 0.043,
      "units": 26.97,
      "w": 344,
-     "win": 0.547
+     "win": 0.547,
+     "worth": 0.0336,
+     "worth_hi": 0.0424,
+     "worth_lo": 0.0247
     },
     "2027": {
      "clv_hi": 1.44,
@@ -1762,7 +2089,10 @@
      "roi": 0.066,
      "units": 19.92,
      "w": 168,
-     "win": 0.56
+     "win": 0.56,
+     "worth": 0.0034,
+     "worth_hi": 0.0167,
+     "worth_lo": -0.01
     }
    },
    "clv_hi": 1.75,
@@ -1800,7 +2130,10 @@
      "roi": 0.05,
      "units": 46.89,
      "w": 512,
-     "win": 0.551
+     "win": 0.551,
+     "worth": 0.0238,
+     "worth_hi": 0.0313,
+     "worth_lo": 0.0164
     },
     "move": 3.0,
     "vetoed": {
@@ -1814,11 +2147,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 512,
-   "win": 0.551
+   "win": 0.551,
+   "worth": 0.0238,
+   "worth_hi": 0.0313,
+   "worth_lo": 0.0164
   },
   "ft-tech-under": {
    "by_season": {
@@ -1833,7 +2172,10 @@
      "roi": 0.026,
      "units": 24.46,
      "w": 501,
-     "win": 0.536
+     "win": 0.536,
+     "worth": -0.0439,
+     "worth_hi": -0.0369,
+     "worth_lo": -0.051
     },
     "2027": {
      "clv_hi": 0.33,
@@ -1846,7 +2188,10 @@
      "roi": 0.054,
      "units": 21.38,
      "w": 218,
-     "win": 0.552
+     "win": 0.552,
+     "worth": -0.0401,
+     "worth_hi": -0.029,
+     "worth_lo": -0.0513
     }
    },
    "clv_hi": 0.15,
@@ -1867,7 +2212,10 @@
     ],
     "units": 21.38,
     "w": 218,
-    "win": 0.552
+    "win": 0.552,
+    "worth": -0.0401,
+    "worth_hi": -0.029,
+    "worth_lo": -0.0513
    },
    "l": 610,
    "n": 1329,
@@ -1899,7 +2247,10 @@
      "roi": 0.034,
      "units": 45.84,
      "w": 719,
-     "win": 0.541
+     "win": 0.541,
+     "worth": -0.0428,
+     "worth_hi": -0.0368,
+     "worth_lo": -0.0488
     },
     "move": 3.0,
     "vetoed": {
@@ -1913,11 +2264,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 719,
-   "win": 0.541
+   "win": 0.541,
+   "worth": -0.0428,
+   "worth_hi": -0.0368,
+   "worth_lo": -0.0488
   },
   "home-dog-12": {
    "by_season": {
@@ -1932,7 +2289,10 @@
      "roi": 0.273,
      "units": 13.09,
      "w": 32,
-     "win": 0.667
+     "win": 0.667,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2016": {
      "clv_hi": 0.0,
@@ -1945,7 +2305,10 @@
      "roi": 0.018,
      "units": 1.09,
      "w": 32,
-     "win": 0.533
+     "win": 0.533,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2017": {
      "clv_hi": 0.0,
@@ -1958,7 +2321,10 @@
      "roi": -0.059,
      "units": -4.27,
      "w": 36,
-     "win": 0.493
+     "win": 0.493,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2018": {
      "clv_hi": 0.0,
@@ -1971,7 +2337,10 @@
      "roi": 0.054,
      "units": 3.64,
      "w": 37,
-     "win": 0.552
+     "win": 0.552,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -1984,7 +2353,10 @@
      "roi": -0.025,
      "units": -2.27,
      "w": 47,
-     "win": 0.511
+     "win": 0.511,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -1997,7 +2369,10 @@
      "roi": 0.112,
      "units": 8.82,
      "w": 46,
-     "win": 0.582
+     "win": 0.582,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -2010,7 +2385,10 @@
      "roi": -0.154,
      "units": -14.91,
      "w": 43,
-     "win": 0.443
+     "win": 0.443,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -2023,7 +2401,10 @@
      "roi": 0.122,
      "units": 13.91,
      "w": 67,
-     "win": 0.588
+     "win": 0.588,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -2036,7 +2417,10 @@
      "roi": 0.178,
      "units": 16.73,
      "w": 58,
-     "win": 0.617
+     "win": 0.617,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -2049,7 +2433,10 @@
      "roi": 0.111,
      "units": 10.62,
      "w": 56,
-     "win": 0.583
+     "win": 0.583,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -2062,7 +2449,10 @@
      "roi": 0.092,
      "units": 1.29,
      "w": 8,
-     "win": 0.571
+     "win": 0.571,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -2084,7 +2474,10 @@
     ],
     "units": 11.91,
     "w": 64,
-    "win": 0.582
+    "win": 0.582,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 372,
    "n": 850,
@@ -2125,7 +2518,10 @@
      "roi": 0.055,
      "units": 44.45,
      "w": 445,
-     "win": 0.553
+     "win": 0.553,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 2.0,
     "vetoed": {
@@ -2139,11 +2535,17 @@
      "roi": 0.113,
      "units": 3.27,
      "w": 17,
-     "win": 0.586
+     "win": 0.586,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 462,
-   "win": 0.554
+   "win": 0.554,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "ivy-road-away": {
    "by_season": {
@@ -2158,7 +2560,10 @@
      "roi": 0.084,
      "units": 6.82,
      "w": 46,
-     "win": 0.568
+     "win": 0.568,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2016": {
      "clv_hi": 0.0,
@@ -2171,7 +2576,10 @@
      "roi": 0.034,
      "units": 2.45,
      "w": 39,
-     "win": 0.542
+     "win": 0.542,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2017": {
      "clv_hi": 0.0,
@@ -2184,7 +2592,10 @@
      "roi": 0.026,
      "units": 2.09,
      "w": 43,
-     "win": 0.537
+     "win": 0.537,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2018": {
      "clv_hi": 0.0,
@@ -2197,7 +2608,10 @@
      "roi": -0.066,
      "units": -6.18,
      "w": 46,
-     "win": 0.489
+     "win": 0.489,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -2210,7 +2624,10 @@
      "roi": -0.037,
      "units": -3.91,
      "w": 54,
-     "win": 0.505
+     "win": 0.505,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -2223,7 +2640,10 @@
      "roi": -0.007,
      "units": -0.73,
      "w": 52,
-     "win": 0.52
+     "win": 0.52,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -2236,7 +2656,10 @@
      "roi": 0.073,
      "units": 6.45,
      "w": 50,
-     "win": 0.562
+     "win": 0.562,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -2249,7 +2672,10 @@
      "roi": 0.114,
      "units": 10.91,
      "w": 56,
-     "win": 0.583
+     "win": 0.583,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -2262,7 +2688,10 @@
      "roi": 0.106,
      "units": 9.75,
      "w": 53,
-     "win": 0.576
+     "win": 0.576,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -2275,7 +2704,10 @@
      "roi": 0.012,
      "units": 0.43,
      "w": 19,
-     "win": 0.528
+     "win": 0.528,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -2297,7 +2729,10 @@
     ],
     "units": 10.19,
     "w": 72,
-    "win": 0.562
+    "win": 0.562,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 389,
    "n": 865,
@@ -2337,7 +2772,10 @@
      "roi": 0.037,
      "units": 30.84,
      "w": 451,
-     "win": 0.543
+     "win": 0.543,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 2.0,
     "vetoed": {
@@ -2351,11 +2789,17 @@
      "roi": -0.171,
      "units": -2.74,
      "w": 7,
-     "win": 0.438
+     "win": 0.438,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 458,
-   "win": 0.541
+   "win": 0.541,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "lopsided-open-juice": {
    "by_season": {
@@ -2370,7 +2814,10 @@
      "roi": -0.029,
      "units": -7.82,
      "w": 144,
-     "win": 0.533
+     "win": 0.533,
+     "worth": -0.0264,
+     "worth_hi": -0.0134,
+     "worth_lo": -0.0393
     },
     "2027": {
      "clv_hi": 0.92,
@@ -2383,7 +2830,10 @@
      "roi": 0.023,
      "units": 2.7,
      "w": 66,
-     "win": 0.564
+     "win": 0.564,
+     "worth": -0.0566,
+     "worth_hi": -0.0341,
+     "worth_lo": -0.0792
     }
    },
    "clv_hi": 1.04,
@@ -2404,7 +2854,10 @@
     ],
     "units": 2.7,
     "w": 66,
-    "win": 0.564
+    "win": 0.564,
+    "worth": -0.0566,
+    "worth_hi": -0.0341,
+    "worth_lo": -0.0792
    },
    "l": 177,
    "n": 387,
@@ -2436,7 +2889,10 @@
      "roi": -0.013,
      "units": -5.12,
      "w": 210,
-     "win": 0.543
+     "win": 0.543,
+     "worth": -0.0355,
+     "worth_hi": -0.0242,
+     "worth_lo": -0.0469
     },
     "move": 2.0,
     "vetoed": {
@@ -2450,11 +2906,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 210,
-   "win": 0.543
+   "win": 0.543,
+   "worth": -0.0355,
+   "worth_hi": -0.0242,
+   "worth_lo": -0.0469
   },
   "maac-conf-under": {
    "by_season": {
@@ -2469,7 +2931,10 @@
      "roi": -0.134,
      "units": -14.45,
      "w": 49,
-     "win": 0.454
+     "win": 0.454,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -2482,7 +2947,10 @@
      "roi": 0.053,
      "units": 5.64,
      "w": 59,
-     "win": 0.551
+     "win": 0.551,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -2495,7 +2963,10 @@
      "roi": 0.129,
      "units": 14.82,
      "w": 68,
-     "win": 0.591
+     "win": 0.591,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -2508,7 +2979,10 @@
      "roi": 0.003,
      "units": 0.27,
      "w": 52,
-     "win": 0.525
+     "win": 0.525,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -2521,7 +2995,10 @@
      "roi": 0.059,
      "units": 7.0,
      "w": 66,
-     "win": 0.555
+     "win": 0.555,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -2534,7 +3011,10 @@
      "roi": -0.029,
      "units": -3.45,
      "w": 60,
-     "win": 0.508
+     "win": 0.508,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -2547,7 +3027,10 @@
      "roi": 0.251,
      "units": 34.86,
      "w": 91,
-     "win": 0.655
+     "win": 0.655,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -2560,7 +3043,10 @@
      "roi": -0.116,
      "units": -1.51,
      "w": 6,
-     "win": 0.462
+     "win": 0.462,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -2582,7 +3068,10 @@
     ],
     "units": 33.35,
     "w": 97,
-    "win": 0.638
+    "win": 0.638,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 367,
    "n": 824,
@@ -2620,7 +3109,10 @@
      "roi": 0.051,
      "units": 40.02,
      "w": 433,
-     "win": 0.55
+     "win": 0.55,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -2634,11 +3126,17 @@
      "roi": 0.102,
      "units": 3.16,
      "w": 18,
-     "win": 0.581
+     "win": 0.581,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 451,
-   "win": 0.551
+   "win": 0.551,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "maac-home-under": {
    "by_season": {
@@ -2653,7 +3151,10 @@
      "roi": -0.09,
      "units": -11.55,
      "w": 61,
-     "win": 0.477
+     "win": 0.477,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -2666,7 +3167,10 @@
      "roi": 0.029,
      "units": 4.09,
      "w": 76,
-     "win": 0.539
+     "win": 0.539,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -2679,7 +3183,10 @@
      "roi": 0.07,
      "units": 9.82,
      "w": 79,
-     "win": 0.56
+     "win": 0.56,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -2692,7 +3199,10 @@
      "roi": -0.018,
      "units": -1.82,
      "w": 53,
-     "win": 0.515
+     "win": 0.515,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -2705,7 +3215,10 @@
      "roi": 0.049,
      "units": 6.91,
      "w": 78,
-     "win": 0.549
+     "win": 0.549,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -2718,7 +3231,10 @@
      "roi": -0.039,
      "units": -5.55,
      "w": 72,
-     "win": 0.503
+     "win": 0.503,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -2731,7 +3247,10 @@
      "roi": 0.266,
      "units": 41.69,
      "w": 104,
-     "win": 0.662
+     "win": 0.662,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -2744,7 +3263,10 @@
      "roi": -0.001,
      "units": -0.06,
      "w": 22,
-     "win": 0.524
+     "win": 0.524,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -2766,7 +3288,10 @@
     ],
     "units": 41.63,
     "w": 126,
-    "win": 0.633
+    "win": 0.633,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 452,
    "n": 1003,
@@ -2804,7 +3329,10 @@
      "roi": 0.043,
      "units": 40.81,
      "w": 523,
-     "win": 0.546
+     "win": 0.546,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -2818,11 +3346,17 @@
      "roi": 0.07,
      "units": 2.73,
      "w": 22,
-     "win": 0.564
+     "win": 0.564,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 545,
-   "win": 0.547
+   "win": 0.547,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "maac-road-under": {
    "by_season": {
@@ -2837,7 +3371,10 @@
      "roi": -0.141,
      "units": -19.73,
      "w": 63,
-     "win": 0.45
+     "win": 0.45,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -2850,7 +3387,10 @@
      "roi": 0.091,
      "units": 14.64,
      "w": 92,
-     "win": 0.571
+     "win": 0.571,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -2863,7 +3403,10 @@
      "roi": 0.145,
      "units": 23.27,
      "w": 96,
-     "win": 0.6
+     "win": 0.6,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -2876,7 +3419,10 @@
      "roi": 0.011,
      "units": 1.09,
      "w": 54,
-     "win": 0.529
+     "win": 0.529,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -2889,7 +3435,10 @@
      "roi": 0.068,
      "units": 10.27,
      "w": 85,
-     "win": 0.559
+     "win": 0.559,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -2902,7 +3451,10 @@
      "roi": -0.07,
      "units": -10.82,
      "w": 75,
-     "win": 0.487
+     "win": 0.487,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -2915,7 +3467,10 @@
      "roi": 0.179,
      "units": 31.35,
      "w": 108,
-     "win": 0.617
+     "win": 0.617,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -2928,7 +3483,10 @@
      "roi": -0.23,
      "units": -15.39,
      "w": 27,
-     "win": 0.403
+     "win": 0.403,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -2950,7 +3508,10 @@
     ],
     "units": 15.96,
     "w": 135,
-    "win": 0.558
+    "win": 0.558,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 511,
    "n": 1120,
@@ -2988,7 +3549,10 @@
      "roi": 0.036,
      "units": 37.89,
      "w": 578,
-     "win": 0.542
+     "win": 0.542,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -3002,11 +3566,17 @@
      "roi": -0.071,
      "units": -3.21,
      "w": 22,
-     "win": 0.489
+     "win": 0.489,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 600,
-   "win": 0.54
+   "win": 0.54,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "model-under-open-3": {
    "base": {
@@ -3022,7 +3592,10 @@
       "roi": 0.039,
       "units": 18.48,
       "w": 258,
-      "win": 0.544
+      "win": 0.544,
+      "worth": -0.0232,
+      "worth_hi": -0.0129,
+      "worth_lo": -0.0334
      },
      "2027": {
       "clv_hi": 0.92,
@@ -3035,7 +3608,10 @@
       "roi": -0.008,
       "units": -2.33,
       "w": 145,
-      "win": 0.52
+      "win": 0.52,
+      "worth": -0.0178,
+      "worth_hi": -0.0046,
+      "worth_lo": -0.031
      }
     },
     "clv_hi": 0.74,
@@ -3056,7 +3632,10 @@
      ],
      "units": -2.33,
      "w": 145,
-     "win": 0.52
+     "win": 0.52,
+     "worth": -0.0178,
+     "worth_hi": -0.0046,
+     "worth_lo": -0.031
     },
     "l": 350,
     "n": 753,
@@ -3088,7 +3667,10 @@
       "roi": 0.021,
       "units": 16.15,
       "w": 403,
-      "win": 0.535
+      "win": 0.535,
+      "worth": -0.0212,
+      "worth_hi": -0.0131,
+      "worth_lo": -0.0292
      },
      "move": 3.0,
      "vetoed": {
@@ -3102,11 +3684,17 @@
       "roi": null,
       "units": 0,
       "w": 0,
-      "win": null
+      "win": null,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "w": 403,
-    "win": 0.535
+    "win": 0.535,
+    "worth": -0.0212,
+    "worth_hi": -0.0131,
+    "worth_lo": -0.0292
    },
    "by_season": {
     "2026": {
@@ -3120,7 +3708,10 @@
      "roi": 0.046,
      "units": 28.31,
      "w": 340,
-     "win": 0.548
+     "win": 0.548,
+     "worth": 0.014,
+     "worth_hi": 0.0225,
+     "worth_lo": 0.0056
     },
     "2027": {
      "clv_hi": 1.46,
@@ -3133,7 +3724,10 @@
      "roi": 0.07,
      "units": 16.08,
      "w": 129,
-     "win": 0.561
+     "win": 0.561,
+     "worth": 0.0061,
+     "worth_hi": 0.0209,
+     "worth_lo": -0.0087
     }
    },
    "clv_hi": 1.45,
@@ -3154,7 +3748,10 @@
     ],
     "units": 16.08,
     "w": 129,
-    "win": 0.561
+    "win": 0.561,
+    "worth": 0.0061,
+    "worth_hi": 0.0209,
+    "worth_lo": -0.0087
    },
    "l": 382,
    "n": 851,
@@ -3186,7 +3783,10 @@
      "roi": 0.052,
      "units": 44.38,
      "w": 469,
-     "win": 0.551
+     "win": 0.551,
+     "worth": 0.0119,
+     "worth_hi": 0.0192,
+     "worth_lo": 0.0045
     },
     "move": 3.0,
     "vetoed": {
@@ -3200,11 +3800,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 469,
-   "win": 0.551
+   "win": 0.551,
+   "worth": 0.0119,
+   "worth_hi": 0.0192,
+   "worth_lo": 0.0045
   },
   "nec-home-under": {
    "by_season": {
@@ -3219,7 +3825,10 @@
      "roi": -0.045,
      "units": -0.36,
      "w": 4,
-     "win": 0.5
+     "win": 0.5,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -3232,7 +3841,10 @@
      "roi": 0.061,
      "units": 4.36,
      "w": 40,
-     "win": 0.556
+     "win": 0.556,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -3245,7 +3857,10 @@
      "roi": 0.063,
      "units": 5.55,
      "w": 49,
-     "win": 0.557
+     "win": 0.557,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -3258,7 +3873,10 @@
      "roi": 0.086,
      "units": 5.0,
      "w": 33,
-     "win": 0.569
+     "win": 0.569,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -3271,7 +3889,10 @@
      "roi": -0.17,
      "units": -11.73,
      "w": 30,
-     "win": 0.435
+     "win": 0.435,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -3284,7 +3905,10 @@
      "roi": 0.263,
      "units": 17.09,
      "w": 43,
-     "win": 0.662
+     "win": 0.662,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -3297,7 +3921,10 @@
      "roi": 0.11,
      "units": 9.64,
      "w": 51,
-     "win": 0.58
+     "win": 0.58,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -3310,7 +3937,10 @@
      "roi": -0.483,
      "units": -10.62,
      "w": 6,
-     "win": 0.273
+     "win": 0.273,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -3332,7 +3962,10 @@
     ],
     "units": -0.98,
     "w": 57,
-    "win": 0.518
+    "win": 0.518,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 214,
    "n": 476,
@@ -3370,7 +4003,10 @@
      "roi": 0.041,
      "units": 18.58,
      "w": 249,
-     "win": 0.545
+     "win": 0.545,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -3384,11 +4020,17 @@
      "roi": 0.027,
      "units": 0.35,
      "w": 7,
-     "win": 0.538
+     "win": 0.538,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 256,
-   "win": 0.545
+   "win": 0.545,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "nec-road-under": {
    "by_season": {
@@ -3403,7 +4045,10 @@
      "roi": -0.165,
      "units": -2.64,
      "w": 7,
-     "win": 0.438
+     "win": 0.438,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -3416,7 +4061,10 @@
      "roi": 0.191,
      "units": 17.73,
      "w": 58,
-     "win": 0.624
+     "win": 0.624,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -3429,7 +4077,10 @@
      "roi": -0.089,
      "units": -9.73,
      "w": 52,
-     "win": 0.477
+     "win": 0.477,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -3442,7 +4093,10 @@
      "roi": 0.091,
      "units": 5.09,
      "w": 32,
-     "win": 0.571
+     "win": 0.571,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -3455,7 +4109,10 @@
      "roi": -0.035,
      "units": -3.18,
      "w": 46,
-     "win": 0.505
+     "win": 0.505,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -3468,7 +4125,10 @@
      "roi": 0.265,
      "units": 22.0,
      "w": 55,
-     "win": 0.663
+     "win": 0.663,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -3481,7 +4141,10 @@
      "roi": 0.111,
      "units": 13.03,
      "w": 68,
-     "win": 0.581
+     "win": 0.581,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -3494,7 +4157,10 @@
      "roi": 0.231,
      "units": 11.76,
      "w": 33,
-     "win": 0.647
+     "win": 0.647,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -3516,7 +4182,10 @@
     ],
     "units": 24.8,
     "w": 101,
-    "win": 0.601
+    "win": 0.601,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 265,
    "n": 624,
@@ -3554,7 +4223,10 @@
      "roi": 0.093,
      "units": 55.09,
      "w": 340,
-     "win": 0.572
+     "win": 0.572,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -3568,11 +4240,17 @@
      "roi": -0.046,
      "units": -1.02,
      "w": 11,
-     "win": 0.5
+     "win": 0.5,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 351,
-   "win": 0.57
+   "win": 0.57,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "neutral-dog-open": {
    "by_season": {
@@ -3587,7 +4265,10 @@
      "roi": 0.076,
      "units": 13.98,
      "w": 104,
-     "win": 0.562
+     "win": 0.562,
+     "worth": -0.0301,
+     "worth_hi": -0.0165,
+     "worth_lo": -0.0437
     },
     "2027": {
      "clv_hi": 0.56,
@@ -3600,7 +4281,10 @@
      "roi": 0.042,
      "units": 11.56,
      "w": 151,
-     "win": 0.549
+     "win": 0.549,
+     "worth": -0.0212,
+     "worth_hi": -0.0077,
+     "worth_lo": -0.0347
     }
    },
    "clv_hi": 0.46,
@@ -3621,7 +4305,10 @@
     ],
     "units": 11.56,
     "w": 151,
-    "win": 0.549
+    "win": 0.549,
+    "worth": -0.0212,
+    "worth_hi": -0.0077,
+    "worth_lo": -0.0347
    },
    "l": 205,
    "n": 460,
@@ -3653,7 +4340,10 @@
      "roi": 0.056,
      "units": 25.54,
      "w": 255,
-     "win": 0.554
+     "win": 0.554,
+     "worth": -0.0248,
+     "worth_hi": -0.0151,
+     "worth_lo": -0.0345
     },
     "move": 2.0,
     "vetoed": {
@@ -3667,11 +4357,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 255,
-   "win": 0.554
+   "win": 0.554,
+   "worth": -0.0248,
+   "worth_hi": -0.0151,
+   "worth_lo": -0.0345
   },
   "pace-spike-over": {
    "by_season": {
@@ -3686,7 +4382,10 @@
      "roi": -0.127,
      "units": -4.45,
      "w": 16,
-     "win": 0.457
+     "win": 0.457,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -3699,7 +4398,10 @@
      "roi": 0.145,
      "units": 6.55,
      "w": 27,
-     "win": 0.6
+     "win": 0.6,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -3712,7 +4414,10 @@
      "roi": 0.045,
      "units": 1.91,
      "w": 23,
-     "win": 0.548
+     "win": 0.548,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -3725,7 +4430,10 @@
      "roi": -0.129,
      "units": -7.36,
      "w": 26,
-     "win": 0.456
+     "win": 0.456,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -3738,7 +4446,10 @@
      "roi": 0.067,
      "units": 2.27,
      "w": 19,
-     "win": 0.559
+     "win": 0.559,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -3751,7 +4462,10 @@
      "roi": 0.131,
      "units": 7.09,
      "w": 32,
-     "win": 0.593
+     "win": 0.593,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -3764,7 +4478,10 @@
      "roi": 0.328,
      "units": 9.85,
      "w": 21,
-     "win": 0.7
+     "win": 0.7,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -3777,7 +4494,10 @@
      "roi": 0.034,
      "units": 0.44,
      "w": 7,
-     "win": 0.538
+     "win": 0.538,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -3821,7 +4541,10 @@
      "roi": 0.051,
      "units": 15.56,
      "w": 168,
-     "win": 0.551
+     "win": 0.551,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -3835,11 +4558,17 @@
      "roi": 0.146,
      "units": 0.73,
      "w": 3,
-     "win": 0.6
+     "win": 0.6,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 171,
-   "win": 0.552
+   "win": 0.552,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "ppg-tpr-under": {
    "by_season": {
@@ -3854,7 +4583,10 @@
      "roi": 0.016,
      "units": 15.3,
      "w": 502,
-     "win": 0.532
+     "win": 0.532,
+     "worth": -0.0545,
+     "worth_hi": -0.0471,
+     "worth_lo": -0.0618
     },
     "2027": {
      "clv_hi": 0.45,
@@ -3867,7 +4599,10 @@
      "roi": 0.071,
      "units": 21.7,
      "w": 172,
-     "win": 0.56
+     "win": 0.56,
+     "worth": -0.0363,
+     "worth_hi": -0.0242,
+     "worth_lo": -0.0485
     }
    },
    "clv_hi": 0.02,
@@ -3888,7 +4623,10 @@
     ],
     "units": 21.7,
     "w": 172,
-    "win": 0.56
+    "win": 0.56,
+    "worth": -0.0363,
+    "worth_hi": -0.0242,
+    "worth_lo": -0.0485
    },
    "l": 577,
    "n": 1251,
@@ -3920,7 +4658,10 @@
      "roi": 0.03,
      "units": 37.0,
      "w": 674,
-     "win": 0.539
+     "win": 0.539,
+     "worth": -0.05,
+     "worth_hi": -0.0437,
+     "worth_lo": -0.0564
     },
     "move": 3.0,
     "vetoed": {
@@ -3934,11 +4675,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 674,
-   "win": 0.539
+   "win": 0.539,
+   "worth": -0.05,
+   "worth_hi": -0.0437,
+   "worth_lo": -0.0564
   },
   "road-assist-under": {
    "by_season": {
@@ -3953,7 +4700,10 @@
      "roi": 0.02,
      "units": 18.26,
      "w": 499,
-     "win": 0.534
+     "win": 0.534,
+     "worth": -0.0618,
+     "worth_hi": -0.0544,
+     "worth_lo": -0.0693
     },
     "2027": {
      "clv_hi": 0.39,
@@ -3966,7 +4716,10 @@
      "roi": 0.052,
      "units": 20.4,
      "w": 217,
-     "win": 0.551
+     "win": 0.551,
+     "worth": -0.039,
+     "worth_hi": -0.0277,
+     "worth_lo": -0.0502
     }
    },
    "clv_hi": -0.08,
@@ -3987,7 +4740,10 @@
     ],
     "units": 20.4,
     "w": 217,
-    "win": 0.551
+    "win": 0.551,
+    "worth": -0.039,
+    "worth_hi": -0.0277,
+    "worth_lo": -0.0502
    },
    "l": 613,
    "n": 1329,
@@ -4019,7 +4775,10 @@
      "roi": 0.029,
      "units": 38.66,
      "w": 716,
-     "win": 0.539
+     "win": 0.539,
+     "worth": -0.0551,
+     "worth_hi": -0.0488,
+     "worth_lo": -0.0613
     },
     "move": 3.0,
     "vetoed": {
@@ -4033,11 +4792,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 716,
-   "win": 0.539
+   "win": 0.539,
+   "worth": -0.0551,
+   "worth_hi": -0.0488,
+   "worth_lo": -0.0613
   },
   "road-form-slump": {
    "by_season": {
@@ -4052,7 +4817,10 @@
      "roi": -0.004,
      "units": -3.9,
      "w": 490,
-     "win": 0.522
+     "win": 0.522,
+     "worth": -0.0414,
+     "worth_hi": -0.0354,
+     "worth_lo": -0.0475
     },
     "2027": {
      "clv_hi": 0.61,
@@ -4065,7 +4833,10 @@
      "roi": 0.1,
      "units": 13.59,
      "w": 78,
-     "win": 0.574
+     "win": 0.574,
+     "worth": -0.0219,
+     "worth_hi": -0.0037,
+     "worth_lo": -0.0402
     }
    },
    "clv_hi": 0.2,
@@ -4086,7 +4857,10 @@
     ],
     "units": 13.59,
     "w": 78,
-    "win": 0.574
+    "win": 0.574,
+    "worth": -0.0219,
+    "worth_hi": -0.0037,
+    "worth_lo": -0.0402
    },
    "l": 507,
    "n": 1075,
@@ -4118,7 +4892,10 @@
      "roi": 0.009,
      "units": 9.69,
      "w": 568,
-     "win": 0.528
+     "win": 0.528,
+     "worth": -0.039,
+     "worth_hi": -0.0332,
+     "worth_lo": -0.0447
     },
     "move": 2.0,
     "vetoed": {
@@ -4132,11 +4909,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 568,
-   "win": 0.528
+   "win": 0.528,
+   "worth": -0.039,
+   "worth_hi": -0.0332,
+   "worth_lo": -0.0447
   },
   "road-over-homestand": {
    "by_season": {
@@ -4151,7 +4934,10 @@
      "roi": 0.016,
      "units": 14.91,
      "w": 481,
-     "win": 0.532
+     "win": 0.532,
+     "worth": -0.0469,
+     "worth_hi": -0.0406,
+     "worth_lo": -0.0531
     },
     "2027": {
      "clv_hi": 0.61,
@@ -4164,7 +4950,10 @@
      "roi": 0.131,
      "units": 41.08,
      "w": 185,
-     "win": 0.591
+     "win": 0.591,
+     "worth": -0.0133,
+     "worth_hi": -0.0009,
+     "worth_lo": -0.0258
     }
    },
    "clv_hi": 0.18,
@@ -4185,7 +4974,10 @@
     ],
     "units": 41.08,
     "w": 185,
-    "win": 0.591
+    "win": 0.591,
+    "worth": -0.0133,
+    "worth_hi": -0.0009,
+    "worth_lo": -0.0258
    },
    "l": 551,
    "n": 1217,
@@ -4217,7 +5009,10 @@
      "roi": 0.046,
      "units": 55.99,
      "w": 666,
-     "win": 0.547
+     "win": 0.547,
+     "worth": -0.0382,
+     "worth_hi": -0.0325,
+     "worth_lo": -0.0439
     },
     "move": 2.0,
     "vetoed": {
@@ -4231,11 +5026,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 666,
-   "win": 0.547
+   "win": 0.547,
+   "worth": -0.0382,
+   "worth_hi": -0.0325,
+   "worth_lo": -0.0439
   },
   "rubric-no-shoot-disagree": {
    "by_season": {
@@ -4250,7 +5051,10 @@
      "roi": 0.001,
      "units": 1.0,
      "w": 440,
-     "win": 0.524
+     "win": 0.524,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2016": {
      "clv_hi": 0.0,
@@ -4263,7 +5067,10 @@
      "roi": -0.006,
      "units": -4.73,
      "w": 437,
-     "win": 0.521
+     "win": 0.521,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2017": {
      "clv_hi": 0.0,
@@ -4276,7 +5083,10 @@
      "roi": -0.019,
      "units": -17.91,
      "w": 472,
-     "win": 0.514
+     "win": 0.514,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2018": {
      "clv_hi": 0.0,
@@ -4289,7 +5099,10 @@
      "roi": -0.006,
      "units": -5.36,
      "w": 499,
-     "win": 0.521
+     "win": 0.521,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -4302,7 +5115,10 @@
      "roi": -0.041,
      "units": -48.64,
      "w": 590,
-     "win": 0.502
+     "win": 0.502,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -4315,7 +5131,10 @@
      "roi": -0.044,
      "units": -53.55,
      "w": 611,
-     "win": 0.501
+     "win": 0.501,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -4328,7 +5147,10 @@
      "roi": -0.031,
      "units": -27.09,
      "w": 441,
-     "win": 0.507
+     "win": 0.507,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -4341,7 +5163,10 @@
      "roi": 0.008,
      "units": 8.91,
      "w": 617,
-     "win": 0.528
+     "win": 0.528,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -4354,7 +5179,10 @@
      "roi": -0.018,
      "units": -23.45,
      "w": 654,
-     "win": 0.514
+     "win": 0.514,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -4367,7 +5195,10 @@
      "roi": 0.008,
      "units": 10.86,
      "w": 711,
-     "win": 0.528
+     "win": 0.528,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -4380,7 +5211,10 @@
      "roi": 0.009,
      "units": 2.57,
      "w": 157,
-     "win": 0.529
+     "win": 0.529,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -4402,7 +5236,10 @@
     ],
     "units": 13.42,
     "w": 868,
-    "win": 0.528
+    "win": 0.528,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 5275,
    "n": 11088,
@@ -4443,7 +5280,10 @@
      "roi": -0.014,
      "units": -153.95,
      "w": 5531,
-     "win": 0.516
+     "win": 0.516,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 2.0,
     "vetoed": {
@@ -4457,11 +5297,17 @@
      "roi": -0.018,
      "units": -3.44,
      "w": 98,
-     "win": 0.519
+     "win": 0.519,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 5629,
-   "win": 0.516
+   "win": 0.516,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "shade-agree-spread": {
    "base": {
@@ -4477,7 +5323,10 @@
       "roi": -0.017,
       "units": -9.14,
       "w": 282,
-      "win": 0.53
+      "win": 0.53,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      },
      "2027": {
       "clv_hi": 0.0,
@@ -4490,7 +5339,10 @@
       "roi": 0.093,
       "units": 16.81,
       "w": 106,
-      "win": 0.589
+      "win": 0.589,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "clv_hi": 0.0,
@@ -4511,7 +5363,10 @@
      ],
      "units": 16.81,
      "w": 106,
-     "win": 0.589
+     "win": 0.589,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "l": 324,
     "n": 712,
@@ -4543,7 +5398,10 @@
       "roi": 0.037,
       "units": 16.05,
       "w": 243,
-      "win": 0.559
+      "win": 0.559,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      },
      "move": 2.0,
      "vetoed": {
@@ -4557,11 +5415,17 @@
       "roi": -0.03,
       "units": -8.38,
       "w": 145,
-      "win": 0.523
+      "win": 0.523,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "w": 388,
-    "win": 0.545
+    "win": 0.545,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "by_season": {
     "2026": {
@@ -4575,7 +5439,10 @@
      "roi": 0.022,
      "units": 10.31,
      "w": 263,
-     "win": 0.551
+     "win": 0.551,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -4588,7 +5455,10 @@
      "roi": -0.01,
      "units": -1.53,
      "w": 80,
-     "win": 0.533
+     "win": 0.533,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -4609,7 +5479,10 @@
     ],
     "units": -1.53,
     "w": 80,
-    "win": 0.533
+    "win": 0.533,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 284,
    "n": 627,
@@ -4641,7 +5514,10 @@
      "roi": 0.038,
      "units": 14.33,
      "w": 213,
-     "win": 0.559
+     "win": 0.559,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 2.0,
     "vetoed": {
@@ -4655,11 +5531,17 @@
      "roi": -0.023,
      "units": -5.55,
      "w": 130,
-     "win": 0.528
+     "win": 0.528,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 343,
-   "win": 0.547
+   "win": 0.547,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "shade-agree-total-open": {
    "base": {
@@ -4675,7 +5557,10 @@
       "roi": 0.065,
       "units": 22.77,
       "w": 199,
-      "win": 0.567
+      "win": 0.567,
+      "worth": -0.0333,
+      "worth_hi": -0.0224,
+      "worth_lo": -0.0441
      },
      "2027": {
       "clv_hi": 1.44,
@@ -4688,7 +5573,10 @@
       "roi": 0.051,
       "units": 8.82,
       "w": 97,
-      "win": 0.561
+      "win": 0.561,
+      "worth": -0.0167,
+      "worth_hi": 0.0,
+      "worth_lo": -0.0334
      }
     },
     "clv_hi": 0.98,
@@ -4709,7 +5597,10 @@
      ],
      "units": 8.82,
      "w": 97,
-     "win": 0.561
+     "win": 0.561,
+     "worth": -0.0167,
+     "worth_hi": 0.0,
+     "worth_lo": -0.0334
     },
     "l": 228,
     "n": 524,
@@ -4741,7 +5632,10 @@
       "roi": 0.06,
       "units": 31.59,
       "w": 296,
-      "win": 0.565
+      "win": 0.565,
+      "worth": -0.0278,
+      "worth_hi": -0.0187,
+      "worth_lo": -0.0369
      },
      "move": 3.0,
      "vetoed": {
@@ -4755,11 +5649,17 @@
       "roi": null,
       "units": 0,
       "w": 0,
-      "win": null
+      "win": null,
+      "worth": null,
+      "worth_hi": null,
+      "worth_lo": null
      }
     },
     "w": 296,
-    "win": 0.565
+    "win": 0.565,
+    "worth": -0.0278,
+    "worth_hi": -0.0187,
+    "worth_lo": -0.0369
    },
    "by_season": {
     "2026": {
@@ -4773,7 +5673,10 @@
      "roi": 0.057,
      "units": 25.44,
      "w": 252,
-     "win": 0.562
+     "win": 0.562,
+     "worth": 0.0134,
+     "worth_hi": 0.0226,
+     "worth_lo": 0.0042
     },
     "2027": {
      "clv_hi": 1.9,
@@ -4786,7 +5689,10 @@
      "roi": 0.109,
      "units": 15.49,
      "w": 84,
-     "win": 0.592
+     "win": 0.592,
+     "worth": 0.0012,
+     "worth_hi": 0.0201,
+     "worth_lo": -0.0178
     }
    },
    "clv_hi": 1.81,
@@ -4807,7 +5713,10 @@
     ],
     "units": 15.49,
     "w": 84,
-    "win": 0.592
+    "win": 0.592,
+    "worth": 0.0012,
+    "worth_hi": 0.0201,
+    "worth_lo": -0.0178
    },
    "l": 254,
    "n": 590,
@@ -4839,7 +5748,10 @@
      "roi": 0.069,
      "units": 40.92,
      "w": 336,
-     "win": 0.569
+     "win": 0.569,
+     "worth": 0.0105,
+     "worth_hi": 0.0188,
+     "worth_lo": 0.0021
     },
     "move": 3.0,
     "vetoed": {
@@ -4853,11 +5765,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 336,
-   "win": 0.569
+   "win": 0.569,
+   "worth": 0.0105,
+   "worth_hi": 0.0188,
+   "worth_lo": 0.0021
   },
   "summit-home-over": {
    "by_season": {
@@ -4872,7 +5790,10 @@
      "roi": 0.041,
      "units": 3.64,
      "w": 48,
-     "win": 0.545
+     "win": 0.545,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2019": {
      "clv_hi": 0.0,
@@ -4885,7 +5806,10 @@
      "roi": 0.035,
      "units": 3.73,
      "w": 58,
-     "win": 0.542
+     "win": 0.542,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2020": {
      "clv_hi": 0.0,
@@ -4898,7 +5822,10 @@
      "roi": 0.073,
      "units": 7.64,
      "w": 59,
-     "win": 0.562
+     "win": 0.562,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2021": {
      "clv_hi": 0.0,
@@ -4911,7 +5838,10 @@
      "roi": 0.273,
      "units": 22.09,
      "w": 54,
-     "win": 0.667
+     "win": 0.667,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2022": {
      "clv_hi": 0.0,
@@ -4924,7 +5854,10 @@
      "roi": 0.082,
      "units": 9.82,
      "w": 68,
-     "win": 0.567
+     "win": 0.567,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2023": {
      "clv_hi": 0.0,
@@ -4937,7 +5870,10 @@
      "roi": 0.04,
      "units": 4.91,
      "w": 67,
-     "win": 0.545
+     "win": 0.545,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2026": {
      "clv_hi": 0.0,
@@ -4950,7 +5886,10 @@
      "roi": -0.09,
      "units": -9.08,
      "w": 48,
-     "win": 0.475
+     "win": 0.475,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "2027": {
      "clv_hi": 0.0,
@@ -4963,7 +5902,10 @@
      "roi": 0.4,
      "units": 13.61,
      "w": 25,
-     "win": 0.735
+     "win": 0.735,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "clv_hi": 0.0,
@@ -4985,7 +5927,10 @@
     ],
     "units": 4.53,
     "w": 73,
-    "win": 0.541
+    "win": 0.541,
+    "worth": null,
+    "worth_hi": null,
+    "worth_lo": null
    },
    "l": 332,
    "n": 766,
@@ -5023,7 +5968,10 @@
      "roi": 0.072,
      "units": 53.47,
      "w": 415,
-     "win": 0.562
+     "win": 0.562,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     },
     "move": 3.0,
     "vetoed": {
@@ -5037,11 +5985,17 @@
      "roi": 0.144,
      "units": 2.88,
      "w": 12,
-     "win": 0.6
+     "win": 0.6,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 427,
-   "win": 0.563
+   "win": 0.563,
+   "worth": null,
+   "worth_hi": null,
+   "worth_lo": null
   },
   "tpr-gap-under": {
    "by_season": {
@@ -5056,7 +6010,10 @@
      "roi": 0.008,
      "units": 7.66,
      "w": 497,
-     "win": 0.528
+     "win": 0.528,
+     "worth": -0.051,
+     "worth_hi": -0.0442,
+     "worth_lo": -0.0578
     },
     "2027": {
      "clv_hi": 0.26,
@@ -5069,7 +6026,10 @@
      "roi": 0.077,
      "units": 22.63,
      "w": 166,
-     "win": 0.565
+     "win": 0.565,
+     "worth": -0.0456,
+     "worth_hi": -0.0328,
+     "worth_lo": -0.0584
     }
    },
    "clv_hi": 0.04,
@@ -5090,7 +6050,10 @@
     ],
     "units": 22.63,
     "w": 166,
-    "win": 0.565
+    "win": 0.565,
+    "worth": -0.0456,
+    "worth_hi": -0.0328,
+    "worth_lo": -0.0584
    },
    "l": 573,
    "n": 1236,
@@ -5122,7 +6085,10 @@
      "roi": 0.025,
      "units": 30.29,
      "w": 663,
-     "win": 0.536
+     "win": 0.536,
+     "worth": -0.0497,
+     "worth_hi": -0.0437,
+     "worth_lo": -0.0557
     },
     "move": 3.0,
     "vetoed": {
@@ -5136,11 +6102,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 663,
-   "win": 0.536
+   "win": 0.536,
+   "worth": -0.0497,
+   "worth_hi": -0.0437,
+   "worth_lo": -0.0557
   },
   "wild-blend-open": {
    "by_season": {
@@ -5155,7 +6127,10 @@
      "roi": 0.073,
      "units": 68.0,
      "w": 521,
-     "win": 0.562
+     "win": 0.562,
+     "worth": -0.0443,
+     "worth_hi": -0.038,
+     "worth_lo": -0.0505
     },
     "2027": {
      "clv_hi": 0.54,
@@ -5168,7 +6143,10 @@
      "roi": 0.081,
      "units": 33.91,
      "w": 237,
-     "win": 0.567
+     "win": 0.567,
+     "worth": -0.02,
+     "worth_hi": -0.0088,
+     "worth_lo": -0.0313
     }
    },
    "clv_hi": 0.21,
@@ -5189,7 +6167,10 @@
     ],
     "units": 33.91,
     "w": 237,
-    "win": 0.567
+    "win": 0.567,
+    "worth": -0.02,
+    "worth_hi": -0.0088,
+    "worth_lo": -0.0313
    },
    "l": 587,
    "n": 1345,
@@ -5221,7 +6202,10 @@
      "roi": 0.076,
      "units": 101.9,
      "w": 758,
-     "win": 0.564
+     "win": 0.564,
+     "worth": -0.0367,
+     "worth_hi": -0.0312,
+     "worth_lo": -0.0423
     },
     "move": 2.0,
     "vetoed": {
@@ -5235,11 +6219,17 @@
      "roi": null,
      "units": 0,
      "w": 0,
-     "win": null
+     "win": null,
+     "worth": null,
+     "worth_hi": null,
+     "worth_lo": null
     }
    },
    "w": 758,
-   "win": 0.564
+   "win": 0.564,
+   "worth": -0.0367,
+   "worth_hi": -0.0312,
+   "worth_lo": -0.0423
   }
  }
 }

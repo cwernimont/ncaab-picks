@@ -231,7 +231,8 @@ def replay(seasons=SEASONS, rules=None, projection: str | None = "edge", share: 
                     bets.append({"rule": rule.id, "season": season, "date": day, "game_id": g["game_id"],
                                  "side": side, "result": res, "line": line, "price": price,
                                  "profit": markets.payout(price) if res == "W" else -1.0 if res == "L" else 0.0,
-                                 "clv": clv, "move": shadow.move_against(v, rule.market, side), "market": rule.market,
+                                 "clv": clv, "worth": None if close is None or rule.entry != "first" else
+                                 markets.value_at_close(rule.market, side, line, price, close, shadow.side_price(_line(g, "close"), side)), "move": shadow.move_against(v, rule.market, side), "market": rule.market,
                                  "minor_post": mp})
     return bets
 

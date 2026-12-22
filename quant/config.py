@@ -147,6 +147,12 @@ SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}
 # standard errors: passes 13% of coin flips instead of 49%, and 95% of 55% winners
 # (python -m lab.studies.promotion_bar; lab/findings/2026-12-22-ft-weight.md).
 SHADOW_CLOSE_SE = 1.0
+# Spread of results around the closing line before 2026, in points: turns closing-line value into the
+# profit it is worth (markets.value_at_close). Shown beside every opener rule; it promotes nothing.
+# WORTH_FAIR: the markets whose close is fair enough after a move to take that number at face value
+# (lab/findings/2026-12-22-clv-value.md). In the others it is a rough guide.
+RESULT_SD = {"spread": 11.0, "total": 16.6}
+WORTH_FAIR = ("spread",)
 
 # === Site (quant/site, web/) ===================================================
 SITE = ROOT / "site"  # build output, deployed to GitHub Pages
