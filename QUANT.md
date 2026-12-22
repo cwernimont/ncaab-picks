@@ -62,7 +62,7 @@ holds its data shapes.
    posts 1-unit paper picks at DraftKings' real price, graded and checked against the close.
 4. **Candidate:** the replay holdout is clean, or forward paper results clear the bar
    (`SHADOW_PROMOTE`: closing-line value on 60+ bets, or ROI above 0 on 200+ bets). Closing-line
-   value needs two 95% intervals above 0: the points gained, and what they are worth after the
+   value needs two 99% intervals above 0: the points gained, and what they are worth after the
    book's cut (`markets.value_at_close`).
    **History can block a rule, never promote it.** A rule replayed on 3+ seasons must be
    profitable over all of them together, and over the ones after it was found. A rule with

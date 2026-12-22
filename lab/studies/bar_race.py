@@ -56,7 +56,7 @@ def main() -> None:
     print(f"{RULE}: {len(w)} bets on {len(days)} days, worth {w.mean():+.1%}, SD {w.std():.1%} a bet; "
           f"day clustering makes the true standard error {np.sqrt((m ** 2).sum()) / (w.std() * np.sqrt(len(w))):.2f}x the bar's")
     print(f"\nEver ready within {CAP} bets, read daily (median bets when it is); last column: at least one of {BOOK} such rules")
-    for label, z, holds in (("today's bar", 1.96, 1), ("99% range", 2.58, 1), ("99.5% range", 2.81, 1)):
+    for label, z, holds in (("95% range (the bar until 2026-12-22)", 1.96, 1), ("99% range", 2.58, 1), ("99.5% range", 2.81, 1)):
         print(f"\n{label}")
         for t in TRUE:
             r = race(days, t, np.random.default_rng(1222), z, holds)
