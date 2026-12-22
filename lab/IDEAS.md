@@ -210,3 +210,16 @@ the rule can't fire on a game its fit has seen, and only paper bets from 2026-12
 - **Dies** (retired) if at 120 moves its expected ROI is below zero. Between the two, it keeps running to 400.
 - Also read then: does it add bets the luck rule doesn't already make, and do those pay on their own?
 - Expected: worth of +1% to +2%, below the replay's +3.1%, because the cut was picked on those games.
+
+### Can luck pass the promotion bar? Pre-registered 2026-12-22 before any run (`lab/studies/bar_race.py`)
+
+`promotion_bar` covers the daily look, but not the newer `worth` check, bets that move together within a day, or a book of 28 rules racing at once.
+
+- Resample whole days of `edge-luck-total-open`'s replay bets, shifted to a chosen true worth (-3%, 0, +1.5%, +3%, +5%). Results are drawn from the chance each worth implies.
+  Read the live `promotion()` after every day.
+- **Reported:** the share of rules that are ever `ready` within 1,000 bets, how many bets that takes, and the chance that at least one of 28 worthless (0%) rules gets there.
+- **The bar is fine** if one break-even rule passes 5% of the time or less. If not, propose the cheapest stricter bar that gets there; changing it is the owner's call.
+- Expected: the clustering makes the 95% range too narrow, so break-even rules pass more than 5% of the time. Rules at -3% never do.
+
+**Done 2026-12-22** (`findings/2026-12-22-bar-race.md`): break-even rules pass 9.4% of the time, over the 5% limit. A 99% range gives 3.4% at almost no
+cost to real edges. Proposed to the owner.
