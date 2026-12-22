@@ -142,3 +142,26 @@ Model rules bet the model's side by construction, so only **model-free rules** c
 - Secondary, descriptive only: agreement of 1+, 2+ and 3+ points; each rule alone.
 
 Result: `findings/2026-12-22-agreement.md`. A real gap that fails the bar; forward test running.
+
+### What is the line move worth? Pre-registered 2026-12-22 before any run (`lab/studies/clv_value.py`)
+
+The promotion bar asks that closing-line value be *above zero*. DraftKings' cut costs about 4.5% a bet, so a rule can beat
+the close by a hair on every bet and still lose. And wins and losses are so noisy that a verdict takes hundreds of
+bets. If the closing line is fair, each bet's expected profit can be read from how far the line moved: price our
+number at the close's own odds. That is a far steadier measure than whether the bet won.
+
+- **Expected profit of a bet** = our line and price, valued with a normal curve centred where the close (with its cut
+  taken out) puts it. The curve's width comes from results minus closes in seasons **before** 2026.
+- **Is the close fair after a move?** Every 2026-27 game whose line moved, on the side it moved toward, whatever any rule said:
+  1. at the close, that side wins as often as the close's odds say;
+  2. at the opener, its real profit matches the expected profit.
+  Each market passes if both differences are inside two standard errors (days resampled whole). If either fails, expected
+  profit for that market is not used to judge anything.
+- **Then each opener rule**, evening information: expected ROI with a 95% range by whole days, beside its real ROI,
+  and the same bets made at the close. A rule *pays for the cut* if the range is above zero in 2026 and in 2027.
+- **How long a late bettor has**: the model rules re-fired at a line 25%, 50% and 75% of the way to the close, with only that line known.
+  The last share whose expected ROI range is above zero is how late a bet still makes sense.
+- Expected: spreads and totals both pass; the luck rules pay for the cut; the big-underdog rules, whose move is under a third of a
+  point, do not.
+
+What it can change: what the page shows, and a proposal to the owner for the bar. No setting changes by itself.
