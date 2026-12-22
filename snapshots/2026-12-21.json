@@ -197,8 +197,11 @@
      "team": "Iowa"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 69,
+    "home_score": 76
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401906777": {
@@ -743,8 +746,11 @@
      "team": "Duke"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 68,
+    "home_score": 48
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401909715": {
@@ -3100,7 +3106,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401917974": {
@@ -3256,8 +3262,11 @@
      "team": "Florida Gulf Coast"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 66
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401919027": {
@@ -3654,8 +3663,11 @@
      "team": "Wichita St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 80,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401919791": {
@@ -5884,8 +5896,11 @@
      "team": "West Virginia"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 89
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401921829": {
@@ -6792,8 +6807,11 @@
      "team": "Northern Iowa"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 69
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401923310": {
@@ -7404,8 +7422,11 @@
      "team": "Pepperdine"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 63,
+    "home_score": 88
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401924943": {
@@ -8201,7 +8222,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401925735": {
@@ -9090,7 +9111,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401929194": {
