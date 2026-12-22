@@ -196,13 +196,14 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     dump("shadow.json", shadow_doc())
     dump("model.json", model_doc(today))
     with C.TEAMS.open(encoding="utf-8") as source:
-        names = {r["team"]: r["espn_name"] for r in csv.DictReader(source)
-                 if r["espn_name"] and r["team"] != r["espn_name"]}
+        listed = list(csv.DictReader(source))
+    names = {r["team"]: r["espn_name"] for r in listed if r["espn_name"] and r["team"] != r["espn_name"]}
+    looks = {r["team"]: [r["abbr"], r["color"], r["alt"]] for r in listed}
     sport = next(x for x in C.SPORTS if x["id"] == C.SPORT)
     dump("meta.json", {
         "sport": {"id": C.SPORT, "label": sport["label"], "name": sport["name"]},
         "sports": C.SPORTS,
-        "display_names": names, "preview": preview or [],
+        "display_names": names, "looks": looks, "preview": preview or [],
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "today": today.isoformat(),
         "picks_paused": C.PICKS_PAUSED,

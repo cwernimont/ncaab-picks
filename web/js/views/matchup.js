@@ -1,6 +1,10 @@
 import { comparison, finalScore, gameRows } from "../comparison.js";
 import { bell } from "../viz/bell.js";
-import { reveal } from "../motion.js";
+import { bump, countUp, reveal, riffle } from "../motion.js";
+import { crest } from "../crest.js";
+import { phase, scoreOf } from "../score.js";
+import { pickNotes } from "../advice.js";
+import { fit, nearest } from "../jump.js";
 import { h, court, fmt, card, empty, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, edgeProject, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
@@ -53,15 +57,23 @@ function clashRow(D, away, home, akey, hkey, label) {
     h("div", { class: "v r", text: fmt.num(D.teams[home][hkey], 1) }));
 }
 
-function teamSelect(D, value, onChange, id) {
-  const inp = h("input", { class: "input", list: id, value, placeholder: "Type a team…", style: "min-width:220px" });
+// "No team called X", with the closest names one tap away.
+function missing(D, typed, onChange) {
+  return h("p", { class: "not-found", role: "alert" }, `No ${D.sport.name === "NBA" ? "NBA" : "Division I"} team called "${typed}".`,
+    nearest(D.teamNames, typed).map((t) => h("button", { type: "button", class: "btn", onclick: () => onChange(t) }, crest(D, t, 22), t)));
+}
+function teamSelect(D, value, onChange, id, help) {
+  const inp = h("input", { class: "input", list: id, value, placeholder: "Type a team…", "aria-label": id === "dl-away" ? "Road team" : "Home team", style: "min-width:220px" });
   const dl = h("datalist", { id }, D.teamNames.map((n) => h("option", { value: n })));
-  inp.addEventListener("change", () => { if (D.teams[inp.value]) onChange(inp.value); });
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("change", () => {
+    const exact = D.teamNames.find((t) => fit(t, inp.value, D.looks?.[t]?.[0]) === 6);
+    if (exact) { help.replaceChildren(); if (exact !== value) onChange(exact); else inp.value = value; } else if (inp.value) help.replaceChildren(missing(D, inp.value, onChange));
+  });
   return h("span", {}, inp, dl);
 }
 
 const DONE = new Set(["STATUS_FINAL", "STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED", "STATUS_FORFEIT"]);
-const LIVE = new Set(["STATUS_IN_PROGRESS", "STATUS_HALFTIME", "STATUS_END_PERIOD"]);
 
 // Today's unfinished games plus tomorrow's preview, both teams rated, in tip order.
 export function upcomingGames(D) {
@@ -89,7 +101,7 @@ function dayLabel(day, today) {
 function gameOption(g) {
   const m = g.close || g.first;
   const spread = m && m.home_spread != null ? " " + fmt.line(m.home_spread) : "";
-  const when = LIVE.has(g.status) ? "Live" : tipTime(g.tipoff);
+  const when = phase(g) === "next" ? tipTime(g.tipoff) : scoreOf(g)?.final ? "Final" : "Live";
   return `${when} · ${g.away} @ ${g.home}${spread}${g.neutral ? " (N)" : ""}`;
 }
 
@@ -120,8 +132,8 @@ function projection(D, H, A, neutral, hca, slate, day) {
     const edge = slate.proj_source === "edge";
     return {
       p, edgeP: edge ? p : live,
-      source: edge ? "Model: edge projection · frozen this morning"
-        : "Model: efficiency projection · frozen this morning, before the edge model went live",
+      source: edge ? `Model: edge projection · frozen ${slate.date === D.meta.today ? "this" : "that"} morning`
+        : `Model: efficiency projection · frozen ${slate.date === D.meta.today ? "this" : "that"} morning, before the edge model went live`,
     };
   }
   if (live) return { p: live, edgeP: live, source: "Model: edge projection · live from today's ratings" };
@@ -154,8 +166,8 @@ function paperRule(D, p, first, home, away, book) {
     rows.push(["Total", `model ${fmt.num(p.total)} vs ${first.total}`, `${gap >= 0 ? "Over" : "Under"} ${first.total} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
   }
   return h("div", { class: "paper-rule", role: "group", "aria-label": "Paper rule" },
-    h("strong", {}, h("span", { class: "chip", text: "Paper rule" }),
-      ` Edge model vs ${book || "DraftKings"} first seen · not a pick`),
+    h("strong", {}, h("span", { class: "chip", text: "Edge rule" }),
+      ` What our edge rule alone says about ${!book || book === "Draft Kings" ? "DraftKings" : book}' first number. Other rules can still pick this game.`),
     rows.map(([name, model, side, why, fires]) => h("div", { class: "paper-rule-row" + (fires ? " fires" : "") },
       h("b", { text: name }), h("span", { text: model }), h("span", { class: "side", text: side }),
       h("span", { class: "why", text: (fires ? "✓ " : "") + why }))));
@@ -169,8 +181,12 @@ export default function render(root, D, params) {
   const names = D.teamNames;
   const upcoming = upcomingGames(D);
   // Default: the next game to tip; failing that the latest one already under way.
-  const nextUp = upcoming.find((g) => Date.parse(g.tipoff) > Date.now() && !LIVE.has(g.status)) || upcoming.at(-1);
+  const nextUp = upcoming.find((g) => phase(g) === "next") || upcoming.at(-1);
   let picked = params.game ? upcoming.find((g) => gameKey(g) === params.game) : null;
+  if (!picked && params.game) { // a game that's over still has its page
+    picked = [...D.games].reverse().find((g) => String(g.id) === params.game && D.teams[g.home] && D.teams[g.away]) || null;
+    if (picked) upcoming.unshift(picked);
+  }
   if (!picked && params.away && params.home && params.custom !== "1") {
     picked = upcoming.find((g) => g.away === params.away && g.home === params.home) || null;
   }
@@ -179,6 +195,7 @@ export default function render(root, D, params) {
 
   let away = picked ? picked.away : D.teams[params.away] ? params.away : names[0];
   let home = picked ? picked.home : D.teams[params.home] ? params.home : names[1];
+  const unknown = ["away", "home"].map((k) => [k, params[k]]).find(([, t]) => t && !D.teams[t]);
   let neutral = picked ? Boolean(picked.neutral) : params.neutral === "1";
   const update = () => D.go("matchup", { custom: 1, away, home, neutral: neutral ? 1 : 0 });
   const pick = (key) => {
@@ -187,17 +204,30 @@ export default function render(root, D, params) {
     if (g) D.go("matchup", { game: key, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 });
   };
 
+  const help = h("div", { class: "help" }, unknown ? missing(D, unknown[1], (t) => { if (unknown[0] === "away") away = t; else home = t; update(); }) : null);
+  // Two teams at random, riffled like a departures board. Pure play: no line, no bet.
+  const surprise = async (btn) => {
+    const two = [0, 0].map(() => names[Math.floor(Math.random() * names.length)]);
+    if (two[0] === two[1]) two[1] = names[(names.indexOf(two[0]) + 1) % names.length];
+    if (btn) btn.disabled = true;
+    const at = [...root.querySelectorAll(".vs .name .t")];
+    root.querySelectorAll(".vs .crest").forEach((c) => c.classList.add("spin"));
+    await Promise.all([riffle(at[0], names, two[0], 900), riffle(at[1], names, two[1], 1300)]);
+    if (root.contains(at[0])) D.go("matchup", { custom: 1, away: two[0], home: two[1], neutral: 1 });
+  };
   const controls = h("div", { class: "filters" },
     upcoming.length ? gamePicker(D, upcoming, picked ? gameKey(picked) : "custom", pick) : null,
     custom
       ? h("div", { class: "custom-pair" },
-        teamSelect(D, away, (v) => { away = v; update(); }, "dl-away"),
+        teamSelect(D, away, (v) => { away = v; update(); }, "dl-away", help),
         h("span", { class: "muted", text: "at" }),
-        teamSelect(D, home, (v) => { home = v; update(); }, "dl-home"),
+        teamSelect(D, home, (v) => { home = v; update(); }, "dl-home", help),
         segmented([["0", "Home court"], ["1", "Neutral"]], neutral ? "1" : "0", (v) => { neutral = v === "1"; update(); }),
         h("button", { class: "btn", type: "button", onclick: () => { [away, home] = [home, away]; update(); }, text: "⇄ Swap" }))
-      : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" }));
+      : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" }),
+    h("button", { class: "btn surprise", type: "button", onclick: (e) => surprise(e.currentTarget), text: "Surprise me" }));
 
+  if (unknown && !picked) return root.append(h("section", { class: "stage" }, court(), h("h2", { text: "Which team?" }), help, controls));
   const A = D.teams[away], H = D.teams[home];
   const hca = D.meta.params.hca_eff ?? 0.014;
   const sigma = D.meta.params.spread_sigma ?? 11;
@@ -210,24 +240,45 @@ export default function render(root, D, params) {
     same(x) && (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
 
-  const curve = h("div"), final = g && finalScore(g.result) ? g : null;
-  const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") },
-    h("div", { class: "name", text: team }), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
-  root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), controls,
+  const live = g ? scoreOf(g) : null, ph = g ? phase(g) : null;
+  const curve = h("div"), final = g && finalScore(g.result) ? g : null, notes = g ? pickNotes(D, g) : [];
+  // The big number is the real score once there is one; our projection steps down to a line of text.
+  const now = h("div", { class: "now" }), big = [h("span"), h("span")], pts = h("div", { class: "pts" }, big[0], h("i", { text: "to" }), big[1]);
+  const ours = [p.awayPts, p.homePts].map((v) => fmt.num(v, 0)), said = h("div", { class: "meta" });
+  const drawNow = () => {
+    const sc = g && scoreOf(g), show = sc ? [String(sc.away), String(sc.home)] : ours;
+    now.replaceChildren(sc && !sc.final ? h("span", { class: "live" }, h("i"), sc.text) : sc ? "Final" : ph === "live" ? "Tipped, no live score. Our projection:" : "Our projection");
+    big.forEach((el, k) => { if (el.textContent !== show[k]) { const first = !el.textContent; el.textContent = show[k]; if (!first) bump(el); } });
+    pts.setAttribute("aria-label", `${sc ? "Score" : "Projected"}: ${away} ${show[0]}, ${home} ${show[1]}`);
+    said.textContent = `${sc ? `We said ${ours.join("-")}: ` : ""}${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions`;
+  };
+  drawNow();
+  const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") }, crest(D, team, 64),
+    h("div", { class: "name" }, h("span", { class: "t", text: team })), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
+  root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), controls, help,
     h("div", { class: "vs" },
       side(away, A, false, ""),
       h("div", { class: "mid" },
-        h("div", { class: "pts", "aria-label": `Projected ${away} ${fmt.num(p.awayPts, 0)}, ${home} ${fmt.num(p.homePts, 0)}` }, h("span", { text: fmt.num(p.awayPts, 0) }), h("i", { text: "to" }), h("span", { text: fmt.num(p.homePts, 0) })),
-        h("div", { class: "meta", text: `${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions` }),
+        now, pts, said,
         mkt ? h("div", { class: "meta", text: `DraftKings ${g.close ? "" : "first seen "}· ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` })
           : picked ? h("div", { class: "meta", text: "No market line posted yet" }) : null),
       side(home, H, true, neutral ? "" : " · home")),
-    h("div", { class: "proj-source", text: [picked ? `${dayLabel(picked.date, D.meta.today)} · ${LIVE.has(picked.status) ? "under way" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` : null, source].filter(Boolean).join(" · ") }),
-    h("h3", { text: "Drag the line" }),
-    h("p", { class: "sub", text: `The model's spread of final margins, and who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` }),
+    h("div", { class: "proj-source", text: [picked ? `${dayLabel(picked.date, D.meta.today)} · ${ph === "live" ? "under way" : ph === "final" ? "final" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` : null, source].filter(Boolean).join(" · ") }),
+    notes.length ? h("div", { class: "match-notes" }, notes) : null,
+    h("h3", { text: live?.final ? "Where it landed" : "Drag the line" }),
+    h("p", { class: "sub", text: `${live?.final ? "The ball marks the real final margin on the model's spread of outcomes. " : ""}The curve is every final margin the model thinks possible, and the split is who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` }),
     curve,
     paperRule(D, edgeP, g && g.first, home, away, g && g.book)));
-  requestAnimationFrame(() => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null }));
+  requestAnimationFrame(() => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null, actual: live?.final ? live.home - live.away : null }));
+  root.querySelectorAll(".vs .pts span").forEach(countUp);
+  if (params.surprise) setTimeout(() => surprise(), 350);
+  const onScores = () => {
+    if (!root.contains(now)) return document.removeEventListener("scores", onScores);
+    if (g && !live?.final && scoreOf(g)?.final) return dispatchEvent(new Event("hashchange"));
+    drawNow();
+    const box = root.querySelector(".match-notes"); if (box) box.replaceChildren(...pickNotes(D, g));
+  };
+  document.addEventListener("scores", onScores);
   if (final) root.append(card("How it finished", `${away} ${final.result.away_score}, ${home} ${final.result.home_score}`,
     comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt), "Absolute errors in points")));
 

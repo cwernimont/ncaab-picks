@@ -2,6 +2,7 @@ import { h, fmt, tile, tone, summarize, card, empty, shortDate } from "../util.j
 import { lineChart, barChart, histogram } from "../charts.js";
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
+import { book, pausedPanel } from "../rules.js";
 
 const state = { range: "season", market: "all" };
 const css = (n) => `var(${n})`;
@@ -23,6 +24,26 @@ function weekKey(day) {
 }
 
 export default function render(root, D) {
+  if (D.meta.picks_paused && !D.picks.length) {
+    viewHead(root, "Performance", "How the real-money picks have done, once there are some.");
+    root.append(pausedPanel(D, "Nothing staked yet, on purpose"));
+    const paper = book(D.shadow?.picks || [], D.meta.today).graded.map((p) => ({ ...p, units: 1 })), lineEl = h("div"), dayEl = h("div");
+    const colors = { spread: css("--series-1"), total: css("--series-2") };
+    const series = ["spread", "total"].map((m) => ({ name: m === "spread" ? "Spread bets" : "Total bets", color: colors[m], points: cumulative(paper.filter((p) => p.market === m)) })).filter((x) => x.points.length);
+    for (const x of series) x.points.unshift({ x: x.points[0].x - 86400000, y: 0 }); // everyone starts at zero
+    if (!series.length) return;
+    const days = new Map();
+    for (const p of paper) days.set(p.date, [...(days.get(p.date) || []), p]);
+    root.append(h("div", { class: "grid plots", style: "margin-top:16px" },
+      card("The paper bankroll", "Running paper units, one a bet. Rules overlap on the same games, so swings look bigger than they are.", lineEl,
+        h("div", { class: "legend" }, series.map((x) => h("span", {}, h("i", { style: `background:${x.color}` }), x.name)))),
+      card("Night by night", "Paper units won or lost each night.", dayEl)));
+    root.append(h("div", { style: "height:16px" }), card("By market", null, marketTable(paper)));
+    return requestAnimationFrame(() => {
+      lineChart(lineEl, { series, yFormat: (v) => fmt.units(v), xFormat: (v) => shortDate(new Date(v).toISOString().slice(0, 10)) });
+      barChart(dayEl, { bars: [...days].sort().slice(-21).map(([d, ps]) => { const u = ps.reduce((a, p) => a + (p.profit || 0), 0); return { label: shortDate(d), value: u, tipRows: [{ value: fmt.units(u) }, { value: `${ps.length} bets`, label: shortDate(d) }] }; }), yFormat: (v) => fmt.units(v), color: css("--ink-3") });
+    });
+  }
   const draw = () => {
     root.replaceChildren();
     viewHead(root, "Performance", "How the picks have actually done. Filters scope everything on this page.");
@@ -38,7 +59,7 @@ export default function render(root, D) {
       tile("Avg CLV", s.clv == null ? "—" : fmt.signed(s.clv, 2) + " pts", "vs closing line", tone(s.clv))));
 
     if (!graded.length) {
-      root.append(empty("No graded picks in this range yet. Results land the morning after each slate."));
+      root.append(empty("No graded picks in this range yet. Results land with the hourly update after a game ends."));
       return;
     }
 

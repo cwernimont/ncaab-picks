@@ -5,6 +5,7 @@
 import { h, fmt, shortDate } from "../util.js";
 import { reveal } from "../motion.js";
 import { ruleHref, historyChip } from "../rules.js";
+import { term } from "../terms.js";
 
 const OPENER_TARGET = 0.8;
 const pctSigned = (x) => (x == null ? "—" : fmt.signed(x * 100, 1) + "%");
@@ -132,26 +133,26 @@ export function readinessPanel(S, D) {
     check(countMet ? "done" : "todo", `${P.clv_n}+ forward bets${short ? `, ${short.clv_n}+ with a short history` : ""}`,
       countMet ? `${plural(countMet, "rule")} past the count of graded bets with a close.`
         : closest ? `Closest: ${name(closest)}, ${closest.clv_n} of ${need(closest, P).clv_n}${closest.eta?.clv ? `, ~${day(closest.eta.clv, R.season_end)}` : ""}.` : "No candidate rules yet."),
-    check(clvMet && roiMet && rows.some((r) => r.bar?.ready) ? "done" : "todo", "CLV interval above 0, plus the ROI bar",
-      `CLV 95% interval clear of 0: ${clvMet} of ${rows.length} rules. ROI above 0 on ${P.roi_n}+ bets${short ? ` (${short.roi_n}+ with a short history)` : ""}: ${roiMet} of ${rows.length}. The owner may accept CLV alone for a rule, in the PR.`),
+    check(clvMet && roiMet && rows.some((r) => r.bar?.ready) ? "done" : "todo", "Beats the closing line for sure, and turns a profit",
+      `Closing-line value clearly above zero (its whole 95% range): ${clvMet} of ${rows.length} rules. Profit on ${P.roi_n}+ bets${short ? ` (${short.roi_n}+ with a short history)` : ""}: ${roiMet} of ${rows.length}. The owner may accept closing-line value alone for a rule.`),
     check("owner", "Sizing and daily cap settled",
-      `Now ${params.max_units ?? 1}u flat a pick${params.max_plays_per_day ? `, at most ${params.max_plays_per_day} picks a day` : ""}. The go-live PR states both.`),
-    check(live ? "done" : "todo", "Owner's PR lists the rules and unpauses",
-      `LIVE_RULES ${(R.live_rules || []).length ? R.live_rules.join(", ") : "is empty"} · picks ${R.picks_paused ? "paused" : "on"}. No agent makes this change.`));
+      `Now ${params.max_units ?? 1}u flat a pick${params.max_plays_per_day ? `, at most ${params.max_plays_per_day} picks a day` : ""}. Going live settles both.`),
+    check(live ? "done" : "todo", "The owner names the rules and switches picks on",
+      `${(R.live_rules || []).length ? `Switched on: ${R.live_rules.map((id) => meta[id]?.name || id).join(", ")}` : "No rule is switched on for real money"}, and picks are ${R.picks_paused ? "paused" : "on"}. Only a person makes this change.`));
 
   const span = Math.max(0.5, ...rows.flatMap((r) => [r.clv_lo, r.clv_hi, r.clv_mean]).filter(Number.isFinite).map(Math.abs));
   const table = rows.length
     ? h("div", { class: "rd-rows" },
-      h("div", { class: "rd-head", "aria-hidden": "true" },
-        h("span", { text: "Candidate rule" }), h("span", { text: "CLV bar" }), h("span", { text: "ROI bar" }),
-        h("span", { text: "Forward CLV · 95%" }), h("span", { class: "r", text: "ROI" }), h("span", { class: "r", text: "Ready" })),
+      h("div", { class: "rd-head" },
+        h("span", { text: "Candidate rule" }), h("span", {}, "Bets for ", term("clv")), h("span", {}, "Bets for ", term("roi")),
+        h("span", {}, term("clv", "CLV"), " so far, ", term("interval")), h("span", { class: "r", text: "ROI" }), h("span", { class: "r", text: "Ready" })),
       rows.map((r) => ruleRow(r, meta[r.id], span, P, R.season_end)))
     : h("div", { class: "empty" }, h("p", { text: "No candidate rules yet. A rule joins this list once its replay holds up; it then needs forward paper bets." }));
 
   for (const el of [table, ...checklist.children]) reveal(el);
   return h("section", { class: "card rd", id: "road" },
     head(`What has to be true before a rule bets real money. As of ${shortDate(R.asof)}; the season ends ${shortDate(R.season_end)}.`),
-    status,
+    status, h("details", { class: "fold-more" }, h("summary", { text: "The checklist, and every candidate's numbers" }),
     h("div", { class: "rd-top" },
       h("div", {}, h("h4", { text: "Go-live checklist" }), checklist),
       h("div", { class: "rd-opener" },
@@ -163,5 +164,5 @@ export function readinessPanel(S, D) {
       h("span", {}, h("i", { class: "rd-key done" }), "graded bets"),
       h("span", {}, h("i", { class: "rd-key open" }), "open bets, not graded yet"),
       h("span", { text: "Dates assume the current bet pace." })),
-    table);
+    table));
 }

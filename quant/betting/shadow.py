@@ -447,6 +447,7 @@ class Rule:
     # only forward shadow bets count; lab/findings/2026-12-19-edge-portfolio.md).
     evidence: str = "replay"
     open_only: bool = False  # entry "open" only when our first line is still the book's opener
+    exact: str = ""  # the precise test, when `name` puts it in plain words
 
 
 SIT = "lab/findings/2026-12-18-situations-and-market.md"
@@ -464,14 +465,17 @@ RULES = [
          "spread", "open", _neutral_dog, SIT, "2026", "candidate"),
     Rule("ats-skid-dog", "Underdog on 4+ straight non-covers", "spread", "pregame", _ats_skid_dog, SIT, "2015-2022",
          evidence="forward-only"),  # out of sample 51.6% (589), PORT
-    Rule("lopsided-open-juice", "Opening juice -120 or worse vs -105 or better: back the dear side",
-         "spread", "open", _lopsided, SIT, "2026"),
+    Rule("lopsided-open-juice", "Opening price leans hard one way: take the expensive side",
+         "spread", "open", _lopsided, SIT, "2026",
+         exact="Opening juice -120 or worse vs -105 or better: back the dear side"),
     Rule("model-under-open-3", "Model under at the opener, gap 3+", "total", "open", _model("total", 3, "under"), STRAT, "2026",
          "candidate"),
-    Rule("shade-agree-spread", "Model spread side, gap 2+, DraftKings already charging -115 or more for it",
-         "spread", "close", _model("spread", 2, price_at_most=-115), STRAT, "2026"),
-    Rule("shade-agree-total-open", "Model total side at the opener, gap 3+, priced -112 or worse",
-         "total", "open", _model("total", 3, price_at_most=-112), STRAT, "2026", "candidate"),
+    Rule("shade-agree-spread", "Model and DraftKings' price lean the same way on the spread",
+         "spread", "close", _model("spread", 2, price_at_most=-115), STRAT, "2026",
+         exact="Model spread side, gap 2+, DraftKings already charging -115 or more for it"),
+    Rule("shade-agree-total-open", "Model and the opening price lean the same way on the total",
+         "total", "open", _model("total", 3, price_at_most=-112), STRAT, "2026", "candidate",
+         exact="Model total side at the opener, gap 3+, priced -112 or worse"),
     # walk-forward 649-529 (55.1%), +5.1%, p 0.033, 3/3 blocks, CLV +0.31 (PORT)
     Rule("dk-dog-10-open", "Underdog of 10+ at the DraftKings opener", "spread", "open",
          lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, PORT, "2026", "candidate",
@@ -497,26 +501,32 @@ RULES = [
          _when(lambda g: _total_known(g) and g["h_conf"] == "BSth", "over"), SCAN, "2015-2023"),
     Rule("ivy-road-away", "Ivy League road team: back it", "spread", "close",
          _when(lambda g: g["line"].get("home_spread") is not None and g["a_conf"] == "Ivy", "away"), SCAN, "2015-2023"),
-    Rule("road-form-slump", "Road team's last-5 efficiency margin 6.4+ below its season: back it at the opener",
-         "spread", "open", _when(lambda g: g["a"]["form5_em"] <= -6.43, "away"), SCAN, "2026", evidence="forward-only"),
-    Rule("road-over-homestand", "Road team's points past the total x homestand gap (z) <= -0.345: back it at the opener",
+    Rule("road-form-slump", "Road team playing well below its season form: back it",
+         "spread", "open", _when(lambda g: g["a"]["form5_em"] <= -6.43, "away"), SCAN, "2026", evidence="forward-only",
+         exact="Road team's last-5 efficiency margin 6.4+ below its season: back it at the opener"),
+    Rule("road-over-homestand", "Road team's totals and the home team's homestand pull opposite ways: back the road team",
          "spread", "open", _when(lambda g: _zprod(_z(g["a"]["over_avg"], Z_OPEN_SPREAD["a_over_avg"]),
                                                   _z(_d(g, "home_stand"), Z_OPEN_SPREAD["d_home_stand"])) <= -0.345,
-                                 "away"), SCAN, "2026", evidence="forward-only"),
-    Rule("tpr-gap-under", "3-point attempt rate gap (home - road) <= -6.73: under at the opener", "total", "open",
-         _when(lambda g: _total_known(g) and _d(g, "tpr_o") <= -6.73, "under"), SCAN, "2026", evidence="forward-only"),
-    Rule("ppg-tpr-under", "Combined ppg x 3PA-rate gap (z) >= 0.512: under at the opener", "total", "open",
+                                 "away"), SCAN, "2026", evidence="forward-only",
+         exact="Road team's points past the total x homestand gap (z) <= -0.345: back it at the opener"),
+    Rule("tpr-gap-under", "Road team shoots far more threes than the home team: under", "total", "open",
+         _when(lambda g: _total_known(g) and _d(g, "tpr_o") <= -6.73, "under"), SCAN, "2026", evidence="forward-only",
+         exact="3-point attempt rate gap (home - road) <= -6.73: under at the opener"),
+    Rule("ppg-tpr-under", "Scoring and the gap in threes taken both run high, or both low: under", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ppg"), Z_OPEN_TOTAL["s_ppg"]),
                                                     _z(_d(g, "tpr_o"), Z_OPEN_TOTAL["d_tpr_o"])) >= 0.512,
-               "under"), SCAN, "2026", evidence="forward-only"),
+               "under"), SCAN, "2026", evidence="forward-only",
+         exact="Combined ppg x 3PA-rate gap (z) >= 0.512: under at the opener"),
     Rule("road-assist-under", "Road team's assist rate 57.5+: under at the opener", "total", "open",
          _when(lambda g: _total_known(g) and g["a"]["ast_o"] >= 57.5, "under"), SCAN, "2026", evidence="forward-only"),
-    Rule("ft-tech-under", "Combined FT% x opponents' technicals gap (z) <= -0.459: under at the opener", "total", "open",
+    Rule("ft-tech-under", "Free-throw shooting and technicals pull opposite ways: under", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ft_o"), Z_OPEN_TOTAL["s_ft_o"]),
                                                     _z(_d(g, "opp_tech"), Z_OPEN_TOTAL["d_opp_tech"])) <= -0.459,
-               "under"), SCAN, "2026", evidence="forward-only"),
-    Rule("wild-blend-open", "Outrageous-weight blend of 9 ATS/shooting features, bottom 20%: back the road team at the opener",
-         "spread", "open", _when(lambda g: _wild_open(g) <= WILD_OPEN_CUT, "away"), SCAN, "2026", evidence="forward-only"),
+               "under"), SCAN, "2026", evidence="forward-only",
+         exact="Combined FT% x opponents' technicals gap (z) <= -0.459: under at the opener"),
+    Rule("wild-blend-open", "Kitchen sink: nine odd stats that favor the road team",
+         "spread", "open", _when(lambda g: _wild_open(g) <= WILD_OPEN_CUT, "away"), SCAN, "2026", evidence="forward-only",
+         exact="Outrageous-weight blend of 9 ATS/shooting features, bottom 20%: back the road team at the opener"),
     # the edge projection at our first line (EDGE section 2; lab/findings/2026-12-19-edge-rules.md).
     # "open" posts only at DraftKings' opener, when it appears; "first" bets the morning (10:07 ET) line.
     # Candidates: coefficients fit walk-forward (never on the graded season) and every pre-set gap
@@ -528,10 +538,12 @@ RULES = [
          EDGE, "2026-2027", "candidate", evidence="walk-forward", open_only=True),
     # issue #29, evening information, 2026-27: spreads 62.5% (120), +18.9%; totals 58.2% (488), +11.0%.
     # Every cut of the luck part from 0.5 to 2.5 points wins in both seasons (2026-12-22-honest-opener.md).
-    Rule("edge-luck-spread-open", "Edge spread side at the opener, gap 3+, 1.5+ of it from the luck and four-factor terms",
-         "spread", "open", _edge_luck("spread", 3), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True),
-    Rule("edge-luck-total-open", "Edge total side at the opener, gap 4+, 1.5+ of it from the luck, four-factor and totals terms",
-         "total", "open", _edge_luck("total", 4), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True),
+    Rule("edge-luck-spread-open", "Edge model's spread side at the opener, when luck and the four factors drive the gap",
+         "spread", "open", _edge_luck("spread", 3), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True,
+         exact="Edge spread side at the opener, gap 3+, 1.5+ of it from the luck and four-factor terms"),
+    Rule("edge-luck-total-open", "Edge model's total side at the opener, when luck and the four factors drive the gap",
+         "total", "open", _edge_luck("total", 4), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True,
+         exact="Edge total side at the opener, gap 4+, 1.5+ of it from the luck, four-factor and totals terms"),
     Rule("edge-spread-first", "Edge model's spread side at the morning line, gap 3+", "spread", "first",
          _edge("spread", 3), EDGE, "2026-2027"),
     Rule("edge-total-first", "Edge model's total side at the morning line, gap 4+", "total", "first",
@@ -539,10 +551,12 @@ RULES = [
     # R&D 2026-12-19 watch rules
     Rule("pace-spike-over", "Both teams' last game 6+ possessions above their own average pace: over", "total",
          "pregame", _pace_spike_over, PORT, "2018-2027"),
-    Rule("conf-totals-dk", "Conference totals table (R&D's walk-forward set for 2027): net vote over / under",
-         "total", "pregame", _conf_totals, PORT, "2019-2026"),
-    Rule("rubric-no-shoot-disagree", "No-eFG rubric (O40/D60; TO/ORB/FTR) ranks a team above where our power rank does: back it",
-         "spread", "close", _rubric_disagree, RUBRIC_WF, "2015-2023"),
+    Rule("conf-totals-dk", "Conferences that run over or under their totals",
+         "total", "pregame", _conf_totals, PORT, "2019-2026",
+         exact="Conference totals table (R&D's walk-forward set for 2027): net vote over / under"),
+    Rule("rubric-no-shoot-disagree", "Turnovers, rebounds and free throws rate a team above its power rank: back it",
+         "spread", "close", _rubric_disagree, RUBRIC_WF, "2015-2023",
+         exact="No-eFG rubric (O40/D60; TO/ORB/FTR) ranks a team above where our power rank does: back it"),
     Rule("conf-tourney-under-both-b2b", "March conference game, both teams played yesterday (conference tournament): under",
          "total", "close", _tired_conf_tourney_under, MARCH, "2015-2023"),
 ]
@@ -995,7 +1009,7 @@ def report() -> dict:
         bar = promotion(live, r.entry, history(past))
         status = (r.status if r.status in ("live", "retired") else
                   "candidate" if r.status == "candidate" or ((bar["clv"] or bar["roi"]) and bar["history"] != "failed") else "watch")
-        rules.append({"id": r.id, "name": r.name, "market": r.market, "entry": r.entry, "source": r.source,
+        rules.append({"id": r.id, "name": r.name, "exact": r.exact, "market": r.market, "entry": r.entry, "source": r.source,
                       "explore": r.explore, "evidence": r.evidence, "open_only": r.open_only, "status": status, "bar": bar, "live": live,
                       "live_late": stats(late[r.id]),
                       "live_kept": stats([b for b in by_rule[r.id] if not b["vetoed"]]),

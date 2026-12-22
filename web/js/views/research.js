@@ -1,6 +1,8 @@
 import { h, fmt, card, empty, tile, segmented } from "../util.js";
 import { barChart } from "../charts.js";
 import { viewHead } from "../app.js";
+import { words } from "../terms.js";
+import { luck } from "../viz/luck.js";
 
 function bucketChart(el, buckets) {
   barChart(el, {
@@ -21,6 +23,9 @@ const LABEL_TEXT = {
   FADES: "At or under 52.4% on the holdout",
   THIN: "Under 100 holdout bets",
 };
+const LABEL_NAME = { HOLDS: "Held up", BASE: "Side ran hot", FADES: "Faded", THIN: "Too few bets" };
+// The desk's own shorthand inside rule names, in plainer words.
+const plain = (t) => t.replace(/3P-luck \/ four-factor( \/ totals)? terms/g, (_, x) => `shooting-luck and four-factor parts${x ? " and the totals part" : ""}`).replace(/^Edge (spread|total) side/, "Edge model's $1 side");
 const count = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
 
 // Explore (hollow) to holdout (filled) on a shared win% axis, with break-even marked.
@@ -42,21 +47,21 @@ function outlierRow(r, domain) {
   return h("details", { class: "ol-row" },
     h("summary", {},
       h("div", { class: "ol-rule" },
-        h("b", { text: r.rule }),
+        h("b", { text: plain(r.rule) }),
         h("small", {},
           h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" }),
           ` at the ${r.line === "open" ? "opener" : "close"} · ${r.split}${r.both_splits ? " · held on both splits" : ""}`)),
       h("div", { class: "ol-dot" }, dumbbell(r, domain),
         h("span", { class: "num", text: `${fmt.pct(r.explore.win)} → ${fmt.pct(r.holdout.win)}` })),
-      h("div", { class: "ol-n num" }, k("Holdout n"), count(r.holdout.n)),
+      h("div", { class: "ol-n num" }, k("Test bets"), count(r.holdout.n)),
       h("div", { class: "ol-roi num" + (r.roi > 0 ? " tone-up" : r.roi < 0 ? " tone-down" : "") }, k("ROI"), fmt.signed(r.roi == null ? null : r.roi * 100, 1) + (r.roi == null ? "" : "%")),
-      h("div", { class: "ol-label" }, h("span", { class: "label-chip " + r.label, title: LABEL_TEXT[r.label] || "", text: r.label }))),
+      h("div", { class: "ol-label" }, h("span", { class: "label-chip " + r.label, title: LABEL_TEXT[r.label] || "", text: LABEL_NAME[r.label] || r.label }))),
     h("div", { class: "ol-more" },
       r.note ? h("p", { text: r.note }) : null,
       kv([
         ["Explore", `${fmt.pct(r.explore.win)} over ${count(r.explore.n)} bets`],
         ["Holdout", `${fmt.pct(r.holdout.win)} over ${count(r.holdout.n)} bets, ROI ${r.roi == null ? "—" : fmt.signed(r.roi * 100, 1) + "%"} at the book's prices`],
-        ["Label", `${r.label}: ${LABEL_TEXT[r.label] || ""}`],
+        ["Label", `${LABEL_NAME[r.label] || r.label}: ${LABEL_TEXT[r.label] || ""}`],
         ["Era check", era ? `${era.what}: ${era.explore == null ? "" : fmt.pct(era.explore) + " → "}${fmt.pct(era.holdout)} over ${count(era.n)} bets, ${era.label}${era.same_side === false ? " (picked the other side)" : ""}` : r.era_note],
         ["q (false-discovery)", r.q == null ? null : r.q.toFixed(2)],
         ["Scanner rule", r.code],
@@ -82,7 +87,7 @@ function outlierBoard(root, D) {
   if (odds.found) {
     wrap.append(h("p", { class: "small muted", text: `From the scanner: ${count(odds.found)} rules beat break-even on explore, ${count(odds.held)} held on the holdout, and about ${count(Math.round(odds.chance))} would hold by luck alone. Updated ${O.updated || "—"}.` }));
   }
-  let market = "all", label = "all";
+  let market = "all", label = "all", few = innerWidth < 700 ? 6 : 12;
   const labels = ["HOLDS", "BASE", "THIN", "FADES"].filter((l) => rows.some((r) => r.label === l));
   const filters = h("div", { class: "filters" });
   const list = h("div", { class: "ol-list" });
@@ -93,7 +98,7 @@ function outlierBoard(root, D) {
   const draw = () => {
     filters.replaceChildren(
       segmented([["all", "All markets"], ["spread", "Spreads"], ["total", "Totals"]], market, (v) => { market = v; draw(); }),
-      labels.length > 1 ? segmented([["all", "All labels"], ...labels.map((l) => [l, l])], label, (v) => { label = v; draw(); }) : null);
+      labels.length > 1 ? segmented([["all", "All labels"], ...labels.map((l) => [l, LABEL_NAME[l]])], label, (v) => { label = v; draw(); }) : null);
     const shown = rows.filter((r) => (market === "all" || r.market === market) && (label === "all" || r.label === label))
       .sort((a, b) => (b.holdout.win ?? -1) - (a.holdout.win ?? -1) || (b.holdout.n || 0) - (a.holdout.n || 0));
     const at = (v) => `${(100 * (v - domain[0])) / (domain[1] - domain[0])}%`;
@@ -102,8 +107,9 @@ function outlierBoard(root, D) {
         h("span", { class: "ol-rule", text: `Rule · ${shown.length} of ${rows.length}, best holdout first` }),
         h("span", { class: "ol-dot" },
           h("span", { class: "ol-axis" }, ticks.map((t) => h("i", { style: `left:${at(t)}`, text: fmt.pct(t, 0) })))),
-        h("span", { class: "ol-n", text: "Holdout n" }), h("span", { class: "ol-roi", text: "ROI" }), h("span", { class: "ol-label", text: "Label" })),
-      ...(shown.length ? shown.map((r) => outlierRow(r, domain)) : [empty("No outliers match these filters.")]));
+        h("span", { class: "ol-n", text: "Test bets" }), h("span", { class: "ol-roi", text: "ROI" }), h("span", { class: "ol-label", text: "Label" })),
+      ...(shown.length ? shown.slice(0, few).map((r) => outlierRow(r, domain)) : [empty("No outliers match these filters.")]),
+      ...(shown.length > few ? [h("button", { type: "button", class: "btn more", text: `Show all ${shown.length}`, onclick: () => { few = Infinity; draw(); } })] : []));
   };
   draw();
   wrap.append(filters,
@@ -119,12 +125,14 @@ export default function render(root, D) {
   const R = D.research;
   viewHead(root, "Research", "The analytics desk: studies over every saved game, not just our picks.",
     h("a", { class: "btn", href: "data/quant.db", download: "quant.db", title: "SQLite: open in R (RSQLite), Python, DuckDB or any SQL client", text: "Download SQL warehouse" }));
+  root.append(words("clv", "roi", "holdout", "opener", "interval", "edge"));
+  root.append(luck());
   outlierBoard(root, D);
   root.append(h("div", { style: "height:20px" }));
   const flow = (title, steps) => h("section", { class: "flow" },
     h("h3", { text: title }), h("ol", {}, steps.map(([heading, text]) =>
       h("li", {}, h("strong", { text: heading }), h("span", { text })))));
-  root.append(h("details", { class: "maps", open: true },
+  root.append(h("details", { class: "maps", open: innerWidth >= 700 },
     h("summary", { text: "Inside the model" }),
     flow("How a projection becomes a decision", [
       ["Rate teams", "Adjust scoring and pace for opposition."],
@@ -168,7 +176,7 @@ export default function render(root, D) {
   root.append(h("div", { class: "grid plots" },
     card("Spreads: does a bigger gap win more?", "Side the model prefers at the first line we saw, bucketed by how far apart model and market were.", sEl),
     card("Totals: does a bigger gap win more?", "Same idea for over/under.", tEl)));
-  root.append(h("div", { style: "height:16px" }), card("How to read this", null, h("div", { class: "steps" },
+  root.append(h("div", { style: "height:16px" }), h("details", { class: "maps" }, h("summary", { text: "How to read these" }), h("div", { class: "steps" },
     [["Edge buckets", "If the model knows something the market doesn't, bars should rise from left to right and clear the breakeven line. Flat bars at about 50% mean the market already has it priced in."],
      ["Closing-line value", "If the line tends to move toward the model's side after we see it, the model is spotting what sharp money spots. This shows up long before the win-loss record means anything."],
      ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: our ratings add nothing the market lacks. Higher than the current setting: we're being too timid."],

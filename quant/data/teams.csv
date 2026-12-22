@@ -1,366 +1,366 @@
-team,espn_id,espn_name
-Abilene Christian,2000,Abilene Christian
-Air Force,2005,Air Force
-Akron,2006,Akron
-Alabama,333,Alabama
-Alabama A&M,2010,Alabama A&M
-Alabama St.,2011,Alabama State
-Albany,399,UAlbany
-Alcorn St.,2016,Alcorn State
-American,44,American University
-Appalachian St.,2026,App State
-Arizona,12,Arizona
-Arizona St.,9,Arizona State
-Arkansas,8,Arkansas
-Arkansas Pine Bluff,2029,Arkansas-Pine Bluff
-Arkansas St.,2032,Arkansas State
-Army,349,Army
-Auburn,2,Auburn
-Austin Peay,2046,Austin Peay
-BYU,252,BYU
-Ball St.,2050,Ball State
-Baylor,239,Baylor
-Bellarmine,91,Bellarmine
-Belmont,2057,Belmont
-Bethune Cookman,2065,Bethune-Cookman
-Binghamton,2066,Binghamton
-Boise St.,68,Boise State
-Boston College,103,Boston College
-Boston University,104,Boston University
-Bowling Green,189,Bowling Green
-Bradley,71,Bradley
-Brown,225,Brown
-Bryant,2803,Bryant
-Bucknell,2083,Bucknell
-Buffalo,2084,Buffalo
-Butler,2086,Butler
-Cal Baptist,2856,California Baptist
-Cal Poly,13,Cal Poly
-Cal St. Bakersfield,2934,Cal State Bakersfield
-Cal St. Fullerton,2239,Cal State Fullerton
-Cal St. Northridge,2463,Cal State Northridge
-California,25,California
-Campbell,2097,Campbell
-Canisius,2099,Canisius
-Central Arkansas,2110,Central Arkansas
-Central Connecticut,2115,Central Connecticut
-Central Michigan,2117,Central Michigan
-Charleston,232,Charleston
-Charleston Southern,2127,Charleston Southern
-Charlotte,2429,Charlotte
-Chattanooga,236,Chattanooga
-Chicago St.,2130,Chicago State
-Cincinnati,2132,Cincinnati
-Clemson,228,Clemson
-Cleveland St.,325,Cleveland State
-Coastal Carolina,324,Coastal Carolina
-Colgate,2142,Colgate
-Colorado,38,Colorado
-Colorado St.,36,Colorado State
-Columbia,171,Columbia
-Connecticut,41,UConn
-Coppin St.,2154,Coppin State
-Cornell,172,Cornell
-Creighton,156,Creighton
-Dartmouth,159,Dartmouth
-Davidson,2166,Davidson
-Dayton,2168,Dayton
-DePaul,305,DePaul
-Delaware,48,Delaware
-Delaware St.,2169,Delaware State
-Denver,2172,Denver
-Detroit Mercy,2174,Detroit Mercy
-Drake,2181,Drake
-Drexel,2182,Drexel
-Duke,150,Duke
-Duquesne,2184,Duquesne
-East Carolina,151,East Carolina
-East Tennessee St.,2193,East Tennessee State
-East Texas A&M,2837,East Texas A&M
-Eastern Illinois,2197,Eastern Illinois
-Eastern Kentucky,2198,Eastern Kentucky
-Eastern Michigan,2199,Eastern Michigan
-Eastern Washington,331,Eastern Washington
-Elon,2210,Elon
-Evansville,339,Evansville
-FIU,2229,Florida International
-Fairfield,2217,Fairfield
-Fairleigh Dickinson,161,Fairleigh Dickinson
-Florida,57,Florida
-Florida A&M,50,Florida A&M
-Florida Atlantic,2226,Florida Atlantic
-Florida Gulf Coast,526,Florida Gulf Coast
-Florida St.,52,Florida State
-Fordham,2230,Fordham
-Fresno St.,278,Fresno State
-Furman,231,Furman
-Gardner Webb,2241,Gardner-Webb
-George Mason,2244,George Mason
-George Washington,45,George Washington
-Georgetown,46,Georgetown
-Georgia,61,Georgia
-Georgia Southern,290,Georgia Southern
-Georgia St.,2247,Georgia State
-Georgia Tech,59,Georgia Tech
-Gonzaga,2250,Gonzaga
-Grambling St.,2755,Grambling
-Grand Canyon,2253,Grand Canyon
-Green Bay,2739,Green Bay
-Hampton,2261,Hampton
-Harvard,108,Harvard
-Hawaii,62,Hawai'i
-High Point,2272,High Point
-Hofstra,2275,Hofstra
-Holy Cross,107,Holy Cross
-Houston,248,Houston
-Houston Christian,2277,Houston Christian
-Howard,47,Howard
-IU Indy,85,IU Indianapolis
-Idaho,70,Idaho
-Idaho St.,304,Idaho State
-Illinois,356,Illinois
-Illinois Chicago,82,UIC
-Illinois St.,2287,Illinois State
-Incarnate Word,2916,Incarnate Word
-Indiana,84,Indiana
-Indiana St.,282,Indiana State
-Iona,314,Iona
-Iowa,2294,Iowa
-Iowa St.,66,Iowa State
-Jackson St.,2296,Jackson State
-Jacksonville,294,Jacksonville
-Jacksonville St.,55,Jacksonville State
-James Madison,256,James Madison
-Kansas,2305,Kansas
-Kansas St.,2306,Kansas State
-Kennesaw St.,338,Kennesaw State
-Kent St.,2309,Kent State
-Kentucky,96,Kentucky
-LIU,112358,Long Island University
-LSU,99,LSU
-La Salle,2325,La Salle
-Lafayette,322,Lafayette
-Lamar,2320,Lamar
-Le Moyne,2330,Le Moyne
-Lehigh,2329,Lehigh
-Liberty,2335,Liberty
-Lindenwood,2815,Lindenwood
-Lipscomb,288,Lipscomb
-Little Rock,2031,Little Rock
-Long Beach St.,299,Long Beach State
-Longwood,2344,Longwood
-Louisiana,309,Louisiana
-Louisiana Monroe,2433,UL Monroe
-Louisiana Tech,2348,Louisiana Tech
-Louisville,97,Louisville
-Loyola Chicago,2350,Loyola Chicago
-Loyola MD,2352,Loyola Maryland
-Loyola Marymount,2351,Loyola Marymount
-Maine,311,Maine
-Manhattan,2363,Manhattan
-Marist,2368,Marist
-Marquette,269,Marquette
-Marshall,276,Marshall
-Maryland,120,Maryland
-Maryland Eastern Shore,2379,Maryland Eastern Shore
-Massachusetts,113,Massachusetts
-McNeese St.,2377,McNeese
-Memphis,235,Memphis
-Mercer,2382,Mercer
-Mercyhurst,2385,Mercyhurst
-Merrimack,2771,Merrimack
-Miami FL,2390,Miami
-Miami OH,193,Miami (OH)
-Michigan,130,Michigan
-Michigan St.,127,Michigan State
-Middle Tennessee,2393,Middle Tennessee
-Milwaukee,270,Milwaukee
-Minnesota,135,Minnesota
-Mississippi,145,Ole Miss
-Mississippi St.,344,Mississippi State
-Mississippi Valley St.,2400,Mississippi Valley State
-Missouri,142,Missouri
-Missouri St.,2623,Missouri State
-Monmouth,2405,Monmouth
-Montana,149,Montana
-Montana St.,147,Montana State
-Morehead St.,2413,Morehead State
-Morgan St.,2415,Morgan State
-Mount St. Mary's,116,Mount St. Mary's
-Murray St.,93,Murray State
-N.C. State,152,NC State
-NJIT,2885,NJIT
-Navy,2426,Navy
-Nebraska,158,Nebraska
-Nebraska Omaha,2437,Omaha
-Nevada,2440,Nevada
-New Hampshire,160,New Hampshire
-New Haven,2441,New Haven
-New Mexico,167,New Mexico
-New Mexico St.,166,New Mexico State
-New Orleans,2443,LSU New Orleans
-Niagara,315,Niagara
-Nicholls St.,2447,Nicholls
-Norfolk St.,2450,Norfolk State
-North Alabama,2453,North Alabama
-North Carolina,153,North Carolina
-North Carolina A&T,2448,North Carolina A&T
-North Carolina Central,2428,North Carolina Central
-North Dakota,155,North Dakota
-North Dakota St.,2449,North Dakota State
-North Florida,2454,North Florida
-North Texas,249,North Texas
-Northeastern,111,Northeastern
-Northern Arizona,2464,Northern Arizona
-Northern Colorado,2458,Northern Colorado
-Northern Illinois,2459,Northern Illinois
-Northern Iowa,2460,Northern Iowa
-Northern Kentucky,94,Northern Kentucky
-Northwestern,77,Northwestern
-Northwestern St.,2466,Northwestern State
-Notre Dame,87,Notre Dame
-Oakland,2473,Oakland
-Ohio,195,Ohio
-Ohio St.,194,Ohio State
-Oklahoma,201,Oklahoma
-Oklahoma St.,197,Oklahoma State
-Old Dominion,295,Old Dominion
-Oral Roberts,198,Oral Roberts
-Oregon,2483,Oregon
-Oregon St.,204,Oregon State
-Pacific,279,Pacific
-Penn,219,Pennsylvania
-Penn St.,213,Penn State
-Pepperdine,2492,Pepperdine
-Pittsburgh,221,Pittsburgh
-Portland,2501,Portland
-Portland St.,2502,Portland State
-Prairie View A&M,2504,Prairie View A&M
-Presbyterian,2506,Presbyterian
-Princeton,163,Princeton
-Providence,2507,Providence
-Purdue,2509,Purdue
-Purdue Fort Wayne,2870,Purdue Fort Wayne
-Queens,2511,Queens University
-Quinnipiac,2514,Quinnipiac
-Radford,2515,Radford
-Rhode Island,227,Rhode Island
-Rice,242,Rice
-Richmond,257,Richmond
-Rider,2520,Rider
-Robert Morris,2523,Robert Morris
-Rutgers,164,Rutgers
-SIU Edwardsville,2565,SIU Edwardsville
-SMU,2567,SMU
-Sacramento St.,16,Sacramento State
-Sacred Heart,2529,Sacred Heart
-Saint Joseph's,2603,Saint Joseph's
-Saint Louis,139,Saint Louis
-Saint Mary's,2608,Saint Mary's
-Saint Peter's,2612,Saint Peter's
-Sam Houston St.,2534,Sam Houston
-Samford,2535,Samford
-San Diego,301,San Diego
-San Diego St.,21,San Diego State
-San Francisco,2539,San Francisco
-San Jose St.,23,San José State
-Santa Clara,2541,Santa Clara
-Seattle,2547,Seattle U
-Seton Hall,2550,Seton Hall
-Siena,2561,Siena
-South Alabama,6,South Alabama
-South Carolina,2579,South Carolina
-South Carolina St.,2569,South Carolina State
-South Dakota,233,South Dakota
-South Dakota St.,2571,South Dakota State
-South Florida,58,South Florida
-Southeast Missouri St.,2546,Southeast Missouri State
-Southeastern Louisiana,2545,SE Louisiana
-Southern,2582,Southern
-Southern Illinois,79,Southern Illinois
-Southern Indiana,88,Southern Indiana
-Southern Miss,2572,Southern Miss
-Southern Utah,253,Southern Utah
-St. Bonaventure,179,St. Bonaventure
-St. John's,2599,St. John's
-St. Thomas,2900,St. Thomas
-Stanford,24,Stanford
-Stephen F. Austin,2617,Stephen F. Austin
-Stetson,56,Stetson
-Stonehill,284,Stonehill
-Stony Brook,2619,Stony Brook
-Syracuse,183,Syracuse
-TCU,2628,TCU
-Tarleton St.,2627,Tarleton State
-Temple,218,Temple
-Tennessee,2633,Tennessee
-Tennessee Martin,2630,UT Martin
-Tennessee St.,2634,Tennessee State
-Tennessee Tech,2635,Tennessee Tech
-Texas,251,Texas
-Texas A&M,245,Texas A&M
-Texas A&M Corpus Chris,357,Texas A&M-Corpus Christi
-Texas Southern,2640,Texas Southern
-Texas St.,326,Texas State
-Texas Tech,2641,Texas Tech
-The Citadel,2643,The Citadel
-Toledo,2649,Toledo
-Towson,119,Towson
-Troy,2653,Troy
-Tulane,2655,Tulane
-Tulsa,202,Tulsa
-UAB,5,UAB
-UC Davis,302,UC Davis
-UC Irvine,300,UC Irvine
-UC Riverside,27,UC Riverside
-UC San Diego,28,UC San Diego
-UC Santa Barbara,2540,UC Santa Barbara
-UCF,2116,UCF
-UCLA,26,UCLA
-UMBC,2378,UMBC
-UMKC,140,Kansas City
-UMass Lowell,2349,UMass Lowell
-UNC Asheville,2427,UNC Asheville
-UNC Greensboro,2430,UNC Greensboro
-UNC Wilmington,350,UNC Wilmington
-UNLV,2439,UNLV
-USC,30,USC
-USC Upstate,2908,South Carolina Upstate
-UT Arlington,250,UT Arlington
-UT Rio Grande Valley,292,UT Rio Grande Valley
-UTEP,2638,UTEP
-UTSA,2636,UTSA
-Utah,254,Utah
-Utah St.,328,Utah State
-Utah Tech,3101,Utah Tech
-Utah Valley,3084,Utah Valley
-VCU,2670,VCU
-VMI,2678,VMI
-Valparaiso,2674,Valparaiso
-Vanderbilt,238,Vanderbilt
-Vermont,261,Vermont
-Villanova,222,Villanova
-Virginia,258,Virginia
-Virginia Tech,259,Virginia Tech
-Wagner,2681,Wagner
-Wake Forest,154,Wake Forest
-Washington,264,Washington
-Washington St.,265,Washington State
-Weber St.,2692,Weber State
-West Florida,2697,West Florida
-West Georgia,2698,West Georgia
-West Virginia,277,West Virginia
-Western Carolina,2717,Western Carolina
-Western Illinois,2710,Western Illinois
-Western Kentucky,98,Western Kentucky
-Western Michigan,2711,Western Michigan
-Wichita St.,2724,Wichita State
-William & Mary,2729,William & Mary
-Winthrop,2737,Winthrop
-Wisconsin,275,Wisconsin
-Wofford,2747,Wofford
-Wright St.,2750,Wright State
-Wyoming,2751,Wyoming
-Xavier,2752,Xavier
-Yale,43,Yale
-Youngstown St.,2754,Youngstown State
+team,espn_id,espn_name,abbr,color,alt
+Abilene Christian,2000,Abilene Christian,ACU,592d82,b1b3b3
+Air Force,2005,Air Force,AF,003594,ffffff
+Akron,2006,Akron,AKR,041e42,c5b783
+Alabama,333,Alabama,ALA,9e1b32,ffffff
+Alabama A&M,2010,Alabama A&M,AAMU,790000,ffffff
+Alabama St.,2011,Alabama State,ALST,e9a900,0a0a0a
+Albany,399,UAlbany,UALB,3d2777,ffffff
+Alcorn St.,2016,Alcorn State,ALCN,4b0058,46166a
+American,44,American University,AMER,c41130,c8102e
+Appalachian St.,2026,App State,APP,000000,ffcd00
+Arizona,12,Arizona,ARIZ,cc0033,003366
+Arizona St.,9,Arizona State,ASU,ffc627,8c1d40
+Arkansas,8,Arkansas,ARK,a32136,ffffff
+Arkansas Pine Bluff,2029,Arkansas-Pine Bluff,UAPB,e0aa0f,eaaa00
+Arkansas St.,2032,Arkansas State,ARST,cc092f,000000
+Army,349,Army,ARMY,000000,d3bc8d
+Auburn,2,Auburn,AUB,002b5c,f26522
+Austin Peay,2046,Austin Peay,APSU,8e0b0b,
+BYU,252,BYU,BYU,0047ba,002e5d
+Ball St.,2050,Ball State,BALL,ba0c2f,ffffff
+Baylor,239,Baylor,BAY,154734,ffb81c
+Bellarmine,91,Bellarmine,BELL,000000,
+Belmont,2057,Belmont,BEL,182142,c9262d
+Bethune Cookman,2065,Bethune-Cookman,BCU,7b1831,e9aa12
+Binghamton,2066,Binghamton,BING,00614a,f0f0f0
+Boise St.,68,Boise State,BOIS,0033a0,d64309
+Boston College,103,Boston College,BC,8c2232,dbcca6
+Boston University,104,Boston University,BU,cc0000,ffffff
+Bowling Green,189,Bowling Green,BGSU,fd5000,4f2c1d
+Bradley,71,Bradley,BRAD,b70002,c0c0c0
+Brown,225,Brown,BRWN,411e09,949300
+Bryant,2803,Bryant,BRY,000000,9f8343
+Bucknell,2083,Bucknell,BUCK,000060,00316e
+Buffalo,2084,Buffalo,BUF,005bbb,ffffff
+Butler,2086,Butler,BTLR,0d1361,00a3e0
+Cal Baptist,2856,California Baptist,CBU,000080,
+Cal Poly,13,Cal Poly,CP,1e4d2b,eed897
+Cal St. Bakersfield,2934,Cal State Bakersfield,CSUB,003bab,
+Cal St. Fullerton,2239,Cal State Fullerton,CSUF,003767,ff8300
+Cal St. Northridge,2463,Cal State Northridge,CSUN,b50000,
+California,25,California,CAL,041e42,ffc72c
+Campbell,2097,Campbell,CAM,000000,
+Canisius,2099,Canisius,CAN,004a81,dda50f
+Central Arkansas,2110,Central Arkansas,CARK,a7a9ac,8e959a
+Central Connecticut,2115,Central Connecticut,CCSU,1b49a2,d1d5d8
+Central Michigan,2117,Central Michigan,CMU,4c0027,fbab18
+Charleston,232,Charleston,COFC,7a2531,9e8959
+Charleston Southern,2127,Charleston Southern,CHSO,2e3192,ded090
+Charlotte,2429,Charlotte,CLT,005035,a49665
+Chattanooga,236,Chattanooga,UTC,00386b,dca71d
+Chicago St.,2130,Chicago State,CHST,006700,
+Cincinnati,2132,Cincinnati,CIN,000000,e00122
+Clemson,228,Clemson,CLEM,f56600,ffffff
+Cleveland St.,325,Cleveland State,CLE,006633,231f20
+Coastal Carolina,324,Coastal Carolina,CCU,006f71,a27752
+Colgate,2142,Colgate,COLG,821019,ffffff
+Colorado,38,Colorado,COLO,cfb87c,000000
+Colorado St.,36,Colorado State,CSU,004c23,c8c372
+Columbia,171,Columbia,COLU,7ba4db,183863
+Connecticut,41,UConn,CONN,0c2340,a2aaad
+Coppin St.,2154,Coppin State,COPP,2e3192,ffd204
+Cornell,172,Cornell,COR,b31b1b,ffffff
+Creighton,156,Creighton,CREI,005ca9,6cadde
+Dartmouth,159,Dartmouth,DART,005730,000000
+Davidson,2166,Davidson,DAV,000000,e51837
+Dayton,2168,Dayton,DAY,004b8d,ffffff
+DePaul,305,DePaul,DEP,2d649c,ce1125
+Delaware,48,Delaware,DEL,00539f,ffd200
+Delaware St.,2169,Delaware State,DSU,009cdb,d51c28
+Denver,2172,Denver,DEN,98002e,a8996e
+Detroit Mercy,2174,Detroit Mercy,DETM,165b9e,d31733
+Drake,2181,Drake,DRKE,005596,bec0c2
+Drexel,2182,Drexel,DREX,020260,ffd65a
+Duke,150,Duke,DUKE,00539b,ffffff
+Duquesne,2184,Duquesne,DUQ,002d62,b90b2e
+East Carolina,151,East Carolina,ECU,582c83,ffc72c
+East Tennessee St.,2193,East Tennessee State,ETSU,002d61,ffc423
+East Texas A&M,2837,East Texas A&M,ETAM,000000,
+Eastern Illinois,2197,Eastern Illinois,EIU,000000,bebab9
+Eastern Kentucky,2198,Eastern Kentucky,EKU,660819,f0f0f0
+Eastern Michigan,2199,Eastern Michigan,EMU,006938,ffffff
+Eastern Washington,331,Eastern Washington,EWU,a10022,abb4bc
+Elon,2210,Elon,ELON,020303,b59a57
+Evansville,339,Evansville,EVAN,663399,ef6f00
+FIU,2229,Florida International,FIU,091f3f,c3993f
+Fairfield,2217,Fairfield,FAIR,000000,ebebeb
+Fairleigh Dickinson,161,Fairleigh Dickinson,FDU,72293c,28334a
+Florida,57,Florida,FLA,0021a5,fa4616
+Florida A&M,50,Florida A&M,FAMU,f89728,00843d
+Florida Atlantic,2226,Florida Atlantic,FAU,003366,cc0000
+Florida Gulf Coast,526,Florida Gulf Coast,FGCU,00885a,076c3b
+Florida St.,52,Florida State,FSU,782f40,ceb888
+Fordham,2230,Fordham,FOR,830032,909090
+Fresno St.,278,Fresno State,FRES,b1102b,13284c
+Furman,231,Furman,FUR,582c83,ffffff
+Gardner Webb,2241,Gardner-Webb,GWEB,c12535,909090
+George Mason,2244,George Mason,GMU,016600,ecb010
+George Washington,45,George Washington,GW,002843,e8d2a1
+Georgetown,46,Georgetown,GTWN,110e42,001c58
+Georgia,61,Georgia,UGA,ba0c2f,2c2a29
+Georgia Southern,290,Georgia Southern,GASO,041e42,a3aaae
+Georgia St.,2247,Georgia State,GAST,0039a6,ffffff
+Georgia Tech,59,Georgia Tech,GT,b3a369,ffffff
+Gonzaga,2250,Gonzaga,GONZ,041e42,c8102e
+Grambling St.,2755,Grambling,GRAM,ee8601,ffd10a
+Grand Canyon,2253,Grand Canyon,GCU,522398,ffffff
+Green Bay,2739,Green Bay,GB,006633,ffffff
+Hampton,2261,Hampton,HAMP,0067ac,
+Harvard,108,Harvard,HARV,990000,dbdbdb
+Hawaii,62,Hawai'i,HAW,005737,000000
+High Point,2272,High Point,HPU,330072,ffffff
+Hofstra,2275,Hofstra,HOF,003594,ffc72c
+Holy Cross,107,Holy Cross,HC,582c83,ffffff
+Houston,248,Houston,HOU,c8102e,ffffff
+Houston Christian,2277,Houston Christian,HCU,00539c,
+Howard,47,Howard,HOW,003a63,e51937
+IU Indy,85,IU Indianapolis,IUIN,a81f30,d59f0f
+Idaho,70,Idaho,IDHO,000000,8c6e4a
+Idaho St.,304,Idaho State,IDST,ef8c00,e9a126
+Illinois,356,Illinois,ILL,ff5f05,13294b
+Illinois Chicago,82,UIC,UIC,001e62,d50032
+Illinois St.,2287,Illinois State,ILST,ce1126,ffe716
+Incarnate Word,2916,Incarnate Word,UIW,000000,080808
+Indiana,84,Indiana,IU,970310,ffffff
+Indiana St.,282,Indiana State,INST,00669a,f0f0f0
+Iona,314,Iona,IONA,6f2c3e,f0ab00
+Iowa,2294,Iowa,IOWA,231f20,fcd116
+Iowa St.,66,Iowa State,ISU,ae192d,ffc72a
+Jackson St.,2296,Jackson State,JKST,123297,b5b7ba
+Jacksonville,294,Jacksonville,JAX,00523e,
+Jacksonville St.,55,Jacksonville State,JXST,cc0000,000000
+James Madison,256,James Madison,JMU,450084,cbb677
+Kansas,2305,Kansas,KU,0051ba,e8000d
+Kansas St.,2306,Kansas State,KSU,330a57,e2e3e4
+Kennesaw St.,338,Kennesaw State,KENN,fdbb30,0b1315
+Kent St.,2309,Kent State,KENT,002664,eaab00
+Kentucky,96,Kentucky,UK,0033a0,ffffff
+LIU,112358,Long Island University,LIU,50c9f7,ffbf00
+LSU,99,LSU,LSU,461d76,fdd023
+La Salle,2325,La Salle,LAS,003356,ffce00
+Lafayette,322,Lafayette,LAF,790000,a59474
+Lamar,2320,Lamar,LAM,000000,ebebeb
+Le Moyne,2330,Le Moyne,LEM,,
+Lehigh,2329,Lehigh,LEH,6c2b2a,b69e70
+Liberty,2335,Liberty,LIB,0a254e,b72025
+Lindenwood,2815,Lindenwood,LIN,000000,
+Lipscomb,288,Lipscomb,LIP,20366c,f6b734
+Little Rock,2031,Little Rock,LR,ad0000,898d8f
+Long Beach St.,299,Long Beach State,LBSU,000000,f1f2f3
+Longwood,2344,Longwood,LONG,003273,9ea2a3
+Louisiana,309,Louisiana,UL,ce181e,000000
+Louisiana Monroe,2433,UL Monroe,ULM,840029,fdb913
+Louisiana Tech,2348,Louisiana Tech,LT,003087,cb333b
+Louisville,97,Louisville,LOU,c9001f,ffffff
+Loyola Chicago,2350,Loyola Chicago,LUC,9d1244,
+Loyola MD,2352,Loyola Maryland,L-MD,76a7a0,c9cbca
+Loyola Marymount,2351,Loyola Marymount,LMU,880029,00345b
+Maine,311,Maine,ME,127dbe,
+Manhattan,2363,Manhattan,MAN,4f8537,b5b7ba
+Marist,2368,Marist,MRST,e53730,f0f0f0
+Marquette,269,Marquette,MARQ,003366,ffcc00
+Marshall,276,Marshall,MRSH,00b140,000000
+Maryland,120,Maryland,MD,ce1126,ffffff
+Maryland Eastern Shore,2379,Maryland Eastern Shore,UMES,5c2301,b5b7ba
+Massachusetts,113,Massachusetts,MASS,881c1c,ffffff
+McNeese St.,2377,McNeese,MCN,00529c,ffd204
+Memphis,235,Memphis,MEM,004991,8e908f
+Mercer,2382,Mercer,MER,ff7f29,080808
+Mercyhurst,2385,Mercyhurst,MERC,000000,
+Merrimack,2771,Merrimack,MRMK,2f4f93,e8c535
+Miami FL,2390,Miami,MIA,f47423,035131
+Miami OH,193,Miami (OH),M-OH,c41230,ffffff
+Michigan,130,Michigan,MICH,00274c,ffcb05
+Michigan St.,127,Michigan State,MSU,173f35,ffffff
+Middle Tennessee,2393,Middle Tennessee,MTSU,036eb7,ffffff
+Milwaukee,270,Milwaukee,MILW,000000,ffc20e
+Minnesota,135,Minnesota,MINN,5e0a2f,fab41c
+Mississippi,145,Ole Miss,MISS,13294b,cf142b
+Mississippi St.,344,Mississippi State,MSST,5d1725,c1c6c8
+Mississippi Valley St.,2400,Mississippi Valley State,MVSU,005328,cf2d34
+Missouri,142,Missouri,MIZ,f1b82d,000000
+Missouri St.,2623,Missouri State,MOST,5e0009,ffffff
+Monmouth,2405,Monmouth,MONM,051844,
+Montana,149,Montana,MONT,751d4a,666666
+Montana St.,147,Montana State,MTST,00205c,bc955c
+Morehead St.,2413,Morehead State,MORE,094fa3,fed91a
+Morgan St.,2415,Morgan State,MORG,014786,f47937
+Mount St. Mary's,116,Mount St. Mary's,MSM,005596,ebebeb
+Murray St.,93,Murray State,MUR,002148,000e00
+N.C. State,152,NC State,NCSU,cc0000,ffffff
+NJIT,2885,NJIT,NJIT,ee3024,df3e2e
+Navy,2426,Navy,NAVY,00225b,b5a67c
+Nebraska,158,Nebraska,NEB,e31937,ffffff
+Nebraska Omaha,2437,Omaha,OMA,e3193e,474648
+Nevada,2440,Nevada,NEV,041e42,8a8d8f
+New Hampshire,160,New Hampshire,UNH,004990,c3c4c6
+New Haven,2441,New Haven,NHVN,041e42,ffc425
+New Mexico,167,New Mexico,UNM,ba0c2f,a7a8aa
+New Mexico St.,166,New Mexico State,NMSU,7e141b,231f20
+New Orleans,2443,LSU New Orleans,NOLA,461d7c,fdd023
+Niagara,315,Niagara,NIA,69207e,f0f0f0
+Nicholls St.,2447,Nicholls,NICH,c41230,f0f0f0
+Norfolk St.,2450,Norfolk State,NORF,0c8968,fdb813
+North Alabama,2453,North Alabama,UNA,663399,
+North Carolina,153,North Carolina,UNC,7bafd4,13294b
+North Carolina A&T,2448,North Carolina A&T,NCAT,0505aa,004684
+North Carolina Central,2428,North Carolina Central,NCCU,880023,c2c3c0
+North Dakota,155,North Dakota,UND,00a26b,c2c3c0
+North Dakota St.,2449,North Dakota State,NDSU,01402a,ffffff
+North Florida,2454,North Florida,UNF,004b8d,babcbe
+North Texas,249,North Texas,UNT,068f33,ffffff
+Northeastern,111,Northeastern,NE,cc0001,c2c3c0
+Northern Arizona,2464,Northern Arizona,NAU,003976,1b3069
+Northern Colorado,2458,Northern Colorado,UNCO,13558d,ffc533
+Northern Illinois,2459,Northern Illinois,NIU,c8102e,000000
+Northern Iowa,2460,Northern Iowa,UNI,473282,ffffff
+Northern Kentucky,94,Northern Kentucky,NKU,ffc82e,000000
+Northwestern,77,Northwestern,NU,492f92,ffffff
+Northwestern St.,2466,Northwestern State,NWST,492f91,ed6118
+Notre Dame,87,Notre Dame,ND,062340,c99700
+Oakland,2473,Oakland,OAK,04091c,bc955c
+Ohio,195,Ohio,OHIO,154734,ffffff
+Ohio St.,194,Ohio State,OSU,ba0c2f,a8adb4
+Oklahoma,201,Oklahoma,OU,990000,ffffff
+Oklahoma St.,197,Oklahoma State,OKST,fe5c00,000000
+Old Dominion,295,Old Dominion,ODU,003768,a1d2f1
+Oral Roberts,198,Oral Roberts,ORU,002462,dac792
+Oregon,2483,Oregon,ORE,00934b,fff41b
+Oregon St.,204,Oregon State,ORST,dc4405,000000
+Pacific,279,Pacific,PAC,f47820,c2c3c0
+Penn,219,Pennsylvania,PENN,082a74,a6163d
+Penn St.,213,Penn State,PSU,061440,ffffff
+Pepperdine,2492,Pepperdine,PEPP,003a72,dc762f
+Pittsburgh,221,Pittsburgh,PITT,003594,ffb81c
+Portland,2501,Portland,PORT,330072,a8b3ba
+Portland St.,2502,Portland State,PRST,00311e,ebebeb
+Prairie View A&M,2504,Prairie View A&M,PV,582c83,eaaa00
+Presbyterian,2506,Presbyterian,PRES,194896,990134
+Princeton,163,Princeton,PRIN,000000,ff6000
+Providence,2507,Providence,PROV,000000,a3a19e
+Purdue,2509,Purdue,PUR,ceb888,000000
+Purdue Fort Wayne,2870,Purdue Fort Wayne,PFW,cfb991,000000
+Queens,2511,Queens University,QUC,192c66,857040
+Quinnipiac,2514,Quinnipiac,QUIN,041b43,
+Radford,2515,Radford,RAD,bc1515,c2c3c0
+Rhode Island,227,Rhode Island,URI,091f3f,5ab3e8
+Rice,242,Rice,RICE,00205b,c1c6c8
+Richmond,257,Richmond,RICH,9e0712,b90b2e
+Rider,2520,Rider,RID,a80532,ebebeb
+Robert Morris,2523,Robert Morris,RMU,00214d,a21d2b
+Rutgers,164,Rutgers,RUTG,ce0e2d,ffffff
+SIU Edwardsville,2565,SIU Edwardsville,SIUE,eb1c23,080808
+SMU,2567,SMU,SMU,a80000,0033a1
+Sacramento St.,16,Sacramento State,SAC,00573c,cdb97d
+Sacred Heart,2529,Sacred Heart,SHU,a40012,c29472
+Saint Joseph's,2603,Saint Joseph's,JOES,9e1b32,6c6f70
+Saint Louis,139,Saint Louis,SLU,00539c,ebebeb
+Saint Mary's,2608,Saint Mary's,SMC,d80024,003057
+Saint Peter's,2612,Saint Peter's,SPU,004cc2,
+Sam Houston St.,2534,Sam Houston,SHSU,f56423,ffffff
+Samford,2535,Samford,SAM,005485,bc0023
+San Diego,301,San Diego,USD,2f99d4,2f99d4
+San Diego St.,21,San Diego State,SDSU,a6192e,000000
+San Francisco,2539,San Francisco,SF,005a36,ffffff
+San Jose St.,23,San José State,SJSU,0038a8,ffb81a
+Santa Clara,2541,Santa Clara,SCU,690b0b,101010
+Seattle,2547,Seattle U,SEA,bf2e1a,c2c3c0
+Seton Hall,2550,Seton Hall,HALL,0857b1,8a8d8f
+Siena,2561,Siena,SIE,037961,eea60f
+South Alabama,6,South Alabama,USA,00205b,bf0d3e
+South Carolina,2579,South Carolina,SC,73000a,000000
+South Carolina St.,2569,South Carolina State,SCST,7d1315,104897
+South Dakota,233,South Dakota,SDAK,cd1241,f0f0f0
+South Dakota St.,2571,South Dakota State,SDST,0033a0,ffd100
+South Florida,58,South Florida,USF,006747,cfc493
+Southeast Missouri St.,2546,Southeast Missouri State,SEMO,c8102e,000000
+Southeastern Louisiana,2545,SE Louisiana,SELA,215732,ffc72c
+Southern,2582,Southern,SOU,004b97,ffc82d
+Southern Illinois,79,Southern Illinois,SIU,85283d,c2c3c0
+Southern Indiana,88,Southern Indiana,USI,,
+Southern Miss,2572,Southern Miss,USM,ffc72c,231f20
+Southern Utah,253,Southern Utah,SUU,c72026,000000
+St. Bonaventure,179,St. Bonaventure,SBU,70261d,
+St. John's,2599,St. John's,SJU,d10000,101010
+St. Thomas,2900,St. Thomas,STMN,000000,
+Stanford,24,Stanford,STAN,8c1515,ffffff
+Stephen F. Austin,2617,Stephen F. Austin,SFA,393996,bec0c2
+Stetson,56,Stetson,STET,0a5640,56854e
+Stonehill,284,Stonehill,STO,000000,
+Stony Brook,2619,Stony Brook,STBK,990000,
+Syracuse,183,Syracuse,SYR,000e54,ff431b
+TCU,2628,TCU,TCU,4d1979,ffffff
+Tarleton St.,2627,Tarleton State,TAR,000000,
+Temple,218,Temple,TEM,a41e35,ffffff
+Tennessee,2633,Tennessee,TENN,ff8200,ffffff
+Tennessee Martin,2630,UT Martin,UTM,ff6700,102a5c
+Tennessee St.,2634,Tennessee State,TNST,171796,f0f0f0
+Tennessee Tech,2635,Tennessee Tech,TNTC,5a4099,ffde00
+Texas,251,Texas,TEX,af5c37,ffffff
+Texas A&M,245,Texas A&M,TA&M,500000,ffffff
+Texas A&M Corpus Chris,357,Texas A&M-Corpus Christi,AMCC,0067c5,007f3e
+Texas Southern,2640,Texas Southern,TXSO,860038,ffffff
+Texas St.,326,Texas State,TXST,501214,6a5638
+Texas Tech,2641,Texas Tech,TTU,da291c,000000
+The Citadel,2643,The Citadel,CIT,7badd3,002856
+Toledo,2649,Toledo,TOL,0b2240,ffcd00
+Towson,119,Towson,TOW,ffc229,
+Troy,2653,Troy,TROY,862633,b1b1b1
+Tulane,2655,Tulane,TULN,006747,418fde
+Tulsa,202,Tulsa,TLSA,003595,d0b787
+UAB,5,UAB,UAB,1a5632,fdb913
+UC Davis,302,UC Davis,UCD,002855,c3c4c6
+UC Irvine,300,UC Irvine,UCI,002b5c,fec52e
+UC Riverside,27,UC Riverside,UCR,14234f,
+UC San Diego,28,UC San Diego,UCSD,000000,ffcd00
+UC Santa Barbara,2540,UC Santa Barbara,UCSB,1e1840,febc11
+UCF,2116,UCF,UCF,000000,b4a169
+UCLA,26,UCLA,UCLA,2774ae,f2a900
+UMBC,2378,UMBC,UMBC,000000,ad860a
+UMKC,140,Kansas City,KC,004b87,ffc72c
+UMass Lowell,2349,UMass Lowell,UML,00529c,cf1f2f
+UNC Asheville,2427,UNC Asheville,UNCA,003da5,ffffff
+UNC Greensboro,2430,UNC Greensboro,UNCG,003559,ffd90a
+UNC Wilmington,350,UNC Wilmington,UNCW,00665e,ffda00
+UNLV,2439,UNLV,UNLV,cf0a2c,cac8c8
+USC,30,USC,USC,9d2235,ffc72c
+USC Upstate,2908,South Carolina Upstate,UPST,008545,000000
+UT Arlington,250,UT Arlington,UTA,004b7c,f58024
+UT Rio Grande Valley,292,UT Rio Grande Valley,RGV,dc6000,e1732d
+UTEP,2638,UTEP,UTEP,ff8200,041e42
+UTSA,2636,UTSA,UTSA,0c2340,f15a22
+Utah,254,Utah,UTAH,be0000,ffffff
+Utah St.,328,Utah State,USU,0f2439,ffffff
+Utah Tech,3101,Utah Tech,UTU,000000,
+Utah Valley,3084,Utah Valley,UVU,004812,e1c736
+VCU,2670,VCU,VCU,ffaf00,000000
+VMI,2678,VMI,VMI,ae122a,000000
+Valparaiso,2674,Valparaiso,VAL,794500,
+Vanderbilt,238,Vanderbilt,VAN,000000,cfae70
+Vermont,261,Vermont,UVM,154734,ffc72c
+Villanova,222,Villanova,VILL,00205b,13b5ea
+Virginia,258,Virginia,UVA,232d4b,f84c1e
+Virginia Tech,259,Virginia Tech,VT,6a2c3e,cf4520
+Wagner,2681,Wagner,WAG,00483a,ffffff
+Wake Forest,154,Wake Forest,WAKE,ceb888,2c2a29
+Washington,264,Washington,WASH,33006f,e8d3a2
+Washington St.,265,Washington State,WSU,a60f2d,4d4d4d
+Weber St.,2692,Weber State,WEB,18005a,ebebeb
+West Florida,2697,West Florida,UWF,087dc2,03b186
+West Georgia,2698,West Georgia,WGA,0033a1,db1a21
+West Virginia,277,West Virginia,WVU,eaaa00,002855
+Western Carolina,2717,Western Carolina,WCU,492f91,bf9e70
+Western Illinois,2710,Western Illinois,WIU,4e1e8a,ffc90a
+Western Kentucky,98,Western Kentucky,WKU,e13a3e,ffffff
+Western Michigan,2711,Western Michigan,WMU,532e1f,f1c500
+Wichita St.,2724,Wichita State,WICH,ffcd00,27251f
+William & Mary,2729,William & Mary,W&M,115740,f0b323
+Winthrop,2737,Winthrop,WIN,9e0b0e,fdb41e
+Wisconsin,275,Wisconsin,WIS,a00000,ffffff
+Wofford,2747,Wofford,WOF,533b22,f0f0f0
+Wright St.,2750,Wright State,WRST,cba052,cba052
+Wyoming,2751,Wyoming,WYO,492f24,ffc425
+Xavier,2752,Xavier,XAV,21304e,a5a7a8
+Yale,43,Yale,YALE,004a81,286dc0
+Youngstown St.,2754,Youngstown State,YSU,e51935,690717

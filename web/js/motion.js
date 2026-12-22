@@ -102,3 +102,56 @@ export function swap(fn) {
   // A newer navigation skips this one; that is not an error.
   for (const p of [t.ready, t.finished, t.updateCallbackDone]) p.catch(() => {});
 }
+
+// Rearrange a list and let every item glide from where it was. Items carry data-key; new ones
+// fade in. Off-screen items just move.
+export function flip(list, change) {
+  if (reduced() || !list.animate) return change();
+  const seen = (r) => r.bottom > -200 && r.top < innerHeight + 200;
+  const was = new Map([...list.querySelectorAll("[data-key]")].map((el) => [el.dataset.key, el.getBoundingClientRect()]).filter(([, r]) => r.width));
+  change();
+  for (const el of list.querySelectorAll("[data-key]")) {
+    const a = was.get(el.dataset.key), b = el.getBoundingClientRect();
+    if (!b.width || (!seen(b) && !(a && seen(a)))) continue;
+    if (!a) { if (was.size) el.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }); continue; }
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+}
+
+// A ball rolls from one spot to another (px, in its own drawing), turning as far as it travels.
+// `spin` is the part that turns.
+export function roll(ball, spin, from, to, r, delay = 0) {
+  if (reduced() || !ball.animate) return;
+  const at = ([x, y]) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, dx = to[0] - from[0], ms = 700 + Math.min(900, Math.abs(dx) * 2.2);
+  const hopUp = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - Math.min(70, Math.abs(dx) * 0.22)];
+  ball.animate([{ transform: at(from) }, { transform: at(hopUp), offset: 0.45 }, { transform: at(to) }], { duration: ms, delay, easing: "cubic-bezier(.45,.05,.3,1)", fill: "backwards" });
+  spin?.animate([{ rotate: "0deg" }, { rotate: `${((dx / r) * 57.3).toFixed(0)}deg` }], { duration: ms, delay, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" });
+}
+
+// A quick swell, for a number that just changed.
+export function bump(el) {
+  if (reduced() || !el.animate) return;
+  el.animate([{ transform: "scale(1.45)" }, { transform: "scale(1)" }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+
+// A tile turning over, for a bet that just got its answer.
+export function turn(el, delay = 0) {
+  if (reduced() || !el.animate) return;
+  el.animate([{ transform: "rotateX(180deg) scale(1.25)", background: "var(--axis)" }, { transform: "none" }], { duration: 620, delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+}
+
+// Riffle through names like a departures board, slowing down, then settle on `last`.
+export function riffle(el, names, last, ms = 1100) {
+  if (reduced()) { el.textContent = last; return Promise.resolve(); }
+  return new Promise((done) => {
+    const t0 = performance.now();
+    const next = () => {
+      const k = (performance.now() - t0) / ms;
+      if (k >= 1 || !el.isConnected) { el.textContent = last; bump(el); return setTimeout(done, 260); }
+      el.textContent = names[Math.floor(Math.random() * names.length)];
+      setTimeout(next, 45 + 190 * k * k);
+    };
+    next();
+  });
+}

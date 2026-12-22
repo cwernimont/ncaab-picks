@@ -43,9 +43,13 @@ export function clear(el) {
 // ---- formatting -------------------------------------------------------------
 export const fmt = {
   num: (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(d)),
-  signed: (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d)),
-  pct: (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : (x * 100).toFixed(d) + "%"),
-  units: (x) => (x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1) + "u"),
+  signed: (x, d = 1) => { // a value that rounds to zero carries no sign
+    if (x == null || Number.isNaN(x)) return "—";
+    const t = Math.abs(x).toFixed(d);
+    return (Number(t) === 0 ? "" : x > 0 ? "+" : "−") + t;
+  },
+  pct: (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : (x * 100).toFixed(d).replace("-", "−") + "%"),
+  units: (x) => (x == null ? "—" : fmt.signed(x) + "u"),
   line: (x) => (x == null ? "—" : x === 0 ? "PK" : (x > 0 ? "+" : "−") + Math.abs(x)),
   price: (p) => (p == null ? "" : p > 0 ? "+" + p : String(p)),
   ord: (n) => {

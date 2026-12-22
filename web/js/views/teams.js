@@ -2,6 +2,9 @@
 import { h, fmt, card, empty, segmented, stage } from "../util.js";
 import { STATS, rankOf } from "../stats.js";
 import { teamMap } from "../viz/teammap.js";
+import { crest } from "../crest.js";
+import { fit, nearest } from "../jump.js";
+import { hop } from "../motion.js";
 import { sortableTable } from "./drill.js";
 
 const state = { tilt: "flat", conf: {}, q: "" };
@@ -21,15 +24,25 @@ export default function render(root, D, params) {
 
   const select = h("select", { class: "input", "aria-label": "Conference" }, h("option", { value: "", text: "All conferences" }), confs.map((c) => h("option", { value: c, text: c, selected: c === conf })));
   select.addEventListener("change", () => { state.conf[D.sport.id] = select.value || null; map?.conf(select.value || null); table(); });
-  const search = h("input", { class: "input", list: "dl-teams", placeholder: "Find a team…", "aria-label": "Find a team" });
-  search.addEventListener("change", () => { if (D.teams[search.value]) { pick(search.value); search.value = ""; } });
+  const search = h("input", { class: "input", type: "search", placeholder: "Find a team…", "aria-label": "Find a team", value: "" }), found = h("p", { class: "sub found", role: "status" });
+  // The map and the table narrow as you type; Enter picks the best match.
+  let hits = null;
+  const lookFor = () => {
+    const q = search.value.trim(), score = (t) => fit(t, q, D.looks?.[t]?.[0]);
+    hits = q ? byRank.filter(score).sort((a, b) => score(b) - score(a)) : null;
+    map?.find(hits && new Set(hits)); table();
+    const near = q && !hits.length ? nearest(byRank, q) : [];
+    found.replaceChildren(...(!q ? [] : hits.length ? [`${hits.length} team${hits.length === 1 ? "" : "s"}. Enter picks ${hits[0]}.`] : [`No team called "${q}". `, ...near.map((t) => h("button", { type: "button", class: "btn", onclick: () => { search.value = ""; lookFor(); pick(t); } }, crest(D, t, 22), t))]));
+  };
+  search.addEventListener("input", lookFor);
+  search.addEventListener("keydown", (e) => { if (e.key === "Enter" && hits?.length) { const t = hits[0]; search.value = ""; lookFor(); pick(t); } });
   const view = () => {
     seg.replaceChildren(segmented([["flat", "Flat"], ["tilt", "3D with tempo"]], state.tilt, (v) => { state.tilt = v; view(); map.tilt(v === "tilt"); }));
     hint.textContent = state.tilt === "tilt" ? "Drag to turn it. Nearer teams play slower, farther teams faster." : "Top right is good at both ends. Select a team to see why.";
   };
   const hint = h("p", { class: "sub" });
   const top = stage("Teams", `${n} teams, rated from every box score this season and adjusted for opponent and home court.`, null,
-    h("div", { class: "filters", style: "margin:18px 0 6px" }, seg, select, search, h("datalist", { id: "dl-teams" }, D.teamNames.map((t) => h("option", { value: t })))), hint, host);
+    h("div", { class: "filters", style: "margin:18px 0 6px" }, seg, select, search), found, hint, host);
   top.classList.add("plain");
   root.append(top);
   view();
@@ -42,20 +55,20 @@ export default function render(root, D, params) {
   const show = () => {
     const t = D.teams[team];
     const body = h("div", { class: "team-card reveal" },
-      h("div", {}, h("h3", { text: team }), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
+      h("div", { class: "team-id" }, crest(D, team, 72), h("h3", { text: team }), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
       h("div", { class: "bars" }, FACTORS.filter((k) => t[k] != null).map(bar)),
       h("div", {}, h("a", { class: "btn", href: "#rubric?" + new URLSearchParams({ team }), text: "Grade this team" })));
     profile.replaceChildren(card(null, null, body));
     requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add("in")));
   };
-  const pick = (name) => { team = name; map?.pick(name); show(); };
+  const pick = (name) => { team = name; map?.pick(name); show(); hop(profile.querySelector(".crest"), 12); };
 
   const table = () => {
-    const c = state.conf[D.sport.id], rows = D.teamNames.map((t) => D.teams[t]).filter((t) => !c || t.conf === c);
+    const c = state.conf[D.sport.id], rows = D.teamNames.map((t) => D.teams[t]).filter((t) => (!c || t.conf === c) && (!hits || hits.includes(t.team)));
     const withBar = (k) => (t) => h("span", {}, fmt.num(t[k], STATS[k].d), h("span", { class: "cellbar", "aria-hidden": "true" }, h("i", { style: `width:${Math.round((D.pct[t.team][k] ?? 0) * 100)}%` })));
     list.replaceChildren(rows.length ? sortableTable([
       { key: "rank", label: "Rank", render: (t) => "#" + t.rank },
-      { key: "team", label: "Team", render: (t) => h("b", { text: t.team }) },
+      { key: "team", label: "Team", render: (t) => h("span", { class: "with-crests" }, crest(D, t.team, 24), h("b", { text: t.team })) },
       { key: "record", label: "Record", right: true, sort: (t) => { const [w, l] = String(t.record).split("-").map(Number); return w / (w + l || 1); } },
       { key: "conf", label: "Conf" },
       { key: "adjoe", label: "Offense", right: true, render: withBar("adjoe") },
@@ -65,7 +78,7 @@ export default function render(root, D, params) {
     ], rows, { sortKey: "rank", sortDir: 1, rowKey: (t) => t.team, detail: (t) => h("div", { class: "drill" },
       [["Offense", FACTORS.slice(0, 4)], ["Defense", FACTORS.slice(4)]].map(([title, ks]) => h("div", {}, h("h4", { text: title }),
         h("div", { class: "kv" }, ks.flatMap((k) => [h("span", { text: STATS[k].label }), h("span", { text: `${fmt.num(t[k], 1)}  #${D.pct[t.team][k] == null ? "—" : rankOf(D.pct[t.team][k], n)}` })])))),
-      h("div", {}, h("a", { class: "btn", href: "#rubric?" + new URLSearchParams({ team: t.team }), text: "Grade this team" }))) }) : empty("No teams in this conference."));
+      h("div", {}, h("a", { class: "btn", href: "#rubric?" + new URLSearchParams({ team: t.team }), text: "Grade this team" }))) }) : empty("No teams match."));
   };
   show(); table();
   root.append(profile, h("div", { style: "height:16px" }), card("Every team", "Bars show the percentile, longer is better. Open a row for the four factors.", list));

@@ -1,11 +1,13 @@
 // Drag the line: the model's spread of final margins as a curve, cut by a line you can move.
 // Left of the cut the road team covers (blue), right of it the home team does (orange).
 import { h, s, clear, fmt, normCdf, segmented } from "../util.js";
+import { drop } from "../motion.js";
 
-export function bell(el, { margin, sigma, home, away, market }) {
+// `actual` (home minus away) drops a ball where a finished game really landed.
+export function bell(el, { margin, sigma, home, away, market, actual = null }) {
   clear(el);
-  const W = el.clientWidth || 900, small = W < 560, H = small ? 210 : 250, base = H - 34, top = 26;
-  const span = Math.max(3 * sigma, Math.abs(margin) + 2.2 * sigma), lo = -span, hi = span;
+  const W = el.clientWidth || 900, small = W < 560, H = small ? 210 : 250, base = H - 34, top = actual == null ? 26 : 46;
+  const span = Math.max(3 * sigma, Math.abs(margin) + 2.2 * sigma, Math.abs(actual ?? 0) + 6), lo = -span, hi = span;
   const x = (m) => ((m - lo) / (hi - lo)) * W, pdf = (m) => Math.exp(-(((m - margin) / sigma) ** 2) / 2), y = (m) => base - pdf(m) * (base - top);
   const area = (a, b) => { const n = 60; let d = `M${x(a).toFixed(1)},${base}`; for (let i = 0; i <= n; i++) { const m = a + ((b - a) * i) / n; d += `L${x(m).toFixed(1)},${y(m).toFixed(1)}`; } return d + `L${x(b).toFixed(1)},${base}Z`; };
   // The line is the home spread; the home team covers when margin + line > 0.
@@ -42,5 +44,15 @@ export function bell(el, { margin, sigma, home, away, market }) {
     e.preventDefault(); line = Math.max(-40, Math.min(40, line + by)); draw();
   });
   draw();
-  el.append(h("div", { class: "odds" }, A, B), h("div", { class: "bell" }, svg), seg);
+  let note = null;
+  if (actual != null) {
+    // How often would a miss at least this big happen, if the curve is right?
+    const z = Math.abs(actual - margin) / sigma, p = 2 * (1 - normCdf(z)), off = fmt.num(Math.abs(actual - margin)).replace(/\.0$/, "");
+    const skin = s("g", {}, s("circle", { r: 12, fill: "#f0803c" }), s("path", { transform: "rotate(24) scale(.77)", fill: "none", stroke: "#431a05", "stroke-width": 1.5, d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" }));
+    svg.append(s("g", { class: "landed", transform: `translate(${x(actual).toFixed(1)} ${(y(actual) - 13).toFixed(1)})` }, skin));
+    drop(skin, { height: Math.max(40, y(actual) + 10), delay: 500, keep: 0.3, bounces: 4 });
+    note = h("p", { class: "bell-note" }, h("b", { text: actual === 0 ? "Finished level" : `${actual > 0 ? home : away} by ${Math.abs(actual)}` }),
+      ` · ${off} points from our number. ${p > 0.5 ? "Right in the thick of the curve." : `By our own curve, a miss this big comes along about 1 game in ${Math.max(2, Math.round(1 / Math.max(p, 0.001)))}.`}`);
+  }
+  el.append(h("div", { class: "odds" }, A, B), h("div", { class: "bell" }, svg), ...(note ? [note] : []), seg);
 }

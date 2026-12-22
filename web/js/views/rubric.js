@@ -1,7 +1,9 @@
-import { h, s, fmt, card, empty } from "../util.js";
+import { h, s, fmt, card, empty, segmented } from "../util.js";
 import { STATS, letter, rankOf } from "../stats.js";
 import { scatter } from "../charts.js";
 import { viewHead } from "../app.js";
+import { crest } from "../crest.js";
+import { flip, hop, reduced } from "../motion.js";
 
 const KEY = "quant.rubric.v1";
 
@@ -9,7 +11,7 @@ const KEY = "quant.rubric.v1";
 // four-factor importance (shooting 40, turnovers 25, rebounding 20, free throws 15).
 const PRESETS = {
   default: {
-    label: "Four factors (default)",
+    label: "Four factors",
     cats: [
       { id: "off", label: "Offense", weight: 50, help: "How efficiently the team scores.", factors: { efg_o: 40, to_o: 25, orb_o: 20, ftr_o: 15 } },
       { id: "def", label: "Defense", weight: 50, help: "How efficiently the team stops opponents.", factors: { efg_d: 40, to_d: 25, orb_d: 20, ftr_d: 15 } },
@@ -19,7 +21,7 @@ const PRESETS = {
   },
 };
 PRESETS.defense = {
-  label: "Defense first (55/45)",
+  label: "Defense first",
   cats: PRESETS.default.cats.map((c) => ({ ...c, weight: c.id === "off" ? 45 : c.id === "def" ? 55 : c.weight })),
 };
 PRESETS.march = {
@@ -63,23 +65,28 @@ function overall(pct, rubric) {
   return wsum ? tot / wsum : null;
 }
 
-function ring(score) {
-  const r = 46, c = 2 * Math.PI * r, v = score ?? 0;
-  const css = (n) => `var(${n})`;
-  return s("svg", { viewBox: "0 0 108 108", class: "grade-ring", role: "img", "aria-label": `Grade ${letter(score)}` },
-    s("circle", { cx: 54, cy: 54, r, fill: "none", stroke: css("--grid"), "stroke-width": 9 }),
-    s("circle", { cx: 54, cy: 54, r, fill: "none", stroke: css("--series-1"), "stroke-width": 9, "stroke-linecap": "round",
-      "stroke-dasharray": `${c * v} ${c}`, transform: "rotate(-90 54 54)" }),
-    s("text", { x: 54, y: 52, "text-anchor": "middle", "font-size": 26, "font-weight": 800, text: letter(score) }),
-    s("text", { x: 54, y: 72, "text-anchor": "middle", "font-size": 12, fill: css("--ink-2"), text: score == null ? "" : Math.round(v * 100) + " / 100" }));
+// The grade as a ring that fills; `set` moves it, so a dragged slider is felt at once.
+function ring() {
+  const r = 46, c = 2 * Math.PI * r;
+  const arc = s("circle", { class: "arc", cx: 54, cy: 54, r, fill: "none", stroke: "var(--series-1)", "stroke-width": 9, "stroke-linecap": "round", "stroke-dasharray": `0 ${c}`, transform: "rotate(-90 54 54)" });
+  const mark = s("text", { x: 54, y: 58, "text-anchor": "middle", "font-size": 28, "font-weight": 800 }), pts = s("text", { x: 54, y: 76, "text-anchor": "middle", "font-size": 12, class: "of" });
+  const el = s("svg", { viewBox: "0 0 108 108", class: "grade-ring", role: "img" }, s("circle", { cx: 54, cy: 54, r, fill: "none", stroke: "var(--grid)", "stroke-width": 9 }), arc, mark, pts);
+  return { el, set(score) {
+    const was = mark.textContent;
+    arc.setAttribute("stroke-dasharray", `${c * (score ?? 0)} ${c}`);
+    mark.textContent = letter(score);
+    pts.textContent = score == null ? "" : `${Math.round(score * 100)} / 100`;
+    el.setAttribute("aria-label", `Grade ${letter(score)}`);
+    if (was && was !== mark.textContent) hop(mark, 5);
+  } };
 }
 
-function slider(value, onInput, max = 100) {
-  const inp = h("input", { type: "range", min: 0, max, step: 5, value });
-  const out = h("output", { text: String(value) });
-  inp.addEventListener("input", () => { out.textContent = inp.value; });
-  inp.addEventListener("change", () => onInput(Number(inp.value))); // re-rank on release, not mid-drag
-  return h("label", { class: "weight" }, h("span", { text: "weight" }), inp, out);
+// Moves things while it's dragged (`live`), saves when it's let go (`done`).
+function slider(name, value, live, done, max = 100) {
+  const inp = h("input", { type: "range", min: 0, max, step: 5, value, "aria-label": `${name} weight` }), out = h("output", { text: String(value) });
+  inp.addEventListener("input", () => { out.textContent = inp.value; live(Number(inp.value)); });
+  inp.addEventListener("change", done);
+  return h("label", { class: "weight" }, inp, out);
 }
 
 function pearson(xs, ys) {
@@ -105,99 +112,102 @@ function walkthrough(P, sport) {
     h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", {}, body)))));
 }
 
+const phone = () => innerWidth < 700;
+const state = { view: null };
+
 export default function render(root, D, params) {
-  viewHead(root, "Rubric", "How a team is evaluated and how a pick gets made, plus a sandbox to re-weight it.");
+  viewHead(root, "Rubric", "What makes a team good? Drag the weights and watch the ladder argue back.");
   if (!D.teamNames.length) return root.append(empty("Team ratings haven't been published yet."));
 
-  root.append(h("div", { class: "grid g2" },
-    card("How a pick gets made", "The live model, step by step, with its current settings.", walkthrough(D.meta.params || {}, D.sport)),
-    card("The evaluation template", "What we grade every team on. Grades are league percentiles: A+ is top 7%, C+ is average.",
-      h("div", { class: "note", style: "margin-bottom:12px" },
-        "The live model works from AdjO/AdjD/tempo directly (step 3). This rubric breaks those down into the parts behind them so you can judge a team for yourself. Changing weights here is a sandbox: it re-ranks teams on this page but does not change the picks. If a weighting disagrees with the power rating in a way that keeps turning out right, that is a hypothesis for the Research tab."),
-      h("div", { class: "template" }, PRESETS.default.cats.map((c) =>
-        h("div", {}, h("b", { text: `${c.label} · default weight ${c.weight}` }),
-          h("span", { text: Object.entries(c.factors).filter(([k]) => has(D, k)).map(([k, w]) => `${STATS[k].label} ${w}`).join(" · ") })))))));
-
-  let rubric = loadRubric();
-  let team = D.teams[params.team] ? params.team : D.teamNames.find((n) => D.teams[n].rank === 1) || D.teamNames[0];
-  const host = h("div", { style: "margin-top:16px" });
+  let rubric = loadRubric(), team = D.teams[params.team] ? params.team : D.teamNames.find((n) => D.teams[n].rank === 1) || D.teamNames[0];
+  const N = D.teamNames.length, host = h("div");
   root.append(host);
 
-  const draw = () => {
-    const n = D.teamNames.length;
-    const scores = Object.fromEntries(D.teamNames.map((t) => [t, overall(D.pct[t], rubric)]));
-    const order = [...D.teamNames].sort((a, b) => (scores[b] ?? -1) - (scores[a] ?? -1));
-    const rRank = Object.fromEntries(order.map((t, i) => [t, i + 1]));
-    const T = D.teams[team], pct = D.pct[team];
-    const sc = scores[team];
+  // ---- what the weights say, recomputed on every nudge
+  let scores, order, place;
+  const compute = () => {
+    scores = Object.fromEntries(D.teamNames.map((t) => [t, overall(D.pct[t], rubric)]));
+    order = [...D.teamNames].sort((a, b) => (scores[b] ?? -1) - (scores[a] ?? -1) || D.teams[a].rank - D.teams[b].rank);
+    place = Object.fromEntries(order.map((t, i) => [t, i + 1]));
+  };
 
-    const pick = h("input", { class: "input", list: "dl-rubric", value: team, placeholder: "Pick a team…" });
-    pick.addEventListener("change", () => { if (D.teams[pick.value]) { team = pick.value; draw(); } });
-    const presetSel = h("select", { class: "input", style: "min-width:200px" },
-      h("option", { value: "", text: "Load a preset…" }),
-      Object.entries(PRESETS).filter(([k]) => k !== "march" || D.sport.id === "ncaab").map(([k, v]) => h("option", { value: k, text: v.label })));
-    presetSel.addEventListener("change", () => { if (PRESETS[presetSel.value]) { rubric = clone(PRESETS[presetSel.value]); saveRubric(rubric); draw(); } });
+  const build = () => {
+    const AROUND = phone() ? 2 : 5; // teams above and below in the "around" view
+    state.view ||= phone() ? "near" : "top";
+    const face = ring(), who = h("div", { class: "grade-who" }), ladder = h("div", { class: "ladder" }), views = h("div"), lower = h("div"), catScores = [];
+    const drawTeam = () => {
+      const T = D.teams[team], up = T.rank - place[team];
+      face.set(scores[team]);
+      who.replaceChildren(h("div", { class: "grade-name" }, crest(D, team, 40), h("b", { text: team })), h("p", { class: "muted", text: `${T.record} · ${T.conf}` }),
+        h("p", {}, scores[team] == null ? "Give something a weight to get a grade." : [h("b", { text: `#${place[team]}` }), ` of ${N} on your weights. Our ratings say #${T.rank}`, up ? `, so you like them ${Math.abs(up)} place${Math.abs(up) === 1 ? "" : "s"} ${up > 0 ? "more" : "less"}.` : ". You agree."]));
+      rubric.cats.forEach((c, i) => { const v = catScore(D.pct[team], c); if (catScores[i]) catScores[i].textContent = v == null ? "—" : `${letter(v)} · ${Math.round(v * 100)}`; });
+    };
+    const rung = (t) => {
+      const up = D.teams[t].rank - place[t];
+      return h("button", { type: "button", class: "rung" + (t === team ? " on" : ""), "data-key": t, "aria-pressed": String(t === team), onclick: () => { team = t; build(); } },
+        h("span", { class: "n", text: place[t] }), crest(D, t, 28), h("b", { text: t }),
+        h("span", { class: "move " + (up > 0 ? "up" : up < 0 ? "down" : ""), "aria-label": up ? `${Math.abs(up)} places ${up > 0 ? "higher" : "lower"} than our ratings` : "same as our ratings", text: up > 0 ? `▲ ${up}` : up < 0 ? `▼ ${-up}` : "" }),
+        h("span", { class: "g", text: letter(scores[t]) }));
+    };
+    const drawLadder = () => {
+      const i = place[team] - 1, near = state.view === "near", from = near ? Math.max(0, Math.min(N - 2 * AROUND - 1, i - AROUND)) : 0, shown = order.slice(from, from + 2 * AROUND + 1);
+      ladder.replaceChildren(...shown.map(rung), ...(near || shown.includes(team) ? [] : [h("i", { class: "gap", text: "⋯", "aria-hidden": "true" }), rung(team)]));
+    };
+    const drawViews = () => views.replaceChildren(segmented([["top", "Top of the ladder"], ["near", `Around ${team}`]], state.view, (v) => { state.view = v; drawViews(); flip(ladder, drawLadder); }));
+    // While a slider moves: at most one shuffle every 90 ms, always finishing on the last value.
+    let due = 0;
+    const nudge = () => { if (due) return; due = setTimeout(() => { due = 0; compute(); drawTeam(); flip(ladder, drawLadder); }, 90); };
+    const settle = () => { saveRubric(rubric); clearTimeout(pending); pending = setTimeout(() => { compute(); drawLower(); }, 200); };
 
-    const cats = rubric.cats.map((c, ci) => {
-      const cs = catScore(pct, c);
-      return h("div", { class: "cat" },
-        h("div", { class: "cat-head" },
-          h("h4", { text: c.label }), h("span", { class: "small muted", text: c.help }),
-          h("span", { class: "score", text: cs == null ? "—" : `${letter(cs)} · ${Math.round(cs * 100)}` })),
-        h("div", { style: "max-width:320px;margin-bottom:6px" }, slider(c.weight, (v) => { rubric.cats[ci].weight = v; saveRubric(rubric); redrawSoon(); })),
-        Object.entries(c.factors).filter(([k]) => has(D, k)).map(([k, w]) => {
-          const p = pct[k];
-          return h("div", { class: "factor", title: STATS[k].help || "" },
-            h("span", { text: STATS[k].label }),
-            h("span", { class: "val", text: fmt.num(T[k], STATS[k].d) }),
-            h("div", { class: "bar-cell" }, h("div", { class: "track" }, h("div", { class: "fill wide", style: `width:${Math.round((p ?? 0) * 100)}%` }))),
-            h("span", { class: "grade", text: letter(p), title: p == null ? "" : `#${rankOf(p, n)} of ${n}` }),
-            slider(w, (v) => { rubric.cats[ci].factors[k] = v; saveRubric(rubric); redrawSoon(); }));
-        }));
-    });
+    const pick = h("input", { class: "input", list: "dl-rubric", value: team, placeholder: "Pick a team…", "aria-label": "Team to grade" });
+    pick.addEventListener("focus", () => pick.select());
+    pick.addEventListener("change", () => { if (D.teams[pick.value]) { team = pick.value; build(); } });
+    const presets = Object.entries(PRESETS).filter(([key]) => key !== "march" || D.sport.id === "ncaab");
+    const load = (cats) => { rubric = { cats: clone(cats) }; saveRubric(rubric); build(); };
+    const shake = () => load(rubric.cats.map((c) => ({ ...c, weight: 5 * Math.floor(Math.random() * 21) })));
 
-    const movers = D.teamNames
-      .filter((t) => scores[t] != null)
-      .map((t) => ({ t, diff: D.teams[t].rank - rRank[t] }))
-      .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 10);
+    const cats = rubric.cats.map((c, ci) => h("div", { class: "cat" },
+      h("div", { class: "cat-head" }, h("h4", { text: c.label }), catScores[ci] = h("span", { class: "score" })),
+      slider(c.label, c.weight, (v) => { rubric.cats[ci].weight = v; nudge(); }, settle),
+      h("details", { class: "parts" }, h("summary", { text: "What's inside" }), h("p", { class: "small muted", text: c.help }),
+        Object.entries(c.factors).filter(([key]) => has(D, key)).map(([key, w]) => {
+          const v = D.pct[team][key];
+          return h("div", { class: "factor", title: STATS[key].help || "" }, h("span", { text: STATS[key].label }), h("span", { class: "val", text: fmt.num(D.teams[team][key], STATS[key].d) }),
+            h("div", { class: "bar-cell" }, h("div", { class: "track" }, h("div", { class: "fill wide", style: `width:${Math.round((v ?? 0) * 100)}%` }))),
+            h("span", { class: "grade", text: letter(v), title: v == null ? "" : `#${rankOf(v, N)} of ${N}` }),
+            slider(STATS[key].label, w, (x) => { rubric.cats[ci].factors[key] = x; nudge(); }, settle));
+        }))));
 
-    const valid = D.teamNames.filter((t) => scores[t] != null);
-    const r = valid.length > 2 ? pearson(valid.map((t) => scores[t]), valid.map((t) => D.teams[t].adjoe - D.teams[t].adjde)) : null;
     const scatterEl = h("div");
+    const drawLower = () => {
+      const valid = D.teamNames.filter((t) => scores[t] != null), net = (t) => D.teams[t].adjoe - D.teams[t].adjde;
+      const r = valid.length > 2 ? pearson(valid.map((t) => scores[t]), valid.map(net)) : null;
+      const movers = valid.map((t) => ({ t, diff: D.teams[t].rank - place[t] })).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 8);
+      lower.replaceChildren(h("div", { class: "grid g2" },
+        card("Your grade against our rating", r == null || Number.isNaN(r) ? "Every team, once something has a weight." : `Every ${D.sport.league} team. ${r > 0.9 ? "Your weights and our ratings mostly agree" : r > 0.6 ? "Your weights see some teams differently" : "Your weights see a different league"} (correlation ${r.toFixed(2)}).`, scatterEl),
+        card("Where you disagree with us most", "Select a team to grade it.", movers.map((m) => h("button", { type: "button", class: "mover", onclick: () => { team = m.t; build(); scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); } },
+          h("span", { class: "with-crests" }, crest(D, m.t, 24), ` ${m.t}`), h("span", { class: "num", text: `you #${place[m.t]}, us #${D.teams[m.t].rank}` }))))));
+      requestAnimationFrame(() => scatter(scatterEl, { height: 280, xLabel: "Points better than average, per 100 possessions", yLabel: "Your grade", format: (v) => fmt.num(v, 0),
+        points: valid.map((t) => ({ x: net(t), y: scores[t] * 100, highlight: t === team, tipRows: [{ value: t }, { value: `You #${place[t]}`, label: `us #${D.teams[t].rank}` }], onClick: () => { team = t; build(); } })) }));
+    };
 
-    host.replaceChildren(
-      h("div", { class: "filters" }, pick, h("datalist", { id: "dl-rubric" }, D.teamNames.map((t) => h("option", { value: t }))),
-        presetSel,
-        h("button", { class: "btn", onclick: () => downloadWeights(rubric), text: "Export weights",
-          title: "Download rubric.json for the offline ATS study in lab/studies/rubric.py" }),
-        h("button", { class: "btn", onclick: () => { rubric = clone(PRESETS.default); saveRubric(rubric); draw(); }, text: "Reset weights" })),
-      h("div", { class: "grid", style: "grid-template-columns:minmax(0,1fr)" },
-        card(null, null,
-          h("div", { class: "grade-hero" }, ring(sc),
-            h("div", {},
-              h("div", { style: "font-size:24px;font-weight:750;letter-spacing:-0.5px", text: team }),
-              h("div", { class: "muted", text: `${T.record} · ${T.conf}` }),
-              h("div", { style: "margin-top:6px" }, `Rubric rank `, h("b", { text: "#" + rRank[team] }), ` of ${n} · Power rank `, h("b", { text: "#" + T.rank })),
-              h("div", { class: "small muted", text: rRank[team] < T.rank ? "Your weights like this team more than our ratings do." : rRank[team] > T.rank ? "Your weights like this team less than our ratings do." : "Your weights agree with our ratings exactly." }))),
-          cats),
-        h("div", { class: "grid", style: "align-content:start" },
-          card("Rubric score vs efficiency margin", r == null ? null : `Every ${D.sport.league} team. Agreement with our AdjEM: r = ${r.toFixed(2)}. ${team} highlighted.`, scatterEl),
-          card("Biggest disagreements with Power rank", "Where your weights and our ratings part ways most. Click to grade.",
-            movers.map((m) => h("div", { class: "mover", onclick: () => { team = m.t; draw(); } },
-              h("span", { text: m.t }),
-              h("span", { class: "num " + (m.diff > 0 ? "tone-up" : "tone-down"), text: `#${rRank[m.t]} vs Rank #${D.teams[m.t].rank}` })))))));
-
-    requestAnimationFrame(() => scatter(scatterEl, {
-      height: 260, xLabel: "Efficiency margin (AdjO − AdjD)", yLabel: "Rubric score",
-      format: (v) => fmt.num(v, 0),
-      points: valid.map((t) => ({
-        x: D.teams[t].adjoe - D.teams[t].adjde, y: scores[t] * 100, highlight: t === team,
-        tipRows: [{ value: t }, { value: `Rubric #${rRank[t]}`, label: `Power rank #${D.teams[t].rank}` }],
-        onClick: () => { team = t; draw(); },
-      })),
-    }));
+    // On a phone the ladder sits above the sliders, short enough that both are in view.
+    const rungs = h("div", { class: "rungs" }, views, ladder);
+    host.replaceChildren(h("div", { class: "rubric-toy" },
+      h("section", { class: "card" }, h("div", { class: "filters" }, pick, h("datalist", { id: "dl-rubric" }, D.teamNames.map((t) => h("option", { value: t })))),
+        h("div", { class: "grade-hero" }, face.el, who),
+        h("div", { class: "leaps presets", role: "group", "aria-label": "Ready-made weights" }, presets.map(([, v]) => h("button", { type: "button", onclick: () => load(v.cats), text: v.label })), h("button", { type: "button", onclick: shake, text: "Shake it up" })),
+        phone() ? rungs : null, cats, h("p", { class: "small muted", text: "A sandbox: your weights are saved in this browser and never change a pick. " }, h("button", { type: "button", class: "term", onclick: () => downloadWeights(rubric), text: "Export weights" }))),
+      phone() ? null : h("section", { class: "card" }, rungs)), lower);
+    compute(); drawTeam(); drawViews(); drawLadder(); drawLower();
   };
   let pending;
-  const redrawSoon = () => { clearTimeout(pending); pending = setTimeout(draw, 250); };
-  draw();
+  build();
+
+  root.append(h("div", { class: "grid", style: "margin-top:16px" },
+    h("details", { class: "card fold-card" }, h("summary", { text: "How a pick gets made, in nine steps" }), walkthrough(D.meta.params || {}, D.sport)),
+    h("details", { class: "card fold-card" }, h("summary", { text: "What we grade every team on" }),
+      h("p", { class: "note" }, "Grades are league percentiles: A+ is the top 7%, C+ is average. The live model starts from the opponent-adjusted ratings; this breaks those into the parts behind them."),
+      h("div", { class: "template" }, PRESETS.default.cats.map((c) => h("div", {}, h("b", { text: `${c.label} · default weight ${c.weight}` }),
+        h("span", { text: Object.entries(c.factors).filter(([key]) => has(D, key)).map(([key, w]) => `${STATS[key].label} ${w}`).join(" · ") })))))));
 }

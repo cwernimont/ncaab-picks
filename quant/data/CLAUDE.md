@@ -59,7 +59,7 @@ Shapes are in `docs/CONTRACTS.md`.
   only one pending job per group, and a newcomer would cancel the queued successor.
 - D1 membership comes from ESPN conference ids in `D1_CONFERENCES` (`quant/config.py`); map
   any new or renamed conference there. When the run warns about a team in a D1 conference
-  missing from `teams.csv` (`team,espn_id,espn_name`), add a row for it and commit.
+  missing from `teams.csv` (`team,espn_id,espn_name,abbr,color,alt`; the last three only dress the site), add a row for it and commit.
 - Adding a source (odds API, injuries, NET...): put it behind its own module here, add
   its fields to `docs/CONTRACTS.md`, and open `handoff` issues for the divisions that
   should use it.

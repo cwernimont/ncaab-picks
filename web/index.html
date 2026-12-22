@@ -23,10 +23,11 @@
     </a>
     <nav class="tabs" id="tabs" aria-label="Views"></nav>
     <div class="sports" id="sports" role="group" aria-label="Sport"></div>
+    <button class="theme" id="find" type="button" aria-label="Find a team or game" title="Find a team or game ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="theme" id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   </div>
 </header>
-<main id="view"></main>
+<main id="view"><div class="loading" role="status" aria-label="Loading"><i></i></div></main>
 <footer class="site"><span id="updated"></span> · Ratings: our own, from ESPN box scores · Lines &amp; scores: DraftKings via ESPN · For entertainment, not financial advice.</footer>
 <script type="module" src="js/app.js"></script>
 </body>
