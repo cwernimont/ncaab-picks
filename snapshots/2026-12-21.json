@@ -363,8 +363,11 @@
      "team": "Florida"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 48,
+    "home_score": 109
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401906874": {
@@ -512,7 +515,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401909692": {
@@ -1444,7 +1447,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401911216": {
@@ -1814,8 +1817,11 @@
      "team": "Richmond"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 76,
+    "home_score": 100
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401911343": {
@@ -3088,7 +3094,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401917974": {
@@ -4675,8 +4681,11 @@
      "team": "High Point"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 88
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401920814": {
@@ -6258,8 +6267,11 @@
      "team": "Stetson"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 83,
+    "home_score": 76
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401922257": {
@@ -8177,7 +8189,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401925735": {
