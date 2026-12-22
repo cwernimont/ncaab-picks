@@ -2,12 +2,14 @@
 // view - e.g. a specific matchup - can be linked. `sport=` picks the desk (js/sports.js).
 import { h, $, clear, longDate } from "./util.js";
 import { percentiles, league } from "./stats.js";
+import { countUp, hop, reduced, reveal, swap, tilt } from "./motion.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
 import today from "./views/today.js";
 import performance from "./views/performance.js";
 import picks from "./views/picks.js";
 import games from "./views/games.js";
 import matchup from "./views/matchup.js";
+import teams from "./views/teams.js";
 import rubric from "./views/rubric.js";
 import research from "./views/research.js";
 import paper from "./views/paper.js";
@@ -15,10 +17,11 @@ import paper from "./views/paper.js";
 const VIEWS = [
   ["today", "Today", today],
   ["paper", "Paper trades", paper],
+  ["matchup", "Matchup", matchup],
+  ["teams", "Teams", teams],
+  ["games", "Games", games],
   ["performance", "Performance", performance],
   ["picks", "Pick history", picks],
-  ["games", "Games", games],
-  ["matchup", "Matchup", matchup],
   ["rubric", "Rubric", rubric],
   ["research", "Research", research],
 ];
@@ -123,11 +126,38 @@ function missingView(root, sport) {
       `Served locally, only the ${home.label} desk's data is available: run that desk's export too, or open the live site.` })));
 }
 
+// Slide a toggle's highlight under its active button.
+function glide(wrap) {
+  const on = wrap.querySelector(".on"), g = wrap.querySelector(".glide");
+  if (!on || !g) return;
+  g.style.width = on.offsetWidth + "px";
+  g.style.transform = `translateX(${on.offsetLeft}px)`;
+  if (wrap.scrollWidth > wrap.clientWidth) {
+    wrap.scrollTo({ left: on.offsetLeft - (wrap.clientWidth - on.offsetWidth) / 2, behavior: reduced() ? "auto" : "smooth" });
+  }
+}
+
+function themeToggle() {
+  const root = document.documentElement;
+  $("#theme").addEventListener("click", () => {
+    const dark = getComputedStyle(root).colorScheme === "dark" ||
+      (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = dark ? "light" : "dark";
+    swap(() => { root.dataset.theme = next; });
+    localStorage.setItem("quant.theme", next);
+  });
+}
+
 async function main() {
   const homeMeta = await load("data/", "meta", null);
   HOME = homeSport(homeMeta);
 
   const tabs = $("#tabs"), toggle = $("#sports");
+  tilt();
+  themeToggle();
+  $("#brand").addEventListener("pointerenter", () => hop($("#brand .logo"), 9));
+  tabs.append(h("span", { class: "glide", "aria-hidden": "true" }));
+  toggle.append(h("span", { class: "glide", "aria-hidden": "true" }));
   for (const [id, label] of VIEWS) tabs.append(h("a", { href: "#" + id, "data-tab": id, text: label }));
   for (const s of SPORTS) {
     toggle.append(h("button", {
@@ -142,25 +172,35 @@ async function main() {
   }
 
   let seq = 0;
-  const render = async () => {
+  // `still`: a redraw of the view already on screen (a resize), so no transition or scroll.
+  const render = async (still = false) => {
     const mine = ++seq;
     const { tab, params } = parseHash();
     const id = currentSport(params);
     localStorage.setItem("quant.sport", id);
-    for (const b of toggle.children) {
+    for (const b of toggle.querySelectorAll("button")) {
       b.classList.toggle("on", b.dataset.sport === id);
       b.setAttribute("aria-pressed", String(b.dataset.sport === id));
     }
     const sport = byId(id);
-    $("#tagline").textContent = sport.tagline;
+    document.documentElement.dataset.sport = id;
+    glide(toggle);
     document.title = `The Quant · ${sport.label}`;
     const D = await loadSport(id);
     if (mine !== seq) return;  // a newer click won
     const entry = VIEWS.find((v) => v[0] === tab) || VIEWS[0];
-    for (const a of tabs.children) {
+    for (const a of tabs.querySelectorAll("a")) {
       a.classList.toggle("on", a.dataset.tab === entry[0]);
       a.href = "#" + a.dataset.tab + (id === HOME ? "" : "?sport=" + id);
+      if (a.classList.contains("on")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
+    $("#brand").href = tabs.querySelector("a").href;
+    glide(tabs);
+    const draw = () => paint(D, sport, entry, params, still);
+    if (still) draw(); else swap(draw);
+  };
+
+  function paint(D, sport, entry, params, still) {
     const root = clear($("#view"));
     if (D.missing) {
       $("#updated").textContent = "Not published here";
@@ -180,9 +220,16 @@ async function main() {
       console.error(e);
       root.append(h("div", { class: "empty" }, h("p", { text: "Something went wrong rendering this view: " + e.message })));
     }
-    window.scrollTo({ top: 0 });
-  };
-  window.addEventListener("hashchange", render);
+    for (const el of root.querySelectorAll(".tile-value, .facts dd:not(.clock)")) countUp(el);
+    root.querySelectorAll(".tiles .tile, .card, .pick").forEach((el, i) => {
+      el.classList.add("rise");
+      el.style.setProperty("--i", String(i % 5));
+      reveal(el);
+    });
+    if (!still) window.scrollTo({ top: 0 });
+  }
+  window.addEventListener("hashchange", () => render());
+  document.fonts?.ready.then(() => { glide(tabs); glide(toggle); });
   // Charts are drawn to the page width, so redraw when it changes. Height-only resizes
   // (a phone's URL bar collapsing on scroll) would otherwise reset filters and open rows.
   let resizeTimer, lastWidth = window.innerWidth;
@@ -190,7 +237,7 @@ async function main() {
     if (window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(render, 200);
+    resizeTimer = setTimeout(() => render(true), 200);
   });
   render();
 }

@@ -81,6 +81,11 @@ export function normCdf(x) {
   return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
 export const payout = (price) => (price > 0 ? price / 100 : 100 / -price);
+export const roiError = (x) => { // half-width of a flat-bet record's 95% ROI interval
+  if (!x?.n || !x.w || !x.l) return null;
+  const n = x.w + x.l, q = x.w / n, pay = (x.units + x.l) / x.w; // average win per unit staked
+  return 1.96 * (1 + pay) * Math.sqrt((q * (1 - q)) / n);
+};
 export const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 export function summarize(picks) {
@@ -108,6 +113,30 @@ export function tile(label, value, sub, tone) {
 
 export function tone(x) {
   return x == null || x === 0 ? null : x > 0 ? "up" : "down";
+}
+
+// A half court seen from the baseline, drawn in feet and put through a simple camera.
+export function court() {
+  const p = (x, y) => { const k = 30 / (30 + y); return `${(600 + (x * 27) * k).toFixed(1)},${(430 - 1180 * (1 - k) * 0.52).toFixed(1)}`; };
+  const line = (pts) => "M" + pts.map(([x, y]) => p(x, y)).join("L");
+  const arc = (cx, cy, r, a, b) => Array.from({ length: 41 }, (_, i) => { const t = a + ((b - a) * i) / 40; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
+  const d = [
+    line([[-25, 0], [25, 0], [25, 47], [-25, 47], [-25, 0]]), line([[-8, 0], [-8, 19], [8, 19], [8, 0]]),
+    line(arc(0, 19, 6, 0, 2 * Math.PI)), line(arc(0, 47, 6, Math.PI, 2 * Math.PI)), line(arc(0, 5.25, 0.75, 0, 2 * Math.PI)), line([[-3, 4], [3, 4]]),
+    line([[-22, 0], [-22, 9], ...arc(0, 5.25, 22.3, Math.PI - 0.17, 0.17), [22, 9], [22, 0]]),
+  ].join("");
+  return s("svg", { class: "court", viewBox: "0 0 1200 440", preserveAspectRatio: "xMidYMax slice", "aria-hidden": "true" },
+    s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 4, "stroke-linejoin": "round" }));
+}
+
+// The dark panel that opens a view: title, facts, then that view's signature graphic.
+// facts: [[label, value, class?]]
+export function stage(title, subtitle, facts, ...body) {
+  return h("section", { class: "stage" }, court(),
+    h("div", { class: "stage-head" },
+      h("div", {}, h("h2", { text: title }), subtitle ? h("p", { text: subtitle }) : null),
+      facts?.length ? h("dl", { class: "facts" }, facts.map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c || "", text: v })))) : null),
+    ...body);
 }
 
 export function card(title, subtitle, ...body) {

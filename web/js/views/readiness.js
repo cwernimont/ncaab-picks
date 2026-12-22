@@ -3,6 +3,7 @@
 // real money: the go-live checklist from lab/findings/2026-12-19-edge-rules.md, the opener
 // share (#28), and each candidate rule's distance from the promotion bar.
 import { h, fmt, shortDate } from "../util.js";
+import { reveal } from "../motion.js";
 import { ruleHref } from "../rules.js";
 
 const OPENER_TARGET = 0.8;
@@ -34,7 +35,7 @@ function gauge(market, x) {
       h("small", { class: "muted", text: x?.n ? `of ${x.n} first looks` : "no first looks yet" })),
     h("div", { class: "rd-meter", role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": v == null ? null : Math.round(v * 100),
       "aria-label": `${market} opener share, target ${OPENER_TARGET * 100}%` },
-      h("i", { class: "rd-fill " + market, style: `width:${v == null ? 0 : Math.min(100, v * 100)}%` }),
+      h("i", { class: "wide rd-fill " + market, style: `width:${v == null ? 0 : Math.min(100, v * 100)}%` }),
       h("i", { class: "rd-target", style: `left:${OPENER_TARGET * 100}%`, title: `Target ${OPENER_TARGET * 100}%` })),
     h("small", { class: "rd-gauge-foot" + (met ? " tone-up" : "") },
       met ? "At target" : v == null ? "Target 80%+" : `${fmt.pct(OPENER_TARGET - v, 0)} short of the 80% target`));
@@ -51,7 +52,7 @@ function progress(label, have, pending, bar, met, eta, end) {
       h("b", { class: "num", text: `${have}/${bar}` }),
       met ? h("span", { class: "rd-met", text: "✓ bar met" }) : null),
     h("div", { class: "rd-track", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(bar), "aria-valuenow": String(Math.min(have, bar)), "aria-label": `${label}: ${have} of ${bar} bets` },
-      h("i", { class: "rd-done", style: `width:${pct(done)}` }),
+      h("i", { class: "wide rd-done", style: `width:${pct(done)}` }),
       open > 0 ? h("i", { class: "rd-open", style: `left:${pct(done)};width:${pct(open)}` }) : null),
     h("small", { class: "muted num", text: have >= bar ? (met ? "" : "count reached") : eta ? `${after ? "next season · " : ""}~${day(eta, end)}` : "not this season" }));
 }
@@ -144,6 +145,7 @@ export function readinessPanel(S, D) {
       rows.map((r) => ruleRow(r, meta[r.id], span, P, R.season_end)))
     : h("div", { class: "empty" }, h("p", { text: "No candidate rules yet. A rule joins this list once its replay holds up; it then needs forward paper bets." }));
 
+  for (const el of [table, ...checklist.children]) reveal(el);
   return h("section", { class: "card rd", id: "road" },
     head(`What has to be true before a rule bets real money. As of ${shortDate(R.asof)}; the season ends ${shortDate(R.season_end)}.`),
     status,
@@ -152,7 +154,7 @@ export function readinessPanel(S, D) {
       h("div", { class: "rd-opener" },
         h("h4", { text: "Opener share" }),
         h("p", { class: "small muted", text: "Share of our first looks still at DraftKings' opener, last 7 slates. The edge lives at the open." }),
-        gauge("spread", op.spread), gauge("total", op.total))),
+        reveal(h("div", {}, gauge("spread", op.spread), gauge("total", op.total))))),
     h("h4", { class: "rd-sub", text: "Each candidate's distance from the bar" }),
     h("div", { class: "legend rd-legend" },
       h("span", {}, h("i", { class: "rd-key done" }), "graded bets"),

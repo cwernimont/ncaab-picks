@@ -1,6 +1,7 @@
 // Minimal SVG charts: line (crosshair), bars (+CI whiskers, reference line),
 // scatter (nearest-point hover), histogram. One tooltip element for the page.
 import { h, s, clear } from "./util.js";
+import { reveal } from "./motion.js";
 
 let tip, keyboard = false;
 document.addEventListener("pointermove", () => { keyboard = false; }, true);
@@ -39,7 +40,7 @@ window.addEventListener("wheel", hideTip, { passive: true });
 window.addEventListener("touchmove", hideTip, { passive: true });
 window.addEventListener("hashchange", hideTip);
 
-function inspect(f, count, select, activate) {
+export function inspect(f, count, select, activate) {
   let index = 0;
   const title = f.svg.closest(".card")?.querySelector("h3")?.textContent || "Chart";
   f.svg.setAttribute("aria-label", title + ". Use left and right arrows to inspect values." + (activate ? " Press Enter to open." : ""));
@@ -61,11 +62,10 @@ function inspect(f, count, select, activate) {
   });
 }
 
-function css(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+// Colors stay CSS variables, so a chart follows the theme (and a dark .stage) without a redraw.
+const css = (name) => `var(${name})`;
 
-function niceTicks(lo, hi, count = 5) {
+export function niceTicks(lo, hi, count = 5) {
   if (lo === hi) { lo -= 1; hi += 1; }
   const span = hi - lo;
   const step0 = span / count;
@@ -80,12 +80,13 @@ function niceTicks(lo, hi, count = 5) {
 function frame(el, { height = 260, left = 48, right = 16, top = 14, bottom = 32 } = {}) {
   clear(el);
   const width = el.clientWidth || 600;
-  height = Math.max(height, Math.min(620, Math.max(390, Math.round(window.innerHeight * .59))));
+  height = Math.max(height, Math.min(460, Math.max(320, Math.round(window.innerHeight * .46))));
   left += 14;
   right += 8;
   bottom += 10;
   const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart", role: "group", tabindex: 0 });
-  el.append(svg, h("small", { class: "inspect", text: "Hover, tap or use ← → to inspect" }));
+  el.append(svg, h("small", { class: "inspect", text: "← → to inspect" }));
+  reveal(svg);
   return { svg, width, height, x0: left, x1: width - right, y0: height - bottom, y1: top };
 }
 
@@ -125,9 +126,10 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
   for (const se of series) {
     if (!se.points.length) continue;
     const d = se.points.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
-    f.svg.append(s("path", { d, fill: "none", stroke: se.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    if (series.length === 1) f.svg.append(s("path", { class: "area", fill: se.color, d: `${d}L${x(se.points.at(-1).x).toFixed(1)},${y(0)}L${x(se.points[0].x).toFixed(1)},${y(0)}Z` }));
+    f.svg.append(s("path", { class: "draw", pathLength: 1, d, fill: "none", stroke: se.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
     const last = se.points[se.points.length - 1];
-    f.svg.append(s("circle", { cx: x(last.x), cy: y(last.y), r: 4, fill: se.color, stroke: css("--surface"), "stroke-width": 2 }));
+    f.svg.append(s("circle", { class: "pop late", cx: x(last.x), cy: y(last.y), r: 4, fill: se.color, stroke: css("--surface"), "stroke-width": 2 }));
   }
 
   // crosshair
@@ -191,7 +193,7 @@ export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, h
       const d = up
         ? `M${x0},${base}V${yTop + r}Q${x0},${yTop} ${x0 + r},${yTop}H${x1 - r}Q${x1},${yTop} ${x1},${yTop + r}V${base}Z`
         : `M${x0},${base}V${yTop + hgt - r}Q${x0},${yTop + hgt} ${x0 + r},${yTop + hgt}H${x1 - r}Q${x1},${yTop + hgt} ${x1},${yTop + hgt - r}V${base}Z`;
-      g.append(s("path", { d, fill: b.color || color || css("--series-1") }));
+      g.append(s("path", { class: up ? "grow" : "grow down", style: `--i:${i}`, d, fill: b.color || color || css("--series-1") }));
     }
     if (b.lo != null && b.hi != null) {
       g.append(s("line", { x1: cx, x2: cx, y1: y(b.lo), y2: y(b.hi), class: "whisker" }));
@@ -238,6 +240,7 @@ export function scatter(el, { points, xLabel, yLabel, diagonal = false, format =
   const sorted = [...points].sort((a, b) => (a.highlight ? 1 : 0) - (b.highlight ? 1 : 0));
   for (const p of sorted) {
     f.svg.append(s("circle", {
+      class: "pop", style: `--i:${(((x(p.x) - f.x0) / (f.x1 - f.x0)) * 14).toFixed(1)}`,
       cx: x(p.x), cy: y(p.y), r: p.highlight ? 7 : 4.5,
       fill: p.highlight ? css("--series-2") : fill, "fill-opacity": p.highlight ? 1 : 0.55,
       stroke: css("--surface"), "stroke-width": p.highlight ? 2 : 1,
@@ -281,7 +284,7 @@ export function scatter(el, { points, xLabel, yLabel, diagonal = false, format =
     p.onClick();
   });
   if (ordered.some(p => p.onClick)) {
-    f.svg.nextElementSibling.textContent = "Inspect with hover, tap or ← →. Open with click, second tap or Enter.";
+    f.svg.nextElementSibling.textContent = "← → to inspect, Enter to open";
   }
 }
 
@@ -313,6 +316,7 @@ export function sparkline(el, { points, color, domain, name, yFormat = (v) => v,
   const f = { x0: 6, x1: width - 6, y0: height - 8, y1: 8, width, height };
   f.svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, class: "chart spark", role: "group", tabindex: 0 });
   el.append(f.svg);
+  reveal(f.svg);
   const xs = points.map((p) => +p.x);
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
   const [lo, hi] = domain;
@@ -320,9 +324,11 @@ export function sparkline(el, { points, color, domain, name, yFormat = (v) => v,
   const y = (v) => f.y0 - ((v - lo) / (hi - lo || 1)) * (f.y0 - f.y1);
   f.svg.append(s("line", { x1: f.x0, x2: f.x1, y1: y(0), y2: y(0), class: "baseline" }));
   const d = points.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
-  if (points.length > 1) f.svg.append(s("path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  if (points.length > 1) f.svg.append(
+    s("path", { class: "area", fill: color, d: `${d}L${x(points.at(-1).x).toFixed(1)},${y(0)}L${x(points[0].x).toFixed(1)},${y(0)}Z` }),
+    s("path", { class: "draw", pathLength: 1, d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
   const last = points[points.length - 1];
-  f.svg.append(s("circle", { cx: x(last.x), cy: y(last.y), r: 4, fill: color, stroke: css("--surface"), "stroke-width": 2 }));
+  f.svg.append(s("circle", { class: "pop late", cx: x(last.x), cy: y(last.y), r: 4, fill: color, stroke: css("--surface"), "stroke-width": 2 }));
   const cross = s("line", { y1: f.y1, y2: f.y0, class: "crosshair", visibility: "hidden" });
   const dot = s("circle", { r: 5, class: "hover-ring", visibility: "hidden" });
   const hit = s("rect", { x: 0, y: 0, width, height, fill: "transparent" });

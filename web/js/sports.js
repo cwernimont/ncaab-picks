@@ -9,10 +9,8 @@
 //
 // `league`: what a team's percentile is "among" in labels; `minutes`: regulation length (pace).
 export const SPORTS = [
-  { id: "ncaab", label: "NCAAB", name: "College basketball", tagline: "College basketball, by the numbers",
-    repo: "ncaab-picks", league: "D1", minutes: 40 },
-  { id: "nba", label: "NBA", name: "NBA", tagline: "The NBA, by the numbers",
-    repo: "nba-picks", league: "NBA", minutes: 48 },
+  { id: "ncaab", label: "NCAAB", name: "College basketball", repo: "ncaab-picks", league: "D1", minutes: 40 },
+  { id: "nba", label: "NBA", name: "NBA", repo: "nba-picks", league: "NBA", minutes: 48 },
 ];
 
 export const byId = (id) => SPORTS.find((s) => s.id === id) || null;

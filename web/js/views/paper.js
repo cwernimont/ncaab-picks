@@ -1,18 +1,20 @@
 // Paper trades: the Betting desk's shadow book (site/data/shadow.json). Rules bet on
 // paper, graded against the real close, until one earns promotion to real money.
-import { h, fmt, tile, tone, card, empty, segmented, shortDate, tipTime, resultBadge } from "../util.js";
-import { sparkline } from "../charts.js";
-import { viewHead } from "../app.js";
+import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, tipTime, resultBadge } from "../util.js";
+import { sparkline, showTip, hideTip } from "../charts.js";
+import { reduced, reveal } from "../motion.js";
+import { forest } from "../viz/forest.js";
 import { readinessPanel } from "./readiness.js";
 
 const state = { market: "all", status: "all", watchOpen: true };
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = (n) => `var(${n})`;
 const STATUS = {
   live: ["Live", "Promoted: real picks follow this rule"],
   candidate: ["Candidate", "Held up so far; one step from promotion"],
   watch: ["Watch", "Tracked on paper; not yet evidence of an edge"],
+  retired: ["Retired", "Lost over a large replay; posts no new bets"],
 };
-const STATUS_ORDER = { live: 0, candidate: 1, watch: 2 };
+const STATUS_ORDER = { live: 0, candidate: 1, watch: 2, retired: 3 };
 // What each rule's evidence flag means; the chip shows the label, the tooltip the rest.
 const EVIDENCE = {
   "walk-forward": ["Walk-forward", "Replayed on a model fit only on earlier seasons, so no season grades its own fit. The thresholds may have been chosen having seen the replay."],
@@ -22,12 +24,12 @@ const EVIDENCE = {
 };
 const ENTRY = { open: "opener", first: "first line seen", pregame: "pregame line", close: "close" };
 const ENTRY_HELP = {
-  open: "The first line we saw, filed as the opener; it may have moved since DraftKings opened it.",
-  first: "The first line we saw, whatever it has moved since the open. Our first look is usually hours after DraftKings opens.",
+  open: "DraftKings' first number, bet in the pass that sees it and only while that number and price still stand.",
+  first: "The latest line when the morning board is built, whatever it has moved since the open.",
   pregame: "The latest line in the last minutes before tip.",
   close: "The closing line, so its CLV is zero by construction.",
 };
-const OPEN_ONLY_HELP = "Posts only while our first line still equals DraftKings' opener, so its record measures the true open. Games we first see after the line moved are skipped.";
+const OPEN_ONLY_HELP = "Posts only while our first look still equals DraftKings' opener. Games we first see after the line moved are skipped.";
 const PROJECTION = { edge: "Edge projection", efficiency: "Efficiency model" };
 const GRADED = new Set(["W", "L", "P"]);
 const marketColor = (m) => css(m === "total" ? "--series-2" : "--series-1");
@@ -104,6 +106,8 @@ const promoteText = (r, P) => {
   return parts.join(" · ") + (b.ready ? " · ready for a promotion PR" : "");
 };
 
+// Rules that fold to one line on a phone: everything short of a candidate.
+const folded = (r) => r.status === "watch" || r.status === "retired";
 const toneOf = (x) => (x > 0 ? " tone-up" : x < 0 ? " tone-down" : "");
 
 function ruleRow(r, span, picks, P, veto, proj) {
@@ -115,7 +119,7 @@ function ruleRow(r, span, picks, P, veto, proj) {
   const k = (text) => h("span", { class: "k", text });
   const vetoMove = veto?.[r.market];
   const mkt = h("span", { class: "chip" + (r.market === "total" ? " total" : ""), text: r.market === "total" ? "Total" : "Spread" });
-  return h("details", { class: "pt-row " + (r.status || ""), id: "rule-" + r.id },
+  return h("details", { class: "pt-row " + (r.status || "") + (folded(r) ? " fold" : ""), id: "rule-" + r.id },
     h("summary", {},
       // Phones show watch rules as this one line until tapped: name, market, holdout record and ROI.
       h("div", { class: "pt-mini", title: "Holdout record and ROI" },
@@ -142,6 +146,7 @@ function ruleRow(r, span, picks, P, veto, proj) {
         ["Evidence", evidenceText(r.evidence)],
         ["Entry", r.open_only ? `Opener only. ${OPEN_ONLY_HELP}` : ENTRY_HELP[r.entry] || r.entry],
         ["Forward (paper)", statsText(L) || "No graded paper bets yet"],
+        ["Late, not counted", r.live_late?.n ? `${statsText(r.live_late)}. Written long after the quote, so nobody could have bet them.` : null],
         [`Forward, #5 veto applied`, L.n ? `${statsText(K) || "every bet vetoed"}${vetoMove == null ? "" : ` · skips bets the line already moved ${vetoMove}+ pts against`}` : null],
         ["Promotion bar", promoteText(r, P)],
         [`Replay holdout${HO ? " (" + seasons(HO.seasons) + ")" : ""}`, statsText(HO) || (R.n ? "None: the replay covers only the season the rule was found on" : null)],
@@ -192,12 +197,12 @@ function ruleTable(rules, picks, P, veto, proj) {
     h("span", { class: "pt-clv", text: "CLV pts · 95%" }),
     h("span", { class: "pt-rep", text: "Holdout" }));
   const row = (r) => ruleRow(r, span, picks, P, veto, proj);
-  const watch = rules.filter((r) => r.status === "watch");
+  const watch = rules.filter(folded);
   if (!watch.length) return h("div", { class: "pt-list" }, head, rules.map(row));
   // Watch rules sit under a toggle. On desktop the toggle is hidden and the table runs
   // on; on phones it folds the list and each watch rule is a one-line row.
   const btn = h("button", { type: "button", class: "pt-watch-toggle", "aria-expanded": String(state.watchOpen) },
-    h("span", { text: `Watch list (${watch.length})` }),
+    h("span", { text: `Watch and retired (${watch.length})` }),
     h("small", { class: "muted", text: "holdout record · ROI" }));
   const group = h("div", { class: "pt-watch" + (state.watchOpen ? "" : " folded") }, btn, watch.map(row));
   btn.addEventListener("click", () => {
@@ -205,7 +210,7 @@ function ruleTable(rules, picks, P, veto, proj) {
     group.classList.toggle("folded", !state.watchOpen);
     btn.setAttribute("aria-expanded", String(state.watchOpen));
   });
-  return h("div", { class: "pt-list" }, head, rules.filter((r) => r.status !== "watch").map(row), group);
+  return h("div", { class: "pt-list" }, head, rules.filter((r) => !folded(r)).map(row), group);
 }
 
 // Running paper units per rule, by date, from graded picks.
@@ -274,7 +279,8 @@ function pickList(picks, rulesById, { showDate }) {
         h("small", {},
           h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
           " ", r?.name || p.rule,
-          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · #5 veto${p.move == null ? "" : `, moved ${fmt.num(p.move, 1)}`}` }) : null)),
+          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · #5 veto${p.move == null ? "" : `, moved ${fmt.num(p.move, 1)}`}` }) : null,
+          p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null)),
       h("div", { class: "pt-pick-num num" },
         h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
         h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),
@@ -285,72 +291,116 @@ function pickList(picks, rulesById, { showDate }) {
   }));
 }
 
+// The last graded slate, one square per bet: filled won, hollow lost.
+function lastSlate(graded, rulesById) {
+  const day = graded.map((p) => p.date).sort().at(-1);
+  if (!day) return null;
+  const rows = graded.filter((p) => p.date === day).sort((a, b) => "WPL".indexOf(a.result) - "WPL".indexOf(b.result) || a.rule.localeCompare(b.rule));
+  const n = (r) => rows.filter((p) => p.result === r).length, won = rows.reduce((a, p) => a + (p.profit || 0), 0);
+  const games = new Set(rows.map((p) => p.game_id)).size;
+  const grid = h("div", { class: "waffle" }, rows.map((p, i) => {
+    const said = { W: "Won", L: "Lost", P: "Pushed" }[p.result];
+    const tip = (e) => showTip(e.clientX ? e : (({ left, bottom }) => ({ clientX: left, clientY: bottom }))(e.target.getBoundingClientRect()), [{ value: `${selection(p)} ${fmt.price(p.price)}` }, { value: p.matchup },
+      { value: said, label: fmt.units(p.profit) }, { value: rulesById[p.rule]?.name || p.rule }]);
+    return h("button", { type: "button", class: p.result, style: `--i:${i}`, "aria-label": `${selection(p)}, ${p.matchup}: ${said}`, onpointermove: tip, onfocus: tip, onpointerleave: hideTip, onblur: hideTip,
+      onclick: () => openRule(p.rule) });
+  }));
+  return card(`${shortDate(day)}, bet by bet`, `${n("W")}-${n("L")}${n("P") ? "-" + n("P") : ""} for ${fmt.units(won)} across ${rows.length} paper bets on ${games} games. Rules overlap on the same games, so these are far from ${rows.length} independent results.`,
+    reveal(grid), h("div", { class: "legend" }, h("span", {}, h("i", { class: "sq W" }), "Won"), h("span", {}, h("i", { class: "sq L" }), "Lost"), n("P") ? h("span", {}, h("i", { class: "sq P" }), "Pushed") : null));
+}
+
+// Open a rule's row in the table and bring it into view.
+function openRule(id) {
+  const row = document.getElementById("rule-" + id);
+  if (!row) return;
+  document.querySelector(".pt-row.focus")?.classList.remove("focus");
+  row.open = true;
+  row.classList.add("focus");
+  row.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+}
+
 export default function render(root, D, params = {}) {
   const S = D.shadow || { rules: [], picks: [] };
   // #paper?rule=<id> (from a pick's rule label or the readiness table): show every rule
   // and open that one.
   const focus = params.rule || null;
   if (focus) Object.assign(state, { market: "all", status: "all", watchOpen: true });
+  const allRules = S.rules || [], allPicks = S.picks || [];
   const draw = () => {
     root.replaceChildren();
-    viewHead(root, "Paper trades", "Every candidate rule bets on paper at real DraftKings prices and is graded against the close.");
-    if (S.readiness || (S.rules || []).length) root.append(readinessPanel(S, D));
-    root.append(h("p", { class: "note pt-timing" },
-      h("strong", { text: "Timing matters. " }),
-      "The model's edge lives at DraftKings' opener; our first look is usually after the line has moved (",
-      h("a", { href: `https://github.com/cwernimont/${D.sport.repo}/issues${D.sport.id === "ncaab" ? "/28" : ""}`, target: "_blank", rel: "noopener", text: D.sport.id === "ncaab" ? "#28" : "issues" }),
-      "). Rules marked “opener only” bet just the games we catch at the open; “first line seen” rules take whatever we see first."));
-    const allRules = S.rules || [], allPicks = S.picks || [];
     if (!allRules.length && !allPicks.length) {
-      root.append(empty("The shadow book hasn't published yet. Once the Betting desk's rules start paper trading, their records, closing-line value and picks show up here."));
+      root.append(stage("Paper trades", "The shadow book hasn't published yet. Once the Betting desk's rules start paper trading, their records, closing-line value and picks show up here."));
       return;
     }
     const set = (k) => (v) => { state[k] = v; draw(); };
-    root.append(h("div", { class: "filters" },
-      segmented([["all", "All markets"], ["spread", "Spread"], ["total", "Total"]], state.market, set("market")),
-      segmented([["all", "All rules"], ["live", "Live"], ["candidate", "Candidate"], ["watch", "Watch"]], state.status, set("status"))));
     const rules = allRules.filter((r) => (state.market === "all" || r.market === state.market) && (state.status === "all" || r.status === state.status))
       .sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || (b.live?.units ?? 0) - (a.live?.units ?? 0) ||
         (holdoutOf(b)?.roi ?? -9) - (holdoutOf(a)?.roi ?? -9));
     const ids = new Set(rules.map((r) => r.id));
     const rulesById = Object.fromEntries(allRules.map((r) => [r.id, r]));
     const picks = allPicks.filter((p) => ids.has(p.rule) || (!rulesById[p.rule] && (state.market === "all" || p.market === state.market) && state.status === "all"));
-    const graded = picks.filter((p) => GRADED.has(p.result));
+    // The record is bets written while their quote stood. Late rows stay listed, uncounted.
+    const counted = picks.filter((p) => !p.late), graded = counted.filter((p) => GRADED.has(p.result));
     const won = graded.filter((p) => p.result === "W").length, lost = graded.filter((p) => p.result === "L").length;
     const pushed = graded.length - won - lost;
-    const risked = graded.filter((p) => p.result !== "P").length;
+    const risked = won + lost, lateN = picks.length - counted.length;
     const profit = graded.reduce((a, p) => a + (p.profit || 0), 0);
-    const clvs = picks.map((p) => p.clv).filter(Number.isFinite);
+    const clvs = counted.map((p) => p.clv).filter(Number.isFinite);
     const clv = clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null;
-    const today = picks.filter((p) => p.date === D.meta.today)
-      .sort((a, b) => (a.posted_at || "").localeCompare(b.posted_at || "") || (a.matchup || "").localeCompare(b.matchup || ""));
+    const open = counted.filter((p) => p.date >= D.meta.today && !GRADED.has(p.result) && p.result !== "void")
+      .sort((a, b) => a.date.localeCompare(b.date) || (STATUS_ORDER[rulesById[a.rule]?.status] ?? 9) - (STATUS_ORDER[rulesById[b.rule]?.status] ?? 9) || (a.tipoff || "").localeCompare(b.tipoff || ""));
+    const statuses = ["live", "candidate", "watch", "retired"].filter((s) => allRules.some((r) => r.status === s));
+
+    const top = stage("Paper trades", "Every rule bets on paper at real DraftKings prices and is graded against the close, until one earns real money.",
+      [["rules on the board", String(rules.length)], ["graded paper bets", String(graded.length)], ["return on them", risked ? pctSigned(profit / risked) : "—"]],
+      h("div", { class: "filters", style: "margin:20px 0 0" },
+        segmented([["all", "All markets"], ["spread", "Spread"], ["total", "Total"]], state.market, set("market")),
+        segmented([["all", "All rules"], ...statuses.map((s) => [s, STATUS[s][0]])], state.status, set("status"))),
+      h("h3", { text: "Which rules beat the vig in replay?" }),
+      h("p", { class: "sub", text: "Return per unit with its 95% interval, candidate rules first. Bright rules clear break-even with the whole interval. Many rules were tried, so a few would do that by luck. The forward record decides." }),
+      forest(rules, (r) => openRule(r.id)),
+      h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule"),
+        h("span", {}, h("i", { class: "box hollow" }), "Found on the same seasons it is tested on")));
+    top.classList.add("plain");
+    root.append(top);
+
+    if (S.readiness || allRules.length) root.append(readinessPanel(S, D));
 
     root.append(h("div", { class: "tiles" },
-      tile("Rules tracked", String(rules.length), ["live", "candidate", "watch"].map((s) => `${rules.filter((r) => r.status === s).length} ${s}`).join(" · ")),
-      tile("Paper picks today", String(today.length), today.length ? `${today.filter((p) => p.close_line != null).length} tipped` : "none posted yet"),
-      tile("Paper record", graded.length ? `${won}-${lost}${pushed ? "-" + pushed : ""}` : "—", won + lost ? fmt.pct(won / (won + lost)) + " wins · 52.4% breaks even" : "no graded paper bets yet"),
-      tile("Paper units", graded.length ? fmt.units(profit) : "—", risked ? pctSigned(profit / risked) + " ROI, flat 1u stakes" : "", tone(graded.length ? profit : null)),
-      tile("Avg closing-line value", clv == null ? "—" : fmt.signed(clv, 2) + " pts", "bet line vs closing line", tone(clv))));
+      tile("Paper record", graded.length ? `${won}-${lost}${pushed ? "-" + pushed : ""}` : "—", won + lost ? fmt.pct(won / (won + lost)) + " wins, 52.4% breaks even" : "no graded paper bets yet"),
+      tile("Paper units", graded.length ? fmt.units(profit) : "—", risked ? "flat 1u stakes" : "", tone(graded.length ? profit : null)),
+      tile("Avg closing-line value", clv == null ? "—" : fmt.signed(clv, 2) + " pts", "bet line vs closing line", tone(clv)),
+      tile("Open paper bets", String(open.length), open.length ? "graded the morning after" : "none posted yet"),
+      lateN ? tile("Set aside as late", String(lateN), "written after the quote had gone") : null));
+    root.append(h("p", { class: "note" },
+      h("strong", { text: "Timing decides whether an edge is real. " }),
+      "DraftKings posts most openers the evening before and moves many of them within the hour. Opener bets are now written in the same pass that sees the quote, and only while it still stands (",
+      h("a", { href: `https://github.com/cwernimont/${D.sport.repo}/issues${D.sport.id === "ncaab" ? "/30" : ""}`, target: "_blank", rel: "noopener", text: D.sport.id === "ncaab" ? "#30" : "issues" }),
+      "). Older rows written long after their quote are marked late and count toward nothing."));
 
     const P = S.promote;
-    root.append(card("Rules", "Forward is the paper record since the rule went on the board; veto kept is the same record without the bets the #5 guard would skip; holdout is the replay on seasons after the one the rule was found on. CLV is forward once a rule has bets, the holdout (labeled) until then. The outlined chip says how the replay was tested (hover for what it means). Tap a rule for the full split.",
+    root.append(card("Rules", "Forward is the paper record since the rule went on the board. Veto kept is the same record without the bets the #5 guard would skip. Holdout is the replay on seasons after the one the rule was found on. CLV is forward once a rule has bets, the holdout (labeled) until then. Open a rule for the full split.",
       P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets.` }) : null,
       rules.length ? ruleTable(rules, picks, P, S.veto_move, S.replay_projection) : empty("No rules match these filters.")));
 
-    const recent = graded.sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);
-    root.append(h("div", { class: "grid plots", style: "margin-top:16px" },
-      card("Today's paper picks", "Posted lines at DraftKings. The close and CLV fill in once the game tips.",
-        today.length ? pickList(today, rulesById, { showDate: false }) : empty("No paper picks today. Rules only fire when their spot comes up.")),
-      card("Running units by rule", "Cumulative paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks)),
+    const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);
+    root.append(h("div", { class: "grid", style: "margin-top:16px;grid-template-columns:minmax(0,1fr)" },
+      lastSlate(graded, rulesById),
+      card("Running units by rule", "Cumulative paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, graded)),
+      card("Open paper bets", "Posted lines at DraftKings, candidate rules first. The close and CLV fill in once the game tips.",
+        open.length ? longList(open, rulesById) : empty("No open paper bets. Rules only fire when their spot comes up.")),
       card("Recently graded", recent.length ? `The last ${recent.length} results, newest first.` : null,
         recent.length ? pickList(recent, rulesById, { showDate: true }) : empty("Nothing graded yet. Results land the morning after each slate."))));
   };
   draw();
-  const row = focus && document.getElementById("rule-" + focus);
-  if (row) {
-    row.open = true;
-    row.classList.add("focus");
-    // The router scrolls to the top after rendering; scroll to the rule after that.
-    setTimeout(() => row.scrollIntoView({ block: "start" }), 0);
+  if (focus) setTimeout(() => openRule(focus), 60); // after the router's scroll to the top
+}
+
+// Two dozen at first, the rest on request.
+function longList(picks, rulesById) {
+  const box = h("div", {}, pickList(picks.slice(0, 24), rulesById, { showDate: true }));
+  if (picks.length > 24) {
+    box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true })) }));
   }
+  return box;
 }

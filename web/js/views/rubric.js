@@ -65,8 +65,8 @@ function overall(pct, rubric) {
 
 function ring(score) {
   const r = 46, c = 2 * Math.PI * r, v = score ?? 0;
-  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  return s("svg", { viewBox: "0 0 108 108", class: "grade-ring" },
+  const css = (n) => `var(${n})`;
+  return s("svg", { viewBox: "0 0 108 108", class: "grade-ring", role: "img", "aria-label": `Grade ${letter(score)}` },
     s("circle", { cx: 54, cy: 54, r, fill: "none", stroke: css("--grid"), "stroke-width": 9 }),
     s("circle", { cx: 54, cy: 54, r, fill: "none", stroke: css("--series-1"), "stroke-width": 9, "stroke-linecap": "round",
       "stroke-dasharray": `${c * v} ${c}`, transform: "rotate(-90 54 54)" }),
@@ -150,7 +150,7 @@ export default function render(root, D, params) {
           return h("div", { class: "factor", title: STATS[k].help || "" },
             h("span", { text: STATS[k].label }),
             h("span", { class: "val", text: fmt.num(T[k], STATS[k].d) }),
-            h("div", { class: "bar-cell" }, h("div", { class: "track" }, h("div", { class: "fill", style: `width:${Math.round((p ?? 0) * 100)}%` }))),
+            h("div", { class: "bar-cell" }, h("div", { class: "track" }, h("div", { class: "fill wide", style: `width:${Math.round((p ?? 0) * 100)}%` }))),
             h("span", { class: "grade", text: letter(p), title: p == null ? "" : `#${rankOf(p, n)} of ${n}` }),
             slider(w, (v) => { rubric.cats[ci].factors[k] = v; saveRubric(rubric); redrawSoon(); }));
         }));

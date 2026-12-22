@@ -1,9 +1,11 @@
-import { comparison, pickRows, gameRows, finalScore } from "../comparison.js";
-import { h, fmt, tile, tone, summarize, card, empty, tipTime, longDate, segmented, payout } from "../util.js";
-import { viewHead } from "../app.js";
-import { ruleTag, paperLine } from "../rules.js";
+import { comparison, pickRows, finalScore } from "../comparison.js";
+import { h, fmt, tile, tone, summarize, card, empty, tipTime, longDate, segmented, payout, stage } from "../util.js";
+import { ruleTag, ruleName, paperLine, paperSummary } from "../rules.js";
+import { gapBoard, gapOf, lineOf, LIVE } from "../viz/gapboard.js";
+import { selection } from "./paper.js";
 
-const state = { slate: "lined", q: "" };
+const state = { slate: "lined", q: "", board: "spread" };
+const PAGE = 24; // game cards before "Show all"
 
 function numberLine(model, market, isTotal) {
   // Bettor-perspective lines: model fair line vs market line, the gap is the edge.
@@ -124,69 +126,132 @@ function notebook(stories) {
     h("p", { text: "Latest recorded finals this season against the closing spread. Pushes and missing lines break a run. Five games minimum. These patterns alone don’t establish an edge." }));
 }
 
-function slateRow(g, D) {
-  const c = g.close || g.first || {};
-  const model = g.model.home_line; // home-perspective fair line
-  const gap = !Number.isFinite(model) || !Number.isFinite(c.home_spread) ? null : model - c.home_spread;
+// One market's line on a game card: a bar from the DraftKings line toward the model's number.
+function marketRow(g, market) {
+  const gap = gapOf(g, market), c = lineOf(g), total = market === "total";
+  const model = total ? g.model.total : g.model.home_line, book = total ? c.total : c.home_spread;
+  const show = total ? (v) => fmt.num(v) : (v) => fmt.line(+v.toFixed(1));
   const w = gap == null ? 0 : Math.min(50, (Math.abs(gap) / 10) * 50);
-  return h("div", {
-    class: "game-row", role: "button", tabindex: 0,
-    onkeydown: e => { if (["Enter", " "].includes(e.key)) { e.preventDefault(); e.currentTarget.click(); } },
-    onclick: () => D.go("matchup", { away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }),
-  },
-    h("div", { class: "teams" }, `${g.away} at ${g.home}`,
-      h("small", { text: (finalScore(g.result) ? `Final ${g.result.away_score}-${g.result.home_score}` : tipTime(g.tipoff)) + (g.neutral ? " · neutral" : "") })),
-    h("div", { class: "small num hide-sm" }, h("div", { class: "muted", text: "Model / Market" }),
-      `${fmt.signed(model)} / ${fmt.line(c.home_spread)}`),
-    h("div", { class: "hide-sm" }, h("div", { class: "small muted", text: gap == null ? "No line" : `Gap ${fmt.num(Math.abs(gap))}` }),
-      h("div", { class: "gap-bar" }, gap == null ? null : h("i", { style: gap < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%` }))),
-    h("div", { class: "small num", style: "text-align:right" }, h("div", { class: "muted", text: "Total" }),
-      `${fmt.num(g.model.total)} / ${c.total ?? "—"}`),
-    comparison(gameRows(g, c), (g.close ? "Closing line" : "First seen") + " · absolute errors in points"));
+  return h("div", { class: "line", title: gap == null ? "" : `Model is ${fmt.num(Math.abs(gap))} points toward ${total ? (gap > 0 ? "the over" : "the under") : gap > 0 ? g.home : g.away}` },
+    h("span", { text: total ? "Total" : "Spread" }),
+    h("div", { class: "gap-bar" }, gap ? h("i", { style: `${gap < 0 ? "right" : "left"}:50%;width:${w}%;background:var(--series-${gap < 0 ? 1 : 2})` }) : null),
+    h("span", {}, Number.isFinite(book) ? (total ? String(book) : fmt.line(book)) : "no line", " → ", h("b", { text: Number.isFinite(model) ? show(model) : "—" })));
+}
+
+function gameCard(g, D) {
+  const done = finalScore(g.result), live = LIVE.has(g.status);
+  const row = (team, r, pts, other) => h("div", { class: "game-team" }, h("small", { text: r?.rank ? "#" + r.rank : "" }), h("b", { text: team, title: team }),
+    h("span", { class: done && pts < other ? "lose" : "", text: done ? pts : fmt.num(pts, 0) }));
+  const [a, b] = done ? [g.result.away_score, g.result.home_score] : [g.proj?.away_pts, g.proj?.home_pts];
+  return h("a", { class: "game tilt", href: "#matchup?" + new URLSearchParams({ game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }) },
+    h("div", { class: "game-top" }, live ? h("span", { class: "live" }, h("i"), "Under way") : h("span", { text: done ? "Final" : tipTime(g.tipoff) }),
+      h("span", { text: (g.neutral ? "Neutral · " : "") + (done ? "" : "projected") })),
+    h("div", {}, row(g.away, g.ar, a, b), row(g.home, g.hr, b, a)),
+    h("div", { class: "lines" }, marketRow(g, "spread"), marketRow(g, "total")));
+}
+
+// Every paper bet still open, one ticket per side, the rules nearest promotion first.
+const isFront = (r) => r.status === "candidate" || r.status === "live";
+function tickets(D) {
+  const front = new Set((D.shadow?.rules || []).filter(isFront).map((r) => r.id));
+  const by = new Map();
+  for (const p of D.shadow?.picks || []) {
+    if (p.result !== "pending" || p.late || p.date < D.meta.today ) continue;
+    const key = [p.game_id, p.market, p.side].join();
+    if (!by.has(key)) by.set(key, []);
+    by.get(key).push(p);
+  }
+  const lead = (ps) => ps.some((p) => front.has(p.rule));
+  return [...by.values()].map((ps) => Object.assign(ps, { lead: lead(ps) })).sort((a, b) => b.lead - a.lead || b.length - a.length || (a[0].tipoff || "").localeCompare(b[0].tipoff || ""));
+}
+function ticket(ps, D) {
+  const p = ps[0], day = p.date > D.meta.today ? "Tomorrow " : "";
+  return h("a", { class: "ticket", href: "#paper?" + new URLSearchParams({ rule: p.rule }), title: ps.map((q) => ruleName(D, q.rule)).join("\n") },
+    h("small", {}, h("span", { class: "chip " + p.market, text: p.market }), " " + day + tipTime(p.tipoff)),
+    h("b", { text: selection(p) }), h("small", { text: `${p.away} at ${p.home}` }),
+    h("small", { text: ps.length > 1 ? `${ps.length} rules agree` : ruleName(D, p.rule) }),
+    h("div", { class: "foot" }, h("span", { text: fmt.price(p.price) }), h("span", { class: "muted", text: ps.lead ? "candidate rule" : "watch rule" })));
+}
+
+// "2h 14m" until the next tip; ticks while the view is on screen.
+function countdown(next) {
+  const el = h("span");
+  const tick = () => {
+    const m = Math.max(0, Math.round((Date.parse(next.tipoff) - Date.now()) / 60000));
+    el.textContent = m < 1 ? "now" : m < 60 ? m + "m" : `${Math.floor(m / 60)}h ${m % 60}m`;
+  };
+  tick();
+  const id = setInterval(() => (el.isConnected ? tick() : clearInterval(id)), 15000);
+  return el;
 }
 
 export default function render(root, D) {
   const day = D.meta.today;
   const todays = D.picks.filter((p) => p.date === day);
+  const slate = D.games.filter((g) => g.date === day);
+  const lined = slate.filter((g) => lineOf(g).home_spread != null || lineOf(g).total != null);
+  const next = slate.filter((g) => !g.result && Date.parse(g.tipoff) > Date.now()).sort((a, b) => a.tipoff.localeCompare(b.tipoff))[0];
+  const paper = paperSummary(D), hasPaper = (D.shadow?.rules || []).length || (D.shadow?.picks || []).length;
+
+  // ---- the stage: every game, dropped where model and market part
+  const board = h("div", { class: "board" }), pickMarket = h("span");
+  const openGame = (g) => D.go("matchup", { game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 });
+  const drawBoard = () => {
+    pickMarket.replaceChildren(segmented([["spread", "Spreads"], ["total", "Totals"]], state.board, (v) => { state.board = v; drawBoard(); }));
+    gapBoard(board, slate, state.board, openGame);
+  };
+  const facts = [["games today", String(slate.length)], ["with a line", String(lined.length)],
+    next ? ["to the next tip", "", "clock"] : null, hasPaper ? ["open paper bets", String(paper.n)] : null].filter(Boolean);
+  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, facts,
+    h("div", { style: "display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:flex-end" },
+      h("div", {}, h("h3", { text: "Where the model and DraftKings disagree" }),
+        h("p", { class: "sub", text: "Each ball is a game, landing on the gap in points between our number and the line. Faded games have tipped." })), pickMarket),
+    board, D.meta.picks_paused && hasPaper ? paperLine(D) : null);
+  const clock = hero.querySelector(".clock");
+  if (clock) clock.append(countdown(next));
+  root.append(hero);
+  requestAnimationFrame(drawBoard);
+
+  // ---- real picks
   const season = summarize(D.picks);
-  viewHead(root, "Today", longDate(day));
+  if (!D.meta.picks_paused || D.picks.length) {
+    root.append(h("div", { class: "tiles" },
+      tile("Plays today", String(todays.length), todays.length ? todays.map((p) => p.market).filter((v, i, a) => a.indexOf(v) === i).join(" + ") : "nothing cleared the bar"),
+      tile("Units at risk", todays.reduce((a, p) => a + p.units, 0) + "u"),
+      tile("Season record", `${season.w}-${season.l}${season.p ? "-" + season.p : ""}`, season.winPct == null ? "no graded picks yet" : fmt.pct(season.winPct) + " wins"),
+      tile("Season units", fmt.units(season.profit), season.roi == null ? "" : fmt.pct(season.roi) + " ROI", tone(season.profit)),
+      tile("Avg closing-line value", season.clv == null ? "—" : fmt.signed(season.clv, 2) + " pts", "price vs final line", tone(season.clv))));
+  }
+  const gamesById = Object.fromEntries(slate.map((g) => [g.id, g]));
+  if (todays.length) root.append(h("div", { class: "picks" }, todays.map((p) => pickCard(p, gamesById[p.game_id], D))));
+  else if (!D.meta.picks_paused) root.append(empty("No plays today. The model only bets when its edge clears the vig after being shrunk toward the market. Most days that is a handful of games, some days none."));
 
-  root.append(h("div", { class: "tiles" },
-    tile("Plays today", String(todays.length), todays.length ? todays.map((p) => p.market).filter((v, i, a) => a.indexOf(v) === i).join(" + ") : "nothing cleared the bar"),
-    tile("Units at risk", todays.reduce((a, p) => a + p.units, 0) + "u"),
-    tile("Season record", `${season.w}-${season.l}${season.p ? "-" + season.p : ""}`, season.winPct == null ? "no graded picks yet" : fmt.pct(season.winPct) + " wins"),
-    tile("Season units", fmt.units(season.profit), season.roi == null ? "" : fmt.pct(season.roi) + " ROI", tone(season.profit)),
-    tile("Avg closing-line value", season.clv == null ? "—" : fmt.signed(season.clv, 2) + " pts", "price vs final line", tone(season.clv))));
-
-  const gamesById = Object.fromEntries(D.games.filter((g) => g.date === day).map((g) => [g.id, g]));
-  if (todays.length) {
-    root.append(h("div", { class: "picks" }, todays.map((p) => pickCard(p, gamesById[p.game_id], D))));
-  } else if (D.meta.picks_paused) {
-    root.append(h("div", { class: "empty" },
-      h("p", { text: "Picks are paused until a paper-traded rule earns real money. The slate below still shows the model's numbers for every game." }),
-      (D.shadow?.rules || []).length || (D.shadow?.picks || []).length ? paperLine(D) : null));
-  } else {
-    root.append(empty("No plays today. The model only bets when its edge clears the vig after being shrunk toward the market — most days that's a handful of games, some days none."));
+  // ---- the paper book's front runners
+  const T = tickets(D);
+  if (hasPaper && D.meta.picks_paused) {
+    root.append(card("On paper right now", "Open paper bets, one ticket a side, with the candidate rules first. Picks are paused, so nothing here is staked.",
+      T.length ? h("div", { class: "tickets", tabindex: 0, role: "group", "aria-label": "Open paper bets" }, T.map((ps) => ticket(ps, D)))
+        : empty("No paper bet is open. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes.")));
   }
 
-  const slate = D.games.filter((g) => g.date === day);
+  // ---- the slate
+  const list = h("div", { class: "slate" }), more = h("div"), segWrap = h("span");
+  let whole = false;
   const draw = () => {
-    const q = state.q.toLowerCase();
+    const q = state.q.toLowerCase(), worst = (g) => Math.max(Math.abs(gapOf(g, "spread") ?? -1), Math.abs(gapOf(g, "total") ?? -1));
     let rows = slate.filter((g) => !q || g.home.toLowerCase().includes(q) || g.away.toLowerCase().includes(q));
-    if (state.slate === "lined") rows = rows.filter((g) => (g.close || g.first || {}).home_spread != null);
-    const gapOf = (g) => { const c = g.close || g.first || {}; return !Number.isFinite(c.home_spread) || !Number.isFinite(g.model.home_line) ? -1 : Math.abs(g.model.home_line - c.home_spread); };
-    rows.sort(state.slate === "gaps" ? (a, b) => gapOf(b) - gapOf(a) : (a, b) => a.tipoff.localeCompare(b.tipoff));
-    list.replaceChildren(...(rows.length ? rows.map((g) => slateRow(g, D)) : [empty("No games match.")]));
+    if (state.slate === "lined") rows = rows.filter((g) => lineOf(g).home_spread != null);
+    rows.sort(state.slate === "gaps" ? (a, b) => worst(b) - worst(a) : (a, b) => a.tipoff.localeCompare(b.tipoff));
+    more.replaceChildren(...(whole || rows.length <= PAGE ? [] : [h("button", { type: "button", class: "btn more", onclick: () => { whole = true; draw(); }, text: `Show all ${rows.length} games` })]));
+    list.replaceChildren(...(rows.length ? rows.slice(0, whole ? undefined : PAGE).map((g) => gameCard(g, D)) : [empty(slate.length ? "No games match." : "No games today.")]));
   };
-  const list = h("div", { class: "slate" });
-  const search = h("input", { class: "input", type: "search", placeholder: "Search team…", value: state.q });
+  const search = h("input", { class: "input", type: "search", placeholder: "Search team…", "aria-label": "Search team", value: state.q });
   search.addEventListener("input", () => { state.q = search.value; draw(); });
-  const segWrap = h("span");
   const drawSeg = () => segWrap.replaceChildren(segmented([["lined", "Has line"], ["gaps", "Biggest gaps"], ["all", "All games"]], state.slate, (v) => { state.slate = v; drawSeg(); draw(); }));
   drawSeg();
   const stories = trends(D.games, day);
   root.append(h("div", { class: stories.length ? "sheet" : "sheet solo" },
-    card(`Full slate · ${slate.length} ${D.sport.league} games`, "Home-team lines. Model line vs DraftKings; bar shows the gap. Click a game to compare the teams.",
-      h("div", { class: "filters" }, segWrap, search), list), stories.length ? notebook(stories) : null));
+    card("Full slate", "DraftKings' line, then ours. The bar leans blue toward the road team or the under, orange toward the home team or the over.",
+      h("div", { class: "filters" }, segWrap, search), list, more), stories.length ? notebook(stories) : null));
   draw();
 }

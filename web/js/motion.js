@@ -1,0 +1,104 @@
+// Motion, in one place. Every helper is a no-op (the final state, at once) when the reader
+// asks for reduced motion, and nothing on the page depends on an animation having run.
+
+export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Run fn once, the first time el is on screen. Charts use it so they draw when seen.
+let io;
+const waiting = new WeakMap();
+export function onView(el, fn) {
+  if (!("IntersectionObserver" in window)) return fn();
+  io ||= new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      waiting.get(e.target)?.();
+      waiting.delete(e.target);
+    }
+  }, { rootMargin: "0px 0px -6% 0px" });
+  waiting.set(el, fn);
+  io.observe(el);
+}
+
+// Mark el "in" when seen; css/app.css holds what that means (a bar grows, a line draws).
+export function reveal(el) {
+  el.classList.add("reveal");
+  onView(el, () => el.classList.add("in"));
+  return el;
+}
+
+// Roll the first number in el up from zero, keeping its sign, decimals and unit. Screen
+// readers get the final text from the start.
+export function countUp(el) {
+  const text = el.textContent, m = /\d[\d,]*\.?\d*/.exec(text);
+  if (!m || reduced() || /\d-\d/.test(text)) return;
+  const end = Number(m[0].replace(/,/g, "")), d = (m[0].split(".")[1] || "").length;
+  if (!end) return;
+  onView(el, () => {
+    const t0 = performance.now(), ms = 850;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms), v = end * (1 - (1 - k) ** 4);
+      if (!el.isConnected) return;
+      const shown = m[0].includes(",") ? Math.round(v).toLocaleString("en-US") : v.toFixed(d);
+      el.textContent = k < 1 ? text.replace(m[0], shown) : text;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// A ball dropped from `height` px above where el rests: real free fall, each bounce keeping
+// `keep` of the last one's height.
+export function drop(el, { height, delay = 0, keep = 0.22, bounces = 3 }) {
+  if (reduced() || !el.animate) return;
+  const g = 2600; // px/s²
+  const legs = [{ h: height, t: Math.sqrt((2 * height) / g) }];
+  for (let i = 1, hh = height * keep; i <= bounces && hh > 1; i++, hh *= keep) legs.push({ h: hh, t: 2 * Math.sqrt((2 * hh) / g) });
+  const total = legs.reduce((a, l) => a + l.t, 0), frames = [];
+  let at = 0;
+  legs.forEach((l, i) => {
+    const n = i ? 6 : 8;
+    for (let k = 0; k <= n; k++) {
+      const u = k / n;
+      const y = i ? l.h * 4 * u * (1 - u) : l.h * (1 - u * u);
+      frames.push({ offset: Math.min(1, (at + l.t * u) / total), transform: `translateY(${-y.toFixed(1)}px)` });
+    }
+    at += l.t;
+  });
+  el.animate(frames, { duration: total * 1000, delay, fill: "backwards" });
+}
+
+// A little hop, for hovers and taps.
+export function hop(el, px = 8) {
+  if (reduced() || !el.animate) return;
+  el.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-px}px)`, easing: "cubic-bezier(.5,0,1,.6)" },
+    { transform: "translateY(0)", easing: "cubic-bezier(0,.4,.5,1)" }, { transform: `translateY(${-px * 0.3}px)`, easing: "cubic-bezier(.5,0,1,.6)" }, { transform: "translateY(0)" }],
+  { duration: 480, easing: "cubic-bezier(0,.4,.5,1)" });
+}
+
+// Depth on hover: the card leans toward the pointer. One listener for the whole page.
+export function tilt() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  let last = null;
+  const flat = (el) => { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); };
+  document.addEventListener("pointermove", (e) => {
+    const el = reduced() ? null : e.target.closest?.(".tilt");
+    if (last && last !== el) flat(last);
+    last = el;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--ry", ((x - 0.5) * 7).toFixed(2) + "deg");
+    el.style.setProperty("--rx", ((0.5 - y) * 7).toFixed(2) + "deg");
+    el.style.setProperty("--mx", (x * 100).toFixed(0) + "%");
+    el.style.setProperty("--my", (y * 100).toFixed(0) + "%");
+  }, { passive: true });
+}
+
+// Swap the view with a cross-fade where the browser can.
+export function swap(fn) {
+  if (reduced() || !document.startViewTransition) return fn();
+  const t = document.startViewTransition(fn);
+  // A newer navigation skips this one; that is not an error.
+  for (const p of [t.ready, t.finished, t.updateCallbackDone]) p.catch(() => {});
+}

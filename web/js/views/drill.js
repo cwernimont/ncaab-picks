@@ -65,9 +65,10 @@ function step(label, spread, total, at) {
     `${fmt.line(spread)} · ${total ?? "—"}`);
 }
 
+const PAGE = 50; // rows at first; "Show more" adds four times as many
 export function sortableTable(cols, rows, { sortKey, sortDir = -1, detail, rowKey }) {
-  let key = sortKey, dir = sortDir, open = new Set();
-  const table = h("table", { class: "data" });
+  let key = sortKey, dir = sortDir, open = new Set(), shown = PAGE;
+  const table = h("table", { class: "data" }), more = h("div");
   const draw = () => {
     const col = cols.find((c) => c.key === key) || cols[0];
     const sorted = [...rows].sort((a, b) => {
@@ -80,16 +81,17 @@ export function sortableTable(cols, rows, { sortKey, sortDir = -1, detail, rowKe
       text: c.label,
     })));
     const body = h("tbody");
-    for (const r of sorted.slice(0, 500)) {
+    for (const r of sorted.slice(0, shown)) {
       const id = rowKey(r);
       body.append(h("tr", { class: "row", onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(); } },
         cols.map((c) => { const v = c.render ? c.render(r) : r[c.key]; return h("td", { class: c.right ? "r" : "" }, v instanceof Node ? v : String(v ?? "—")); })));
       if (open.has(id)) body.append(h("tr", { class: "detail" }, h("td", { colspan: cols.length }, detail(r))));
     }
     table.replaceChildren(h("thead", {}, head), body);
+    more.replaceChildren(...(rows.length > shown ? [h("button", { type: "button", class: "btn more", onclick: () => { shown += 4 * PAGE; draw(); }, text: `Show more (${shown} of ${rows.length})` })] : []));
   };
   draw();
-  return h("div", { class: "table-wrap" }, table, rows.length > 500 ? h("p", { class: "small muted", text: `Showing 500 of ${rows.length}. Narrow the filters to see more.` }) : null);
+  return h("div", {}, h("div", { class: "table-wrap" }, table), more);
 }
 
 export { tipTime };

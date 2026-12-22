@@ -20,9 +20,10 @@ const prevDay = (iso) => new Date(Date.parse(iso + "T12:00:00Z") - 86400000).toI
 
 // Today's paper picks and the last earlier slate's paper result.
 export function paperSummary(D) {
-  const picks = (D.shadow?.picks || []).filter((p) => p.result !== "void");
+  // Bets written long after their quote (`late`) don't count toward any record.
+  const picks = (D.shadow?.picks || []).filter((p) => p.result !== "void" && !p.late);
   const day = D.meta.today;
-  const todays = picks.filter((p) => p.date === day);
+  const todays = picks.filter((p) => p.date >= day);  // openers post the evening before
   const last = picks.map((p) => p.date).filter((d) => d < day).sort().at(-1) || null;
   const prev = last ? picks.filter((p) => p.date === last) : [];
   const count = (r) => prev.filter((p) => p.result === r).length;
@@ -39,7 +40,7 @@ export function paperSummary(D) {
 
 export function paperLine(D) {
   const s = paperSummary(D);
-  const parts = [`Paper book today: ${s.n} pick${s.n === 1 ? "" : "s"} across ${s.rules} rule${s.rules === 1 ? "" : "s"}`];
+  const parts = [!s.n ? "Paper book: no open bets" : `Paper book: ${s.n} open bet${s.n === 1 ? "" : "s"} from ${s.rules} rule${s.rules === 1 ? "" : "s"}`];
   if (s.prev) {
     const graded = s.prev.w + s.prev.l + s.prev.p;
     parts.push(graded

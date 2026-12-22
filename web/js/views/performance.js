@@ -4,7 +4,7 @@ import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
 
 const state = { range: "season", market: "all" };
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = (n) => `var(${n})`;
 
 function cumulative(picks) {
   let run = 0;
