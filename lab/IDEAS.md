@@ -198,3 +198,15 @@ posts, turn it into expected profit at the real price, and bet only when that is
 
 **Done 2026-12-22** (`findings/2026-12-22-predicted-move.md`): fails, narrowly on spreads (2027 alone: +1.2% [-0.3%, +3.0%]). The
 stricter spread cuts pass in both seasons but weren't the test. Lead: a forward paper test of predicted worth above 2%.
+
+### Forward paper test: spreads worth 2%+ by their predicted move. Pre-registered 2026-12-22, before its first bet
+
+Rule `predicted-move-spread-open` (watch). The replay picked the 2% cut after the main test failed, so its past numbers prove nothing;
+the rule can't fire on a game its fit has seen, and only paper bets from 2026-12-23 on count.
+
+- **Frozen:** one fit on the 6,199 openers through 2026-12-21, and the 2% cut. Changing either is a new rule with a new id and a new count.
+- **Passes** on the normal bar for a rule with a short history: 120 moves with both CLV and worth above zero over their whole 95% range, and
+  400 bets with a profit. The frozen fit makes about 15 bets a week in the replay, so the first check comes in mid-February.
+- **Dies** (retired) if at 120 moves its expected ROI is below zero. Between the two, it keeps running to 400.
+- Also read then: does it add bets the luck rule doesn't already make, and do those pay on their own?
+- Expected: worth of +1% to +2%, below the replay's +3.1%, because the cut was picked on those games.
