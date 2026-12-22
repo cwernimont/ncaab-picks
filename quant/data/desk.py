@@ -41,6 +41,7 @@ ET = ZoneInfo(C.TIMEZONE)
 TIMEOUT = {"run": 15 * 60, "lines": 5 * 60}  # seconds; a step is not started without this much time left
 DRY_SECONDS = {"run": 150, "lines": 40}       # what a step takes on GitHub, for --dry-run
 RUN_SOON = timedelta(minutes=5)                # skip a lines pass this close before a full run
+ALARM_AFTER, ALARM_LABEL = 3, "desk-alarm"     # failed steps in a row before an issue is opened
 MIN_HANDOFF_MINUTES = 30                       # a desk that ends sooner (a crash loop) hands off nothing
 
 
@@ -160,35 +161,67 @@ class Store:
         return False
 
 
-def dispatch(workflow: str, inputs: dict | None = None) -> bool:
-    """Start a workflow on main (GITHUB_TOKEN with actions: write may dispatch new runs)."""
+def github(method: str, path: str, body: dict | None = None):
+    """One GitHub API call on this repository; None (and a log line) without a token or on failure."""
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not (token and repo):
-        log(f"desk: no GITHUB_TOKEN/GITHUB_REPOSITORY; not dispatching {workflow}")
-        return False
+        log(f"desk: no GITHUB_TOKEN/GITHUB_REPOSITORY; skipping {method} {path}")
+        return None
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
     req = urllib.request.Request(
-        f"{api}/repos/{repo}/actions/workflows/{workflow}/dispatches", method="POST",
-        data=json.dumps({"ref": "main", "inputs": inputs or {}}).encode(),
+        f"{api}/repos/{repo}/{path}", method=method, data=None if body is None else json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28"})
     try:
-        urllib.request.urlopen(req, timeout=30).close()
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read() or b"{}")
     except Exception as e:
-        warn(f"desk: dispatching {workflow} failed: {e}")
-        return False
-    log(f"desk: dispatched {workflow} {inputs or ''}".rstrip())
-    return True
+        warn(f"desk: {method} {path} failed: {e}")
+        return None
+
+
+def dispatch(workflow: str, inputs: dict | None = None) -> bool:
+    """Start a workflow on main (GITHUB_TOKEN with actions: write may dispatch new runs)."""
+    return github("POST", f"actions/workflows/{workflow}/dispatches", {"ref": "main", "inputs": inputs or {}}) is not None
+
+
+class Alarm:
+    """One open issue while the desk is failing: opener quotes can't be collected later, and a
+    warning in a job log reaches nobody. Opened after ALARM_AFTER failed steps in a row, closed by
+    the next good one (also by a new desk, whose first good step closes what the last one left)."""
+
+    def __init__(self):
+        self.failed, self.clear = 0, False
+
+    def step(self, ok: bool, what: str) -> None:
+        if ok:
+            if not self.clear:
+                for i in self.open() or []:
+                    github("PATCH", f"issues/{i['number']}", {"state": "closed"})
+                self.clear = True
+            self.failed = 0
+            return
+        self.failed += 1
+        if self.failed >= ALARM_AFTER and self.open() == []:
+            github("POST", "issues", {"title": "Desk alarm: steps are failing, and quotes are being missed", "labels": [ALARM_LABEL, "div:data"],
+                                      "body": f"{self.failed} steps in a row failed or could not be saved, the last one {what} ET. The reason is in the "
+                                              "newest `pipeline` run under Actions. This issue closes itself when a step succeeds."})
+        self.clear = False
+
+    def open(self):
+        return github("GET", f"issues?state=open&labels={ALARM_LABEL}")
 
 
 def real_step(store: Store, pull: bool):
+    alarm = Alarm()
+
     def do(cmd: str) -> None:
         stamp = datetime.now(ET).strftime("%Y-%m-%d %H:%M")
         print(f"::group::{stamp} ET  quant {cmd}", flush=True)
+        ok = bets = False
         try:
             if pull:
                 refresh_code()
-            ok = bets = False
             try:
                 r = subprocess.run([sys.executable, "-m", "quant", cmd], cwd=C.ROOT, timeout=TIMEOUT[cmd])
                 ok = r.returncode == 0
@@ -206,6 +239,7 @@ def real_step(store: Store, pull: bool):
         except Exception as e:  # never let one step end the desk
             warn(f"desk: {cmd} step at {stamp} ET failed: {e}")
         finally:
+            alarm.step(ok and not store.unpushed, f"`quant {cmd}` at {stamp}")
             print("::endgroup::", flush=True)
     return do
 
