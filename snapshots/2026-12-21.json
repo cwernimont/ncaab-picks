@@ -741,7 +741,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401909715": {
@@ -1247,8 +1247,11 @@
      "team": "Iowa St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 52,
+    "home_score": 75
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T23:00Z"
   },
   "401909805": {
@@ -2225,7 +2228,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401917583": {
@@ -3637,7 +3640,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401919791": {
@@ -5288,7 +5291,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T00:30Z"
   },
   "401921016": {
@@ -5864,7 +5867,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401921829": {
@@ -6410,7 +6413,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401922517": {
@@ -6769,7 +6772,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401923310": {
@@ -7131,7 +7134,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401924863": {
@@ -7378,7 +7381,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401924943": {
