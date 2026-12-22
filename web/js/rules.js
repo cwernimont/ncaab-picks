@@ -2,6 +2,18 @@
 // to its row there, and the paper book's one-line summary for Today.
 import { h, fmt, shortDate } from "./util.js";
 
+// What past seasons say about a rule (shadow.json `bar.history`): [label, meaning].
+export const HISTORY = {
+  held: ["History held", "Profitable over every replayed season together, including the ones it was found on. It still has to win forward."],
+  failed: ["Blocked by history", "Lost over every replayed season together, so no forward record can promote it."],
+  short: ["Short history", "Too few past seasons have this line, so the rule needs twice the forward bets."],
+};
+export const seasonsRun = (r) => Object.values(r.replay?.by_season || {}).filter((s) => s.n).length;
+export const historyChip = (r) => {
+  const H = HISTORY[r.bar?.history];
+  return H ? h("span", { class: "hist-chip " + r.bar.history, title: H[1], text: H[0] }) : null;
+};
+
 export const ruleHref = (id) => "#paper?" + new URLSearchParams({ rule: id });
 
 export function ruleName(D, id) {

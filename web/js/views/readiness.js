@@ -4,7 +4,7 @@
 // share (#28), and each candidate rule's distance from the promotion bar.
 import { h, fmt, shortDate } from "../util.js";
 import { reveal } from "../motion.js";
-import { ruleHref } from "../rules.js";
+import { ruleHref, historyChip } from "../rules.js";
 
 const OPENER_TARGET = 0.8;
 const pctSigned = (x) => (x == null ? "—" : fmt.signed(x * 100, 1) + "%");
@@ -71,6 +71,9 @@ function clvMini(r, span) {
     h("small", { class: "muted num", text: band ? `${fmt.signed(r.clv_lo, 2)} to ${fmt.signed(r.clv_hi, 2)} · ${r.clv_n} bets` : `${r.clv_n} bet${r.clv_n === 1 ? "" : "s"}, too few for an interval` }));
 }
 
+// The forward bets this rule needs: double when its history is short.
+const need = (r, P) => ({ clv_n: r.bar?.clv_n ?? P.clv_n, roi_n: r.bar?.roi_n ?? P.roi_n });
+
 function ruleRow(r, meta, span, P, end) {
   const name = meta?.name || r.id;
   const ready = r.bar?.ready;
@@ -80,17 +83,17 @@ function ruleRow(r, meta, span, P, end) {
       h("a", { href: ruleHref(r.id), text: name }),
       h("small", {}, marketChip(r.market),
         meta?.open_only ? h("span", { class: "oo-tag", text: "opener only" }) : null,
-        r.listed ? h("span", { class: "status-chip live", text: "Listed" }) : null),
+        r.listed ? h("span", { class: "status-chip live", text: "Listed" }) : null, historyChip(r)),
       h("small", { class: "muted num", text: `${r.posted} posted · ${r.pending} open · ~${fmt.num(r.per_week, 0)}/wk (${r.rate_from === "forward" ? "forward pace" : "replay pace"})` })),
-    progress("CLV bar", r.clv_n, r.pending, P.clv_n, r.bar?.clv, r.eta?.clv, end),
-    progress("ROI bar", r.n, r.pending, P.roi_n, r.bar?.roi, r.eta?.roi, end),
+    progress("CLV bar", r.clv_n, r.pending, need(r, P).clv_n, r.bar?.clv, r.eta?.clv, end),
+    progress("ROI bar", r.n, r.pending, need(r, P).roi_n, r.bar?.roi, r.eta?.roi, end),
     h("div", { class: "rd-clv" }, h("span", { class: "k", text: "Forward CLV · 95%" }), clvMini(r, span)),
     h("div", { class: "rd-roi num" }, h("span", { class: "k", text: "ROI" }),
       h("b", { class: toneOf(r.n ? r.roi : 0).trim(), text: r.n ? pctSigned(r.roi) : "—" }),
       h("small", { class: "muted", text: r.n ? `${fmt.units(r.units)} · ${plural(r.n, "bet")}` : "no graded bets" })),
     h("div", { class: "rd-eta num" + (ready ? " tone-up" : "") }, h("span", { class: "k", text: "Ready" }),
       h("b", { text: ready ? "Ready" : eta ? day(eta, end) : "—" }),
-      h("small", { class: "muted", text: ready ? "for a promotion PR" : r.after_season ? "after this season" : eta ? "bet count only" : "not within 400 days" })));
+      h("small", { class: "muted", text: ready ? "for a promotion PR" : r.bar?.history === "failed" ? "blocked by history" : r.after_season ? "after this season" : eta ? "bet count only" : "not within 400 days" })));
 }
 
 export function readinessPanel(S, D) {
@@ -107,9 +110,9 @@ export function readinessPanel(S, D) {
   const live = !R.picks_paused && (R.live_rules || []).length > 0;
   const op = R.opener || {};
   const openerMet = ["spread", "total"].every((m) => (op[m]?.at_open ?? 0) >= OPENER_TARGET);
-  const closest = [...rows].sort((a, b) => b.clv_n / P.clv_n - a.clv_n / P.clv_n)[0];
+  const closest = [...rows].sort((a, b) => b.clv_n / need(b, P).clv_n - a.clv_n / need(a, P).clv_n)[0];
   const clvMet = rows.filter((r) => r.bar?.clv).length, roiMet = rows.filter((r) => r.bar?.roi).length;
-  const countMet = rows.filter((r) => r.clv_n >= P.clv_n).length;
+  const countMet = rows.filter((r) => r.clv_n >= need(r, P).clv_n).length, short = S.promote_short;
   const params = D.meta.params || {};
   const firstReady = rows.find((r) => r.eta?.ready);
   const name = (r) => meta[r.id]?.name || r.id;
@@ -126,11 +129,11 @@ export function readinessPanel(S, D) {
     check(openerMet ? "done" : "todo", "Opener capture is live",
       `Spread ${op.spread?.at_open == null ? "—" : fmt.pct(op.spread.at_open, 0)}, total ${op.total?.at_open == null ? "—" : fmt.pct(op.total.at_open, 0)} of first looks at DraftKings' opener over the last ${op.days ?? 7} slates. Needs 80%+ for a week (`,
       h("a", { href: issueLink(D), target: "_blank", rel: "noopener", text: D.sport.id === "ncaab" ? "#28" : "issues" }), ")."),
-    check(countMet ? "done" : "todo", `${P.clv_n}+ forward bets`,
-      countMet ? `${plural(countMet, "rule")} past ${P.clv_n} graded bets with a close.`
-        : closest ? `Closest: ${name(closest)}, ${closest.clv_n} of ${P.clv_n}${closest.eta?.clv ? `, ~${day(closest.eta.clv, R.season_end)}` : ""}.` : "No candidate rules yet."),
+    check(countMet ? "done" : "todo", `${P.clv_n}+ forward bets${short ? `, ${short.clv_n}+ with a short history` : ""}`,
+      countMet ? `${plural(countMet, "rule")} past the count of graded bets with a close.`
+        : closest ? `Closest: ${name(closest)}, ${closest.clv_n} of ${need(closest, P).clv_n}${closest.eta?.clv ? `, ~${day(closest.eta.clv, R.season_end)}` : ""}.` : "No candidate rules yet."),
     check(clvMet && roiMet && rows.some((r) => r.bar?.ready) ? "done" : "todo", "CLV interval above 0, plus the ROI bar",
-      `CLV 95% interval clear of 0: ${clvMet} of ${rows.length} rules. ROI above 0 on ${P.roi_n}+ bets: ${roiMet} of ${rows.length}. The owner may accept CLV alone for a rule, in the PR.`),
+      `CLV 95% interval clear of 0: ${clvMet} of ${rows.length} rules. ROI above 0 on ${P.roi_n}+ bets${short ? ` (${short.roi_n}+ with a short history)` : ""}: ${roiMet} of ${rows.length}. The owner may accept CLV alone for a rule, in the PR.`),
     check("owner", "Sizing and daily cap settled",
       `Now ${params.max_units ?? 1}u flat a pick${params.max_plays_per_day ? `, at most ${params.max_plays_per_day} picks a day` : ""}. The go-live PR states both.`),
     check(live ? "done" : "todo", "Owner's PR lists the rules and unpauses",
@@ -140,7 +143,7 @@ export function readinessPanel(S, D) {
   const table = rows.length
     ? h("div", { class: "rd-rows" },
       h("div", { class: "rd-head", "aria-hidden": "true" },
-        h("span", { text: "Candidate rule" }), h("span", { text: `CLV bar · ${P.clv_n} bets` }), h("span", { text: `ROI bar · ${P.roi_n} bets` }),
+        h("span", { text: "Candidate rule" }), h("span", { text: "CLV bar" }), h("span", { text: "ROI bar" }),
         h("span", { text: "Forward CLV · 95%" }), h("span", { class: "r", text: "ROI" }), h("span", { class: "r", text: "Ready" })),
       rows.map((r) => ruleRow(r, meta[r.id], span, P, R.season_end)))
     : h("div", { class: "empty" }, h("p", { text: "No candidate rules yet. A rule joins this list once its replay holds up; it then needs forward paper bets." }));

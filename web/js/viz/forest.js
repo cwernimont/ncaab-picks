@@ -1,9 +1,10 @@
-// The rules against the vig: each rule's replay ROI with its 95% interval, the candidates first.
-// Filled dots are seasons after the one the rule was found on; hollow ones have no such
-// season, so the idea and its test share the same games.
+// The rules against the vig: each rule's replay ROI over every season its line exists in, with
+// its 95% interval, the candidates first. Hollow dots have little to say: too few seasons, or
+// only the seasons the rule was found on.
 import { h, fmt, roiError } from "../util.js";
 import { showTip, hideTip } from "../charts.js";
 import { reveal } from "../motion.js";
+import { HISTORY, seasonsRun } from "../rules.js";
 
 const pct = (x) => fmt.signed(x * 100, 1) + "%";
 const lead = (r) => r.status === "candidate" || r.status === "live";
@@ -12,7 +13,8 @@ let all = false;
 
 export function forest(rules, open) {
   const rows = rules.map((r) => {
-    const fresh = Boolean(r.replay?.holdout?.n), x = fresh ? r.replay.holdout : lead(r) && r.replay?.n ? r.replay : null, e = roiError(x);
+    const x = r.replay?.n ? r.replay : null, e = roiError(x);
+    const fresh = Boolean(x?.holdout?.n) && r.bar?.history !== "short";
     return x && e != null ? { r, x, fresh, lo: x.roi - e, hi: x.roi + e } : null;
   }).filter(Boolean).sort((a, b) => lead(b.r) - lead(a.r) || b.x.roi - a.x.roi);
   const wrap = h("div");
@@ -30,14 +32,15 @@ export function forest(rules, open) {
         h("div", {}, ticks.map((v) => h("i", { style: `left:${at(v)}`, text: v ? pct(v).replace(".0", "") : "break even" }))), h("span", { style: "text-align:right", text: "ROI, bets" })),
       shown.map(({ r, x, fresh, lo, hi }, i) => {
         const clear = lo > 0;
-        const tip = (e) => showTip(e, [{ value: r.name || r.id }, { value: pct(x.roi), label: `${fresh ? "holdout" : "replay"} ROI, 95% ${pct(lo)} to ${pct(hi)}` },
-          { value: `${x.w}-${x.l}${x.p ? "-" + x.p : ""}`, label: `${fmt.pct(x.w / (x.w + x.l))} wins, ${[].concat(x.seasons || []).join(", ")}` },
-          ...(fresh ? [] : [{ value: "Found on these same seasons" }]),
+        const tip = (e) => showTip(e, [{ value: r.name || r.id }, { value: pct(x.roi), label: `replay ROI, 95% ${pct(lo)} to ${pct(hi)}` },
+          { value: `${x.w}-${x.l}${x.p ? "-" + x.p : ""}`, label: `${fmt.pct(x.w / (x.w + x.l))} wins over ${seasonsRun(r)} season${seasonsRun(r) === 1 ? "" : "s"}` },
+          ...(HISTORY[r.bar?.history] ? [{ value: HISTORY[r.bar.history][0] }] : []),
+          x.holdout?.n ? { value: pct(x.holdout.roi), label: `after the seasons it was found on (${x.holdout.n} bets)` } : { value: "Found on these same seasons" },
           { value: r.live?.n ? `${r.live.w}-${r.live.l}` : "none yet", label: "forward paper bets" }]);
         return h("button", { type: "button", class: `fr ${r.status}${clear ? " clear" : ""}${fresh ? "" : " same"}`, style: `--c:var(--series-${r.market === "total" ? 2 : 1})`,
           "aria-label": `${r.name || r.id}: replay ROI ${pct(x.roi)}, 95% interval ${pct(lo)} to ${pct(hi)}, ${x.n} bets, ${r.status}`,
           onclick: () => { hideTip(); open(r); }, onpointermove: tip, onpointerleave: hideTip },
-        h("b", {}, r.name || r.id, r.status === "watch" ? null : h("span", { class: "status-chip " + r.status, text: r.status })),
+        h("b", {}, r.status === "watch" ? null : h("span", { class: "status-chip " + r.status, text: r.status }), r.name || r.id),
         h("span", { class: "plot" }, h("i", { class: "zero" }),
           h("i", { class: "band wide", style: `left:${at(lo)};right:calc(100% - ${at(hi)});--from:center;--i:${i}` }),
           h("i", { class: "dot pop", style: `left:${at(x.roi)};--i:${i}` })),
