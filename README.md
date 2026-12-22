@@ -97,7 +97,7 @@ and `store` doubles as the audit trail.
   of season, one pass a day. Run workflow by hand to start a desk (`desk`) or make one
   pass (`once`) when none is running.
 - `.github/workflows/deploy.yml`: rebuilds the site from `store` and publishes it to
-  Pages after each full run and on every merge to main.
+  Pages after each full run, each new bet and every merge to main.
 - `.github/workflows/history.yml` (manual): backfills or re-checks past seasons, one
   season at a time, each pushed as it finishes.
 

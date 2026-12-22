@@ -53,7 +53,7 @@ Shapes are in `docs/CONTRACTS.md`.
   per run: GitHub fired 5 of ~18 scheduled pipeline runs and 8 of ~35 lines runs on
   2026-12-19/20. One job loops for `DESK_MINUTES`, each step in its own process (a crash is a
   warning; its unsaved data is dropped), pushes to store after every step, dispatches
-  `deploy.yml` after each full run, refreshes the code from main before each step, and
+  `deploy.yml` after each full run and any step that wrote a bet, refreshes the code from main before each step, and
   dispatches its successor at the end. Its first job skips when a desk is already running,
   so the backup crons never stack desks. `python -m quant desk --dry-run` prints the plan.
   The desk job's concurrency group `pipeline` must hold no other workflow: GitHub keeps

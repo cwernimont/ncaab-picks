@@ -103,5 +103,5 @@ GitHub job loops for about 5h40m and then starts its successor, because GitHub d
 scheduled runs. It runs the full pipeline at :07 every hour from 10:07 AM to 11:07 PM ET and
 `quant lines` every 15 minutes in between (every 10, 6 PM to midnight, when DraftKings' openers
 post), pushing to `store` after each step. `.github/workflows/deploy.yml` publishes the site after
-each full run and on every merge to main. Backup crons restart a stopped desk; out of season it
+each full run, each new bet and every merge to main. Backup crons restart a stopped desk; out of season it
 makes one pass a day.

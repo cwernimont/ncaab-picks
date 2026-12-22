@@ -1,6 +1,6 @@
 # Publish the dashboard to GitHub Pages: rebuild the warehouse and site/ from the store branch
 # with main's code. Read-only on store, so it never waits for the desk (pipeline.yml), which
-# dispatches it after each hourly full run. A merge to main that touches the code or the
+# dispatches it after each hourly full run and each new bet. A merge to main that touches the code or the
 # site deploys straight away.
 name: deploy
 
