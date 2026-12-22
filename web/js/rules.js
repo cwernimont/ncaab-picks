@@ -4,8 +4,8 @@ import { h, fmt, shortDate } from "./util.js";
 
 // What past seasons say about a rule (shadow.json `bar.history`): [label, meaning].
 export const HISTORY = {
-  held: ["History held", "Profitable over every replayed season together, including the ones it was found on. It still has to win forward."],
-  failed: ["Blocked by history", "Lost over every replayed season together, so no forward record can promote it."],
+  held: ["History held", "Profitable over every replayed season together, and since it was found. It still has to win forward."],
+  failed: ["Blocked by history", "Lost over every replayed season together, or over the seasons since it was found, so no forward record can promote it."],
   short: ["Short history", "Too few past seasons have this line, so the rule needs twice the forward bets."],
 };
 export const seasonsRun = (r) => Object.values(r.replay?.by_season || {}).filter((s) => s.n).length;

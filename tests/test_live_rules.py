@@ -63,6 +63,8 @@ def test_history_blocks_but_never_promotes():
     held, failed, short = past(0.1, 0.1, -0.1), past(0.1, -0.1, -0.1), past(0.2, 0.2)
     assert ready(200, held) and not ready(199, held)
     assert not ready(5000, failed)  # no forward record outweighs years of losing
+    since = lambda roi: {**held, "holdout": {"n": 90, "roi": roi}}  # noqa: E731
+    assert ready(200, since(0.02)) and not ready(5000, since(-0.02))  # won only on the seasons that found it
     assert not ready(399, short) and ready(400, short)
     assert not ready(399, None)  # no replay at all is a short history
     published = json.loads(C.SHADOW_REPLAY.read_text())["rules"]

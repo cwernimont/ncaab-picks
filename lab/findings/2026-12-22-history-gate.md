@@ -24,10 +24,12 @@ close, whose lines go back to 2015, and the promotion bar read forward bets only
 | No-eFG rubric disagreement | 2015-23 | 9,444, −170.8u | 1,644, +0.8% | 51.6%, **−1.4%** (11,088) |
 
 - 2026-27 flatters the conference rules. MAAC home made 1.9 units on 804 bets before 2026.
-- **One rule fails:** the rubric disagreement rule loses over its whole history. It is blocked.
+- **Over the whole history one rule fails:** the rubric disagreement rule.
 - **This is a weak filter, by construction.** Most of these rules were picked because they won in
   2015-23, so being profitable with those seasons included proves little. It can only block.
-- ATS skid dog passes on the seasons that found it. After them (2023, 2026-27) it is −2.9% on 620 bets.
+- **So the seasons after a rule was found must be profitable too.** That blocks two more: ATS skid
+  dog (−2.9% on 620 bets, 2023 and 2026-27) and NEC home under (−0.9% on 110 bets, 2026-27). The second is
+  a hair below zero on a small sample; it unblocks itself if its next bets win and the replay is republished.
 - These records are for each rule as written. The walk-forward tables in
   `2026-12-19-edge-portfolio.md` re-chose the side each year, so their "all test units" records
   (MAAC home 448-399, Big South home 337-302) are for a different bet and must not be read as these rules'.
@@ -51,7 +53,7 @@ simulated rules, up to 800 bets at -110. Cells: ROI bar alone / ROI and CLV bars
 ## Verdict
 
 - **Implemented** (`shadow.history`, `SHADOW_HISTORY_SEASONS`, `SHADOW_PROMOTE_SHORT`): 3+ replay
-  seasons must be profitable together or the rule can't be promoted; fewer means 120 CLV and 400 ROI bets.
+  seasons must be profitable together, and since the rule was found, or it can't be promoted; fewer means 120 CLV and 400 ROI bets.
 - Every opener rule, so every current candidate, has a short history and faces the higher bar.
-- **Not done:** requiring profit on the seasons *after* a rule was found (it would block ATS skid
-  dog), and tightening the ROI bar for closing-line rules. Both would make the bar more honest.
+- The since-found check was the owner's call (2026-12-22), made after seeing which rules it blocks.
+- **Not done:** tightening the ROI bar for closing-line rules, which would make the bar more honest.

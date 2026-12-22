@@ -139,7 +139,7 @@ SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}
 # the CLV 95% interval clears 0 on clv_n+ bets or ROI > 0 on roi_n+ bets at real prices.
 SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
 # History can block a rule, never promote it (lab/findings/2026-12-22-history-gate.md). A rule whose
-# replay covers this many seasons must be profitable over all of them; one with fewer faces
+# replay covers this many seasons must be profitable over all of them and over those after it was found; one with fewer faces
 # double the forward bar, which passes 30% of coin flips on ROI instead of 47%, and still 98% of 55% winners.
 SHADOW_HISTORY_SEASONS = 3
 SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}

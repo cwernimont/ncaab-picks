@@ -852,14 +852,17 @@ def stats(bets: list[dict]) -> dict:
 
 def history(replay: dict | None) -> str:
     """What past seasons say about a rule. They can block one, never promote it.
-      failed: SHADOW_HISTORY_SEASONS+ replay seasons and no profit over all of them together
-      held:   that many seasons, and a profit
+      failed: SHADOW_HISTORY_SEASONS+ replay seasons, and no profit over all of them together
+              or over the ones after the rule was found (`holdout`, when there are any)
+      held:   that many seasons, and a profit on both
       short:  fewer seasons (every opener rule: ESPN has no openers before 2026), so the
               forward bar is SHADOW_PROMOTE_SHORT"""
     n = sum(1 for x in ((replay or {}).get("by_season") or {}).values() if x["n"])
     if n < C.SHADOW_HISTORY_SEASONS:
         return "short"
-    return "held" if (replay["roi"] or 0) > 0 else "failed"
+    since = replay.get("holdout") or {}
+    ok = (replay["roi"] or 0) > 0 and (not since.get("n") or (since["roi"] or 0) > 0)
+    return "held" if ok else "failed"
 
 
 def promotion(s: dict, entry: str, past: str) -> dict:
