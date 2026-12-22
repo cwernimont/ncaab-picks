@@ -43,7 +43,7 @@ export function advice(D) {
     const p = [...rows].sort((a, b) => !!a.expected - !!b.expected || !!a.late - !!b.late)[0];
     const bet = { home: g?.home, away: g?.away, tipoff: g?.tipoff, ...p }, now = currentLine(g, market, p.side);
     const a = { market, side: p.side, lead, split, bet, g, rules: [...new Set(rows.map((q) => q.rule))], late: !!p.late, expected: !!p.expected,
-      done: !!g?.result || p.result !== "pending", edge: modelEdge(g, market, p.side, p.line), now, price: g ? lineOf(g)[PRICE[p.side]] : null,
+      done: !!g?.result || p.result !== "pending", edge: g ? modelEdge(g, market, p.side, p.line) : p.model_edge ?? null, now, price: g ? lineOf(g)[PRICE[p.side]] : null,
       worse: now == null || p.line == null ? 0 : p.side === "over" ? now - p.line : p.line - now };
     if (!out.has(id)) out.set(id, {});
     out.get(id)[market] = a;
@@ -51,8 +51,14 @@ export function advice(D) {
   return out;
 }
 
+// What the lab found when it asked whether agreement matters (lab/findings/2026-12-22-agreement.md in each desk).
+export const AGREEMENT = {
+  ncaab: "Does the model agreeing matter? In college, rules that ignore the model won 52% with it on their side and 50% against it (2017 to 2023, at the close), then 55% and 51% since 2026. That is a real gap, but too thin at closing lines to bet on, so it doesn't rank these picks yet.",
+  nba: "Does the model agreeing matter? Not in past NBA games: rules that ignore the model did no better with it on their side, so it doesn't rank these picks.",
+};
+
 export const ruleText = (D, a) => (a.rules.length > 1 ? `${a.rules.length} ${a.lead ? "candidate" : "watch"} rules` : ruleName(D, a.rules[0]));
-export const modelText = (a) => (!a.g ? "Model number posts in the morning" : a.edge == null ? "No model number" : Math.abs(a.edge) < 0.05 ? "Model matches the line"
+export const modelText = (a) => (a.edge == null ? "No model number" : Math.abs(a.edge) < 0.05 ? "Model matches the line"
   : `Model ${a.edge > 0 ? "agrees" : "disagrees"} by ${fmt.num(Math.abs(a.edge))}`);
 const show = (a, v) => (a.market === "total" ? fmt.num(v, 1) : fmt.line(v));
 
@@ -77,9 +83,8 @@ export function adviceNotes(A, D) {
 function note(a, D) {
   const names = a.rules.map((r) => ruleName(D, r)).join("\n");
   if (a.split) return h("div", { class: "advice split", title: names }, h("small", {}, h("b", { text: `No ${a.market} bet: ` }), "candidate rules disagree"));
-  const agrees = a.edge > 0.05;
   return h("div", { class: "advice lead" + (a.bet.result === "pending" ? "" : " " + a.bet.result), title: names },
     h("div", { class: "advice-top" }, h("span", { class: "advice-tag", text: "Paper pick" }), h("b", { text: selection(a.bet) }), h("span", { class: "advice-price", text: fmt.price(a.bet.price) })),
-    h("div", { class: "advice-facts" }, h("span", { class: agrees ? "yes" : "", text: (agrees ? "✓ " : "") + modelText(a) }), h("span", { text: numberText(a) })),
+    h("div", { class: "advice-facts" }, h("span", { text: modelText(a) }), h("span", { text: numberText(a) })),
     h("small", { text: ruleText(D, a) + (a.late ? " · recorded late, not in the record" : "") }));
 }
