@@ -56,6 +56,20 @@ def test_live_rule_needs_listing_and_unpause(sandbox, monkeypatch):
     assert picker.make_picks(snap, []) == []
 
 
+def test_expected_bets_are_the_ones_posted_near_tip(sandbox, monkeypatch):
+    close = shadow.Rule("probe-close", "probe", "total", "close", lambda g: "under", "tests", "2026")
+    opener = shadow.Rule("probe-open", "probe", "spread", "open", lambda g: "away", "tests", "2026")
+    monkeypatch.setattr(shadow, "RULES", [close, opener])
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T17:00:00Z")  # seven hours before tip
+    snap, book = _snap(), []
+    assert shadow.post(snap, book) == []
+    [e] = shadow.expected(snap, book)  # only the rule that waits for the close; its opener is long gone
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T23:30:00Z")
+    [p] = shadow.post(snap, book)
+    assert (e["rule"], e["side"], e["line"], e["price"]) == (p.rule, p.side, p.line, p.price) == ("probe-close", "under", _snap()["games"]["1"]["lines"]["latest"]["total"], -115)
+    assert shadow.expected(snap, [p]) == []  # once placed, it's no longer expected
+
+
 def test_history_blocks_but_never_promotes():
     past = lambda *rois: {"roi": sum(rois) / len(rois), "by_season": {str(i): {"n": 50} for i, _ in enumerate(rois)}}  # noqa: E731
     fwd = lambda n: {"n": n, "roi": 0.05, "clv_n": n, "clv_lo": 0.1}  # noqa: E731
