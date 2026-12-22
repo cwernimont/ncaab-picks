@@ -122,3 +122,23 @@ total error. Tuned on 2019-2023, checked once on 2024-2027. Expected: too small 
 same weight sits in both efficiency and pace and mostly cancels. Adopt only if both errors improve on both sets.
 
 Result: dead, `findings/2026-12-22-ft-weight.md`.
+
+### Does the model's agreement make a rule's bet better? Pre-registered 2026-12-22 before any run (`lab/studies/agreement.py`)
+
+The Today tab prints "Model agrees by N" beside each paper pick. Nobody has tested whether it means anything.
+Model rules bet the model's side by construction, so only **model-free rules** can answer. The largest, `dk-dog-10-open`, made 44 of 62 candidate bets on 2026-12-22.
+
+- **Agreement** = points the calibrated edge projection (coefficients fit on earlier seasons only) sits toward the
+  bet's side, measured from the number bet, as the page prints it. Agrees: above 0.05. Disagrees: below -0.05.
+- **Explore**: every model-free rule bet at the consensus close, spreads 2017-2023, totals 2018-2023. The opener rules move to the close
+  here because no older openers exist, so this tests agreement, not the rules.
+- **Confirm**, looked at once: 2026-2027, opener rules at DraftKings' opener with evening-before information,
+  close rules at the close. Some rules were found on 2026, so their level there flatters them; the *difference*
+  between agree and disagree is the test.
+- **Primary tests**: (1) `dk-dog-10-open` alone, (2) all model-free spread bets, (3) all model-free total bets, one bet per game, market and side.
+- **Pass** = agree wins more often than disagree on explore (one-sided p < 0.05) and again on confirm, *and* the
+  agree side beats its break-even on both. A pass becomes a proposed filter on the paper book. A fail means the page
+  must say the note is only information, and must not rank picks by it.
+- Secondary, descriptive only: agreement of 1+, 2+ and 3+ points; each rule alone.
+
+Result: `findings/2026-12-22-agreement.md`. A real gap that fails the bar; forward test running.

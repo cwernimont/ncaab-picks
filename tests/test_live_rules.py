@@ -67,6 +67,7 @@ def test_expected_bets_are_the_ones_posted_near_tip(sandbox, monkeypatch):
     monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T23:30:00Z")
     [p] = shadow.post(snap, book)
     assert (e["rule"], e["side"], e["line"], e["price"]) == (p.rule, p.side, p.line, p.price) == ("probe-close", "under", _snap()["games"]["1"]["lines"]["latest"]["total"], -115)
+    assert p.model_edge == 0.5  # the model sits half a point under the number
     assert shadow.expected(snap, [p]) == []  # once placed, it's no longer expected
 
 

@@ -595,6 +595,7 @@ class Paper:
     profit: float | None = None
     close_line: float | None = None
     close_price: int | None = None
+    model_edge: float | None = None  # points the calibrated model sat toward `side` when posted; blank before 2026-12-23
 
     @property
     def clv(self) -> float | None:
@@ -624,7 +625,7 @@ class Paper:
 FIELDS = [f.name for f in fields(Paper)]
 _CAST = {"neutral": lambda s: s == "True", "vetoed": lambda s: s == "True", "line": float, "price": int,
          "open_line": float, "move": float, "units": float, "away_score": int, "home_score": int,
-         "profit": float, "close_line": float, "close_price": int}
+         "profit": float, "close_line": float, "close_price": int, "model_edge": float}
 
 
 def load(path=None) -> list[Paper]:
@@ -747,6 +748,16 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
                 yield rec, rule, g, side, opened
 
 
+def model_edge(snap: dict, rec: dict, market: str, side: str, line: float) -> float | None:
+    """Points the calibrated projection sits toward `side` from the number bet. No rule reads it: it is
+    recorded so forward bets can say whether agreement matters (lab/findings/2026-12-22-agreement.md)."""
+    from quant.model import calibrated
+    if not rec.get("proj") or not snap.get("calibration"):
+        return None
+    p = calibrated(rec, snap["calibration"])
+    return round({"home": line + p.margin, "away": line - p.margin, "over": p.total - line, "under": line - p.total}[side], 2)
+
+
 def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
          profiles: dict | None = None) -> list[Paper]:
     """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game."""
@@ -764,7 +775,8 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
             game_id=rec["id"], away=rec["away"], home=rec["home"], neutral=bool(rec["neutral"]),
             market=rule.market, side=side, entry=rule.entry, line=side_line(g["line"], rule.market, side),
             price=side_price(g["line"], side) or C.DEFAULT_PRICE, book=(rec.get("lines") or {}).get("book", ""),
-            open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market)))
+            open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market),
+            model_edge=model_edge(snap, rec, rule.market, side, side_line(g["line"], rule.market, side))))
     return new
 
 
@@ -992,7 +1004,7 @@ def report() -> dict:
               "side": p.side, "entry": p.entry, "line": p.line, "price": p.price, "posted_at": p.posted_at,
               "entry_at": p.entry_at, "late": p.late,
               "tipoff": p.tipoff, "open_line": p.open_line, "move": p.move, "vetoed": p.vetoed,
-              "close_line": p.close_line, "close_price": p.close_price,
+              "close_line": p.close_line, "close_price": p.close_price, "model_edge": p.model_edge,
               "clv": None if p.clv is None else round(p.clv, 2), "result": p.result, "profit": p.profit}
              for p in sorted(book, key=lambda p: (p.date, p.tipoff, p.shadow_id), reverse=True)]
     updated = slate.now()

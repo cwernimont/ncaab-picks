@@ -237,7 +237,7 @@ details:not(.ol-row, .pt-row) > summary { padding:10px 0 }
 .advice-tag { flex:0 0 100%; font-weight:700; color:var(--good-ink) }
 .advice-price { font-weight:650; color:var(--ink) }
 .advice-facts { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px }
-.yes { color:var(--good-ink) !important; font-weight:650 }
+.agree-note { margin:10px 0 0; max-width:86ch }
 .advice.split b { color:var(--ink) }
 .pick-ring { fill:none; stroke:#fff; stroke-width:3 }
 .gap-bar { position:relative; height:8px; border-radius:4px; background:var(--grid) }

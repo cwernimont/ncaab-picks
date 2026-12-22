@@ -1,7 +1,7 @@
 import { comparison, pickRows, finalScore } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, longDate, segmented, payout, stage } from "../util.js";
 import { ruleTag, ruleName, paperLine } from "../rules.js";
-import { advice, adviceNotes, modelText, numberText, ruleText } from "../advice.js";
+import { advice, adviceNotes, AGREEMENT, modelText, numberText, ruleText } from "../advice.js";
 import { gapBoard, gapOf, lineOf, LIVE } from "../viz/gapboard.js";
 import { selection } from "./paper.js";
 
@@ -154,17 +154,17 @@ function gameCard(g, D, A = {}) {
 }
 
 // The candidate rules' bets, one ticket a side: still to play first, then those whose number can
-// still be had, then by how far the model leans that way.
+// still be had, then by tip time. The model's agreement doesn't rank them (see AGREEMENT).
 function tickets(picks) {
   const over = (a) => a.done || Date.parse(a.bet.tipoff) <= Date.now();
-  return picks.filter((a) => a.lead && !a.split).sort((a, b) => over(a) - over(b) || (a.worse > 0) - (b.worse > 0) || (b.edge ?? -99) - (a.edge ?? -99));
+  return picks.filter((a) => a.lead && !a.split).sort((a, b) => over(a) - over(b) || (a.worse > 0) - (b.worse > 0) || (a.bet.tipoff || "").localeCompare(b.bet.tipoff || ""));
 }
 function ticket(a, D) {
   const p = a.bet, day = p.date > D.meta.today ? "Tomorrow " : "";
   return h("a", { class: "ticket", href: "#paper?" + new URLSearchParams({ rule: a.rules[0] }), title: a.rules.map((r) => ruleName(D, r)).join("\n") },
     h("small", {}, h("span", { class: "chip " + p.market, text: p.market }), " " + day + tipTime(p.tipoff)),
     h("b", { text: selection(p) }), h("small", { text: p.matchup || `${p.away} at ${p.home}` }),
-    h("small", { class: a.edge > 0.05 ? "yes" : "", text: (a.edge > 0.05 ? "✓ " : "") + modelText(a) }), h("small", { text: ruleText(D, a) }),
+    h("small", { text: modelText(a) }), h("small", { text: ruleText(D, a) }),
     h("div", { class: "foot" }, h("span", { text: fmt.price(p.price) }), h("span", { class: "muted", text: numberText(a) })));
 }
 
@@ -230,7 +230,8 @@ export default function render(root, D) {
   if (hasPaper && D.meta.picks_paused) {
     root.append(card("What the paper trader would bet", (todayT.length ? `${todayT.length} pick${todayT.length === 1 ? "" : "s"} today from the candidate rules. ${todayT.length > 1 ? `The model leans the same way on ${agree}, and ${open} can still be had at that number or better. ` : ""}${!lateN ? "" : (lateN < todayT.length ? lateN + " were" : lateN > 1 ? "All were" : "It was") + " recorded too late to count in the record. "}` : "Picks from the candidate rules, beside the model's own view. ") + "These rules are still being tested, so nothing here is staked.",
       T.length ? h("div", { class: "tickets", tabindex: 0, role: "group", "aria-label": "Paper picks" }, T.map((a) => ticket(a, D)))
-        : empty("No candidate rule has a bet right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes.")));
+        : empty("No candidate rule has a bet right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes."),
+      h("p", { class: "sub agree-note", text: AGREEMENT[D.sport.id] })));
   }
 
   // ---- the slate
