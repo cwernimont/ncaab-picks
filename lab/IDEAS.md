@@ -195,3 +195,6 @@ posts, turn it into expected profit at the real price, and bet only when that is
 - 2027 is not clean: the line-movement and luck studies have looked at both seasons. So whatever passes joins the paper book on **watch** and
   only forward bets can raise it. If nothing passes, nothing changes.
 - Expected: spreads pay with more bets than the luck rule; totals look better still.
+
+**Done 2026-12-22** (`findings/2026-12-22-predicted-move.md`): fails, narrowly on spreads (2027 alone: +1.2% [-0.3%, +3.0%]). The
+stricter spread cuts pass in both seasons but weren't the test. Lead: a forward paper test of predicted worth above 2%.
