@@ -8,9 +8,10 @@ rates every team (once a day), refreshes today's slate and lines, locks any new
 picks, grades what has finished, and rebuilds the site. It also records the lines
 already posted for the next `LINES_AHEAD_DAYS` days.
 
-`lines` is the cheap overnight mode: it only records quotes for today and the days
-ahead (no ratings, model, picks, shadow book, warehouse or site), so DraftKings'
-opener is caught whenever it posts (`snapshots.record_lines`).
+`lines` is the cheap overnight mode: it records quotes for today and the days ahead, so
+DraftKings' opener is caught whenever it posts (`snapshots.record_lines`), and bets the
+opener rules on it right then, with the ratings already saved (`post_openers`). It never
+computes ratings, grades, or builds the warehouse or site.
 
 `desk` is how production calls the two: one long job that runs `lines` every 10-15 minutes
 and `run` hourly, saving to store after each (quant/data/desk.py).
@@ -127,6 +128,9 @@ def run(today: date) -> None:
     ahead = attempt("lines for the days ahead", lambda: record_ahead(
         today, cross, rt.ratings_from_profiles(profiles) if profiles else None)) or {}
 
+    if profiles:
+        book += attempt("openers", post_openers, today, book) or []
+
     pending_dates = {p.date for p in book if p.result == "pending"}
     snaps = {d: slate.load(date.fromisoformat(d)) for d in pending_dates}
     n = picker.settle(book, snaps, today)
@@ -177,10 +181,43 @@ def record_ahead(today: date, cross: dict[str, str], ratings, days: int | None =
     return fetched
 
 
+def post_openers(today: date, book: list) -> list:
+    """Betting on openers the moment they post (usually the evening before): project each pending
+    day that has a fresh quote with the ratings we already have, post the shadow book's opener bets,
+    and return any real picks from LIVE_RULES (none while PICKS_PAUSED)."""
+    now, picks, saved = shadow._ts(slate.now()), [], None
+    for k in range(C.LINES_AHEAD_DAYS + 1):
+        d = today + timedelta(days=k)
+        pend = slate.load_pending(d)
+        if not pend or not any(shadow.standing(g["lines"], m, now) for g in pend["games"].values() for m in ("spread", "total")):
+            continue
+        if saved is None:
+            if not C.RATINGS.exists():
+                return picks
+            saved = json.loads(C.RATINGS.read_text())
+        if (d - date.fromisoformat(saved["date"])).days > C.LINES_AHEAD_DAYS + C.STALE_RATINGS_DAYS:
+            warn(f"openers for {d}: ratings are from {saved['date']}; not betting")
+            continue
+        snap = slate.evening_snapshot(pend, rt.ratings_from_profiles(saved["teams"]))
+        last = next((s for s in (slate.load(d - timedelta(days=n)) for n in range(1, 8)) if s and s.get("calibration")), {})
+        model.annotate(snap, fallback=last.get("calibration"))
+        n = shadow.post_openers(snap)
+        real = picker.make_picks(snap, book + picks) if C.LIVE_RULES else []  # the EV picker waits for the full run
+        picks += real
+        if n or real:
+            log(f"openers {d}: {n} paper picks" + (f", {len(real)} real" if real else ""))
+    return picks
+
+
 def lines_only(today: date, days: int) -> None:
-    """`quant lines`: record quotes for today and the next `days` days, nothing else."""
+    """`quant lines`: record quotes for today and the next `days` days, and bet the openers among
+    them (post_openers). No ratings, grading, warehouse or site."""
     cross = teams.load(C.TEAMS)
     record_ahead(today, cross, saved_ratings(), days, first=0)
+    book = ledger.load(C.LEDGER)
+    new = attempt("openers", post_openers, today, book)
+    if new:
+        ledger.save(book + new, C.LEDGER)
 
 
 def collect_history(first: int, last: int) -> None:

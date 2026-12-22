@@ -128,6 +128,9 @@ def settle(ledger: list[Pick], snapshots: dict[str, dict], today: date) -> int:
             continue
         rec = (snapshots.get(p.date) or {}).get("games", {}).get(p.game_id)
         if rec is None:
+            if date.fromisoformat(p.date) < today - timedelta(days=C.VOID_AFTER_DAYS):
+                p.settle("void")  # bet at the opener, then the game left the schedule
+                n += 1
             continue
         p.close_line = close_line(rec, p.market, p.side)
         res = rec.get("result")
