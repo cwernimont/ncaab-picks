@@ -2,8 +2,8 @@
  "calibration": {
   "n_spread": 47,
   "n_total": 48,
-  "spread_scale": 1.0308,
-  "total_scale": 0.994
+  "spread_scale": 1.0276,
+  "total_scale": 0.9943
  },
  "created": "2026-12-21T15:07:01Z",
  "date": "2026-12-21",
@@ -198,7 +198,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401906777": {
@@ -364,7 +364,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401906874": {
@@ -512,7 +512,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401909692": {
@@ -871,7 +871,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401909748": {
@@ -1441,7 +1441,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401911216": {
@@ -1809,7 +1809,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401911343": {
@@ -2862,7 +2862,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401917958": {
@@ -3082,7 +3082,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401917974": {
@@ -3239,7 +3239,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401919027": {
@@ -4151,8 +4151,11 @@
      "team": "Purdue"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 70,
+    "home_score": 108
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T23:00Z"
   },
   "401920408": {
@@ -4326,8 +4329,11 @@
      "team": "Virginia Tech"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 54,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T23:00Z"
   },
   "401920420": {
@@ -4664,7 +4670,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401920814": {
@@ -5858,7 +5864,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401921829": {
@@ -6247,7 +6253,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401922257": {
@@ -6404,7 +6410,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401922517": {
@@ -7372,7 +7378,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401924943": {
@@ -7547,7 +7553,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401924996": {
@@ -8165,7 +8171,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401925735": {
@@ -9054,7 +9060,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401929194": {
@@ -9256,7 +9262,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401932058": {
@@ -9359,7 +9365,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:00Z"
   },
   "401932059": {
