@@ -94,6 +94,9 @@ function seasonBars(r) {
 const statsText = (x) => x?.n ? `${record(x)} over ${x.n} bets · ${units(x.units)} · ROI ${pctSigned(x.roi)}` +
   (x.clv_mean == null ? "" : ` · CLV ${fmt.signed(x.clv_mean, 2)}` + (x.clv_lo == null ? "" : ` (${fmt.signed(x.clv_lo, 2)} to ${fmt.signed(x.clv_hi, 2)})`)) : null;
 
+// What the line moves were worth after the cut, if the close is fair.
+const worthText = (x) => x?.worth == null ? null : `${pctSigned(x.worth)} a bet` + (x.worth_lo == null ? "" : ` (${pctSigned(x.worth_lo)} to ${pctSigned(x.worth_hi)})`);
+
 // Mean CLV with its interval on an axis shared by every row; the dashed tick is zero.
 // A replay figure (no forward bets yet) is drawn hollow and says which replay it is.
 function clvCell(r, span) {
@@ -117,7 +120,7 @@ const promoteText = (r, P) => {
   const L = r.live || {}, b = r.bar;
   if (!b) return null;
   const parts = [
-    r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${b.clv_n ?? P?.clv_n ?? "?"} bets, interval must clear 0`}`,
+    r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${b.clv_n ?? P?.clv_n ?? "?"} bets, must be worth more than the cut`}`,
     `ROI ${b.roi ? "met" : `${L.n ?? 0}/${b.roi_n ?? P?.roi_n ?? "?"} bets, ${b.units_min == null ? "must be above 0" : `profit must pass ${fmt.units(b.units_min)}`}`}`,
     ...(b.history === "failed" ? ["blocked: its history lost"] : b.history === "short" ? ["double bar, short history"] : []),
   ];
@@ -168,6 +171,7 @@ function ruleRow(r, span, picks, P, veto, proj) {
         ["Late, not counted", r.live_late?.n ? `${statsText(r.live_late)}. Written long after the quote, so nobody could have bet them.` : null],
         [`Forward, #5 veto applied`, L.n ? `${statsText(K) || "every bet vetoed"}${vetoMove == null ? "" : ` · skips bets the line already moved ${vetoMove}+ pts against`}` : null],
         ["Promotion bar", promoteText(r, P)],
+        ["Line moves, worth after the cut", r.entry === "close" ? null : [["forward", L], ["past seasons", R]].map(([k, x]) => worthText(x) && `${k} ${worthText(x)}`).filter(Boolean).join(" · ")],
         [`Replay holdout${HO ? " (" + seasons(HO.seasons) + ")" : ""}`, statsText(HO) || (R.n ? "None: the replay covers only the season the rule was found on" : null)],
         [`Replay, all seasons${R.seasons ? " (" + seasons(R.seasons) + ")" : ""}${R.base && PROJECTION[proj] ? ", " + PROJECTION[proj].toLowerCase() : ""}`, statsText(R)],
         ["Replay #5 veto split", R.veto ? `kept ${statsText(R.veto.kept) || "none"}; vetoed ${statsText(R.veto.vetoed) || "none"}` : null],
@@ -409,7 +413,7 @@ export default function render(root, D, params = {}) {
     const onFloor = (R?.rules || []).filter((r) => state.market === "all" || r.market === state.market);
     const top = stage("Paper trades", "Every rule bets pretend units at real DraftKings prices, until one earns real money.",
       [["record so far", B.record], ["paper units", graded.length ? fmt.units(B.units) : "—"], outFact(D, picks)],
-      h("nav", { class: "leaps", "aria-label": "On this page" }, [["results", "Results"], ["riding", "Today's bets"], ["road", "Road to live"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
+      h("nav", { class: "leaps", "aria-label": "On this page" }, [["results", "Results"], ["riding", "Today's bets"], ["road", "Road to live"], ["worth", "What moves are worth"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
       h("h3", { text: "The road to live" }),
       h("p", { class: "sub", text: "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A white ring marks a test already passed." }),
       court, h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule")));
@@ -431,7 +435,7 @@ export default function render(root, D, params = {}) {
       tile("Return", B.risked ? pctSigned(B.units / B.risked) : "—", "per unit staked, flat 1u bets", tone(B.risked ? B.units : null)),
       tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv)),
       B.late ? tile("Set aside as late", String(B.late), "written after the quote had gone") : null));
-    root.append(words("clv", "roi", "replay", "holdout", "forward", "veto", "opener", "interval", "unit", "edge", "bar"));
+    root.append(words("clv", "worth", "roi", "replay", "holdout", "forward", "veto", "opener", "interval", "unit", "edge", "bar"));
 
     const few = innerWidth < 700 ? 4 : 6;
     const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
@@ -452,10 +456,22 @@ export default function render(root, D, params = {}) {
     past.id = "replay";
     root.append(past);
 
+    const worth = forest(rules, (r) => openRule(r.id), { kind: "worth", fair: S.worth_fair });
+    if (worth.querySelector(".forest")) {
+      const both = (r) => Object.values(r.replay?.by_season || {}).every((x) => x.worth_lo > 0);
+      const pays = rules.filter((r) => r.entry === "open" && (S.worth_fair || []).includes(r.market) && r.replay?.worth_lo > 0 && both(r)).length;
+      const moves = stage("Does the line move enough to pay?", "Our opener rules bet a number that tends to move their way. This is what those moves were worth in past seasons after DraftKings' cut, if the final number is fair. It settles far faster than wins and losses.", null, worth,
+        h("p", { class: "sub", style: "margin-top:14px", text: `${pays ? `${pays} rule${pays === 1 ? "" : "s"} in a market where the final number passed our fairness test ${pays === 1 ? "clears" : "clear"} the cut in every season.` : "No rule clears the cut every season in a market where the final number passed our fairness test."}` }),
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule"), h("span", {}, h("i", { class: "box hollow" }), "Rough guide: the final number isn't fair enough in this market")));
+      moves.classList.add("plain", "second");
+      moves.id = "worth";
+      past.before(moves);
+    }
+
     root.append(h("section", { class: "card", id: "all-rules" },
       h("header", { class: "card-head" }, h("h3", { text: "Every rule, line by line" }), h("p", { class: "muted", text: "Open a rule for its exact test and its record season by season." })),
       h("details", { class: "fold-more rules-all", open: Boolean(focus) }, h("summary", { text: `Show the ${rules.length} rule${rules.length === 1 ? "" : "s"}` }),
-        S.promote ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `To be considered for real money, a rule needs closing-line value clearly above zero on ${P.clv_n}+ forward bets and a profit on ${P.roi_n}+. Rules that bet the close have no closing-line test, so their profit must also beat normal luck by one standard error.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
+        S.promote ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `To be considered for real money, a rule needs line moves clearly worth more than DraftKings' cut on ${P.clv_n}+ forward bets and a profit on ${P.roi_n}+. Rules that bet the close have no closing-line test, so their profit must also beat normal luck by one standard error.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
         rules.length ? ruleTable(rules, picks, S.promote, S.veto_move, S.replay_projection) : empty("No rules match these filters."))));
   };
   draw();

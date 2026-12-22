@@ -24,5 +24,7 @@ staking: `KELLY_FRACTION`, `MIN/MAX_UNITS`, `BANKROLL_UNITS`, `VOID_AFTER_DAYS`)
   never write a bet at a quote that is no longer on the board.
 - The luck rules (`edge-luck-total-open`, `edge-luck-spread-open`) are the strongest candidates and
   go first in `LIVE_RULES` when the owner turns picks on.
+- Beating the close isn't enough: the move has to cover the cut, about 4.5%. Read a rule's `worth` beside its CLV
+  (lab/findings/2026-12-22-clv-value.md).
 
 Open work: issues labeled `div:betting`.

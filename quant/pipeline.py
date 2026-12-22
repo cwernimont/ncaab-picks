@@ -80,8 +80,8 @@ def team_profiles(today: date, cross: dict[str, str]) -> dict[str, dict]:
         added = gamelog.update(season, today - timedelta(days=1), cross, log=warn)
         prior = rt.load_prior(season)
         if not prior:
-            warn(f"no preseason prior for {season}: early-season ratings will be noisy "
-                 f"(python -m quant prior --season {season})")
+            prior = {r["team"]: r for r in rt.make_prior(last_final(season))}
+            log(f"no {season}.csv prior committed; using one built from the {season - 1} game log")
         profiles = rt.compute(gamelog.load(season), today, prior)
         rt.ratings_from_profiles(profiles)  # validates
     except Exception as e:
@@ -228,6 +228,12 @@ def collect_history(first: int, last: int) -> None:
         log(f"{season}: +{n} games ({len(gamelog.load(season))} in the log)")
 
 
+def last_final(season: int) -> dict[str, dict]:
+    """The final ratings of the season before `season`, from its box scores alone: its own prior is
+    left out, so it isn't counted twice (lab/findings/2026-12-18-model-review.md)."""
+    return rt.compute(gamelog.load(season - 1), gamelog.season_days(season - 1)[1] + timedelta(days=1), {})
+
+
 def build_prior(season: int) -> None:
     """Preseason prior for `season` from the previous season's box scores."""
     last = season - 1
@@ -235,9 +241,7 @@ def build_prior(season: int) -> None:
     end = gamelog.season_days(last)[1]
     log(f"collecting the {last} season (first time takes a few minutes)...")
     gamelog.update(last, end, cross)
-    # A data-only final: last season's own prior left out, so it isn't counted twice
-    # (lab/findings/2026-12-18-model-review.md; 2027 check in lab/findings/2026-12-19-ratings-recency.md).
-    final = rt.compute(gamelog.load(last), end + timedelta(days=1), {})
+    final = last_final(season)
     log(f"wrote {rt.write_prior(rt.make_prior(final), season)} ({len(final)} teams)")
 
 

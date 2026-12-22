@@ -27,7 +27,8 @@ Shapes are in `docs/CONTRACTS.md`.
   `python -m lab.studies.ratings_backtest <season> [--grid]`.
 - Each November, before the season starts, build its prior from last season's game log:
   `python -m quant prior --season <season>`, then commit `quant/data/priors/<season>.csv`.
-  Without one the run warns and early-season ratings are noisy.
+  Until it is committed, every run builds the same prior from the game log by itself
+  (`pipeline.last_final`), so a late commit costs nothing.
 - ESPN's feed can pin a spread to the wrong team (old neutral-site consensus closes, ~1% of
   DraftKings openers). The game log keeps the numbers and flags them (`line_flag`,
   `linecheck.py`); snapshots never store such a spread (`snapshots.guard`). A new column in

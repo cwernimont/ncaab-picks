@@ -160,7 +160,8 @@ def grade(g: dict, v: dict, rule) -> dict | None:
     close = shadow.side_line(SR._line(g, "close"), rule.market, side)
     clv = None if close is None else close - line if side == "over" else line - close
     return {"rule": rule.id, "season": g["season"], "date": g["date"], "game_id": g["game_id"], "market": rule.market,
-            "side": side, "line": line, "price": price, "result": res, "clv": clv, "eve_game": v["eve_game"],
+            "side": side, "line": line, "price": price, "result": res, "clv": clv,
+            "worth": None if close is None else markets.value_at_close(rule.market, side, line, price, close, shadow.side_price(SR._line(g, "close"), side)), "eve_game": v["eve_game"],
             "profit": markets.payout(price) if res == "W" else -1.0 if res == "L" else 0.0}
 
 

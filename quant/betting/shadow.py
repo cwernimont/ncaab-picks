@@ -458,11 +458,12 @@ PORT = "lab/findings/2026-12-19-edge-portfolio.md"
 RUBRIC_WF = "lab/findings/2026-12-19-rubric-walkforward.md"
 MOVE = "lab/findings/2026-12-22-honest-opener.md"
 MARCH = "lab/findings/2026-12-19-march.md"
+# What each rule's line move is worth after the cut: lab/findings/2026-12-22-clv-value.md (VALUE below).
 
 RULES = [
     # issue #25 and its comments
     Rule("neutral-dog-open", "Nov-Dec neutral-site underdog at the DraftKings opener (skip if already 1.5+ toward the dog)",
-         "spread", "open", _neutral_dog, SIT, "2026", "candidate"),
+         "spread", "open", _neutral_dog, SIT, "2026"),  # was a candidate until VALUE: its move is worth -2.4%, 50.1% of 1,186 older closes
     Rule("ats-skid-dog", "Underdog on 4+ straight non-covers", "spread", "pregame", _ats_skid_dog, SIT, "2015-2022",
          evidence="forward-only"),  # out of sample 51.6% (589), PORT
     Rule("lopsided-open-juice", "Opening price leans hard one way: take the expensive side",
@@ -478,8 +479,8 @@ RULES = [
          exact="Model total side at the opener, gap 3+, priced -112 or worse"),
     # walk-forward 649-529 (55.1%), +5.1%, p 0.033, 3/3 blocks, CLV +0.31 (PORT)
     Rule("dk-dog-10-open", "Underdog of 10+ at the DraftKings opener", "spread", "open",
-         lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, PORT, "2026", "candidate",
-         evidence="walk-forward"),
+         lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, PORT, "2026",
+         evidence="walk-forward"),  # was a candidate until VALUE: its move is worth -3.3%, 51.9% of 9,105 older closes
     Rule("ats-contrarian", "Fade covering teams: road team covering 38% or less, back it at the opener",
          "spread", "open", _when(lambda g: g["a"]["ats_rate"] <= 0.381, "away"), SCAN, "2026", evidence="forward-only"),
     # the rest of the outlier board (quant/research/outliers.json, HOLDS / THIN rows)
@@ -618,6 +619,13 @@ class Paper:
         if self.market == "spread" or self.side == "under":
             return self.line - self.close_line
         return self.close_line - self.line
+
+    @property
+    def worth(self) -> float | None:
+        """Expected profit per unit if the close was fair (markets.value_at_close)."""
+        if self.close_line is None:
+            return None
+        return markets.value_at_close(self.market, self.side, self.line, self.price, self.close_line, self.close_price)
 
     @property
     def matchup(self) -> str:
@@ -872,8 +880,8 @@ def post_openers(snap: dict) -> int:
 # --- the report ------------------------------------------------------------------------
 
 def stats(bets: list[dict]) -> dict:
-    """n/w/l/p, units and ROI at the real prices, CLV mean and 95% interval. Each bet:
-    {result: W|L|P, profit, clv}."""
+    """n/w/l/p, units and ROI at the real prices, then CLV and what it was worth (`Paper.worth`), each
+    a mean and 95% interval. Each bet: {result: W|L|P, profit, clv, worth}."""
     g = [b for b in bets if b["result"] in ("W", "L", "P")]
     w = sum(b["result"] == "W" for b in g)
     l = sum(b["result"] == "L" for b in g)
@@ -882,11 +890,16 @@ def stats(bets: list[dict]) -> dict:
     c = [b["clv"] for b in g if b.get("clv") is not None]
     m = st.mean(c) if c else None
     half = 1.96 * st.stdev(c) / math.sqrt(len(c)) if len(c) > 1 else None
+    v = [b["worth"] for b in g if b.get("worth") is not None]
+    vm = st.mean(v) if v else None
+    vh = 1.96 * st.stdev(v) / math.sqrt(len(v)) if len(v) > 1 else None
     r = lambda x, k=3: None if x is None else round(x, k)
     return {"n": len(g), "w": w, "l": l, "p": len(g) - w - l, "units": r(units, 2),
             "roi": r(units / risked) if risked else None, "win": r(w / (w + l)) if w + l else None,
             "clv_n": len(c), "clv_mean": r(m, 2), "clv_lo": r(m - half, 2) if half is not None else None,
-            "clv_hi": r(m + half, 2) if half is not None else None}
+            "clv_hi": r(m + half, 2) if half is not None else None,
+            "worth": r(vm, 4), "worth_lo": r(vm - vh, 4) if vh is not None else None,
+            "worth_hi": r(vm + vh, 4) if vh is not None else None}
 
 
 def history(replay: dict | None) -> str:
@@ -907,7 +920,8 @@ def history(replay: dict | None) -> str:
 def promotion(s: dict, entry: str, past: str) -> dict:
     """The objective bar (lab/findings/2026-12-19-shadow-book.md), judged on forward shadow bets only
     (the replay's holdout has been looked at, so it can't promote anything).
-      clv:   CLV 95% interval above 0 on clv_n+ bets
+      clv:   CLV 95% interval above 0 on clv_n+ bets, and so is the interval of what those moves are
+             worth after the book's cut (`worth`): a line can move our way and still not pay
       roi:   ROI > 0 at the real prices on roi_n+ bets. A rule that bets the close has no CLV check,
              so its profit must also pass `units_min`: SHADOW_CLOSE_SE standard errors of the
              units a break-even bettor would show after that many bets at -110
@@ -916,7 +930,7 @@ def promotion(s: dict, entry: str, past: str) -> dict:
     clv_n and roi_n are SHADOW_PROMOTE's, or SHADOW_PROMOTE_SHORT's for a rule with a short history.
     watch -> candidate on clv or roi unless history failed; candidate -> live only by a PR that cites `ready`."""
     need = C.SHADOW_PROMOTE_SHORT if past == "short" else C.SHADOW_PROMOTE
-    clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0
+    clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0 and (s["worth_lo"] or 0) > 0
     units_min = None
     if entry == "close":
         units_min = round(C.SHADOW_CLOSE_SE * math.sqrt(100 / 110 * max(s["n"], need["roi_n"])), 1)
@@ -987,7 +1001,7 @@ def readiness(rules: list[dict], book: list[Paper], today: date) -> dict:
         out.append({"id": r["id"], "market": r["market"], "entry": r["entry"], "status": r["status"],
                     "listed": r["id"] in C.LIVE_RULES, "posted": len(ps), "pending": pending, "first_posted": first,
                     "per_week": round(rate, 1), "rate_from": source, "n": s["n"], "units": s["units"], "roi": s["roi"], "win": s["win"],
-                    "clv_n": s["clv_n"], "clv_mean": s["clv_mean"], "clv_lo": s["clv_lo"], "clv_hi": s["clv_hi"],
+                    "clv_n": s["clv_n"], "clv_mean": s["clv_mean"], "clv_lo": s["clv_lo"], "clv_hi": s["clv_hi"], "worth": s["worth"], "worth_lo": s["worth_lo"], "worth_hi": s["worth_hi"],
                     "bar": r["bar"], "need": need, "eta": {**etas, "ready": ready},
                     "after_season": ready is None or ready > end.isoformat()})
     return {"asof": today.isoformat(), "picks_paused": C.PICKS_PAUSED, "live_rules": list(C.LIVE_RULES),
@@ -1001,7 +1015,7 @@ def report() -> dict:
     replay = json.loads(C.SHADOW_REPLAY.read_text()) if C.SHADOW_REPLAY.exists() else {}
     by_rule, late = defaultdict(list), defaultdict(list)
     for p in book:
-        (late if p.late else by_rule)[p.rule].append({"result": p.result, "profit": p.profit, "clv": p.clv, "vetoed": p.vetoed})
+        (late if p.late else by_rule)[p.rule].append({"result": p.result, "profit": p.profit, "clv": p.clv, "worth": p.worth, "vetoed": p.vetoed})
     rules = []
     for r in RULES:
         live = stats(by_rule[r.id])
@@ -1028,7 +1042,7 @@ def report() -> dict:
     except Exception as e:  # noqa: BLE001 - a preview must not take the record down with it
         print(f"::warning::expected paper bets failed: {e}", flush=True)
         ahead = []
-    return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "promote": C.SHADOW_PROMOTE,
+    return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "worth_fair": list(C.WORTH_FAIR), "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
             "expected": ahead, "picks": picks}

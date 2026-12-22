@@ -13,7 +13,7 @@ export function progress(r, P) {
 
 export function road(el, rows, { P, name, open }) {
   clear(el);
-  if (!rows.length) return el.append(h("p", { class: "sub", text: "No candidate rules on the floor yet. One steps on when its replay holds up." }));
+  if (!rows.length) return el.append(h("p", { class: "sub", text: "No candidate rules on the floor yet. One steps on when its record holds up." }));
   const W = el.clientWidth || 900, small = W < 620, lane = small ? 46 : 38, bed = Math.max(rows.length * lane, small ? 150 : 190), gap = (bed - rows.length * lane) / 2, top = 26, H = top + bed + 34, x0 = 16, rim = W - (small ? 34 : 78);
   const x = (v) => x0 + v * (rim - x0), mid = top + bed / 2;
   const svg = s("svg", { class: "chart road", viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "group", "aria-label": `${rows.length} candidate rules by the share of the paper bets each one needs` });
