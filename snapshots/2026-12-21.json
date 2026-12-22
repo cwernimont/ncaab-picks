@@ -518,7 +518,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-22T01:00Z"
   },
   "401909692": {
@@ -1103,7 +1103,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T02:00Z"
   },
   "401909781": {
@@ -6606,7 +6606,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-22T02:00Z"
   },
   "401922518": {
