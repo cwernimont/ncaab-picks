@@ -3,9 +3,10 @@
 Same code path as the live book: shadow.Teams builds each team's context from earlier
 games only, shadow.view / shadow.fire decide the bet, quant.betting.markets grades it at
 DraftKings' real price. Lines are strategy_replay's cleaned rows (each line the game log
-flags is blanked, lab/lines.py). Replay entry points: open = DraftKings' open, pregame and close
+flags is blanked, lab/lines.py). Replay entry points: open = DraftKings' open, with only what
+was known the evening before (ratings, context: lab/studies/honest_opener.py); pregame and close
 = the close (the game log has no pregame line), so a pregame rule's replay CLV is 0.
-`first` (our first observed line, 10:07 ET at the earliest) has no history before
+`first` (the line on the board at our 10:07 ET run) has no history before
 2026-12-18, so it is modelled: the line FIRST_SHARE of the way from the open to the
 close, rounded to the half point, at the open's or close's price when it equals one of
 them and -110 otherwise (lab/findings/2026-12-19-edge-rules.md, section 3).
@@ -47,7 +48,7 @@ OUT = Path(__file__).resolve().parents[1] / "out" / "shadow"
 # with line history): 0.46 of the spread move and 0.49 of the total move by 10:07 ET, n = 32.
 FIRST_SHARE = 0.5
 MODEL_RULES = {"model-under-open-3", "shade-agree-spread", "shade-agree-total-open", "edge-spread-open",
-               "edge-total-open", "edge-spread-first", "edge-total-first"}
+               "edge-total-open", "edge-luck-spread-open", "edge-luck-total-open", "edge-spread-first", "edge-total-first"}
 KEYS = (("home_spread", "spread"), ("home_price", "home_price"), ("away_price", "away_price"),
         ("total", "total"), ("over_price", "over_price"), ("under_price", "under_price"))
 
@@ -161,11 +162,16 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
     Each bet records `minor_post` either way."""
     from quant.model import edge
     rules = rules or shadow.RULES
+    from lab.studies import honest_opener  # it builds on this module
+    opens = [r for r in rules if r.entry == "open"]
+    bets = honest_opener.open_bets(opens, seasons, projection, minor) if opens else []
+    rules = [r for r in rules if r.entry != "open"]
+    if not rules:
+        return bets
     by_day = defaultdict(list)
     for g in rows(seasons):
         by_day[g["date"]].append(g)
     mk = ("em", "et") if projection == "edge" else ("m", "t")
-    bets = []
     for season in seasons:
         log = sorted(gamelog.load(season), key=lambda r: (r["date"], r["game_id"]))
         conf = {r["game_id"]: (C.D1_CONFERENCES.get(r["home_conf"], ""), C.D1_CONFERENCES.get(r["away_conf"], ""))
@@ -190,8 +196,6 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
                     if rule.entry == "first":
                         first = first or first_line(g, share, mode)
                         entry, when = first, "open"
-                    elif rule.entry == "open":
-                        entry, when = _line(g, "open"), "open"
                     else:
                         entry, when = _line(g, "close"), "close"
                     v = shadow.view(day=day, game_id=g["game_id"], home=g["home"], away=g["away"],
@@ -467,7 +471,8 @@ def main() -> None:
         parity()
         bets = replay()
         out = summarize(bets)
-        model_rules = [r for r in shadow.RULES if r.id in MODEL_RULES]
+        # (the luck rules need both models at once, so they have no efficiency-model version)
+        model_rules = [r for r in shadow.RULES if r.id in MODEL_RULES and "luck" not in r.id]
         base = summarize(replay(rules=model_rules, projection="base"), rules=model_rules)
         print(f"\n{len(bets)} replay bets, 2026-2027 to date. Cells: n  win  ROI  CLV (at DraftKings' prices)\n")
         table(out, base)
@@ -477,7 +482,7 @@ def main() -> None:
                 out[rid]["base"] = b
             doc = {"made": date.today().isoformat(), "made_by": "python -m lab.studies.shadow_replay --publish",
                    "projection": C.PROJECTION,
-                   "note": ("open = DraftKings open; first = modelled first look (half-way from the open to the "
+                   "note": ("open = DraftKings open, bet with only what was known the evening before; first = modelled first look (half-way from the open to the "
                             "close); pregame and close = the close. Lines the game log flags are blanked (lab/lines.py). Model rules use "
                             "the edge projection fit walk-forward (earlier seasons only); `base` = the efficiency model."),
                    "rules": out}
