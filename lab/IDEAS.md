@@ -173,3 +173,6 @@ dropped; -110). A rule with neither a move that pays in both seasons nor a recor
 beyond the seasons it was found on: it goes to **watch**. Also measured: how much of the day's move is done 15, 30, 60
 and 120 minutes after the first quote, from our own quote history. Since 2026 every DraftKings line ends in .5, so the
 part-way lines are snapped to those.
+
+**Done 2026-12-22** (`findings/2026-12-22-clv-value.md`): spreads pass the fairness test, totals fail on the kind side. Only
+`edge-luck-spread-open` pays for the cut in both seasons (+4.5%). Both dog rules lose on the move and at the old closes: watch.
