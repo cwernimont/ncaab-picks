@@ -570,7 +570,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
   .pt-watch-toggle::before { content:"▾"; color:var(--ink-2); transition:transform .2s } .pt-watch-toggle small { margin-left:auto; font-weight:400; font-size:12.5px }
   .pt-watch.folded .pt-watch-toggle::before { transform:rotate(-90deg) } .pt-watch.folded .pt-row { display:none }
   .pt-row.fold:not([open]) > summary { display:block; padding:10px 8px } .pt-row.fold:not([open]) > summary > :not(.pt-mini) { display:none }
-  .pt-row.fold:not([open]) .pt-mini { display:grid; grid-template-columns:minmax(0, 1fr) 58px 62px 52px; gap:6px; align-items:center }
+  .pt-row.fold:not([open]) .pt-mini { display:grid; grid-template-columns:minmax(0, 1fr) 56px 88px 50px; gap:6px; font-size:13px; align-items:center }
   .pt-mini b { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .pt-mini .chip { justify-self:start; font-size:11.5px; padding:1px 7px } .pt-mini .num { text-align:right; font-weight:680; white-space:nowrap }
 }
 @media (prefers-reduced-motion:no-preference) { .live i::after { animation:ring 1.8s ease-out infinite } }
