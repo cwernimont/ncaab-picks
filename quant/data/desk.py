@@ -12,7 +12,8 @@ instead of one cron tick per run, `python -m quant desk` loops for DESK_MINUTES:
     83 D1 games had lines by 8:18 PM ET, 44 already off the open, 16 more appeared by 8:38 and
     the last 11 by 8:58, 5 of those moving within 20 minutes);
   - after each step, commits data/ and pushes it to `store` (pull --rebase first);
-  - after each full run, dispatches the deploy workflow, so the site updates hourly;
+  - after each full run, and any step that wrote a bet, dispatches the deploy workflow: an opener
+    is worth most in its first minutes, so its bet can't wait for the hourly run;
   - at the end, in season, dispatches its own successor (`--handoff`).
 
 Each step runs in its own process, so a crash is a ::warning:: and the loop goes on; a step
@@ -132,15 +133,18 @@ class Store:
         git(C.DATA, "reset", "-q", "--hard", check=False)
         git(C.DATA, "clean", "-q", "-fd", check=False)
 
-    def save(self, message: str) -> None:
+    def save(self, message: str) -> bool:
+        """Commit and push. True when a bet or its grade changed (either ledger)."""
         git(C.DATA, "add", "-A")
+        names = git(C.DATA, "diff", "--cached", "--name-only", check=False).stdout.split()
+        bets = bool({C.LEDGER.name, C.SHADOW_LEDGER.name} & set(names))
         if git(C.DATA, "diff", "--cached", "--quiet", check=False).returncode:
             git(C.DATA, "commit", "-q", "-m", message)
             self.unpushed = True
         else:
             log("desk: no data changes")
         if not self.unpushed:
-            return
+            return bets
         for attempt in range(3):  # history.yml may push past seasons meanwhile
             # A new desk's first push creates store: there is nothing to pull yet.
             remote = git(C.DATA, "ls-remote", "--exit-code", "--heads", "origin", "store", check=False).returncode != 2
@@ -150,9 +154,10 @@ class Store:
                 warn(f"desk: pull --rebase failed: {pull.stderr.strip()}")
             elif git(C.DATA, "push", "-q", "origin", "HEAD:store", check=False).returncode == 0:
                 self.unpushed = False
-                return
+                return bets
             time.sleep(5 * (attempt + 1))
         warn("desk: could not push to store; the commit stays here for the next step")
+        return False
 
 
 def dispatch(workflow: str, inputs: dict | None = None) -> bool:
@@ -183,7 +188,7 @@ def real_step(store: Store, pull: bool):
         try:
             if pull:
                 refresh_code()
-            ok = False
+            ok = bets = False
             try:
                 r = subprocess.run([sys.executable, "-m", "quant", cmd], cwd=C.ROOT, timeout=TIMEOUT[cmd])
                 ok = r.returncode == 0
@@ -192,11 +197,11 @@ def real_step(store: Store, pull: bool):
             except subprocess.TimeoutExpired:
                 warn(f"desk: quant {cmd} at {stamp} ET took over {TIMEOUT[cmd] // 60} minutes; stopped")
             if ok:
-                store.save(f"{'data' if cmd == 'run' else 'lines'}: {stamp} ET")
+                bets = store.save(f"{'data' if cmd == 'run' else 'lines'}: {stamp} ET")
             else:
                 store.discard()
                 store.save("")  # still push anything an earlier step left unpushed
-            if ok and cmd == "run":
+            if ok and (cmd == "run" or bets):
                 dispatch("deploy.yml")
         except Exception as e:  # never let one step end the desk
             warn(f"desk: {cmd} step at {stamp} ET failed: {e}")
