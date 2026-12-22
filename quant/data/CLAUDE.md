@@ -69,5 +69,7 @@ Shapes are in `docs/CONTRACTS.md`.
 - Snapshot or ratings field added/renamed → update CONTRACTS.md, `quant/site/export.py`,
   `quant/research/studies.py`, any `web/js` readers, in the same PR.
 - Feed outage or format change → issue labeled `div:data`, plus `div:site` if the dashboard is affected.
+- Three failed desk steps in a row open one issue labeled `desk-alarm`; the next good step closes it (`desk.Alarm`). It can't see a desk that
+  never starts, or ESPN sending games without lines.
 
 Open work: issues labeled `div:data`.

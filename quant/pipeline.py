@@ -213,11 +213,13 @@ def lines_only(today: date, days: int) -> None:
     """`quant lines`: record quotes for today and the next `days` days, and bet the openers among
     them (post_openers). No ratings, grading, warehouse or site."""
     cross = teams.load(C.TEAMS)
-    record_ahead(today, cross, saved_ratings(), days, first=0)
+    fetched = record_ahead(today, cross, saved_ratings(), days, first=0)
     book = ledger.load(C.LEDGER)
     new = attempt("openers", post_openers, today, book)
     if new:
         ledger.save(book + new, C.LEDGER)
+    if not fetched:  # every scoreboard failed: a failed step, so the desk's alarm can count it
+        raise SystemExit("no scoreboard answered; no quotes recorded")
 
 
 def collect_history(first: int, last: int) -> None:

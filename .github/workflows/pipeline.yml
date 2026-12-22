@@ -48,7 +48,8 @@ on:
 
 permissions:
   contents: write
-  actions: write  # the desk dispatches deploy.yml hourly and its own successor
+  actions: write  # the desk dispatches deploy.yml and its own successor
+  issues: write   # and opens one issue when its steps keep failing (desk.Alarm)
 
 jobs:
   gate:
