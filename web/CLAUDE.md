@@ -48,16 +48,20 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   `edgeProject()` (the live `quant/model/edge.py`, from `model.json`; `model.json`'s `sport`
   picks the NBA or NCAAB formula) and `project()` (the efficiency model, the fallback)
 - `css/app.css`: tokens at the top, each a `light-dark()` pair. The theme follows the system or the
-  header switch. `.stage` sets `color-scheme: dark`, so anything inside it uses the dark steps
+  header switch; canvas drawings are redrawn when it changes
 - `fonts/archivo.woff2`: Archivo (OFL), self-hosted; width and weight axes
 
 ## Rules
 - Data text goes through `textContent` (the `h()` helper), never `innerHTML`.
-- Colors: series-1 blue, series-2 orange (validated for color-blind readers on white, dark cards
-  and the stage). A color stays with its entity across views (away or under = blue, home or
-  over = orange; for rules, spread = blue, total = orange). Use `var(--x)`, never a hex. W/L use the
-  status green/red *with* a text label. Green means won or ahead: a paper pick is outlined in ink
-  or white, never green. Team colors appear only on crests and the Teams map.
+- Color says one thing first: **green won, red lost, an orange basketball hasn't happened yet** (`--good`, `--bad`,
+  `--ball`; `verdict()` and `outcomeColor()` in `viz/gapboard.js`). A result also carries a ✓, a ✕, a sign or a word, because the
+  green and red alone are close for color-blind readers. Away team is blue and home is orange on Matchup, where both are
+  projections. Spread and total are told apart by words, not color; two lines on one chart are blue and gray. A paper pick is ringed
+  in ink. Use `var(--x)`, never a hex, and re-run the color checks when a step changes.
+- Glass: content sits on `--pane` (no blur, so a long page stays fast); only things that float over content blur
+  (`--glass`, `--blur`: header, tab bar, menus, tips). Controls are clear, never tinted. Reduced transparency and higher
+  contrast settings turn every layer solid. The blur sits on `.topbar-inner::before`, because a blurred parent would trap the menus.
+  Team colors appear only on crests and the Teams map.
 - Live scores from ESPN are for show. Nothing is graded, saved or counted from them; results come
   only from our own export. The page must read well without them: ESPN refuses automated browsers
   (so headless tests must stub it), and after three failures in a row the page stops asking.

@@ -27,9 +27,9 @@ export function road(el, rows, { P, name, open }) {
   for (const v of small ? [0.25, 0.5, 1] : [0.25, 0.5, 0.75, 1]) svg.append(s("line", { class: "refline", x1: x(v), x2: x(v), y1, y2 }), s("text", { x: x(v), y: H - 10, "text-anchor": v === 1 ? "end" : "middle", text: v === 1 ? "all the bets it needs" : `${v * 100}%` }));
   svg.append(s("text", { x: 6, y: H - 10, text: "tip-off" }));
   rows.forEach((r, i) => {
-    const p = progress(r, P), cy = top + gap + lane * (i + 0.5) + (small ? 8 : 0), cx = x(p.share), blocked = r.bar?.history === "failed", c = `var(--series-${r.market === "total" ? 2 : 1})`;
+    const p = progress(r, P), cy = top + gap + lane * (i + 0.5) + (small ? 8 : 0), cx = x(p.share), blocked = r.bar?.history === "failed", c = "var(--ball)";
     const label = `${name(r)} · ${p.have} of ${p.want}`, right = small || cx + 24 + label.length * 7 < W - 8;
-    const spin = s("path", { transform: "scale(.7)", fill: "none", stroke: "#000", "stroke-opacity": 0.4, "stroke-width": 1.5, d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" });
+    const spin = s("path", { transform: "scale(.7)", fill: "none", stroke: "#000", "stroke-opacity": 0.24, "stroke-width": 1.5, d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" });
     const turn = s("g", {}, spin), ball = s("g", { transform: `translate(${cx.toFixed(1)} ${cy})` },
       s("circle", { r: 11, fill: blocked ? "var(--surface)" : c, stroke: c, "stroke-width": blocked ? 2 : 0 }), blocked ? null : turn, r.bar?.clv || r.bar?.roi ? s("circle", { r: 14.5, class: "pick-ring" }) : null);
     const count = s("tspan", { class: "road-n", text: `${small ? "" : "  "}${p.have} of ${p.want}${blocked ? ", blocked by history" : ""}` });

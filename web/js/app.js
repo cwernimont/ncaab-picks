@@ -2,7 +2,7 @@
 // view - e.g. a specific matchup - can be linked. `sport=` picks the desk (js/sports.js).
 import { untable, h, $, clear, longDate } from "./util.js";
 import { percentiles, league } from "./stats.js";
-import { countUp, drop, hop, reduced, reveal, swap, tilt } from "./motion.js";
+import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.js";
 import { follow } from "./score.js";
 import { jump } from "./jump.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
@@ -149,20 +149,23 @@ function keepPlace() {
 function glide(wrap) {
   const on = [...wrap.children].find((el) => el.classList.contains("on") && el.offsetWidth), g = wrap.querySelector(".glide");
   if (!on || !g) return;
+  const to = `translateX(${on.offsetLeft}px)`;
+  // It stretches as it travels and settles, like a drop.
+  if (g.style.transform && g.style.transform !== to && !reduced()) g.animate({ scale: ["1 1", "1.14 .84", ".97 1.05", "1 1"] }, { duration: 520, easing: "ease-out" });
   g.style.width = on.offsetWidth + "px";
-  g.style.transform = `translateX(${on.offsetLeft}px)`;
+  g.style.transform = to;
   if (wrap.scrollWidth > wrap.clientWidth) {
     wrap.scrollTo({ left: on.offsetLeft - (wrap.clientWidth - on.offsetWidth) / 2, behavior: reduced() ? "auto" : "smooth" });
   }
 }
 
-function themeToggle() {
+function themeToggle(redraw) {
   const root = document.documentElement;
   $("#theme").addEventListener("click", () => {
     const dark = getComputedStyle(root).colorScheme === "dark" ||
       (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
     const next = dark ? "light" : "dark";
-    swap(() => { root.dataset.theme = next; });
+    swap(() => { root.dataset.theme = next; redraw(); });
     localStorage.setItem("quant.theme", next);
   });
 }
@@ -173,7 +176,10 @@ async function main() {
 
   const tabs = $("#tabs"), toggle = $("#sports");
   tilt();
-  themeToggle();
+  lens($(".topbar-inner"));
+  // The team map is a canvas, so a new theme needs a redraw.
+  themeToggle(() => render(true));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render(true));
   keepPlace();
   const logo = $("#brand .logo");
   $("#brand").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hop(logo, 9); });

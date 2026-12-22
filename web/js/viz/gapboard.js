@@ -2,10 +2,10 @@
 // line. x is exact (model minus DraftKings, in points); height is only stacking. Left of zero
 // the model leans to the road team (or the under), right of it to the home team (or the over).
 // Once games end, "what happened" rolls each ball to where the final landed against the same line,
-// so a ball that stays on its own color's side is one the model leaned the right way on.
+// turning green if the model leaned the right way and red if it didn't. Orange hasn't finished yet.
 import { h, s, clear, fmt, tipTime } from "../util.js";
 import { inspect, showTip, hideTip } from "../charts.js";
-import { drop, hop, roll } from "../motion.js";
+import { drop, hop, reduced, roll } from "../motion.js";
 import { abbr } from "../crest.js";
 import { phase, scoreOf } from "../score.js";
 
@@ -24,6 +24,13 @@ export function landed(g, market) {
   if (market === "total") return num(c.total) ? f.away + f.home - c.total : null;
   return num(c.home_spread) ? f.home - f.away + c.home_spread : null;
 }
+// Did our lean hold up? 1 yes, -1 no, 0 neither (no gap, or landed on the line); null until it's final.
+export function verdict(g, market) {
+  const gap = gapOf(g, market), end = landed(g, market);
+  return gap == null || end == null ? null : Math.sign(gap * end);
+}
+export const outcomeColor = (v) => (v == null ? "var(--ball)" : v > 0 ? "var(--good)" : v < 0 ? "var(--bad)" : "var(--axis)");
+const MARKS = { 1: "M-5.2 .4L-1.6 4L5.4 -3.8", [-1]: "M-4 -4L4 4M4 -4L-4 4" };
 export function lean(g, market, gap) {
   if (!gap) return "No gap";
   const side = market === "total" ? (gap > 0 ? "over" : "under") : gap > 0 ? g.home : g.away;
@@ -67,8 +74,8 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
   const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "group", tabindex: 0 });
   svg.append(s("defs", {},
     s("radialGradient", { id: "shine", cx: 0.34, cy: 0.27, r: 0.85 },
-      s("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.62 }), s("stop", { offset: 0.42, "stop-color": "#fff", "stop-opacity": 0 }),
-      s("stop", { offset: 1, "stop-color": "#000", "stop-opacity": 0.42 }))));
+      s("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.72 }), s("stop", { offset: 0.46, "stop-color": "#fff", "stop-opacity": 0 }),
+      s("stop", { offset: 1, "stop-color": "#1a2130", "stop-opacity": 0.18 }))));
   const step = reach > 30 ? 10 : reach > 14 ? 5 : reach > 6 ? 2 : 1;
   for (let v = -Math.floor(reach / step) * step; v <= reach; v += step) {
     svg.append(s("line", { x1: x(v), x2: x(v), y1: floor, y2: floor + 6, class: "baseline" }),
@@ -84,13 +91,16 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
   const boxes = [];
   const balls = rows.map(({ g, gap, end }, i) => {
     const { y, x: cx } = spots[i], ph = phase(g), seams = s("g");
-    const skin = s("g", { class: "skin" },
-      s("circle", { r: r - 0.75, fill: gap < 0 ? "var(--series-1)" : gap > 0 ? "var(--series-2)" : "var(--axis)" }), seams);
-    if (r >= 9) seams.append(s("path", { transform: `rotate(${(i * 47) % 180}) scale(${(r - 0.75) / 15.5})`, fill: "none", stroke: "#000", "stroke-opacity": 0.34, "stroke-width": 1.4,
+    const v = verdict(g, market), won = outcomeColor(v), disc = s("circle", { r: r - 0.75, fill: won });
+    const skin = s("g", { class: "skin" }, disc, seams), lines = s("g", { opacity: v == null ? 1 : 0 });
+    if (r >= 9) seams.append(lines);
+    lines.append(s("path", { transform: `rotate(${(i * 47) % 180}) scale(${(r - 0.75) / 15.5})`, fill: "none", stroke: "#000", "stroke-opacity": 0.2, "stroke-width": 1.4,
       d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" }));
     skin.append(s("circle", { r: r - 0.75, fill: "url(#shine)" }));
+    const mark = v ? s("path", { class: "verdict", d: MARKS[v], transform: `scale(${(r / 13).toFixed(2)})` }) : null;
+    if (mark) skin.append(mark);
     if (pick(g, market)) skin.append(s("circle", { r: r - 1.5, class: "pick-ring" }));
-    const ball = s("g", { class: "ball" + (!result && ph !== "next" ? " done" : "") + (ph === "live" ? " on" : ""), transform: `translate(${cx.toFixed(1)} ${(floor - y).toFixed(1)})` }, skin);
+    const ball = s("g", { class: "ball" + (!result && v == null && ph !== "next" ? " done" : "") + (ph === "live" ? " on" : ""), transform: `translate(${cx.toFixed(1)} ${(floor - y).toFixed(1)})` }, skin);
     svg.append(ball);
     if (few) {
       // Named above the ball, or beside it when another ball or name is in the way.
@@ -102,6 +112,13 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
     }
     if (result && !still) roll(ball, seams, [from[i].x, floor - from[i].y], [cx, floor - y], r, 350 + (i % 12) * 45);
     else if (!still) drop(skin, { height: floor - y + 40, delay: 120 + ((i * 7919) % rows.length) * (900 / Math.max(6, rows.length)) });
+    if (result && !still && !reduced() && disc.animate) {
+      // It rolls as an orange basketball, and takes its color where it lands.
+      const t = { duration: 1500, delay: 350 + (i % 12) * 45, fill: "backwards" };
+      disc.animate([{ fill: "var(--ball)" }, { fill: "var(--ball)", offset: 0.55 }, { fill: won }], t);
+      lines.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], t);
+      mark?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], t);
+    }
     return { ball, skin, g, gap, end };
   });
 
@@ -113,6 +130,7 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
       { value: total ? fmt.num(b.g.model.total) : fmt.line(+b.g.model.home_line.toFixed(1)), label: total ? "model total" : `model line, ${b.g.home}` },
       { value: total ? String(c.total) : fmt.line(c.home_spread), label: "DraftKings" }, { value: lean(b.g, market, b.gap), label: result ? "was our lean" : "" },
       ...(b.end == null ? [] : [{ value: b.end === 0 ? "Right on the line" : `${fmt.num(Math.abs(b.end))} pts toward ${total ? (b.end > 0 ? "the over" : "the under") : b.end > 0 ? b.g.home : b.g.away}`, label: "is where it landed" }]),
+      ...({ 1: [{ value: "✓ Our lean was right" }], [-1]: [{ value: "✕ Our lean was wrong" }] }[verdict(b.g, market)] || []),
       ...(p ? [{ value: p, label: "paper pick" }] : [])];
   };
   let lit = null;

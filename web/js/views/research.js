@@ -36,7 +36,7 @@ function dumbbell(r, [lo, hi]) {
     h("i", { class: "db-ref", style: `left:${at(BREAK_EVEN)}` }));
   if (a != null && b != null) box.append(h("i", { class: "db-link", style: `left:${at(Math.min(a, b))};right:calc(100% - ${at(Math.max(a, b))})` }));
   if (a != null) box.append(h("i", { class: "db-ex", style: `left:${at(a)}` }));
-  if (b != null) box.append(h("i", { class: "db-ho", style: `left:${at(b)}` }));
+  if (b != null) box.append(h("i", { class: "db-ho " + (b > BREAK_EVEN ? "up" : "down"), style: `left:${at(b)}` }));
   return box;
 }
 
@@ -115,8 +115,8 @@ function outlierBoard(root, D) {
   wrap.append(filters,
     h("div", { class: "legend ol-legend" },
       h("span", {}, h("i", { class: "dot-ex" }), "Explore win %"),
-      h("span", {}, h("i", { class: "dot-ho spread" }), "Holdout, spread"),
-      h("span", {}, h("i", { class: "dot-ho total" }), "Holdout, total"),
+      h("span", {}, h("i", { class: "dot-ho up" }), "Holdout, beat break-even"),
+      h("span", {}, h("i", { class: "dot-ho down" }), "Holdout, fell short"),
       h("span", {}, h("i", { class: "ref" }), "52.4% break-even")),
     list);
 }

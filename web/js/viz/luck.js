@@ -26,7 +26,7 @@ export function luck() {
       [0.3, 0.4, 0.5, 0.6, 0.7].map((v) => s("text", { x: x(v), y: floor + 22, "text-anchor": "middle", text: `${Math.round(v * 100)}%` })),
       s("text", { x: x(BAR) + 7, y: 15, text: "break-even" }));
     spots.forEach((q, i) => {
-      const skin = s("circle", { r: r - 0.6, fill: rates[i] > BAR ? "var(--series-2)" : "var(--ink-3)", "fill-opacity": rates[i] > BAR ? 1 : 0.6 });
+      const skin = s("circle", { r: r - 0.6, fill: rates[i] > BAR ? "var(--good)" : "var(--bad)", "fill-opacity": rates[i] > BAR ? 1 : 0.7 });
       svg.append(s("g", { transform: `translate(${q.x.toFixed(1)} ${(floor - q.y).toFixed(1)})` }, skin));
       drop(skin, { height: floor - q.y + 20, delay: (i * 61) % 700 });
     });

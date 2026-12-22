@@ -41,7 +41,7 @@ export default function render(root, D, params) {
       card("Model vs market spread", `${lined.length} games with a line. On the diagonal = agreement; far off it = a big disagreement.`, lined.length ? scatterEl : empty("No lines in range."),
         lined.length ? h("div", { class: "legend" },
           h("span", {}, h("i", { class: "box", style: "background:var(--series-1);opacity:.6" }), "Game"),
-          h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "We bet it")) : null),
+          h("span", {}, h("i", { class: "box", style: "background:var(--ink)" }), "We bet it")) : null),
       card("How wrong was the model?", `Actual margin minus model margin, ${margins.length} final games. Centered on 0 and narrow is good.`, margins.length ? residEl : empty("No final scores in range yet."))));
     if (totals.length) plots.append(h("div", { class: "grid plots" },
       card("Scoring forecast", `${totals.length} finals · Above the diagonal means the teams scored more than projected. Select a game for detail.`, totalEl),

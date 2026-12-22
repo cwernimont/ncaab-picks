@@ -21,11 +21,14 @@ export function look(D, team) {
   return out;
 }
 
-// The team color lifted until it shows on the dark stage.
-export function bright(D, team) {
-  let [r, g, b] = rgb(look(D, team).color.slice(1));
-  for (let i = 0; i < 12 && 0.2126 * r + 0.7152 * g + 0.0722 * b < 105; i++) [r, g, b] = [r, g, b].map((v) => v + (255 - v) * 0.12);
-  return `rgb(${[r, g, b].map(Math.round).join(",")})`;
+// The team color, softened and moved until it shows on the light or dark glass.
+export function bright(D, team, dark) {
+  let c = rgb(look(D, team).color.slice(1));
+  const lum = () => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], to = (v, k) => { c = c.map((q) => q + (v - q) * k); };
+  to(lum(), 0.4);
+  for (let i = 0; i < 14 && (dark ? lum() < 118 : lum() < 72); i++) to(255, 0.12);
+  for (let i = 0; i < 14 && !dark && lum() > 150; i++) to(0, 0.1);
+  return `rgb(${c.map(Math.round).join(",")})`;
 }
 
 export const abbr = (D, team) => look(D, team).abbr;

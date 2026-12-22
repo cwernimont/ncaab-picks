@@ -16,12 +16,13 @@ export function teamMap(el, D, { onPick, conf = null, picked = null }) {
   const ext = (k) => { const v = T.map((t) => t[k]), a = Math.min(...v), b = Math.max(...v), m = (b - a) * 0.05 || 1; return [a - m, b + m]; };
   const eo = ext("adjoe"), ed = ext("adjde"), et = ext("adjt");
   const unit = (v, [a, b]) => ((v - a) / (b - a)) * 2 - 1;
-  const pts = T.map((t) => ({ t, x: unit(t.adjoe, eo), y: -unit(t.adjde, ed), z: unit(t.adjt, et), c: bright(D, t.team), look: look(D, t.team), px: 0, py: 0, k: 1 }));
   const color = Object.fromEntries(["--ink", "--ink-2", "--ink-3", "--grid", "--series-1", "--series-2", "--surface"].map((k) => {
     // Canvas can't take light-dark(): read the resolved color off a probe inside the stage.
     const probe = h("i", { style: `color:var(${k})` }); el.append(probe);
     const c = getComputedStyle(probe).color; probe.remove(); return [k, c];
   }));
+  const dark = +(/\d+/.exec(color["--ink"]) || [0])[0] > 128;
+  const pts = T.map((t) => ({ t, x: unit(t.adjoe, eo), y: -unit(t.adjde, ed), z: unit(t.adjt, et), c: bright(D, t.team, dark), look: look(D, t.team), px: 0, py: 0, k: 1 }));
   const small = W < 560, ox = small ? 36 : 62, oy = 40, hw = (W - ox - 14) / 2, hh = (H - oy - 12) / 2, badges = T.length < 40, r0 = badges ? (small ? 11 : 15) : small ? 4 : 5.2;
   let only = null; // names the search has narrowed to
   let yaw = 0, pitch = 0, depth = 0, hot = null, born = reduced() ? -1e9 : performance.now(), frame = 0, anim = null, moved = 0;
@@ -66,10 +67,10 @@ export function teamMap(el, D, { onPick, conf = null, picked = null }) {
         ctx.save(); ctx.fillStyle = p.look.ink; ctx.textAlign = "center"; ctx.font = `800 ${(R * [0, 0.9, 0.9, 0.78, 0.62][Math.min(4, p.look.abbr.length)]).toFixed(1)}px Archivo, system-ui, sans-serif`;
         ctx.fillText(p.look.abbr, p.px, p.py + R * 0.28); ctx.restore();
       }
-      if (big) { ctx.globalAlpha = 1; if (p === hot || mark) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.px, p.py, R + 3, 0, 7); ctx.stroke(); } continue; }
+      if (big) { ctx.globalAlpha = 1; if (p === hot || mark) { ctx.strokeStyle = color["--ink"]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.px, p.py, R + 3, 0, 7); ctx.stroke(); } continue; }
       ctx.globalAlpha *= 0.55; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.px - r * 0.3, p.py - r * 0.34, r * 0.34, 0, 7); ctx.fill();
       ctx.globalAlpha = 1;
-      if (p === hot || mark) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.px, p.py, r + 2, 0, 7); ctx.stroke(); }
+      if (p === hot || mark) { ctx.strokeStyle = color["--ink"]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.px, p.py, r + 2, 0, 7); ctx.stroke(); }
     }
     // Name the best team, the picked one, and (on the NBA's 30) everyone who fits.
     const names = badges ? pts.filter((p) => p.t.team === picked) : only && only.size < 9 ? pts.filter((p) => !dim(p.t)) : pts.filter((p) => p.t.team === picked || (!dim(p.t) && p.t.rank <= (small ? 1 : 5)));

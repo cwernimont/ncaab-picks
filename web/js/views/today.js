@@ -5,7 +5,7 @@ import { advice, adviceNotes, AGREEMENT, cameOut, modelText, numberText, ruleTex
 import { abbr, crest } from "../crest.js";
 import { bump, flip } from "../motion.js";
 import { phase, scoreOf, scoresAt } from "../score.js";
-import { gapBoard, gapOf, landed, lineOf } from "../viz/gapboard.js";
+import { gapBoard, gapOf, landed, lineOf, outcomeColor, verdict } from "../viz/gapboard.js";
 import { recap, lastFinals } from "../viz/recap.js";
 import { selection } from "./paper.js";
 
@@ -141,7 +141,7 @@ function marketRow(g, market, a, D) {
   const w = gap == null ? 0 : Math.min(50, (Math.abs(gap) / 10) * 50);
   return h("div", { class: "line" + (a?.lead && !a.split ? " picked" : ""), title: gap == null ? "" : `DraftKings, then our number. The model is ${fmt.num(Math.abs(gap))} points toward ${total ? (gap > 0 ? "the over" : "the under") : gap > 0 ? g.home : g.away}` },
     h("span", { text: total ? "Total" : "Spread" }),
-    h("div", { class: "gap-bar" }, gap ? h("i", { style: `${gap < 0 ? "right" : "left"}:50%;width:${w}%;background:var(--series-${gap < 0 ? 1 : 2})` }) : null),
+    h("div", { class: "gap-bar" }, gap ? h("i", { style: `${gap < 0 ? "right" : "left"}:50%;width:${w}%;background:${outcomeColor(verdict(g, market))}` }) : null),
     h("span", {}, Number.isFinite(book) ? show(book) : "no line", " → ", h("b", { text: show(model) })));
 }
 
@@ -217,8 +217,8 @@ export default function render(root, D) {
       segmented([["spread", "Spreads"], ["total", "Totals"]], state.board, (v) => { state.board = v; drawBoard(); }));
     head.textContent = result ? `What happened${F.when === "today" ? " so far today" : " on " + F.when}` : "Where the model and DraftKings disagree";
     const called = F.games.map((g) => gapOf(g, state.board) * landed(g, state.board)).filter(Boolean), right = called.filter((v) => v > 0).length;
-    said.textContent = result ? `Each ball rolled from our gap to the final score, measured against the same line. Blue balls belong on the left, orange on the right: our lean was right on ${right} of ${called.length}, about ${Math.round((100 * right) / (called.length || 1))}%. A coin gets 50%.`
-      : "Each ball is a game, landing on the gap in points between our number and the line. Faded games have tipped." + (todayT.length ? " A white ring marks a paper pick." : "");
+    said.textContent = result ? `Each ball rolled from our gap to the final score, measured against the same line. Green means our lean was right, red means it was wrong: ${right} right of ${called.length}, about ${Math.round((100 * right) / (called.length || 1))}%. A coin gets 50%.`
+      : "Each ball is a game, landing on the gap in points between our number and the line. Orange hasn't finished, faded is under way, and finals turn green if our lean was right or red if it wasn't." + (todayT.length ? " A ring marks a paper pick." : "");
     gapBoard(board, result ? F.games : slate, state.board, { D, open: openGame, result, still, pick: (g, m) => (g.date === day && isPick(g, m) ? selection(of(g)[m].bet) : null) });
   };
   const fact = h("dl", { class: "facts" }), anyScore = () => slate.some((g) => phase(g) === "live" && scoreOf(g));
@@ -304,7 +304,7 @@ export default function render(root, D) {
   drawSeg();
   const stories = trends(D.games, day);
   const sheet = h("div", { class: stories.length ? "sheet" : "sheet solo" },
-    card("Full slate", "DraftKings' line, then ours. The bar leans blue toward the road team or the under, orange toward the home team or the over." + (todayT.length ? " Outlined games have a paper pick." : ""),
+    card("Full slate", "DraftKings' line, then ours. The bar leans left toward the road team or the under, right toward the home team or the over. It turns green or red once the final proves us right or wrong." + (todayT.length ? " Outlined games have a paper pick." : ""),
       h("div", { class: "filters" }, segWrap, search), list), stories.length ? notebook(stories) : null);
   root.append(sheet);
   draw();

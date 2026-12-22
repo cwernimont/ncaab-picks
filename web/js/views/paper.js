@@ -36,7 +36,7 @@ const ENTRY_HELP = {
 const OPEN_ONLY_HELP = "Posts only while our first look still equals DraftKings' opener. Games we first see after the line moved are skipped.";
 const PROJECTION = { edge: "Edge projection", efficiency: "Efficiency model" };
 const GRADED = new Set(["W", "L", "P"]);
-const marketColor = (m) => css(m === "total" ? "--series-2" : "--series-1");
+const wonColor = (units) => css(units > 0 ? "--good" : units < 0 ? "--bad" : "--axis");
 
 function record(r) {
   if (!r || !r.n) return "—";
@@ -274,21 +274,21 @@ function multiples(rules, picks) {
     const last = points.at(-1).y;
     grid.append(h("figure", { class: "spark-card" },
       h("figcaption", {},
-        h("span", { class: "spark-key", style: `background:${marketColor(r.market)}` }),
+        h("span", { class: "spark-key", style: `background:${wonColor(last)}` }),
         h("b", { title: r.name || r.id, text: r.name || r.id }),
         h("span", { class: "num" + (last > 0 ? " tone-up" : last < 0 ? " tone-down" : ""), text: fmt.units(last) })),
       el,
       h("small", { class: "muted", text: `${shortDate(new Date(points[0].x).toISOString().slice(0, 10))} to ${shortDate(new Date(points.at(-1).x).toISOString().slice(0, 10))}` })));
     draws.push(() => sparkline(el, {
-      points, color: marketColor(r.market), domain, name: r.name || r.id,
+      points, color: wonColor(last), domain, name: r.name || r.id,
       yFormat: (v) => fmt.units(v), xFormat: (v) => shortDate(new Date(v).toISOString().slice(0, 10)),
     }));
   }
   requestAnimationFrame(() => draws.forEach((d) => d()));
   return h("div", {},
     h("div", { class: "legend", style: "margin:0 0 10px" },
-      h("span", {}, h("i", { style: `background:${css("--series-1")}` }), "Spread rule"),
-      h("span", {}, h("i", { style: `background:${css("--series-2")}` }), "Total rule"),
+      h("span", {}, h("i", { style: `background:${css("--good")}` }), "Up overall"),
+      h("span", {}, h("i", { style: `background:${css("--bad")}` }), "Down overall"),
       h("span", { text: "Same scale in every panel; the line is zero." })),
     grid);
 }
@@ -355,7 +355,7 @@ function todayCard(D, picks, rulesById, few) {
     const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, done: 3 };
     const rank = (p) => STATUS_ORDER[rulesById[p.rule]?.status] ?? 9;
     const rows = T.rows.filter((r) => !r.graded).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
-    const tiles = [...T.rows].sort((a, b) => "WPL".indexOf(a.o?.tone || "P") - "WPL".indexOf(b.o?.tone || "P")).map((r) => {
+    const place = (r) => (r.o ? "WLP".indexOf(r.o.tone) : 3), tiles = [...T.rows].sort((a, b) => place(a) - place(b)).map((r) => {
       const el = h("i", { class: r.o?.tone || "wait", title: `${selection(r.p)}, ${r.p.matchup || ""}` }), key = [r.p.date, r.p.game_id, r.p.rule, r.p.market].join();
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
@@ -415,8 +415,8 @@ export default function render(root, D, params = {}) {
       [["record so far", B.record], ["paper units", graded.length ? fmt.units(B.units) : "—"], outFact(D, picks)],
       h("nav", { class: "leaps", "aria-label": "On this page" }, [["results", "Results"], ["riding", "Today's bets"], ["road", "Road to live"], ["worth", "What moves are worth"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
       h("h3", { text: "The road to live" }),
-      h("p", { class: "sub", text: "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A white ring marks a test already passed." }),
-      court, h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule")));
+      h("p", { class: "sub", text: "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A ring marks a test already passed." }),
+      court);
     top.classList.add("plain");
     root.append(top);
     const last = top.querySelector(".facts > :last-child"), recount = () => {
@@ -450,7 +450,7 @@ export default function render(root, D, params = {}) {
 
     const past = stage("How the rules did in past seasons", "Return per unit over every season that has the line a rule bets, with its 95% range. Bright rules clear break-even with the whole range. Many rules were tried, so a few would do that by luck. The forward record decides.", null,
       forest(rules, (r) => openRule(r.id)),
-      h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule"),
+      h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--good)" }), "Made money"), h("span", {}, h("i", { class: "box", style: "background:var(--bad)" }), "Lost money"),
         h("span", {}, h("i", { class: "box hollow" }), "Short history, or only the seasons it was found on")));
     past.classList.add("plain", "second");
     past.id = "replay";
@@ -462,7 +462,7 @@ export default function render(root, D, params = {}) {
       const pays = rules.filter((r) => r.entry === "open" && (S.worth_fair || []).includes(r.market) && r.replay?.worth_lo > 0 && both(r)).length;
       const moves = stage("Does the line move enough to pay?", "Our opener rules bet a number that tends to move their way. This is what those moves were worth in past seasons after DraftKings' cut, if the final number is fair. It settles far faster than wins and losses.", null, worth,
         h("p", { class: "sub", style: "margin-top:14px", text: `${pays ? `${pays} rule${pays === 1 ? "" : "s"} in a market where the final number passed our fairness test ${pays === 1 ? "clears" : "clear"} the cut in every season.` : "No rule clears the cut every season in a market where the final number passed our fairness test."}` }),
-        h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--series-1)" }), "Spread rule"), h("span", {}, h("i", { class: "box", style: "background:var(--series-2)" }), "Total rule"), h("span", {}, h("i", { class: "box hollow" }), "Rough guide: the final number isn't fair enough in this market")));
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--good)" }), "Worth more than the cut"), h("span", {}, h("i", { class: "box", style: "background:var(--bad)" }), "Worth less"), h("span", {}, h("i", { class: "box hollow" }), "Rough guide: the final number isn't fair enough in this market")));
       moves.classList.add("plain", "second");
       moves.id = "worth";
       past.before(moves);

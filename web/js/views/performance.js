@@ -28,7 +28,7 @@ export default function render(root, D) {
     viewHead(root, "Performance", "How the real-money picks have done, once there are some.");
     root.append(pausedPanel(D, "Nothing staked yet, on purpose"));
     const paper = book(D.shadow?.picks || [], D.meta.today).graded.map((p) => ({ ...p, units: 1 })), lineEl = h("div"), dayEl = h("div");
-    const colors = { spread: css("--series-1"), total: css("--series-2") };
+    const colors = { spread: css("--series-1"), total: css("--ink-3") };
     const series = ["spread", "total"].map((m) => ({ name: m === "spread" ? "Spread bets" : "Total bets", color: colors[m], points: cumulative(paper.filter((p) => p.market === m)) })).filter((x) => x.points.length);
     for (const x of series) x.points.unshift({ x: x.points[0].x - 86400000, y: 0 }); // everyone starts at zero
     if (!series.length) return;
@@ -41,7 +41,7 @@ export default function render(root, D) {
     root.append(h("div", { style: "height:16px" }), card("By market", null, marketTable(paper)));
     return requestAnimationFrame(() => {
       lineChart(lineEl, { series, yFormat: (v) => fmt.units(v), xFormat: (v) => shortDate(new Date(v).toISOString().slice(0, 10)) });
-      barChart(dayEl, { bars: [...days].sort().slice(-21).map(([d, ps]) => { const u = ps.reduce((a, p) => a + (p.profit || 0), 0); return { label: shortDate(d), value: u, tipRows: [{ value: fmt.units(u) }, { value: `${ps.length} bets`, label: shortDate(d) }] }; }), yFormat: (v) => fmt.units(v), color: css("--ink-3") });
+      barChart(dayEl, { bars: [...days].sort().slice(-21).map(([d, ps]) => { const u = ps.reduce((a, p) => a + (p.profit || 0), 0); return { label: shortDate(d), value: u, tipRows: [{ value: fmt.units(u) }, { value: `${ps.length} bets`, label: shortDate(d) }] }; }), yFormat: (v) => fmt.units(v), signed: true });
     });
   }
   const draw = () => {
@@ -64,7 +64,7 @@ export default function render(root, D) {
     }
 
     const markets = state.market === "all" ? ["spread", "total"] : [state.market];
-    const colors = { spread: css("--series-1"), total: css("--series-2") };
+    const colors = { spread: css("--series-1"), total: css("--ink-3") };
     const series = markets.map((m) => ({ name: m === "spread" ? "Spreads" : "Totals", color: colors[m], points: cumulative(graded.filter((p) => p.market === m)) }))
       .filter((se) => se.points.length);
     const lineEl = h("div");
@@ -91,7 +91,7 @@ export default function render(root, D) {
       lineChart(lineEl, { series, yFormat: (v) => fmt.units(v), xFormat: (v) => shortDate(new Date(v).toISOString().slice(0, 10)) });
       barChart(weekEl, {
         bars: [...weeks].sort().map(([wk, u]) => ({ label: shortDate(wk), value: u, tipRows: [{ value: fmt.units(u) }, { value: "Week of " + shortDate(wk) }] })),
-        yFormat: (v) => fmt.units(v),
+        yFormat: (v) => fmt.units(v), signed: true,
       });
       barChart(bucketEl, {
         bars: buckets.map(([lo, hi]) => {
