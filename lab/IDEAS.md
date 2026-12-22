@@ -140,3 +140,5 @@ Model rules bet the model's side by construction, so only **model-free rules** c
   agree side beats its break-even on both. A pass becomes a proposed filter on the paper book. A fail means the page
   must say the note is only information, and must not rank picks by it.
 - Secondary, descriptive only: agreement of 1+, 2+ and 3+ points; each rule alone.
+
+Result: `findings/2026-12-22-agreement.md`. A real gap that fails the bar; forward test running.
