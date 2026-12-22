@@ -176,3 +176,22 @@ part-way lines are snapped to those.
 
 **Done 2026-12-22** (`findings/2026-12-22-clv-value.md`): spreads pass the fairness test, totals fail on the kind side. Only
 `edge-luck-spread-open` pays for the cut in both seasons (+4.5%). Both dog rules lose on the move and at the old closes: watch.
+
+### Bet the predicted move. Pre-registered 2026-12-22 before any run (`lab/studies/predicted_move.py`)
+
+The opener rules bet a fixed gap, whatever the price, and most of their moves don't pay for the cut. The clv-value study
+gave a measure about 70 times steadier than results. So predict each game's move from what is known when the opener
+posts, turn it into expected profit at the real price, and bet only when that is positive.
+
+- **Prediction:** ridge regression (penalty 50, standardized inputs) of the open-to-close move, signed toward home or over. Inputs, all
+  from the evening before: the efficiency model's gap to the opener, what the edge model adds to it (3-point luck, four factors, totals terms),
+  both again from January on, DraftKings' opening price lean, the line itself, and a constant. One model per market.
+- **Walk-forward:** refit every day on earlier days only (2026, then 2027), starting after 400 games. No game grades a fit it was in.
+- **Bet:** the side whose predicted worth is above zero: our number and price valued at the predicted close at -110, inside the
+  desk's guardrails. **Main test: cut 0.** Cuts of 1%, 2% and 3% are shown, not chosen from.
+- **Pays:** the expected-ROI range (95%, whole days) is above zero in 2026 and in 2027. A market whose close failed the fairness
+  test is reported the same way but is a rough guide.
+- **Beats what we have** if it also makes more expected units a week than today's opener rules for that market together (one bet a game).
+- 2027 is not clean: the line-movement and luck studies have looked at both seasons. So whatever passes joins the paper book on **watch** and
+  only forward bets can raise it. If nothing passes, nothing changes.
+- Expected: spreads pay with more bets than the luck rule; totals look better still.
