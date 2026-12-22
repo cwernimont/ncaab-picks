@@ -136,9 +136,12 @@ OPEN_POST_MINUTES = 45
 # book's open and our entry. Flagged picks are still posted so the guard is measured, not assumed.
 SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}
 # Promotion bar, forward shadow bets only (lab/findings/2026-12-19-shadow-book.md): candidate when
-# the CLV 95% interval clears 0 on clv_n+ bets, and so does what those moves are worth after the cut
+# the CLV 99% interval clears 0 on clv_n+ bets, and so does what those moves are worth after the cut
 # (lab/findings/2026-12-22-clv-value.md), or ROI > 0 on roi_n+ bets at real prices.
 SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
+# 99%, not 95%: read after every slate, a break-even rule got past the 95% range 9.4% of the time and gets
+# past this 3.4%; a true +3% rule passes as often, 94% (NCAAB replay, lab/findings/2026-12-22-bar-race.md).
+SHADOW_PROMOTE_Z = 2.576
 # History can block a rule, never promote it (lab/findings/2026-12-22-history-gate.md). A rule whose
 # replay covers this many seasons must be profitable over all of them and over those after it was found; one with fewer faces
 # double the forward bar, which passes 30% of coin flips on ROI instead of 47%, and still 98% of 55% winners.

@@ -134,7 +134,7 @@ export function readinessPanel(S, D) {
       countMet ? `${plural(countMet, "rule")} past the count of graded bets with a close.`
         : closest ? `Closest: ${name(closest)}, ${closest.clv_n} of ${need(closest, P).clv_n}${closest.eta?.clv ? `, ~${day(closest.eta.clv, R.season_end)}` : ""}.` : "No candidate rules yet."),
     check(clvMet && roiMet && rows.some((r) => r.bar?.ready) ? "done" : "todo", "Beats the closing line for sure, and turns a profit",
-      `Line moves worth more than DraftKings' cut (the whole 95% range): ${clvMet} of ${rows.length} rules. Profit on ${P.roi_n}+ bets${short ? ` (${short.roi_n}+ with a short history)` : ""}: ${roiMet} of ${rows.length}. The owner may accept closing-line value alone for a rule.`),
+      `Line moves worth more than DraftKings' cut (the whole 99% range, a little wider than the 95% drawn below): ${clvMet} of ${rows.length} rules. Profit on ${P.roi_n}+ bets${short ? ` (${short.roi_n}+ with a short history)` : ""}: ${roiMet} of ${rows.length}. The owner may accept closing-line value alone for a rule.`),
     check("owner", "Sizing and daily cap settled",
       `Now ${params.max_units ?? 1}u flat a pick${params.max_plays_per_day ? `, at most ${params.max_plays_per_day} picks a day` : ""}. Going live settles both.`),
     check(live ? "done" : "todo", "The owner names the rules and switches picks on",

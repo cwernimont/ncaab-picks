@@ -73,7 +73,7 @@ def test_expected_bets_are_the_ones_posted_near_tip(sandbox, monkeypatch):
 
 def test_history_blocks_but_never_promotes():
     past = lambda *rois: {"roi": sum(rois) / len(rois), "by_season": {str(i): {"n": 50} for i, _ in enumerate(rois)}}  # noqa: E731
-    fwd = lambda n: {"n": n, "roi": 0.05, "clv_n": n, "clv_lo": 0.1, "worth_lo": 0.01}  # noqa: E731
+    fwd = lambda n: {"n": n, "roi": 0.05, "clv_n": n, "clv_mean": 0.5, "clv_lo": 0.2, "worth": 0.03, "worth_lo": 0.01}  # noqa: E731
     ready = lambda n, h: shadow.promotion(fwd(n), "open", shadow.history(h))["ready"]  # noqa: E731
     held, failed, short = past(0.1, 0.1, -0.1), past(0.1, -0.1, -0.1), past(0.2, 0.2)
     assert ready(200, held) and not ready(199, held)
@@ -81,6 +81,7 @@ def test_history_blocks_but_never_promotes():
     since = lambda roi: {**held, "holdout": {"n": 90, "roi": roi}}  # noqa: E731
     assert ready(200, since(0.02)) and not ready(5000, since(-0.02))  # won only on the seasons that found it
     assert not shadow.promotion({**fwd(5000), "worth_lo": -0.02}, "open", "held")["ready"]  # beats the close, not the cut
+    assert not shadow.promotion({**fwd(5000), "worth_lo": 0.004}, "open", "held")["ready"]  # clears 95%, not 99%
     assert not ready(399, short) and ready(400, short)
     assert not ready(399, None)  # no replay at all is a short history
     close = lambda n, units: shadow.promotion({**fwd(n), "units": units}, "close", "held")["ready"]  # noqa: E731
