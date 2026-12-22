@@ -113,3 +113,10 @@ missing minutes 25%+, key out as defined. Walk-forward rules = the shadow book's
 | Oracle bound: the key player actually sits **this** game (ex post, not bettable) | Measures the most a perfect injury feed could add; if this is small, no injury source is worth building | both | dead: 59.3% (27) vs 58.3% with the player in; ESPN has no college injury data anyway |
 | Fade the team whose key player sat its previous game (found post hoc) | A team in turmoil (suspension, discipline, a star sitting) is overrated by ratings and line alike | spread | keep watching: 56.9% (536) at the open, Jan–Mar 2026 only; forward test 2027-01-01 on pre-registered in the findings |
 | Under at the open after a key player sat (either team) | Absences cut scoring more than the opener allows | total | keep watching: 53.5% (550), both seasons above break-even; same forward test |
+
+### Free-throw weight in possessions (#12), pre-registered 2026-12-22 before any run (`lab/studies/ft_weight.py`)
+
+The last untested lead in #12. Possessions count 0.475 of every free throw as ending one. Weights 0.40,
+0.44, 0.475 and 0.51, priors rebuilt at each; the plain efficiency projection is graded on margin and
+total error. Tuned on 2019-2023, checked once on 2024-2027. Expected: too small to matter, since the
+same weight sits in both efficiency and pace and mostly cancels. Adopt only if both errors improve on both sets.
