@@ -61,7 +61,9 @@ holds its data shapes.
 3. **Paper:** a surviving rule joins the shadow book (`quant/betting/shadow.py`) on `watch`. It
    posts 1-unit paper picks at DraftKings' real price, graded and checked against the close.
 4. **Candidate:** the replay holdout is clean, or forward paper results clear the bar
-   (`SHADOW_PROMOTE`: CLV 95% interval above 0 on 60+ bets, or ROI above 0 on 200+ bets).
+   (`SHADOW_PROMOTE`: closing-line value on 60+ bets, or ROI above 0 on 200+ bets). Closing-line
+   value needs two 95% intervals above 0: the points gained, and what they are worth after the
+   book's cut (`markets.value_at_close`).
    **History can block a rule, never promote it.** A rule replayed on 3+ seasons must be
    profitable over all of them together, and over the ones after it was found. A rule with
    fewer (every opener rule: ESPN has no openers before 2026) needs double: 120+ and 400+ bets.

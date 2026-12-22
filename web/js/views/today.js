@@ -274,7 +274,7 @@ export default function render(root, D) {
   if (hasPaper && D.meta.picks_paused) {
     const lateN = todayT.filter((a) => a.late).length;
     root.append(card("What the paper trader would bet", `${todayT.length ? `${todayT.length} pick${todayT.length === 1 ? "" : "s"} today from the candidate rules. ${!lateN ? "" : `${lateN < todayT.length ? lateN + (lateN > 1 ? " were" : " was") : lateN > 1 ? "All were" : "It was"} written down too late to count in the record. `}` : "Picks from the candidate rules, beside the model's own view. "}These rules are still being tested, so nothing here is staked.`,
-      T.length ? [betSeg, bets, betMore] : empty("No candidate rule has a bet right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes."),
+      T.length ? [betSeg, bets, betMore] : empty((D.shadow.rules || []).some((r) => r.status === "candidate" || r.status === "live") ? "No candidate rule has a bet right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there is nothing to suggest. Every rule on watch still bets on paper, under Paper trades.`),
       h("p", { class: "sub agree-note", text: AGREEMENT[D.sport.id] })));
   }
   if (story && !early) root.append(story);

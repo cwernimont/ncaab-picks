@@ -13,7 +13,7 @@ const TERMS = {
   interval: ["95% range", "95% range", "Where the true value probably sits, given how few bets we have. While the range still includes zero, luck could explain the whole result."],
   unit: ["Unit", "Unit", "One flat stake. Paper bets are always one unit, so +12u means twelve stakes ahead."],
   edge: ["Edge model", "Edge model", "Our own forecast of the score, built from box scores, schedule and luck-adjusted shooting. A gap is how far it sits from DraftKings' line."],
-  bar: ["The bar", "The bar", "What a rule must show on paper before a person considers it for real money: enough bets, a closing-line record clearly above zero, and a profit."],
+  bar: ["The bar", "The bar", "What a rule must show on paper before a person considers it for real money: enough bets, a closing-line record clearly worth more than DraftKings' cut, and a profit."],
 };
 
 let pop = null, from = null;

@@ -920,7 +920,8 @@ def history(replay: dict | None) -> str:
 def promotion(s: dict, entry: str, past: str) -> dict:
     """The objective bar (lab/findings/2026-12-19-shadow-book.md), judged on forward shadow bets only
     (the replay's holdout has been looked at, so it can't promote anything).
-      clv:   CLV 95% interval above 0 on clv_n+ bets
+      clv:   CLV 95% interval above 0 on clv_n+ bets, and so is the interval of what those moves are
+             worth after the book's cut (`worth`): a line can move our way and still not pay
       roi:   ROI > 0 at the real prices on roi_n+ bets. A rule that bets the close has no CLV check,
              so its profit must also pass `units_min`: SHADOW_CLOSE_SE standard errors of the
              units a break-even bettor would show after that many bets at -110
@@ -929,7 +930,7 @@ def promotion(s: dict, entry: str, past: str) -> dict:
     clv_n and roi_n are SHADOW_PROMOTE's, or SHADOW_PROMOTE_SHORT's for a rule with a short history.
     watch -> candidate on clv or roi unless history failed; candidate -> live only by a PR that cites `ready`."""
     need = C.SHADOW_PROMOTE_SHORT if past == "short" else C.SHADOW_PROMOTE
-    clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0
+    clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0 and (s["worth_lo"] or 0) > 0
     units_min = None
     if entry == "close":
         units_min = round(C.SHADOW_CLOSE_SE * math.sqrt(100 / 110 * max(s["n"], need["roi_n"])), 1)

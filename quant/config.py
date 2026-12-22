@@ -136,7 +136,8 @@ OPEN_POST_MINUTES = 45
 # book's open and our entry. Flagged picks are still posted so the guard is measured, not assumed.
 SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}
 # Promotion bar, forward shadow bets only (lab/findings/2026-12-19-shadow-book.md): candidate when
-# the CLV 95% interval clears 0 on clv_n+ bets or ROI > 0 on roi_n+ bets at real prices.
+# the CLV 95% interval clears 0 on clv_n+ bets, and so does what those moves are worth after the cut
+# (lab/findings/2026-12-22-clv-value.md), or ROI > 0 on roi_n+ bets at real prices.
 SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
 # History can block a rule, never promote it (lab/findings/2026-12-22-history-gate.md). A rule whose
 # replay covers this many seasons must be profitable over all of them and over those after it was found; one with fewer faces
@@ -148,7 +149,8 @@ SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}
 # (python -m lab.studies.promotion_bar; lab/findings/2026-12-22-ft-weight.md).
 SHADOW_CLOSE_SE = 1.0
 # Spread of results around the closing line before 2026, in points: turns closing-line value into the
-# profit it is worth (markets.value_at_close). Shown beside every opener rule; it promotes nothing.
+# profit it is worth (markets.value_at_close). The closing-line half of the bar
+# asks that this clears zero too: a small move is real and still does not pay the cut.
 # WORTH_FAIR: the markets whose close is fair enough after a move to take that number at face value
 # (lab/findings/2026-12-22-clv-value.md). In the others it is a rough guide.
 RESULT_SD = {"spread": 11.0, "total": 16.6}

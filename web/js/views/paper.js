@@ -120,7 +120,7 @@ const promoteText = (r, P) => {
   const L = r.live || {}, b = r.bar;
   if (!b) return null;
   const parts = [
-    r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${b.clv_n ?? P?.clv_n ?? "?"} bets, interval must clear 0`}`,
+    r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${b.clv_n ?? P?.clv_n ?? "?"} bets, must be worth more than the cut`}`,
     `ROI ${b.roi ? "met" : `${L.n ?? 0}/${b.roi_n ?? P?.roi_n ?? "?"} bets, ${b.units_min == null ? "must be above 0" : `profit must pass ${fmt.units(b.units_min)}`}`}`,
     ...(b.history === "failed" ? ["blocked: its history lost"] : b.history === "short" ? ["double bar, short history"] : []),
   ];
@@ -471,7 +471,7 @@ export default function render(root, D, params = {}) {
     root.append(h("section", { class: "card", id: "all-rules" },
       h("header", { class: "card-head" }, h("h3", { text: "Every rule, line by line" }), h("p", { class: "muted", text: "Open a rule for its exact test and its record season by season." })),
       h("details", { class: "fold-more rules-all", open: Boolean(focus) }, h("summary", { text: `Show the ${rules.length} rule${rules.length === 1 ? "" : "s"}` }),
-        S.promote ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `To be considered for real money, a rule needs closing-line value clearly above zero on ${P.clv_n}+ forward bets and a profit on ${P.roi_n}+. Rules that bet the close have no closing-line test, so their profit must also beat normal luck by one standard error.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
+        S.promote ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `To be considered for real money, a rule needs line moves clearly worth more than DraftKings' cut on ${P.clv_n}+ forward bets and a profit on ${P.roi_n}+. Rules that bet the close have no closing-line test, so their profit must also beat normal luck by one standard error.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
         rules.length ? ruleTable(rules, picks, S.promote, S.veto_move, S.replay_projection) : empty("No rules match these filters."))));
   };
   draw();
