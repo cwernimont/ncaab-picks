@@ -1,4 +1,6 @@
 """Real money from shadow rules: a rule posts a real pick only when it is in LIVE_RULES and picks aren't paused."""
+import json
+
 from quant import config as C
 from quant.betting import picker, shadow
 
@@ -52,3 +54,18 @@ def test_live_rule_needs_listing_and_unpause(sandbox, monkeypatch):
     assert len(picker.make_picks(snap, [])) == 1
     monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T16:00:00Z")
     assert picker.make_picks(snap, []) == []
+
+
+def test_history_blocks_but_never_promotes():
+    past = lambda *rois: {"roi": sum(rois) / len(rois), "by_season": {str(i): {"n": 50} for i, _ in enumerate(rois)}}  # noqa: E731
+    fwd = lambda n: {"n": n, "roi": 0.05, "clv_n": n, "clv_lo": 0.1}  # noqa: E731
+    ready = lambda n, h: shadow.promotion(fwd(n), "open", shadow.history(h))["ready"]  # noqa: E731
+    held, failed, short = past(0.1, 0.1, -0.1), past(0.1, -0.1, -0.1), past(0.2, 0.2)
+    assert ready(200, held) and not ready(199, held)
+    assert not ready(5000, failed)  # no forward record outweighs years of losing
+    since = lambda roi: {**held, "holdout": {"n": 90, "roi": roi}}  # noqa: E731
+    assert ready(200, since(0.02)) and not ready(5000, since(-0.02))  # won only on the seasons that found it
+    assert not ready(399, short) and ready(400, short)
+    assert not ready(399, None)  # no replay at all is a short history
+    published = json.loads(C.SHADOW_REPLAY.read_text())["rules"]
+    assert not [r for r in C.LIVE_RULES if shadow.history(published.get(r)) == "failed"]

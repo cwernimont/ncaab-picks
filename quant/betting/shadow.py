@@ -850,16 +850,35 @@ def stats(bets: list[dict]) -> dict:
             "clv_hi": r(m + half, 2) if half is not None else None}
 
 
-def promotion(s: dict, entry: str) -> dict:
+def history(replay: dict | None) -> str:
+    """What past seasons say about a rule. They can block one, never promote it.
+      failed: SHADOW_HISTORY_SEASONS+ replay seasons, and no profit over all of them together
+              or over the ones after the rule was found (`holdout`, when there are any)
+      held:   that many seasons, and a profit on both
+      short:  fewer seasons (every opener rule: ESPN has no openers before 2026), so the
+              forward bar is SHADOW_PROMOTE_SHORT"""
+    n = sum(1 for x in ((replay or {}).get("by_season") or {}).values() if x["n"])
+    if n < C.SHADOW_HISTORY_SEASONS:
+        return "short"
+    since = replay.get("holdout") or {}
+    ok = (replay["roi"] or 0) > 0 and (not since.get("n") or (since["roi"] or 0) > 0)
+    return "held" if ok else "failed"
+
+
+def promotion(s: dict, entry: str, past: str) -> dict:
     """The objective bar (lab/findings/2026-12-19-shadow-book.md), judged on forward shadow bets only
     (the replay's holdout has been looked at, so it can't promote anything).
-      clv:   CLV 95% interval above 0 on SHADOW_PROMOTE["clv_n"]+ bets
-      roi:   ROI > 0 at the real prices on SHADOW_PROMOTE["roi_n"]+ bets
-      ready: roi, and clv too unless the rule bets the close (where CLV is 0 by construction)
-    watch -> candidate on clv or roi; candidate -> live only by a PR that cites `ready`."""
-    clv_ok = s["clv_n"] >= C.SHADOW_PROMOTE["clv_n"] and (s["clv_lo"] or 0) > 0
-    roi_ok = s["n"] >= C.SHADOW_PROMOTE["roi_n"] and (s["roi"] or 0) > 0
-    return {"clv": clv_ok, "roi": roi_ok, "ready": roi_ok and (clv_ok or entry == "close")}
+      clv:   CLV 95% interval above 0 on clv_n+ bets
+      roi:   ROI > 0 at the real prices on roi_n+ bets
+      ready: roi, and clv too unless the rule bets the close (where CLV is 0 by construction),
+             and `past` (see history) isn't "failed"
+    clv_n and roi_n are SHADOW_PROMOTE's, or SHADOW_PROMOTE_SHORT's for a rule with a short history.
+    watch -> candidate on clv or roi unless history failed; candidate -> live only by a PR that cites `ready`."""
+    need = C.SHADOW_PROMOTE_SHORT if past == "short" else C.SHADOW_PROMOTE
+    clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0
+    roi_ok = s["n"] >= need["roi_n"] and (s["roi"] or 0) > 0
+    return {"clv": clv_ok, "roi": roi_ok, "history": past, **need,
+            "ready": roi_ok and (clv_ok or entry == "close") and past != "failed"}
 
 
 def opener_share(today: date, days: int = 7) -> dict:
@@ -880,7 +899,7 @@ def opener_share(today: date, days: int = 7) -> dict:
 
 def readiness(rules: list[dict], book: list[Paper], today: date) -> dict:
     """The go-live view for each candidate (or live) rule: forward bets so far, forward CLV and
-    ROI, how far it is from the SHADOW_PROMOTE bar, and when it gets there at its current bet rate.
+    ROI, how far it is from its promotion bar (`bar.clv_n`, `bar.roi_n`), and when it gets there at its current bet rate.
     The ETA counts bets only (pending ones count as nearly there); whether CLV and ROI hold is the
     forward record's job. Rate: the replay's bets per week in each calendar month
     (`replay.per_week_by_month`, so a Nov-Dec rule stops in January), scaled once the rule has a
@@ -910,7 +929,7 @@ def readiness(rules: list[dict], book: list[Paper], today: date) -> dict:
         per_day = lambda d: by_month.get(d.month, 0.0) * scale  # noqa: E731
         rate = 7 * per_day(today)
         pending = sum(p.result == "pending" for p in ps)
-        need = {"clv": max(0, C.SHADOW_PROMOTE["clv_n"] - s["clv_n"]), "roi": max(0, C.SHADOW_PROMOTE["roi_n"] - s["n"])}
+        need = {"clv": max(0, r["bar"]["clv_n"] - s["clv_n"]), "roi": max(0, r["bar"]["roi_n"] - s["n"])}
 
         def eta(k):
             left, d = max(0, need[k] - pending), today
@@ -920,7 +939,7 @@ def readiness(rules: list[dict], book: list[Paper], today: date) -> dict:
             return None if left > 0 else d.isoformat()
         etas = {"clv": eta("clv"), "roi": eta("roi")}
         keys = ("roi",) if r["entry"] == "close" else ("clv", "roi")
-        ready = None if any(etas[k] is None for k in keys) else max(etas[k] for k in keys)
+        ready = None if r["bar"]["history"] == "failed" or any(etas[k] is None for k in keys) else max(etas[k] for k in keys)
         out.append({"id": r["id"], "market": r["market"], "entry": r["entry"], "status": r["status"],
                     "listed": r["id"] in C.LIVE_RULES, "posted": len(ps), "pending": pending, "first_posted": first,
                     "per_week": round(rate, 1), "rate_from": source, "n": s["n"], "units": s["units"], "roi": s["roi"], "win": s["win"],
@@ -942,14 +961,15 @@ def report() -> dict:
     rules = []
     for r in RULES:
         live = stats(by_rule[r.id])
-        bar = promotion(live, r.entry)
+        past = (replay.get("rules") or {}).get(r.id)
+        bar = promotion(live, r.entry, history(past))
         status = (r.status if r.status in ("live", "retired") else
-                  "candidate" if r.status == "candidate" or bar["clv"] or bar["roi"] else "watch")
+                  "candidate" if r.status == "candidate" or ((bar["clv"] or bar["roi"]) and bar["history"] != "failed") else "watch")
         rules.append({"id": r.id, "name": r.name, "market": r.market, "entry": r.entry, "source": r.source,
                       "explore": r.explore, "evidence": r.evidence, "open_only": r.open_only, "status": status, "bar": bar, "live": live,
                       "live_late": stats(late[r.id]),
                       "live_kept": stats([b for b in by_rule[r.id] if not b["vetoed"]]),
-                      "replay": (replay.get("rules") or {}).get(r.id)})
+                      "replay": past})
     picks = [{"date": p.date, "game_id": p.game_id, "matchup": p.matchup, "rule": p.rule, "market": p.market,
               "side": p.side, "entry": p.entry, "line": p.line, "price": p.price, "posted_at": p.posted_at,
               "entry_at": p.entry_at, "late": p.late,
@@ -960,5 +980,6 @@ def report() -> dict:
     updated = slate.now()
     today = datetime.fromisoformat(updated.replace("Z", "+00:00")).astimezone(ZoneInfo(C.TIMEZONE)).date()
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "promote": C.SHADOW_PROMOTE,
+            "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
             "picks": picks}

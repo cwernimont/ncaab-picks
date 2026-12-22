@@ -1,4 +1,9 @@
-"""Replay every shadow-book rule (quant/betting/shadow.py) over 2026 and 2027 to date.
+"""Replay every shadow-book rule (quant/betting/shadow.py) over every season its line exists in.
+
+Rules that bet the opener or the morning line: 2026 and 2027 to date (no older openers). Rules
+that bet the close also get HISTORY, the 2015-2023 consensus closes (no prices: graded at -110;
+lab/findings/2026-12-22-history-gate.md). A rule that needs a price or the model fires only in
+2026-2027.
 
 Same code path as the live book: shadow.Teams builds each team's context from earlier
 games only, shadow.view / shadow.fire decide the bet, quant.betting.markets grades it at
@@ -42,6 +47,8 @@ from quant.data import gamelog
 from quant.model.core import Projection, calibrate, scaled
 
 SEASONS = [2026, 2027]
+# Older seasons where ESPN's consensus close covers 70%+ of the game log, by market.
+HISTORY = {"spread": list(range(2015, 2024)), "total": list(range(2018, 2024))}
 VETO_STEPS = {"spread": (1.0, 1.5, 2.0, 3.0), "total": (1.5, 2.0, 3.0, 4.0)}
 OUT = Path(__file__).resolve().parents[1] / "out" / "shadow"
 # Share of the open->close move already on the board at our first look. 2026-12-18 (the one day
@@ -155,7 +162,16 @@ def rubric_days(season: int) -> dict[str, tuple[dict, dict]]:
 
 # --- the replay ---------------------------------------------------------------------------------
 
-def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float = FIRST_SHARE,
+def history(rules=None) -> list[dict]:
+    """The closing-line rules' bets on HISTORY. No projection there, so model rules stay silent."""
+    out = []
+    for market, seasons in HISTORY.items():
+        rs = [r for r in rules or shadow.RULES if r.entry in ("pregame", "close") and r.market == market]
+        out += replay(seasons, rs, projection=None) if rs else []
+    return out
+
+
+def replay(seasons=SEASONS, rules=None, projection: str | None = "edge", share: float = FIRST_SHARE,
            mode: str = "mid", minor: bool = True) -> list[dict]:
     """Every bet each rule makes. `minor`: honour the live minor-postseason skip (edge.minor_postseason,
     the flag a snapshot carries as proj.minor_post); False bets those games too, to measure them.
@@ -169,9 +185,9 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
     if not rules:
         return bets
     by_day = defaultdict(list)
-    for g in rows(seasons):
+    for g in rows(seasons) if projection else load(seasons):
         by_day[g["date"]].append(g)
-    mk = ("em", "et") if projection == "edge" else ("m", "t")
+    mk = ("em", "et") if projection == "edge" else ("m", "t") if projection else ("no", "no")
     for season in seasons:
         log = sorted(gamelog.load(season), key=lambda r: (r["date"], r["game_id"]))
         conf = {r["game_id"]: (C.D1_CONFERENCES.get(r["home_conf"], ""), C.D1_CONFERENCES.get(r["away_conf"], ""))
@@ -200,7 +216,7 @@ def replay(seasons=SEASONS, rules=None, projection: str = "edge", share: float =
                         entry, when = _line(g, "close"), "close"
                     v = shadow.view(day=day, game_id=g["game_id"], home=g["home"], away=g["away"],
                                     neutral=g["neutral"], entry=entry, opened=_line(g, "open"),
-                                    m=g[f"{mk[0]}_{when}"], t=g[f"{mk[1]}_{when}"], h=h, a=a, h_conf=hc,
+                                    m=g.get(f"{mk[0]}_{when}"), t=g.get(f"{mk[1]}_{when}"), h=h, a=a, h_conf=hc,
                                     a_conf=ac, rubric=rv, minor_post=mp and minor)
                     side = shadow.fire(rule, v)
                     if side is None:
@@ -245,12 +261,14 @@ def summarize(bets: list[dict], seasons=SEASONS, rules=None) -> dict:
     out = {}
     for rule in rules or shadow.RULES:
         bs = by[rule.id]
-        ho = holdout_seasons(rule, seasons)
+        now = [b for b in bs if b["season"] in seasons]  # the DraftKings seasons, which set the live pace
+        ran = sorted({b["season"] for b in bs} | set(seasons))
+        ho = holdout_seasons(rule, ran)
         th = C.SHADOW_VETO_MOVE[rule.market]
         out[rule.id] = {
-            "seasons": seasons, **shadow.stats(bs), "per_week": round(len(bs) / _weeks(bs), 1) if bs else 0.0,
-            "per_week_by_month": {str(m): round(sum(int(b["date"][5:7]) == m for b in bs) / w, 2) for m, w in sorted(mw.items())},
-            "by_season": {str(s): shadow.stats([b for b in bs if b["season"] == s]) for s in seasons},
+            "seasons": ran, **shadow.stats(bs), "per_week": round(len(now) / _weeks(now), 1) if now else 0.0,
+            "per_week_by_month": {str(m): round(sum(int(b["date"][5:7]) == m for b in now) / w, 2) for m, w in sorted(mw.items())},
+            "by_season": {str(s): shadow.stats([b for b in bs if b["season"] == s]) for s in ran},
             "holdout": {"seasons": ho, **shadow.stats([b for b in bs if b["season"] in ho])} if ho else None,
             "veto": {"move": th,
                      "kept": shadow.stats([b for b in bs if not shadow.vetoed(b["move"], rule.market)]),
@@ -303,6 +321,18 @@ def table(out: dict, base: dict | None = None) -> None:
             b = base[rule.id]
             print(f"{'  (base model)':<47}{_cell(b['by_season']['2026'])} {_cell(b['by_season']['2027'])} "
                   f"{_cell(b['holdout'])}")
+
+
+def by_history(out: dict) -> None:
+    """Closing-line rules, every season with a close."""
+    print("\n== Closing-line rules, every season ==")
+    for rule in shadow.RULES:
+        r = out[rule.id]
+        if rule.entry in ("pregame", "close"):
+            old = {s: x for s, x in r["by_season"].items() if int(s) < min(SEASONS)}
+            n, u = sum(x["n"] for x in old.values()), sum(x["units"] for x in old.values())
+            print(f"{rule.id:<28}{rule.explore:<11} all {r['n']:>5} {r['win'] or 0:.1%} {r['roi'] or 0:+.1%} | before 2026 {n:>5} {u:+.1f}u | "
+                  + "  ".join(f"{s[2:]}:{x['w']}-{x['l']}" for s, x in r["by_season"].items() if x["n"]))
 
 
 def guard(bets: list[dict]) -> None:
@@ -470,20 +500,22 @@ def main() -> None:
     if not args:
         parity()
         bets = replay()
+        bets += history()
         out = summarize(bets)
         # (the luck rules need both models at once, so they have no efficiency-model version)
         model_rules = [r for r in shadow.RULES if r.id in MODEL_RULES and "luck" not in r.id]
         base = summarize(replay(rules=model_rules, projection="base"), rules=model_rules)
-        print(f"\n{len(bets)} replay bets, 2026-2027 to date. Cells: n  win  ROI  CLV (at DraftKings' prices)\n")
+        print(f"\n{len(bets)} replay bets. Cells: n  win  ROI  CLV (at DraftKings' prices)\n")
         table(out, base)
-        guard(bets)
+        by_history(out)
+        guard([b for b in bets if b["season"] in SEASONS])
         if publish:
             for rid, b in base.items():
                 out[rid]["base"] = b
             doc = {"made": date.today().isoformat(), "made_by": "python -m lab.studies.shadow_replay --publish",
                    "projection": C.PROJECTION,
                    "note": ("open = DraftKings open, bet with only what was known the evening before; first = modelled first look (half-way from the open to the "
-                            "close); pregame and close = the close. Lines the game log flags are blanked (lab/lines.py). Model rules use "
+                            "close); pregame and close = the close, back to 2015 (spreads) and 2018 (totals) on consensus lines at -110. Lines the game log flags are blanked (lab/lines.py). Model rules use "
                             "the edge projection fit walk-forward (earlier seasons only); `base` = the efficiency model."),
                    "rules": out}
             C.SHADOW_REPLAY.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
