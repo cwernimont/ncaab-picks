@@ -691,11 +691,12 @@ def standing(lines: dict, market: str, now: float) -> bool:
 
 
 def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Teams | None = None,
-          at: str | None = None, profiles: dict | None = None):
+          at: str | None = None, profiles: dict | None = None, early: bool = False):
     """Yield (game record, rule, view, side, opened) for each rule that fires on today's slate
     right now. Open rules fire while the first quote we saw is `standing` (an open_only rule only
     when that quote is the book's opener); first rules at the latest line in the run that creates the
-    day's snapshot; pregame and close rules within PREGAME_MINUTES of tip at the latest line. Nothing fires after tip. `skip(rec, rule)` drops a pair before
+    day's snapshot; pregame and close rules within PREGAME_MINUTES of tip at the latest line. Nothing fires after tip. `early` lets
+    pregame and close rules fire before that window, for `expected`. `skip(rec, rule)` drops a pair before
     any work (already posted). Shared by the shadow book and the desk's rule picks."""
     from quant.model import calibrated  # upstream (Model); imported here to keep module import light
     now = _ts(at or slate.now())
@@ -728,7 +729,7 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
                 if not snap.get("created") or now - _ts(snap["created"]) > C.OPEN_POST_MINUTES * 60:
                     continue
                 state = lines.get("latest") or lines["first"]
-            elif now >= tip - C.PREGAME_MINUTES * 60:
+            elif early or now >= tip - C.PREGAME_MINUTES * 60:
                 state = lines.get("latest")
             else:
                 continue
@@ -765,6 +766,18 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
             price=side_price(g["line"], side) or C.DEFAULT_PRICE, book=(rec.get("lines") or {}).get("book", ""),
             open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market)))
     return new
+
+
+def expected(snap: dict | None, book: list[Paper]) -> list[dict]:
+    """The bets still to come today: what the pregame and close rules would bet if their game kept its
+    current line. Display only, never written to the ledger; the line can move and the bet with it."""
+    if not snap or not snap.get("games"):
+        return []
+    taken = {p.shadow_id for p in book}
+    waiting = [r for r in RULES if r.entry in ("pregame", "close") and r.status != "retired"]
+    return [{"date": snap["date"], "game_id": rec["id"], "rule": rule.id, "market": rule.market, "side": side, "entry": rule.entry,
+             "line": side_line(g["line"], rule.market, side), "price": side_price(g["line"], side) or C.DEFAULT_PRICE}
+            for rec, rule, g, side, _ in fires(snap, waiting, lambda rec, rule: f"{rec['id']}-{rule.id}" in taken, early=True)]
 
 
 def settle(book: list[Paper], snapshots: dict[str, dict], today: date) -> int:
@@ -984,7 +997,12 @@ def report() -> dict:
              for p in sorted(book, key=lambda p: (p.date, p.tipoff, p.shadow_id), reverse=True)]
     updated = slate.now()
     today = datetime.fromisoformat(updated.replace("Z", "+00:00")).astimezone(ZoneInfo(C.TIMEZONE)).date()
+    try:
+        ahead = expected(slate.load(today), book)
+    except Exception as e:  # noqa: BLE001 - a preview must not take the record down with it
+        print(f"::warning::expected paper bets failed: {e}", flush=True)
+        ahead = []
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
-            "picks": picks}
+            "expected": ahead, "picks": picks}

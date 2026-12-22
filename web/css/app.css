@@ -206,7 +206,7 @@ details:not(.ol-row, .pt-row) > summary { padding:10px 0 }
 /* ---- Today: slate and picks ---- */
 .tilt { transform:perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition:transform .35s var(--ease), box-shadow .3s, border-color .2s; will-change:transform }
 .slate { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:12px }
-.game { position:relative; display:grid; gap:12px; padding:15px 16px 14px; border-radius:18px; background:var(--surface-2); border:1px solid transparent; color:var(--ink); cursor:pointer; text-align:left }
+.game { position:relative; display:grid; align-content:start; gap:12px; padding:15px 16px 14px; border-radius:18px; background:var(--surface-2); border:1px solid transparent; color:var(--ink); cursor:pointer; text-align:left }
 .game:hover { border-color:var(--hair); background:var(--surface); box-shadow:var(--shadow-up); text-decoration:none }
 .game::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .3s; background:radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), light-dark(rgba(36, 104, 214, .08), rgba(255, 255, 255, .08)), transparent) }
 .game:hover::after { opacity:1 }
@@ -225,6 +225,21 @@ details:not(.ol-row, .pt-row) > summary { padding:10px 0 }
 .line > span { color:var(--ink-2) }
 .line > span:last-child { text-align:right; white-space:nowrap }
 .line > span b { color:var(--ink); font-weight:700 }
+/* the paper trader's pick on a game card */
+.game.picked { border-color:color-mix(in srgb, var(--good) 60%, transparent); background:color-mix(in srgb, var(--good) 5%, var(--surface-2)) }
+.line.picked > span:first-child { color:var(--good-ink); font-weight:750 }
+.advice { display:grid; gap:4px; min-width:0; font-size:12.5px; line-height:1.35; font-variant-numeric:tabular-nums; color:var(--ink-2) }
+.advice small { font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.advice.lead small { white-space:normal }
+.advice.lead { padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--good) 11%, var(--surface)) }
+.advice-top { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px }
+.advice-top b { flex:1 1 auto; font-size:16px; font-weight:780; letter-spacing:-.01em; color:var(--ink) }
+.advice-tag { flex:0 0 100%; font-weight:700; color:var(--good-ink) }
+.advice-price { font-weight:650; color:var(--ink) }
+.advice-facts { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px }
+.yes { color:var(--good-ink) !important; font-weight:650 }
+.advice.split b { color:var(--ink) }
+.pick-ring { fill:none; stroke:#fff; stroke-width:3 }
 .gap-bar { position:relative; height:8px; border-radius:4px; background:var(--grid) }
 .gap-bar::after { content:""; position:absolute; left:calc(50% - 1px); top:-3px; bottom:-3px; width:2px; border-radius:1px; background:var(--ink-3) }
 .gap-bar i { position:absolute; top:0; bottom:0; border-radius:4px }
@@ -263,12 +278,12 @@ td .rule-tag { white-space:normal; min-width:170px; max-width:240px } td .rule-t
 
 /* paper tickets on Today */
 .tickets { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(258px, 1fr); gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 4px 16px; margin:0 -4px -8px; scrollbar-width:thin; scrollbar-color:var(--axis) transparent }
-.ticket { scroll-snap-align:start; display:grid; align-content:start; gap:4px; padding:15px 17px; border-radius:16px; color:var(--ink); background:var(--surface-2);
+.ticket { scroll-snap-align:start; display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:15px 17px; border-radius:16px; color:var(--ink); background:var(--surface-2);
   -webkit-mask:radial-gradient(circle 8px at 0 calc(100% - 52px), transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% calc(100% - 52px), transparent 97%, #000) right / 51% 100% no-repeat; mask:radial-gradient(circle 8px at 0 calc(100% - 52px), transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% calc(100% - 52px), transparent 97%, #000) right / 51% 100% no-repeat }
 .ticket:hover { text-decoration:none }
 .ticket b { font-size:20px; font-weight:800; font-stretch:106%; letter-spacing:-.02em; line-height:1.15 }
 .ticket small { font-size:13px; color:var(--ink-2) }
-.ticket .foot { height:44px; margin:auto 0 -8px; padding-top:9px; border-top:2px dashed var(--hair); display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums }
+.ticket .foot { flex:none; height:44px; margin:auto 0 -8px; padding-top:9px; border-top:2px dashed var(--hair); display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums }
 .paper-line { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:14px; align-items:center; margin-top:16px; padding:13px 17px; border-radius:16px; background:rgba(255, 255, 255, .07); border:1px solid rgba(255, 255, 255, .12); color:var(--ink) !important; font-weight:650; transition:background .2s, transform .3s var(--ease) }
 .paper-line small { grid-column:1; font-size:13px; font-weight:400; color:var(--ink-2) }
 .paper-line b { grid-column:2; grid-row:1 / span 2; font-size:20px; transition:transform .4s var(--spring) }

@@ -32,7 +32,8 @@ function settle(xs, r, mid) {
   return placed.sort((a, b) => a.i - b.i);
 }
 
-export function gapBoard(el, games, market, open) {
+// `pick(g, market)` names the paper pick on a game, if any; its ball wears a ring.
+export function gapBoard(el, games, market, open, pick = () => null) {
   clear(el);
   const rows = games.map((g) => ({ g, gap: gapOf(g, market) })).filter((r) => r.gap != null).sort((a, b) => a.gap - b.gap);
   if (!rows.length) {
@@ -68,6 +69,7 @@ export function gapBoard(el, games, market, open) {
     if (r >= 9) skin.append(s("path", { transform: `rotate(${(i * 47) % 180}) scale(${(r - 0.75) / 15.5})`, fill: "none", stroke: "#000", "stroke-opacity": 0.34, "stroke-width": 1.4,
       d: "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8" }));
     skin.append(s("circle", { r: r - 0.75, fill: "url(#shine)" }));
+    if (pick(g, market)) skin.append(s("circle", { r: r - 1.5, class: "pick-ring" }));
     const ball = s("g", { class: "ball" + (done ? " done" : ""), transform: `translate(${cx.toFixed(1)} ${(floor - y).toFixed(1)})` }, skin);
     svg.append(ball);
     drop(skin, { height: floor - y + 40, delay: 120 + ((i * 7919) % rows.length) * (900 / rows.length) });
@@ -81,7 +83,8 @@ export function gapBoard(el, games, market, open) {
     const c = lineOf(b.g), total = market === "total";
     showTip(evt, [{ value: `${b.g.away} at ${b.g.home}` }, { value: b.g.result ? "Final" : LIVE.has(b.g.status) ? "Under way" : tipTime(b.g.tipoff) },
       { value: total ? fmt.num(b.g.model.total) : fmt.line(+b.g.model.home_line.toFixed(1)), label: total ? "model total" : `model line, ${b.g.home}` },
-      { value: total ? String(c.total) : fmt.line(c.home_spread), label: "DraftKings" }, { value: lean(b.g, market, b.gap) }]);
+      { value: total ? String(c.total) : fmt.line(c.home_spread), label: "DraftKings" }, { value: lean(b.g, market, b.gap) },
+      ...(pick(b.g, market) ? [{ value: pick(b.g, market), label: "paper pick" }] : [])]);
   };
   const off = () => { lit?.ball.classList.remove("lit"); lit = null; hideTip(); };
   const at = (e) => {
