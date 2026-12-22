@@ -728,3 +728,13 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .desk-only { display:none !important } table.stack tr.row td.phone-only { display:block !important; order:1 } table.stack td.phone-only.wide-cell { font-size:14px }
   .pocket { display:grid; grid-template-columns:86px repeat(var(--n), minmax(0, 1fr)); gap:3px 10px; font-variant-numeric:tabular-nums } .pocket small { font-size:12px; font-weight:500; color:var(--ink-2) }
 }
+/* Installed on a phone's Home Screen (app.webmanifest): tabs move to the bottom, under the thumb.
+   The header drops its blur, because a blurred parent would trap the fixed tab bar inside it. */
+@media (display-mode:standalone) and (max-width:700px) {
+  .topbar { padding-top:calc(8px + env(safe-area-inset-top)) }
+  .topbar-inner { position:static; backdrop-filter:none; background:var(--surface) }
+  .tabs { position:fixed; z-index:30; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom)); padding:5px; border-radius:24px; background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:blur(18px) saturate(1.5); border:1px solid var(--hair); box-shadow:var(--shadow-up) }
+  .tabs a, .more-tab { min-height:48px; border-radius:19px } .tabs .glide { top:5px; height:calc(100% - 10px); border-radius:19px }
+  .topbar-inner .more-menu:not([hidden]) { position:fixed; top:auto; right:10px; bottom:calc(76px + env(safe-area-inset-bottom)) }
+  main { padding-bottom:24px } footer.site { padding-bottom:calc(96px + env(safe-area-inset-bottom)) }
+}

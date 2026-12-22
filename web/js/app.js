@@ -291,6 +291,17 @@ async function main() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => render(true), 200);
   });
+  // An app left open on a phone wakes with yesterday's numbers. After a minute away, redraw if the
+  // desk has published since.
+  let left = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden) { left = Date.now(); return; }
+    if (Date.now() - left < 60_000) return;
+    const id = showing, fresh = await load(dataBase(byId(id), HOME), "meta", null);
+    if (!fresh || id !== showing || fresh.generated === cache.get(id)?.meta?.generated) return;
+    cache.clear();
+    render(true);
+  });
   render();
 }
 
