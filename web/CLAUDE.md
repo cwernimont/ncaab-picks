@@ -28,9 +28,16 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
-  `teammap` (Teams: offense vs defense, tilts into tempo)
+  `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four
+  cards), `road` (Paper trades: candidate rules rolling toward the rim as their bets add up)
+- `js/score.js`: where a game stands. `phase()` is the only definition of next / live / final /
+  waiting / off, and every view uses it. It also reads ESPN's public scoreboard from the visitor's
+  browser while games are on (see Rules)
+- `js/crest.js`: a team's round badge, from `meta.json`'s `looks`; `js/terms.js`: tap-to-define
+  words; `js/jump.js`: the quick finder (`/` or Ctrl/Cmd+K)
 - `js/charts.js`: SVG line, bar (+CI whiskers), scatter, histogram, with hover tooltips
-- `js/motion.js`: all motion: `onView`/`reveal` (draw when seen), `drop`, `countUp`, `tilt`, `swap` (view transitions)
+- `js/motion.js`: all motion: `onView`/`reveal` (draw when seen), `drop`, `countUp`, `tilt`, `swap` (view transitions),
+  `flip` (cards glide to their new places), `roll`, `bump`, `riffle`
 - `js/stats.js`: stat catalogue, percentiles, and JS copies of the Model's projections:
   `edgeProject()` (the live `quant/model/edge.py`, from `model.json`; `model.json`'s `sport`
   picks the NBA or NCAAB formula) and `project()` (the efficiency model, the fallback)
@@ -43,7 +50,13 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - Colors: series-1 blue, series-2 orange (validated for color-blind readers on white, dark cards
   and the stage). A color stays with its entity across views (away or under = blue, home or
   over = orange; for rules, spread = blue, total = orange). Use `var(--x)`, never a hex. W/L use the
-  status green/red *with* a text label.
+  status green/red *with* a text label. Green means won or ahead: a paper pick is outlined in ink
+  or white, never green. Team colors appear only on crests and the Teams map.
+- Live scores from ESPN are for show. Nothing is graded, saved or counted from them; results come
+  only from our own export. The page must read well without them: ESPN refuses automated browsers
+  (so headless tests must stub it), and after three failures in a row the page stops asking.
+- Joy comes from the basketball and from being shown how a guess turned out, never from pushing a
+  bet: no streaks, no urgency, no confetti for money, and losses are shown as plainly as wins.
 - Filters sit in one row above what they scope and scope everything below them.
 - Motion explains or welcomes, never hides: content is readable without it, and every helper is a
   no-op under `prefers-reduced-motion`. New motion goes through `js/motion.js`.

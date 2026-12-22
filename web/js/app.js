@@ -2,7 +2,9 @@
 // view - e.g. a specific matchup - can be linked. `sport=` picks the desk (js/sports.js).
 import { h, $, clear, longDate } from "./util.js";
 import { percentiles, league } from "./stats.js";
-import { countUp, hop, reduced, reveal, swap, tilt } from "./motion.js";
+import { countUp, drop, hop, reduced, reveal, swap, tilt } from "./motion.js";
+import { follow } from "./score.js";
+import { jump } from "./jump.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
 import today from "./views/today.js";
 import performance from "./views/performance.js";
@@ -112,6 +114,7 @@ async function loadSport(id) {
     meta, model: modelData, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
+    looks: Object.fromEntries(Object.entries(meta.looks || {}).map(([key, v]) => [label(key), v])),
     go,
   };
   cache.set(id, D);
@@ -126,9 +129,18 @@ function missingView(root, sport) {
       `Served locally, only the ${home.label} desk's data is available: run that desk's export too, or open the live site.` })));
 }
 
+// Each history entry remembers how far down it was, so Back returns to the same place.
+let settled = false, scrollTimer;
+const remember = () => { if (settled) history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); };
+function keepPlace() {
+  history.scrollRestoration = "manual";
+  window.addEventListener("scroll", () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(remember, 140); }, { passive: true });
+  document.addEventListener("click", () => { clearTimeout(scrollTimer); remember(); }, true);
+}
+
 // Slide a toggle's highlight under its active button.
 function glide(wrap) {
-  const on = wrap.querySelector(".on"), g = wrap.querySelector(".glide");
+  const on = [...wrap.children].find((el) => el.classList.contains("on") && el.offsetWidth), g = wrap.querySelector(".glide");
   if (!on || !g) return;
   g.style.width = on.offsetWidth + "px";
   g.style.transform = `translateX(${on.offsetLeft}px)`;
@@ -155,10 +167,31 @@ async function main() {
   const tabs = $("#tabs"), toggle = $("#sports");
   tilt();
   themeToggle();
-  $("#brand").addEventListener("pointerenter", () => hop($("#brand .logo"), 9));
+  keepPlace();
+  const logo = $("#brand .logo");
+  $("#brand").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hop(logo, 9); });
+  $("#brand").addEventListener("click", () => drop(logo, { height: 46, keep: 0.4, bounces: 4 }));
   tabs.append(h("span", { class: "glide", "aria-hidden": "true" }));
   toggle.append(h("span", { class: "glide", "aria-hidden": "true" }));
-  for (const [id, label] of VIEWS) tabs.append(h("a", { href: "#" + id, "data-tab": id, text: label }));
+  // On a phone the first four tabs show and the rest sit under "More" (css/app.css).
+  const menu = h("div", { class: "more-menu", id: "more-menu", hidden: true });
+  const more = h("button", { type: "button", class: "more-tab", "aria-expanded": "false", "aria-controls": "more-menu", text: "More" });
+  const openMenu = (on) => { menu.hidden = !on; more.setAttribute("aria-expanded", String(on)); };
+  more.addEventListener("click", () => openMenu(menu.hidden));
+  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== more) openMenu(false); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { openMenu(false); more.focus(); } });
+  VIEWS.forEach(([id, label], i) => {
+    tabs.append(h("a", { href: "#" + id, "data-tab": id, class: i > 3 ? "extra" : "", text: label }));
+    if (i > 3) menu.append(h("a", { href: "#" + id, "data-tab": id, text: label }));
+  });
+  tabs.append(more);
+  tabs.after(menu);
+  const seek = () => { const D = cache.get(currentSport(parseHash().params)); if (D) jump(D, VIEWS); };
+  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); seek(); }, text: "Find a team or game" }));
+  $("#find").addEventListener("click", seek);
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest?.("input, select, textarea, dialog"))) { e.preventDefault(); seek(); }
+  });
   for (const s of SPORTS) {
     toggle.append(h("button", {
       type: "button", class: "sport", "data-sport": s.id, text: s.label, title: s.name,
@@ -174,7 +207,9 @@ async function main() {
   let seq = 0;
   // `still`: a redraw of the view already on screen (a resize), so no transition or scroll.
   const render = async (still = false) => {
-    const mine = ++seq;
+    const mine = ++seq, back = still ? null : history.state?.y;
+    if (!still) { settled = false; clearTimeout(scrollTimer); }
+    openMenu(false);
     const { tab, params } = parseHash();
     const id = currentSport(params);
     localStorage.setItem("quant.sport", id);
@@ -189,19 +224,24 @@ async function main() {
     const D = await loadSport(id);
     if (mine !== seq) return;  // a newer click won
     const entry = VIEWS.find((v) => v[0] === tab) || VIEWS[0];
-    for (const a of tabs.querySelectorAll("a")) {
+    const extra = VIEWS.indexOf(entry) > 3;
+    more.textContent = extra ? entry[1] : "More";
+    more.classList.toggle("on", extra);
+    for (const a of document.querySelectorAll("#tabs a, .more-menu a")) {
       a.classList.toggle("on", a.dataset.tab === entry[0]);
       a.href = "#" + a.dataset.tab + (id === HOME ? "" : "?sport=" + id);
       if (a.classList.contains("on")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
     $("#brand").href = tabs.querySelector("a").href;
     glide(tabs);
-    const draw = () => paint(D, sport, entry, params, still);
+    follow(D);
+    const draw = () => paint(D, sport, entry, params, still, back, VIEWS.some((v) => v[0] === tab) ? null : tab);
     if (still) draw(); else swap(draw);
   };
 
-  function paint(D, sport, entry, params, still) {
+  function paint(D, sport, entry, params, still, back, lost) {
     const root = clear($("#view"));
+    settled = true;
     if (D.missing) {
       $("#updated").textContent = "Not published here";
       missingView(root, sport);
@@ -214,6 +254,7 @@ async function main() {
     for (const k of ["home", "away", "team"]) {
       if (params[k] && Object.hasOwn(D.names, params[k])) params[k] = D.label(params[k]);
     }
+    if (lost) root.append(h("p", { class: "note", role: "status", text: `There's no page called "${lost}", so here is Today.` }));
     try {
       entry[2](root, D, params);
     } catch (e) {
@@ -224,9 +265,12 @@ async function main() {
     root.querySelectorAll(".tiles .tile, .card, .pick").forEach((el, i) => {
       el.classList.add("rise");
       el.style.setProperty("--i", String(i % 5));
-      reveal(el);
+      if (back) el.classList.add("reveal", "in"); else reveal(el);
     });
-    if (!still) window.scrollTo({ top: 0 });
+    if (still) return;
+    window.scrollTo({ top: back || 0, behavior: "instant" });
+    // Charts size themselves a frame later; settle on the remembered spot once they have.
+    if (back) requestAnimationFrame(() => requestAnimationFrame(() => { if (Math.abs(scrollY - back) < 1500) window.scrollTo({ top: back, behavior: "instant" }); }));
   }
   window.addEventListener("hashchange", () => render());
   document.fonts?.ready.then(() => { glide(tabs); glide(toggle); });

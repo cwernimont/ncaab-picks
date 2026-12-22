@@ -1,6 +1,7 @@
 import { h, fmt, card, empty, tile, segmented } from "../util.js";
 import { barChart } from "../charts.js";
 import { viewHead } from "../app.js";
+import { words } from "../terms.js";
 
 function bucketChart(el, buckets) {
   barChart(el, {
@@ -119,6 +120,7 @@ export default function render(root, D) {
   const R = D.research;
   viewHead(root, "Research", "The analytics desk: studies over every saved game, not just our picks.",
     h("a", { class: "btn", href: "data/quant.db", download: "quant.db", title: "SQLite: open in R (RSQLite), Python, DuckDB or any SQL client", text: "Download SQL warehouse" }));
+  root.append(words("clv", "roi", "holdout", "opener", "interval", "edge"));
   outlierBoard(root, D);
   root.append(h("div", { style: "height:20px" }));
   const flow = (title, steps) => h("section", { class: "flow" },

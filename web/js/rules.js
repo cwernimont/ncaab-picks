@@ -1,6 +1,6 @@
 // Shadow rules as they appear outside the Paper trades tab: a rule's display name, a link
 // to its row there, and the paper book's one-line summary for Today.
-import { h, fmt, shortDate } from "./util.js";
+import { h, fmt, shortDate, tile, tone } from "./util.js";
 
 // What past seasons say about a rule (shadow.json `bar.history`): [label, meaning].
 export const HISTORY = {
@@ -28,40 +28,46 @@ export function ruleTag(D, id) {
     h("span", { class: "k", text: "Rule" }), ruleName(D, id));
 }
 
-const prevDay = (iso) => new Date(Date.parse(iso + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
-
-// Today's paper picks and the last earlier slate's paper result.
-export function paperSummary(D) {
-  // Bets written long after their quote (`late`) don't count toward any record.
-  const picks = (D.shadow?.picks || []).filter((p) => p.result !== "void" && !p.late);
-  const day = D.meta.today;
-  const todays = picks.filter((p) => p.date >= day);  // openers post the evening before
-  const last = picks.map((p) => p.date).filter((d) => d < day).sort().at(-1) || null;
-  const prev = last ? picks.filter((p) => p.date === last) : [];
-  const count = (r) => prev.filter((p) => p.result === r).length;
+// The paper book in numbers, defined once for every tab. A bet written long after its quote
+// (`late`) counts toward nothing; an open bet is one still waiting for its result.
+const GRADED = new Set(["W", "L", "P"]);
+export function book(picks, today) {
+  const counted = picks.filter((p) => !p.late && p.result !== "void"), graded = counted.filter((p) => GRADED.has(p.result));
+  const n = (r) => graded.filter((p) => p.result === r).length, [w, l, p] = ["W", "L", "P"].map(n);
+  const clvs = counted.map((q) => q.clv).filter(Number.isFinite);
   return {
-    n: todays.length,
-    rules: new Set(todays.map((p) => p.rule)).size,
-    prev: last && {
-      date: last, label: last === prevDay(day) ? "yesterday" : shortDate(last),
-      w: count("W"), l: count("L"), p: count("P"), pending: prev.filter((p) => !["W", "L", "P"].includes(p.result)).length,
-      units: prev.reduce((a, p) => a + (p.profit || 0), 0),
-    },
+    counted, graded, w, l, p, units: graded.reduce((a, q) => a + (q.profit || 0), 0), risked: w + l,
+    record: graded.length ? `${w}-${l}${p ? "-" + p : ""}` : "—", late: picks.filter((q) => q.late).length,
+    clv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
+    open: counted.filter((q) => q.date >= today && !GRADED.has(q.result)),
   };
+}
+// The last slate before today with graded paper bets.
+export function lastNight(D) {
+  const B = book(D.shadow?.picks || [], D.meta.today), date = B.graded.map((p) => p.date).filter((d) => d < D.meta.today).sort().at(-1);
+  return date ? { date, ...book((D.shadow.picks || []).filter((p) => p.date === date), D.meta.today) } : null;
 }
 
 export function paperLine(D) {
-  const s = paperSummary(D);
-  const parts = [!s.n ? "Paper book: no open bets" : `Paper book: ${s.n} open bet${s.n === 1 ? "" : "s"} from ${s.rules} rule${s.rules === 1 ? "" : "s"}`];
-  if (s.prev) {
-    const graded = s.prev.w + s.prev.l + s.prev.p;
-    parts.push(graded
-      ? `${s.prev.label} ${s.prev.w}-${s.prev.l}${s.prev.p ? "-" + s.prev.p : ""}, ${fmt.units(s.prev.units)}${s.prev.pending ? ` (${s.prev.pending} ungraded)` : ""}`
-      : `${s.prev.label} ${s.prev.pending} ungraded`);
-  }
+  const B = book(D.shadow?.picks || [], D.meta.today), n = B.open.length, rules = new Set(B.open.map((p) => p.rule)).size;
+  const parts = [n ? `${n} paper bet${n === 1 ? "" : "s"} riding, from ${rules} rule${rules === 1 ? "" : "s"}` : "No paper bets riding right now"];
+  if (B.graded.length) parts.push(`${B.record} so far, ${fmt.units(B.units)}`);
   const ready = (D.shadow?.readiness?.rules || []).map((r) => r.eta?.ready).filter(Boolean).sort()[0];
   return h("a", { class: "paper-line", href: "#paper" },
     h("span", { class: "num" }, parts.join(" · ")),
     ready ? h("small", { text: `Road to live picks: first rule reaches its bet counts ~${shortDate(ready)}` }) : null,
     h("b", { "aria-hidden": "true", text: "→" }));
+}
+
+// Real-money tabs while picks are paused: say so, and show the record that does exist.
+export function pausedPanel(D, what) {
+  const B = book(D.shadow?.picks || [], D.meta.today);
+  return h("section", { class: "card paused" },
+    h("div", {}, h("h3", { text: what }),
+      h("p", { class: "muted", text: "Real-money picks are paused until a rule proves itself on paper. Every rule is betting pretend units at real prices meanwhile, and that record is live." })),
+    h("div", { class: "tiles" },
+      tile("Paper record", B.record, B.risked ? fmt.pct(B.w / B.risked) + " wins, 52.4% breaks even" : "nothing graded yet"),
+      tile("Paper units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
+      tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv))),
+    h("a", { class: "btn", href: "#paper", text: "See the paper trades" }));
 }

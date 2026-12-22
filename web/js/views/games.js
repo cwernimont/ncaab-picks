@@ -3,6 +3,7 @@ import { h, fmt, card, empty, shortDate, tipTime } from "../util.js";
 import { scatter, histogram } from "../charts.js";
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
+import { crest } from "../crest.js";
 import { gameDrill, sortableTable } from "./drill.js";
 
 const state = { range: "30", status: "all", q: "", measure: 0 };
@@ -45,16 +46,16 @@ export default function render(root, D, params) {
     root.append(h("div", { style: "height:16px" }), card(`${rows.length} games`, "Closing lines and absolute errors in points. A negative actual spread means the home team won. Dashes indicate unavailable data.",
       h("label", {}, "Sort comparison columns by ", order), sortableTable([
       { key: "date", label: "Date", render: (g) => shortDate(g.date) },
-      { key: "game", label: "Game", sort: (g) => g.away, render: (g) => `${g.away} at ${g.home}${g.neutral ? " (N)" : ""}` },
+      { key: "game", label: "Game", wide: true, sort: (g) => g.away, render: (g) => h("span", { class: "with-crests" }, crest(D, g.away, 24), crest(D, g.home, 24), ` ${g.away} at ${g.home}${g.neutral ? " (N)" : ""}`) },
       ...["Measure", "Model", "Market", "Actual", "Model error", "Market error"].map((label, i) => ({
         key: "accuracy" + i, label, right: i !== 0,
         sort: g => i ? Number(gameRows(g)[state.measure][i].replace("−", "-")) || 0 : g.home,
         render: g => h("div", { class: "paired" }, gameRows(g).map(row => h("span", { text: row[i] }))),
       })),
       { key: "gap", label: "Spread gap", right: true, sort: g => gap(g) ?? -1, render: g => fmt.num(gap(g)) },
-      { key: "score", label: "Final", right: true, sort: (g) => (g.result ? 1 : 0), render: (g) => (finalScore(g.result) ? `${g.result.away_score}-${g.result.home_score}` : tipTime(g.tipoff)) },
+      { key: "score", label: "Final or tip", right: true, sort: (g) => (g.result ? 1 : 0), render: (g) => (finalScore(g.result) ? `${g.result.away_score}-${g.result.home_score}` : tipTime(g.tipoff)) },
       { key: "pick", label: "Pick", sort: (g) => (picksByGame.has(g.date + ":" + g.id) ? 1 : 0), render: (g) => picksByGame.get(g.date + ":" + g.id)?.selection || "" },
-    ], rows, { sortKey: "date", rowKey: (g) => g.date + g.id, detail: (g) => gameDrill(g, picksByGame.get(g.date + ":" + g.id), D) })));
+    ], rows, { sortKey: "date", stack: true, rowKey: (g) => g.date + g.id, detail: (g) => gameDrill(g, picksByGame.get(g.date + ":" + g.id), D) })));
 
     requestAnimationFrame(() => {
       const actual = g => g.result.home_score + g.result.away_score;

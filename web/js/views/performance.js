@@ -2,6 +2,7 @@ import { h, fmt, tile, tone, summarize, card, empty, shortDate } from "../util.j
 import { lineChart, barChart, histogram } from "../charts.js";
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
+import { pausedPanel } from "../rules.js";
 
 const state = { range: "season", market: "all" };
 const css = (n) => `var(${n})`;
@@ -23,6 +24,10 @@ function weekKey(day) {
 }
 
 export default function render(root, D) {
+  if (D.meta.picks_paused && !D.picks.length) {
+    viewHead(root, "Performance", "How the real-money picks have done, once there are some.");
+    return root.append(pausedPanel(D, "Nothing staked yet, on purpose"));
+  }
   const draw = () => {
     root.replaceChildren();
     viewHead(root, "Performance", "How the picks have actually done. Filters scope everything on this page.");

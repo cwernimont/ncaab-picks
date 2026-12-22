@@ -5,6 +5,7 @@ import { reveal } from "./motion.js";
 
 let tip, keyboard = false;
 document.addEventListener("pointermove", () => { keyboard = false; }, true);
+document.addEventListener("keydown", () => document.querySelector(".chart.pointed")?.classList.remove("pointed"), true);
 function tooltip() {
   if (!tip) {
     tip = h("div", { class: "tooltip", role: "status" });
@@ -20,6 +21,7 @@ export function showTip(evt, rows) {
       h("strong", { text: r.value }), r.label ? h("span", { class: "tip-label", text: r.label }) : null));
   }
   t.style.opacity = "1";
+  shownAt = performance.now();
   const pad = 14, w = t.offsetWidth, hgt = t.offsetHeight;
   let x = evt.clientX + pad, y = evt.clientY + pad;
   if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
@@ -34,11 +36,16 @@ export function hideTip() {
 document.addEventListener("pointerdown", event => {
   keyboard = false;
   hideTip();
-  event.target.closest(".chart")?.focus({ preventScroll: true });
+  // Focus lets arrow keys carry on from here; the ring waits for a key.
+  const chart = event.target.closest(".chart");
+  chart?.classList.add("pointed");
+  chart?.focus({ preventScroll: true });
 }, true);
 window.addEventListener("wheel", hideTip, { passive: true });
 window.addEventListener("touchmove", hideTip, { passive: true });
 window.addEventListener("hashchange", hideTip);
+let shownAt = 0; // a scroll that the reading itself caused doesn't dismiss it
+window.addEventListener("scroll", () => { if (performance.now() - shownAt > 250) hideTip(); }, { passive: true, capture: true });
 
 export function inspect(f, count, select, activate) {
   let index = 0;
@@ -49,7 +56,7 @@ export function inspect(f, count, select, activate) {
     const r = f.svg.getBoundingClientRect();
     select(index, { clientX: r.left + r.width / 2, clientY: Math.max(10, r.top + 25) });
   };
-  f.svg.addEventListener("focus", () => { if (f.svg.matches(":focus-visible")) read(); });
+  f.svg.addEventListener("focus", () => { if (f.svg.matches(":focus-visible:not(.pointed)")) read(); });
   f.svg.addEventListener("blur", hideTip);
   f.svg.addEventListener("keydown", e => {
     if (e.key === "Escape") return hideTip();

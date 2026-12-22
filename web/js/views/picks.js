@@ -3,7 +3,7 @@ import { h, fmt, card, empty, shortDate, resultBadge, downloadCsv } from "../uti
 import { viewHead } from "../app.js";
 import { filterRow, inRange } from "../filters.js";
 import { gameDrill, sortableTable } from "./drill.js";
-import { ruleTag, ruleName } from "../rules.js";
+import { pausedPanel, ruleTag, ruleName } from "../rules.js";
 
 // On a rule pick, EV and edge are the model's opinion of a bet the rule chose.
 const modelView = (p, text) => (p.rule
@@ -13,6 +13,10 @@ const modelView = (p, text) => (p.rule
 const state = { range: "season", market: "all", result: "all", q: "" };
 
 export default function render(root, D) {
+  if (D.meta.picks_paused && !D.picks.length) {
+    viewHead(root, "Pick history", "Every real-money pick, once there are some.");
+    return root.append(pausedPanel(D, "No real picks yet, on purpose"));
+  }
   const gameKey = (g) => g.date + ":" + g.id;
   const games = new Map(D.games.map((g) => [gameKey(g), g]));
   const draw = () => {
@@ -25,7 +29,7 @@ export default function render(root, D) {
     viewHead(root, "Pick history", `${rows.length} picks. Click any row to dig in.`,
       h("button", { class: "btn", onclick: () => downloadCsv("picks.csv", rows), text: "Export CSV" }));
     root.append(filterRow(state, draw, { results: true, search: true }));
-    if (!rows.length) return root.append(empty("No picks match these filters."));
+    if (!rows.length) return root.append(empty(D.picks.length ? "No picks match these filters." : "No picks yet."));
     root.append(card(null, null, sortableTable([
       { key: "date", label: "Date", render: (p) => shortDate(p.date) },
       { key: "selection", label: "Pick" },
