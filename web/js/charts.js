@@ -69,7 +69,7 @@ export function inspect(f, count, select, activate) {
   });
 }
 
-// Colors stay CSS variables, so a chart follows the theme (and a dark .stage) without a redraw.
+// Colors stay CSS variables, so a chart follows the theme without a redraw.
 const css = (name) => `var(${name})`;
 
 export function niceTicks(lo, hi, count = 5) {
@@ -168,7 +168,7 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
 
 // ---- bar chart ----------------------------------------------------------------
 // bars: [{label, value, lo?, hi?, n?, tipRows?}]
-export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, height = 240, domain }) {
+export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, height = 240, domain, signed = false }) {
   if (!bars.length) return;
   const f = frame(el, { height });
   const vals = bars.flatMap((b) => [b.value, b.lo, b.hi]).filter((v) => v != null);
@@ -200,7 +200,7 @@ export function barChart(el, { bars, yFormat = (v) => v, ref, refLabel, color, h
       const d = up
         ? `M${x0},${base}V${yTop + r}Q${x0},${yTop} ${x0 + r},${yTop}H${x1 - r}Q${x1},${yTop} ${x1},${yTop + r}V${base}Z`
         : `M${x0},${base}V${yTop + hgt - r}Q${x0},${yTop + hgt} ${x0 + r},${yTop + hgt}H${x1 - r}Q${x1},${yTop + hgt} ${x1},${yTop + hgt - r}V${base}Z`;
-      g.append(s("path", { class: up ? "grow" : "grow down", style: `--i:${i}`, d, fill: b.color || color || css("--series-1") }));
+      g.append(s("path", { class: up ? "grow" : "grow down", style: `--i:${i}`, d, fill: b.color || color || css(signed ? (b.value >= 0 ? "--good" : "--bad") : "--series-1") }));
     }
     if (b.lo != null && b.hi != null) {
       g.append(s("line", { x1: cx, x2: cx, y1: y(b.lo), y2: y(b.hi), class: "whisker" }));
@@ -249,7 +249,7 @@ export function scatter(el, { points, xLabel, yLabel, diagonal = false, format =
     f.svg.append(s("circle", {
       class: "pop", style: `--i:${(((x(p.x) - f.x0) / (f.x1 - f.x0)) * 14).toFixed(1)}`,
       cx: x(p.x), cy: y(p.y), r: p.highlight ? 7 : 4.5,
-      fill: p.highlight ? css("--series-2") : fill, "fill-opacity": p.highlight ? 1 : 0.55,
+      fill: p.highlight ? css("--ink") : fill, "fill-opacity": p.highlight ? 1 : 0.55,
       stroke: css("--surface"), "stroke-width": p.highlight ? 2 : 1,
     }));
   }

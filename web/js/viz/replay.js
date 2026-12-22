@@ -29,7 +29,7 @@ export function replay(D, open) {
   const show = (still = false) => {
     const gs = by.get(state.day) || [], c = called(gs);
     head.textContent = longDate(state.day);
-    said.textContent = `${gs.length} game${gs.length === 1 ? "" : "s"}, each rolling from our lean to the final, measured against the same line. Blue balls belong on the left, orange on the right. Our lean was right on ${c.right} of ${c.n}.`;
+    said.textContent = `${gs.length} game${gs.length === 1 ? "" : "s"}, each rolling from our lean to the final, measured against the same line. Green means our lean was right, red means it was wrong: ${c.right} right of ${c.n}.`;
     range.max = days.length - 1;
     range.value = at();
     range.setAttribute("aria-valuetext", longDate(state.day));
@@ -44,7 +44,7 @@ export function replay(D, open) {
     tally.textContent = `${days.length} night${days.length === 1 ? "" : "s"} so far, a bar each, up when we did better than a coin. Our lean was right on ${all.right} of ${all.n} games (${Math.round((100 * all.right) / (all.n || 1))}%). A coin gets 50%, and beating DraftKings' price takes 52.4%.`;
     strip.replaceChildren(s("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, "aria-hidden": "true" },
       s("line", { x1: 0, x2: W, y1: H / 2, y2: H / 2 }),
-      days.map((d, i) => { const c = called(by.get(d)), v = c.n ? c.right / c.n - 0.5 : 0, t = Math.max(3, Math.min(1, Math.abs(v) / 0.25) * (H / 2 - 2)); return s("rect", { "data-day": d, x: Math.max(0, Math.min(W - w, x(i) - w / 2)), width: w, y: v >= 0 ? H / 2 - t : H / 2, height: t, rx: 2 }, s("title", { text: `${shortDate(d)}: ${c.right} of ${c.n}` })); })));
+      days.map((d, i) => { const c = called(by.get(d)), v = c.n ? c.right / c.n - 0.5 : 0, t = Math.max(3, Math.min(1, Math.abs(v) / 0.25) * (H / 2 - 2)); return s("rect", { class: v >= 0 ? "up" : "down", "data-day": d, x: Math.max(0, Math.min(W - w, x(i) - w / 2)), width: w, y: v >= 0 ? H / 2 - t : H / 2, height: t, rx: 2 }, s("title", { text: `${shortDate(d)}: ${c.right} of ${c.n}` })); })));
   };
   const jump = (i, still) => { state.day = days[Math.max(0, Math.min(days.length - 1, i))]; show(still); };
   range.addEventListener("input", () => { stop(); moved = true; jump(Number(range.value), true); });

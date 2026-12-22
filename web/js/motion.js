@@ -155,3 +155,34 @@ export function riffle(el, names, last, ms = 1100) {
     next();
   });
 }
+
+// Real glass bends what passes behind its edge. Chromium can run an SVG displacement over the
+// backdrop, so there the header gets a rim that refracts; other browsers keep the plain blur.
+export function lens(el) {
+  if (!navigator.userAgentData || matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
+  const NS = "http://www.w3.org/2000/svg", make = (tag, at) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); return n; };
+  const svg = make("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" });
+  const filter = make("filter", { id: "lens", x: 0, y: 0, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" });
+  const image = make("feImage", { x: 0, y: 0, result: "map", preserveAspectRatio: "none" });
+  filter.append(image, make("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: 46, xChannelSelector: "R", yChannelSelector: "G" }));
+  svg.append(filter); document.body.append(svg);
+  const RIM = 20, cut = document.createElement("canvas"), ctx = cut.getContext("2d");
+  const shape = () => {
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight), R = Math.min(26, h / 2);
+    if (!w || !h || (cut.width === w && cut.height === h)) return;
+    cut.width = w; cut.height = h;
+    // Red pushes sideways, green up and down; 128 leaves a pixel alone. Only the rim bends.
+    const map = ctx.createImageData(w, h), d = map.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const qx = x + 0.5 - w / 2, qy = y + 0.5 - h / 2, ax = Math.abs(qx) - (w / 2 - R), ay = Math.abs(qy) - (h / 2 - R);
+      const cx = Math.max(ax, 0), cy = Math.max(ay, 0), out = Math.hypot(cx, cy), deep = R - out - Math.min(Math.max(ax, ay), 0);
+      const k = deep < RIM ? (1 - Math.max(deep, 0) / RIM) ** 2 : 0, nx = out ? cx / out : ax > ay ? 1 : 0, ny = out ? cy / out : ax > ay ? 0 : 1;
+      d[i] = 128 - 127 * k * nx * Math.sign(qx); d[i + 1] = 128 - 127 * k * ny * Math.sign(qy); d[i + 2] = 128; d[i + 3] = 255;
+    }
+    ctx.putImageData(map, 0, 0);
+    for (const n of [filter, image]) { n.setAttribute("width", w); n.setAttribute("height", h); }
+    image.setAttribute("href", cut.toDataURL());
+    el.style.setProperty("--lens", "blur(5px) url(#lens) saturate(1.2)");
+  };
+  new ResizeObserver(shape).observe(el);
+}

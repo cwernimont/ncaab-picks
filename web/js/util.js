@@ -133,7 +133,7 @@ export function court() {
     s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 4, "stroke-linejoin": "round" }));
 }
 
-// The dark panel that opens a view: title, facts, then that view's signature graphic.
+// The large glass panel that opens a view: title, facts, then that view's signature graphic.
 // facts: [[label, value, class?]]
 export function stage(title, subtitle, facts, ...body) {
   return h("section", { class: "stage" }, court(),

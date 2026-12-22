@@ -42,7 +42,7 @@ export function forest(rules, open, { kind = "roi", fair = [] } = {}) {
           ...(HISTORY[r.bar?.history] ? [{ value: HISTORY[r.bar.history][0] }] : []),
           x.holdout?.n ? { value: pct(x.holdout.roi), label: `after the seasons it was found on (${x.holdout.n} bets)` } : { value: "Found on these same seasons" },
           { value: r.live?.n ? `${r.live.w}-${r.live.l}` : "none yet", label: "forward paper bets" }]);
-        return h("button", { type: "button", class: `fr ${r.status}${clear ? " clear" : ""}${fresh ? "" : " same"}`, style: `--c:var(--series-${r.market === "total" ? 2 : 1})`,
+        return h("button", { type: "button", class: `fr ${r.status}${clear ? " clear" : ""}${fresh ? "" : " same"}`, style: `--c:var(--${v < 0 ? "bad" : "good"})`,
           "aria-label": `${r.name || r.id}: ${W ? "line move worth" : "replay ROI"} ${pct(v)}, 95% interval ${pct(lo)} to ${pct(hi)}, ${x.n} bets, ${r.status}`,
           onclick: () => { hideTip(); open(r); }, onpointermove: tip, onpointerleave: hideTip },
         h("b", {}, r.status === "watch" ? null : h("span", { class: "status-chip " + r.status, text: r.status }), r.name || r.id),
