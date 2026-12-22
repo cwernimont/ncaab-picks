@@ -184,3 +184,9 @@ export function downloadCsv(name, rows) {
   a.click();
   a.remove();
 }
+
+// The export's `{cols, rows}` back into objects (quant/site/export.py `as_table`).
+export function untable({ cols, rows }) {
+  const read = (names, row) => row && Object.fromEntries(names.map((c, i) => Array.isArray(c) ? [c[0], read(c[1], row[i])] : [c, row[i]]));
+  return rows.map((row) => read(cols, row));
+}

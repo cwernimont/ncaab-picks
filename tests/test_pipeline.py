@@ -81,7 +81,7 @@ def test_full_day_cycle(sandbox, monkeypatch):
     rep = research.report()
     assert rep["games"] == 3
     site = C.SITE
-    for f in ("index.html", "data/games.json", "data/picks.json", "data/research.json",
+    for f in ("index.html", "data/games_table.json", "data/picks.json", "data/research.json",
               "data/teams.json", "data/meta.json"):
         assert (site / f).exists(), f
 
