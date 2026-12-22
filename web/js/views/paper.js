@@ -115,7 +115,7 @@ const promoteText = (r, P) => {
   if (!b) return null;
   const parts = [
     r.entry === "close" ? "CLV not required (bets the close)" : `CLV ${b.clv ? "met" : `${L.clv_n ?? 0}/${b.clv_n ?? P?.clv_n ?? "?"} bets, interval must clear 0`}`,
-    `ROI ${b.roi ? "met" : `${L.n ?? 0}/${b.roi_n ?? P?.roi_n ?? "?"} bets, must be above 0`}`,
+    `ROI ${b.roi ? "met" : `${L.n ?? 0}/${b.roi_n ?? P?.roi_n ?? "?"} bets, ${b.units_min == null ? "must be above 0" : `profit must pass ${fmt.units(b.units_min)}`}`}`,
     ...(b.history === "failed" ? ["blocked: its history lost"] : b.history === "short" ? ["double bar, short history"] : []),
   ];
   return parts.join(" · ") + (b.ready ? " · ready for a promotion PR" : "");
@@ -396,7 +396,7 @@ export default function render(root, D, params = {}) {
 
     const P = S.promote;
     root.append(card("Rules", "Forward is the paper record since the rule went on the board. Veto kept is the same record without the bets the #5 guard would skip. Replay is every past season with the line the rule bets. CLV is forward once a rule has bets, the holdout (labeled) until then. Open a rule for its record season by season.",
-      P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
+      P ? h("p", { class: "small muted", style: "margin:0 0 8px", text: `Promotion bar, forward paper bets only: CLV 95% interval above zero on ${P.clv_n}+ bets, and ROI above zero at real prices on ${P.roi_n}+ bets. Rules that bet the close have no CLV check, so their profit must also beat normal luck by one standard error.${S.promote_short ? ` Rules with under ${S.history_seasons} seasons of history need ${S.promote_short.clv_n} and ${S.promote_short.roi_n}. A rule that lost over its whole history, or since it was found, can't be promoted.` : ""}` }) : null,
       rules.length ? ruleTable(rules, picks, P, S.veto_move, S.replay_projection) : empty("No rules match these filters.")));
 
     const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 20);

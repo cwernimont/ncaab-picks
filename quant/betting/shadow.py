@@ -869,15 +869,20 @@ def promotion(s: dict, entry: str, past: str) -> dict:
     """The objective bar (lab/findings/2026-12-19-shadow-book.md), judged on forward shadow bets only
     (the replay's holdout has been looked at, so it can't promote anything).
       clv:   CLV 95% interval above 0 on clv_n+ bets
-      roi:   ROI > 0 at the real prices on roi_n+ bets
+      roi:   ROI > 0 at the real prices on roi_n+ bets. A rule that bets the close has no CLV check,
+             so its profit must also pass `units_min`: SHADOW_CLOSE_SE standard errors of the
+             units a break-even bettor would show after that many bets at -110
       ready: roi, and clv too unless the rule bets the close (where CLV is 0 by construction),
              and `past` (see history) isn't "failed"
     clv_n and roi_n are SHADOW_PROMOTE's, or SHADOW_PROMOTE_SHORT's for a rule with a short history.
     watch -> candidate on clv or roi unless history failed; candidate -> live only by a PR that cites `ready`."""
     need = C.SHADOW_PROMOTE_SHORT if past == "short" else C.SHADOW_PROMOTE
     clv_ok = s["clv_n"] >= need["clv_n"] and (s["clv_lo"] or 0) > 0
-    roi_ok = s["n"] >= need["roi_n"] and (s["roi"] or 0) > 0
-    return {"clv": clv_ok, "roi": roi_ok, "history": past, **need,
+    units_min = None
+    if entry == "close":
+        units_min = round(C.SHADOW_CLOSE_SE * math.sqrt(100 / 110 * max(s["n"], need["roi_n"])), 1)
+    roi_ok = s["n"] >= need["roi_n"] and (s["roi"] or 0) > 0 and (units_min is None or s["units"] > units_min)
+    return {"clv": clv_ok, "roi": roi_ok, "history": past, **need, "units_min": units_min,
             "ready": roi_ok and (clv_ok or entry == "close") and past != "failed"}
 
 

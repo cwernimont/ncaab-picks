@@ -143,6 +143,10 @@ SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
 # double the forward bar, which passes 30% of coin flips on ROI instead of 47%, and still 98% of 55% winners.
 SHADOW_HISTORY_SEASONS = 3
 SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}
+# Rules that bet the close are judged on profit alone, so it must beat break-even by this many
+# standard errors: passes 13% of coin flips instead of 49%, and 95% of 55% winners
+# (python -m lab.studies.promotion_bar; lab/findings/2026-12-22-ft-weight.md).
+SHADOW_CLOSE_SE = 1.0
 
 # === Site (quant/site, web/) ===================================================
 SITE = ROOT / "site"  # build output, deployed to GitHub Pages

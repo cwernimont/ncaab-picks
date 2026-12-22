@@ -65,6 +65,8 @@ holds its data shapes.
    **History can block a rule, never promote it.** A rule replayed on 3+ seasons must be
    profitable over all of them together, and over the ones after it was found. A rule with
    fewer (every opener rule: ESPN has no openers before 2026) needs double: 120+ and 400+ bets.
+   A rule that bets the close has no CLV check, so its profit must be a standard error above
+   zero (`SHADOW_CLOSE_SE`: 13.5 units after 200 bets).
 5. **Live:** only through the owner's PR, which adds the rule id to `LIVE_RULES` and sets
    `PICKS_PAUSED = False`. Nothing else turns on real money.
 
