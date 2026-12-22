@@ -165,3 +165,11 @@ number at the close's own odds. That is a far steadier measure than whether the 
   point, do not.
 
 What it can change: what the page shows, and a proposal to the owner for the bar. No setting changes by itself.
+
+**Second step, written after the first run and before this one.** The first run found opener rules whose move does not
+pay for the cut while their record looks good. Then the profit has to come from the close being wrong too, and older
+seasons can test that: bet each such rule's side at the consensus close before 2026 (model-free rules; flagged lines
+dropped; -110). A rule with neither a move that pays in both seasons nor a record above 52.38% at those old closes has no evidence left
+beyond the seasons it was found on: it goes to **watch**. Also measured: how much of the day's move is done 15, 30, 60
+and 120 minutes after the first quote, from our own quote history. Since 2026 every DraftKings line ends in .5, so the
+part-way lines are snapped to those.
