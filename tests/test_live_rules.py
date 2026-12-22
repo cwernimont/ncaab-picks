@@ -67,5 +67,8 @@ def test_history_blocks_but_never_promotes():
     assert ready(200, since(0.02)) and not ready(5000, since(-0.02))  # won only on the seasons that found it
     assert not ready(399, short) and ready(400, short)
     assert not ready(399, None)  # no replay at all is a short history
+    close = lambda n, units: shadow.promotion({**fwd(n), "units": units}, "close", "held")["ready"]  # noqa: E731
+    assert close(200, 13.6) and not close(200, 13.4)  # no CLV check, so a lucky small profit isn't enough
+    assert not close(800, 13.6)  # the same profit means less over more bets
     published = json.loads(C.SHADOW_REPLAY.read_text())["rules"]
     assert not [r for r in C.LIVE_RULES if shadow.history(published.get(r)) == "failed"]
