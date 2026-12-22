@@ -174,6 +174,13 @@ def outliers_doc() -> dict:
     return doc if isinstance(rows, list) else {"updated": None, "noise": [], "rows": []}
 
 
+def as_table(rows: list[dict]) -> dict:
+    """{cols, rows}: the column names once instead of in every row. The paper book adds thousands of
+    rows a month, and most of each one was the names."""
+    cols = list(rows[0]) if rows else []
+    return {"cols": cols, "rows": [[r[c] for c in cols] for r in rows]}
+
+
 def write(ledger: list[Pick], today: date, preview=None) -> None:
     out = C.SITE
     if out.exists():
@@ -193,7 +200,9 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())
-    dump("shadow.json", shadow_doc())
+    shadow = shadow_doc()
+    shadow["pick_table"] = as_table(shadow.pop("picks"))
+    dump("shadow.json", shadow)
     dump("model.json", model_doc(today))
     with C.TEAMS.open(encoding="utf-8") as source:
         listed = list(csv.DictReader(source))

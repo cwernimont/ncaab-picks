@@ -3,6 +3,7 @@ import { h } from "./util.js";
 
 const TERMS = {
   clv: ["CLV", "Closing-line value", "How many points better our number was than the final one before tip. Bet +6 and it closes +4.5: that is +1.5. Beating the close again and again is the earliest sign of a real edge."],
+  worth: ["What a move is worth", "What a move is worth", "If the last number before tip is fair, a bet's profit can be read from it: how much better our number was, minus DraftKings' cut of about 4.5%. A line can move our way and still not cover the cut."],
   roi: ["ROI", "Return on investment", "Profit divided by everything staked. At the usual -110 price a bet has to win 52.4% of the time just to reach zero."],
   replay: ["Replay", "Replay", "The rule run over past seasons, using the lines and prices of the time. Good for ruling ideas out, since a lucky pattern can look great on games already played."],
   holdout: ["Holdout", "Holdout", "Past seasons that were kept out of sight while the rule was being found, then used once to test it. Fairer than the full replay."],

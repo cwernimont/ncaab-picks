@@ -77,6 +77,10 @@ async function loadSport(id) {
     load(base, "games", []), load(base, "picks", []), load(base, "teams", { teams: {} }), load(base, "research", null),
     load(base, "outliers", null), load(base, "shadow", { updated: null, rules: [], picks: [] }), load(base, "model", null),
   ]);
+  // The paper book ships as a table, column names once. Older files, and the other desk's while it is
+  // still to deploy, carry the plain list.
+  const T = shadowData.pick_table;
+  if (T) shadowData.picks = T.rows.map((row) => Object.fromEntries(T.cols.map((c, i) => [c, row[i]])));
   const meta = { today: new Date().toISOString().slice(0, 10), params: {}, ...metaRaw };
   // Keep stable keys in the JSON and accept links made before ESPN labels.
   const names = meta.display_names || {};
