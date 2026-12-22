@@ -5,12 +5,12 @@ from quant.betting import picker, shadow
 
 def _snap():
     line = {"home_spread": -4.5, "home_price": -110, "away_price": -110, "total": 140.5,
-            "over_price": -105, "under_price": -115}
+            "over_price": -105, "under_price": -115, "at": "2026-12-18T14:50:00Z"}
     game = {"id": "1", "home": "Home U", "away": "Road St.", "neutral": False, "status": "STATUS_SCHEDULED",
             "tipoff": "2026-12-19T00:00Z", "ratings": {"home": {}, "away": {}},
             "proj": {"home_pts": 72.0, "away_pts": 68.0, "poss": 68.0, "margin": 4.0, "total": 140.0,
                      "minor_post": False},
-            "lines": {"book": "DraftKings", "first": dict(line), "latest": {**line, "home_spread": -6.0},
+            "lines": {"book": "DraftKings", "first": dict(line), "latest": {**line, "at": "2026-12-18T14:50:00Z"},
                       "open": {"home_spread": -4.5, "total": 140.5}}}
     return {"date": "2026-12-18", "season": 2027, "games": {"1": game},
             "calibration": {"spread_scale": 1.0, "total_scale": 1.0}}
@@ -37,6 +37,18 @@ def test_live_rule_needs_listing_and_unpause(sandbox, monkeypatch):
 
     monkeypatch.setattr(C, "LIVE_RULES", ["probe-road", "probe-home"])
     assert picker.make_picks(snap, []) == []  # rules on opposite sides: no bet
-    snap["games"]["1"]["lines"]["first"]["home_spread"] = -5.0  # first look is off the opener
+    for k in ("first", "latest"):
+        snap["games"]["1"]["lines"][k]["home_spread"] = -5.0  # first look is off the opener
     [p] = picker.make_picks(snap, [])
     assert p.rule == "probe-home" and p.line == -5.0  # open_only rule sits out; the other bets the line we saw
+
+    # A quote nobody can take any more is never bet: it moved, its price moved, or we saw it long ago.
+    L = snap["games"]["1"]["lines"]
+    L["latest"]["home_spread"] = -6.0
+    assert picker.make_picks(snap, []) == []
+    L["latest"].update(home_spread=-5.0, away_price=-120)
+    assert picker.make_picks(snap, []) == []
+    L["latest"]["away_price"] = -110
+    assert len(picker.make_picks(snap, [])) == 1
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T16:00:00Z")
+    assert picker.make_picks(snap, []) == []

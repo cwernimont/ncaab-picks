@@ -9,7 +9,7 @@ function bucketChart(el, buckets) {
       lo: b.win_pct == null ? null : Math.max(0, b.win_pct - b.ci), hi: b.win_pct == null ? null : Math.min(1, b.win_pct + b.ci),
       tipRows: [{ value: fmt.pct(b.win_pct) }, { value: `${b.n} games`, label: b.bucket }, { value: "Avg CLV " + fmt.signed(b.clv, 2) }],
     })),
-    ref: 0.524, refLabel: "breakeven 52.4%", yFormat: (v) => fmt.pct(v, 0), domain: [0.2, 0.8],
+    ref: 0.524, refLabel: "breakeven 52.4%", yFormat: (v) => fmt.pct(v, 0), domain: [0, 1],
   });
 }
 

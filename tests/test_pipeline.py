@@ -14,6 +14,7 @@ def test_full_day_cycle(sandbox, monkeypatch):
     monkeypatch.setattr(C, "PICKS_PAUSED", False)  # exercise the betting desk even while live picks are paused
     monkeypatch.setattr(C, "MIN_UNITS", 0.0)
     monkeypatch.setattr(C, "MODEL_WEIGHT", 0.35)  # enough trust in the model for fixture picks to stake
+    monkeypatch.setattr(C, "LINES_AHEAD_DAYS", 0)  # the fixture serves the same games on every date
     day = date(2026, 12, 18)
     # Shadow book: a paper rule that backs every road team at the first line we see.
     from quant.betting import shadow
@@ -86,30 +87,43 @@ def test_full_day_cycle(sandbox, monkeypatch):
 
 
 
-def test_overnight_opener_survives_the_full_run(sandbox, monkeypatch):
-    """`quant lines` records the opener before the day's snapshot exists; the 10:07 run must
-    keep it as `first` / `history[0]`, so open entries (shadow book) bet the true open."""
+def test_opener_is_bet_when_it_posts_or_not_at_all(sandbox, monkeypatch):
+    """`quant lines` sees the opener the evening before and bets it then, with the ratings already
+    saved. The morning run keeps it as `first`, never re-bets it, and never writes a bet at an
+    overnight number that has moved (issue #30: the paper book did, until 2026-12-22)."""
     from quant.betting import shadow
-    from quant.data import espn, snapshots
-    day = date(2026, 12, 18)
+    from quant.data import espn, snapshots, teams
+    day, eve = date(2026, 12, 18), date(2026, 12, 17)
     probe = shadow.Rule("probe-away-open", "probe", "spread", "open", lambda g: "away", "tests", "2026")
     monkeypatch.setattr(shadow, "RULES", [probe])
+    monkeypatch.setattr(C, "LINES_AHEAD_DAYS", 1)
+    real = espn.fetch_scoreboard
+    monkeypatch.setattr(espn, "fetch_scoreboard", lambda d: real(d) if d == day else [])
 
     monkeypatch.setattr(snapshots, "now", lambda: "2026-12-18T02:00:00Z")  # 9 PM ET the night before
-    cli.lines_only(date(2026, 12, 17), 1)
+    cli.lines_only(eve, 1)
     first = snapshots.load_pending(day)["games"]["401925825"]["lines"]["first"]
     assert first["home_spread"] == -1.5 and first["at"] == "2026-12-18T02:00:00Z"
-    assert not (C.SNAPSHOTS / "2026-12-18.json").exists()
-    assert not C.RATINGS.exists() and not C.LEDGER.exists() and not C.SITE.exists()  # lines only
-    before = snapshots.pending_path(day).read_text()
-    cli.lines_only(date(2026, 12, 17), 1)
-    assert snapshots.pending_path(day).read_text() == before  # idempotent
+    assert not shadow.load()  # no ratings yet: nothing to bet with
+    assert not (C.SNAPSHOTS / "2026-12-18.json").exists() and not C.LEDGER.exists() and not C.SITE.exists()
 
-    real = espn.fetch_scoreboard
+    cli.team_profiles(eve, teams.load(C.TEAMS))  # what that morning's full run saved
+    monkeypatch.setattr(snapshots, "now", lambda: "2026-12-18T02:10:00Z")
+    cli.lines_only(eve, 1)
+    bet = next(p for p in shadow.load() if p.game_id == "401925825")
+    assert (bet.date, bet.line, bet.entry_at, bet.posted_at, bet.late) == \
+        ("2026-12-18", 1.5, "2026-12-18T02:00:00Z", "2026-12-18T02:10:00Z", False)
+    before = snapshots.pending_path(day).read_text(), C.SHADOW_LEDGER.read_text()
+    cli.lines_only(eve, 1)
+    assert (snapshots.pending_path(day).read_text(), C.SHADOW_LEDGER.read_text()) == before  # idempotent
+    others = [p for p in shadow.load() if p.game_id != "401925825"]
+    shadow.save(others)  # as if the bet had been missed that evening
 
     def moved(d):  # by morning the line has moved two points
-        games = real(d)
-        next(g for g in games if g.id == "401925825").lines.home_spread = -3.5
+        games = real(d) if d == day else []
+        for g in games:
+            if g.id == "401925825":
+                g.lines.home_spread = -3.5
         return games
     monkeypatch.setattr(espn, "fetch_scoreboard", moved)
     monkeypatch.setattr(snapshots, "now", lambda: "2026-12-18T15:07:00Z")
@@ -118,5 +132,4 @@ def test_overnight_opener_survives_the_full_run(sandbox, monkeypatch):
     assert L["first"] == first and L["history"][0] == first
     assert L["latest"]["home_spread"] == -3.5 and len(L["history"]) == 2
     assert snapshots.load_pending(day) is None  # merged, then dropped
-    paper = next(p for p in shadow.load() if p.game_id == "401925825")
-    assert paper.line == 1.5  # the opener, not the 10:07 line
+    assert [p.shadow_id for p in shadow.load()] == [p.shadow_id for p in others]  # the opener is gone: no bet

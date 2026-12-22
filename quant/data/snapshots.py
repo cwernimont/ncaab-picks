@@ -10,7 +10,7 @@ data/pending/<date>.json (`record_lines`) and seed the snapshot's line history.
 import copy
 import json
 from dataclasses import asdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from quant import config as C
@@ -194,6 +194,29 @@ def record_lines(d: date, games: list[espn.Game], crosswalk: dict[str, str],
     _save_pending(pend)
     held = [r for r in ((snap or {}).get("games", {}) | pend["games"]).values() if r["lines"].get("first")]
     return len(held), sorted(set(warnings))
+
+
+def evening_snapshot(pend: dict, ratings: dict[str, rt.Rating]) -> dict:
+    """A pending day in the snapshot's shape, rated with the ratings we already have, so the Model
+    and the Betting desk can act on an opener the moment it posts. Never saved: the day's real
+    snapshot is made by its first full run, with that morning's ratings."""
+    return {"date": pend["date"], "season": pend["season"], "league": asdict(rt.league(ratings)),
+            "games": {k: {**copy.deepcopy(g), "ratings": {"home": ratings[g["home"]].to_dict(),
+                                                          "away": ratings[g["away"]].to_dict()}}
+                      for k, g in pend["games"].items() if g["home"] in ratings and g["away"] in ratings}}
+
+
+def scheduled(d: date, days: int = 3) -> dict[str, str]:
+    """{team: its last date on the schedule in the `days` before `d`}, played or not. The evening
+    before a game, tonight's games aren't in the game log yet, but the schedule is known."""
+    out = {}
+    for k in range(days, 0, -1):
+        day = d - timedelta(days=k)
+        for doc in (load_pending(day), load(day)):
+            for g in ((doc or {}).get("games") or {}).values():
+                if g.get("status") not in ("STATUS_POSTPONED", "STATUS_CANCELED"):
+                    out[g["home"]] = out[g["away"]] = day.isoformat()
+    return out
 
 
 def prune_pending(today: date) -> None:

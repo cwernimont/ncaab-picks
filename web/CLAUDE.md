@@ -26,18 +26,29 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/app.js`: loads each sport's JSON, hash router (`#tab?key=value&sport=id`, so any view is linkable), sport toggle
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
+- `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
+  line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
+  `teammap` (Teams: offense vs defense, tilts into tempo)
 - `js/charts.js`: SVG line, bar (+CI whiskers), scatter, histogram, with hover tooltips
+- `js/motion.js`: all motion: `onView`/`reveal` (draw when seen), `drop`, `countUp`, `tilt`, `swap` (view transitions)
 - `js/stats.js`: stat catalogue, percentiles, and JS copies of the Model's projections:
   `edgeProject()` (the live `quant/model/edge.py`, from `model.json`; `model.json`'s `sport`
   picks the NBA or NCAAB formula) and `project()` (the efficiency model, the fallback)
-- `css/app.css`: tokens at the top; light by default, a separate dark theme
+- `css/app.css`: tokens at the top, each a `light-dark()` pair. The theme follows the system or the
+  header switch. `.stage` sets `color-scheme: dark`, so anything inside it uses the dark steps
+- `fonts/archivo.woff2`: Archivo (OFL), self-hosted; width and weight axes
 
 ## Rules
 - Data text goes through `textContent` (the `h()` helper), never `innerHTML`.
-- Colors: series-1 blue, series-2 orange (validated for color-blind readers). A color
-  stays with its entity across views (away = blue, home = orange on Matchup). W/L use the
+- Colors: series-1 blue, series-2 orange (validated for color-blind readers on white, dark cards
+  and the stage). A color stays with its entity across views (away or under = blue, home or
+  over = orange; for rules, spread = blue, total = orange). Use `var(--x)`, never a hex. W/L use the
   status green/red *with* a text label.
 - Filters sit in one row above what they scope and scope everything below them.
+- Motion explains or welcomes, never hides: content is readable without it, and every helper is a
+  no-op under `prefers-reduced-motion`. New motion goes through `js/motion.js`.
+- Paper picks with `late: true` count toward no total on the page; list them with their label.
+- A 3D view is an option on top of an exact flat one, never the default.
 - Every chart has an empty state; the first weeks of a season are mostly empty.
 - `stats.js` `edgeProject()` must match `quant/model/edge.py` `project` (to 0.01 points on a
   real slate: `python -m quant.site.parity` after an export) and `project()` must match

@@ -1,9 +1,11 @@
-import { comparison, gameRows } from "../comparison.js";
-import { h, fmt, card, empty, normCdf, segmented, tipTime, shortDate, daysBetween } from "../util.js";
+import { comparison, finalScore, gameRows } from "../comparison.js";
+import { bell } from "../viz/bell.js";
+import { reveal } from "../motion.js";
+import { h, court, fmt, card, empty, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, edgeProject, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
 
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = (n) => `var(${n})`;
 
 // Each row compares like with like. "vs" rows put one team's offense against the other's defense.
 const SECTIONS = [
@@ -18,7 +20,7 @@ const SECTIONS = [
 const CLASHES = [["efg_o", "efg_d", "Shooting"], ["to_o", "to_d", "Ball security vs pressure"], ["orb_o", "orb_d", "Offensive glass"], ["ftr_o", "ftr_d", "Getting to the line"]];
 
 function halfbar(p, side, color) {
-  return h("div", { class: "halfbar " + side }, h("i", { style: `width:${Math.round((p ?? 0) * 100)}%;background:${color}` }));
+  return h("div", { class: "halfbar " + side }, h("i", { class: "wide", style: `width:${Math.round((p ?? 0) * 100)}%;background:${color}` }));
 }
 
 function row(D, a, b, key) {
@@ -185,11 +187,7 @@ export default function render(root, D, params) {
     if (g) D.go("matchup", { game: key, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 });
   };
 
-  const sub = upcoming.length
-    ? "Pick an upcoming game, or any two teams, and see the model's projection worked out live."
-    : "No upcoming games on the board. Compare any two teams.";
-  viewHead(root, "Matchup", sub);
-  root.append(h("div", { class: "filters matchup-filters" },
+  const controls = h("div", { class: "filters" },
     upcoming.length ? gamePicker(D, upcoming, picked ? gameKey(picked) : "custom", pick) : null,
     custom
       ? h("div", { class: "custom-pair" },
@@ -198,7 +196,7 @@ export default function render(root, D, params) {
         teamSelect(D, home, (v) => { home = v; update(); }, "dl-home"),
         segmented([["0", "Home court"], ["1", "Neutral"]], neutral ? "1" : "0", (v) => { neutral = v === "1"; update(); }),
         h("button", { class: "btn", type: "button", onclick: () => { [away, home] = [home, away]; update(); }, text: "⇄ Swap" }))
-      : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" })));
+      : h("button", { class: "btn link-btn", type: "button", onclick: () => pick("custom"), text: "Custom matchup" }));
 
   const A = D.teams[away], H = D.teams[home];
   const hca = D.meta.params.hca_eff ?? 0.014;
@@ -207,48 +205,43 @@ export default function render(root, D, params) {
   // A slate game's projection was frozen this morning; prefer it to a live re-projection.
   const slate = picked && picked.proj ? picked : D.games.find((x) => same(x) && x.proj) || null;
   const { p, source, edgeP } = projection(D, H, A, neutral, hca, slate, picked ? picked.date : D.meta.today);
-  const winH = normCdf(p.margin / sigma);
   const fav = p.margin >= 0 ? home : away;
   const g = picked && (picked.close || picked.first) ? picked : [...D.games, ...(D.meta.preview || [])].find((x) =>
     same(x) && (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
 
-  root.append(card(null, null,
-    h("div", { class: "vs-head" },
-      h("div", { class: "team-pick" },
-        h("div", { class: "name", text: away }),
-        h("div", { class: "sub", text: `#${A.rank} Power rank · ${A.record} · ${A.conf}` })),
-      h("div", { class: "score-big" },
-        h("div", { class: "pts" }, fmt.num(p.awayPts, 0), h("span", { text: "–" }), fmt.num(p.homePts, 0)),
-        h("div", { class: "line", text: `${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions` }),
-        h("div", { class: "line proj-source", text: source }),
-        picked ? h("div", { class: "line", text: `${dayLabel(picked.date, D.meta.today)} · ${LIVE.has(picked.status) ? "live" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` }) : null,
-        mkt ? h("div", { class: "line", text: `DraftKings ${g.close ? "" : "first seen "}· ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` })
-          : picked ? h("div", { class: "line", text: "No market line posted yet" }) : null),
-      h("div", { class: "team-pick right" },
-        h("div", { class: "name", text: home }),
-        h("div", { class: "sub", text: `#${H.rank} Power rank · ${H.record} · ${H.conf}${neutral ? "" : " · home"}` }))),
-    g ? comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt),
-      "Projection vs " + (g.close ? "close" : "first seen") + " · absolute errors in points") : null,
-    paperRule(D, edgeP, g && g.first, home, away, g && g.book),
-    h("div", { class: "wp" },
-      h("i", { style: `flex:${1 - winH};background:${css("--series-1")}`, title: `${away} ${fmt.pct(1 - winH)}` }),
-      h("i", { style: `flex:${winH};background:${css("--series-2")}`, title: `${home} ${fmt.pct(winH)}` })),
-    h("div", { class: "legend", style: "justify-content:space-between" },
-      h("span", {}, h("i", { class: "box", style: `background:${css("--series-1")}` }), `${away} ${fmt.pct(1 - winH, 0)} to win`),
-      h("span", {}, `${home} ${fmt.pct(winH, 0)} to win`, h("i", { class: "box", style: `background:${css("--series-2")}` })))));
+  const curve = h("div"), final = g && finalScore(g.result) ? g : null;
+  const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") },
+    h("div", { class: "name", text: team }), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
+  root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), controls,
+    h("div", { class: "vs" },
+      side(away, A, false, ""),
+      h("div", { class: "mid" },
+        h("div", { class: "pts", "aria-label": `Projected ${away} ${fmt.num(p.awayPts, 0)}, ${home} ${fmt.num(p.homePts, 0)}` }, h("span", { text: fmt.num(p.awayPts, 0) }), h("i", { text: "to" }), h("span", { text: fmt.num(p.homePts, 0) })),
+        h("div", { class: "meta", text: `${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions` }),
+        mkt ? h("div", { class: "meta", text: `DraftKings ${g.close ? "" : "first seen "}· ${home} ${fmt.line(mkt.home_spread)}, total ${mkt.total ?? "—"}` })
+          : picked ? h("div", { class: "meta", text: "No market line posted yet" }) : null),
+      side(home, H, true, neutral ? "" : " · home")),
+    h("div", { class: "proj-source", text: [picked ? `${dayLabel(picked.date, D.meta.today)} · ${LIVE.has(picked.status) ? "under way" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` : null, source].filter(Boolean).join(" · ") }),
+    h("h3", { text: "Drag the line" }),
+    h("p", { class: "sub", text: `The model's spread of final margins, and who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` }),
+    curve,
+    paperRule(D, edgeP, g && g.first, home, away, g && g.book)));
+  requestAnimationFrame(() => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null }));
+  if (final) root.append(card("How it finished", `${away} ${final.result.away_score}, ${home} ${final.result.home_score}`,
+    comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt), "Absolute errors in points")));
 
   const legend = h("p", { class: "small muted", style: "margin:0 0 8px" },
     `Bars show ${D.sport.league} percentile (longer = better). The stronger value in each row is darker.`);
 
   const grid = h("div", { class: "grid g2", style: "margin-top:16px" });
   grid.append(card(`When ${away} has the ball`, `${away} offense vs ${home} defense`,
-    h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, o, d, l)))));
+    reveal(h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, o, d, l))))));
   grid.append(card(`When ${home} has the ball`, `${away} defense vs ${home} offense`,
-    h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, d, o, l)))));
+    reveal(h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, d, o, l))))));
   for (const sec of SECTIONS) {
     grid.append(card(sec.title, sec.sub, sec === SECTIONS[0] ? legend : null,
-      h("div", { class: "fly" }, sec.rows.map(([k]) => row(D, away, home, k)))));
+      reveal(h("div", { class: "fly" }, sec.rows.map(([k]) => row(D, away, home, k))))));
   }
   root.append(grid);
 }

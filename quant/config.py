@@ -127,6 +127,11 @@ LIVE_RULES: list[str] = []
 # PICKS_PAUSED, so each rule builds a forward record before any real money follows it.
 SHADOW_LEDGER = DATA / "shadow.csv"                               # append-only, store branch
 SHADOW_REPLAY = ROOT / "quant" / "betting" / "shadow_replay.json"  # python -m lab.studies.shadow_replay --publish
+# A bet at the opener is written in the pass that sees the quote (`quant lines`, every 10-15
+# minutes), and only while the quote is this fresh and has not moved, price included. Until
+# 2026-12-22 the 10:07 AM run wrote them at a number posted the night before; half of those openers
+# were gone within one to three hours (lab/findings/2026-12-22-honest-opener.md).
+OPEN_POST_MINUTES = 45
 # Issue #5 guard: flag a pick when the line moved this many points against its side between the
 # book's open and our entry. Flagged picks are still posted so the guard is measured, not assumed.
 SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}

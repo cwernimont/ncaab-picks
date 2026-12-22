@@ -18,4 +18,11 @@ staking: `KELLY_FRACTION`, `MIN/MAX_UNITS`, `BANKROLL_UNITS`, `VOID_AFTER_DAYS`)
 - Adding a market (moneyline, first half, props): add the grading rule in `markets.grade`,
   a column only if needed (contract change), and a Site hand-off for display.
 
+## Where the edge is
+- At DraftKings' opener, 5 PM to midnight ET the evening before, and gone by morning
+  (lab/findings/2026-12-22-honest-opener.md). `quant lines` bets openers in the pass that sees them;
+  never write a bet at a quote that is no longer on the board.
+- The luck rules (`edge-luck-total-open`, `edge-luck-spread-open`) are the strongest candidates and
+  go first in `LIVE_RULES` when the owner turns picks on.
+
 Open work: issues labeled `div:betting`.
