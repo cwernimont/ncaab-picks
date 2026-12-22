@@ -175,10 +175,20 @@ def outliers_doc() -> dict:
 
 
 def as_table(rows: list[dict]) -> dict:
-    """{cols, rows}: the column names once instead of in every row. The paper book adds thousands of
-    rows a month, and most of each one was the names."""
-    cols = list(rows[0]) if rows else []
-    return {"cols": cols, "rows": [[r[c] for c in cols] for r in rows]}
+    """{cols, rows}: the key names once instead of in every row, which is most of a big file. A nested
+    dict is a column [name, its cols] holding a list (null when the dict is missing). `web/js/util.js`
+    `untable` reads it back."""
+    def columns(ds):
+        out = []
+        for k in dict.fromkeys(k for d in ds for k in d):
+            inner = [d[k] for d in ds if isinstance(d.get(k), dict)]
+            out.append([k, columns(inner)] if inner else k)
+        return out
+
+    def cells(cols, d):
+        return [(None if d.get(c[0]) is None else cells(c[1], d[c[0]])) if isinstance(c, list) else d.get(c) for c in cols]
+    cols = columns(rows)
+    return {"cols": cols, "rows": [cells(cols, r) for r in rows]}
 
 
 def write(ledger: list[Pick], today: date, preview=None) -> None:
@@ -196,7 +206,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
         (data / "teams.json").write_text(C.RATINGS.read_text())
     if C.WAREHOUSE.exists():
         shutil.copy(C.WAREHOUSE, data / "quant.db")  # downloadable SQL warehouse
-    dump("games.json", games_rows())
+    dump("games_table.json", as_table(games_rows()))
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())
