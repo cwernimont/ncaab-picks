@@ -37,5 +37,23 @@ def main() -> None:
         print(f"{name:<32}" + "".join(f"{f'{a:.0%} / {b:.0%}':>22}" for a, b in cells))
 
 
+def close_bars() -> None:
+    """Closing-line rules have no CLV check. What would asking for a margin above zero do?
+    Pass = units above z standard errors (of a break-even bettor) on roi_n+ bets, read every slate."""
+    rng, n = np.random.default_rng(1223), np.arange(1, 1501)
+    bars = [(200, 0.0), (400, 0.0), (200, 1.0), (200, 1.645), (200, 2.0)]
+    print("\nClosing-line rules, up to 1,500 bets: share that ever pass (median bets when they do)\n")
+    print(f"{'true rule':<24}" + "".join(f"{f'{k}+, z {z}':>18}" for k, z in bars))
+    for name, win in (("coin flip", 0.50), ("break-even", 0.524), ("54% winner", 0.54), ("55% winner", 0.55), ("57% winner", 0.57)):
+        units = np.where(rng.random((SIMS, 1500)) < win, 100 / 110, -1.0).cumsum(1)
+        cells = []
+        for k, z in bars:
+            ok = (units > z * 0.954 * np.sqrt(n)) & (n >= k)  # 0.954 = SD of one -110 bet at break-even
+            hit = ok.any(1)
+            cells.append(f"{hit.mean():.0%} ({np.median(ok[hit].argmax(1) + 1):.0f})")
+        print(f"{name:<24}" + "".join(f"{c:>18}" for c in cells))
+
+
 if __name__ == "__main__":
     main()
+    close_bars()

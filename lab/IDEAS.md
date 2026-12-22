@@ -120,3 +120,5 @@ The last untested lead in #12. Possessions count 0.475 of every free throw as en
 0.44, 0.475 and 0.51, priors rebuilt at each; the plain efficiency projection is graded on margin and
 total error. Tuned on 2019-2023, checked once on 2024-2027. Expected: too small to matter, since the
 same weight sits in both efficiency and pace and mostly cancels. Adopt only if both errors improve on both sets.
+
+Result: dead, `findings/2026-12-22-ft-weight.md`.
