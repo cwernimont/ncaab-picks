@@ -1681,8 +1681,11 @@
      "team": "George Washington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 78,
+    "home_score": 66
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-21T23:30Z"
   },
   "401911247": {
@@ -5291,7 +5294,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T00:30Z"
   },
   "401921016": {
