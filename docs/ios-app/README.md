@@ -1,94 +1,51 @@
-# The Quant for iPhone: plan
+# The Quant on your phone: plan
 
-Status: proposed 2026-12-22. Nothing is built. The owner's decisions are at the end.
+The owner chose not to join Apple's Developer Program (2026-12-22). So there is no native app and no App Store. The website itself installs
+on the Home Screen, for free, and can send alerts there.
 
-![Three screens: the alert, Tonight, and Record](mockup.jpg)
+## Why
 
-## Why an app
+Our best rules bet DraftKings' opener, usually the evening before, and the edge fades within hours. With a quarter of the line move gone, the luck
+rules are about break-even (`lab/findings/2026-12-22-clv-value.md`). The app's one job: **get you to a good bet while its price is still there, and
+record the price you really got.**
 
-Our best rules bet DraftKings' opener, usually in the evening before the game, and the edge fades within hours. With a quarter of the line move gone, the luck
-rules are about break-even (`lab/findings/2026-12-22-clv-value.md`). The website can't tap you on the shoulder.
+## What we keep and what we lose
 
-So the app has one job: **get you to a good bet while its price is still there, and record the price you really got.** The second half is new evidence. Paper bets
-assume we get the quote we saw. Only your own fills can show whether that is true.
-
-## What it does
-
-| Screen | What it answers |
-|---|---|
-| **Alert** | What just posted, at what number and price, and which rule wants it. |
-| **Tonight** | Which bets are open, is the price still there, how long until tip. One tap for "I took it", with your line and price. |
-| **Record** | How each rule is doing, losers included, and how far it is from being trusted. Your prices against ours. |
-| **Games** | Every game: our line, DraftKings' line, how it moved, the live score. |
-| **Lab** | What we tested and what we learned, in plain words. |
-| **Widget and Live Activity** | Open bets and next tip on the Lock Screen. A live score while your bet plays. |
-
-Left out on purpose: placing bets, accounts, a chat feed, and copying every tab of the website.
-
-## How it works
-
-```
-desk (GitHub) ── writes a bet ──► store ──► site publishes ──► app.json ──► the app reads it
-      └── sends the alert ──► Apple's push service ──► your phone
-```
-
-- **Native SwiftUI, in its own repository.** Apple rejects apps that are a repackaged website (guideline 4.2), and widgets and Live Activities need native code.
-- **No server to run.** The app reads one small new file, `app.json`, from the sites we already publish: tonight's bets, results and rule progress for both sports.
-  Three days of college bets are 13 KB compressed. The shape goes in `docs/CONTRACTS.md`.
-- **Alerts come straight from the desk.** Apple documents sending a push with `openssl` and `curl`, which the desk's machine has. While you are the only user, your phone's
-  address is one saved GitHub secret. More users would need a small service to keep addresses.
-- **Your fills stay on your phone**, with an export for the lab. Both repositories are public, so your real bets must never be written to them.
-- **Builds run on GitHub's Macs.** The usual development machine here is Linux, so every build, test and screenshot runs there. You don't need a Mac.
-
-An alert can't be faster than our own look at the line: every 10 minutes from 6 PM to midnight ET, every 15 otherwise. If alerts prove useful, looking more often in the evening is
-the cheapest improvement.
-
-## App Store or just us?
-
-**Start private, on TestFlight.** Apple's rules (read 2026-12-22, page dated 2026-10-16) don't forbid an app that shows betting information and takes no
-money, but three of them make a public release a separate project:
-
-- **5.2.2:** we must be *specifically permitted* to show a third party's data. Our lines and scores come from ESPN's public feed, with no such permission. A public app needs a licensed odds feed (#4).
-- **5.1.1(ix):** apps in highly regulated fields, and gambling is named, *should* be submitted by a legal entity, not an individual.
-- **1.4.5:** apps should not urge customers toward bets. Alerts have to state facts, not say "bet now".
-
-A private TestFlight app needs Apple's paid membership ($99 a year). Each build works for 90 days, so the build job also has to renew it.
+| | Home Screen app (this plan) | Native app ($99 a year) |
+|---|---|---|
+| Own icon, full screen, tabs at the bottom | yes | yes |
+| Alerts | yes, iOS 16.4 and later | yes |
+| Updates | every merge, at once | a new build each time |
+| Lock Screen widget, Live Activity | **no** | yes |
 
 ## Phases
 
-| Phase | What you get | Done when |
-|---|---|---|
-| **0. Prove the hard part** | A bare app on your phone that receives one real alert from the desk. | An alert arrives within 2 minutes of the desk writing a bet. |
-| **1. The app that earns its place** | Tonight, Record, alerts for the rules you choose, and "I took it". | Two weeks of use, 95% of alerts within 2 minutes. |
-| **2. Delight** | Lock Screen widget, Live Activity, moving line charts, haptics, a proper win moment. | You open it because you like it. |
-| **3. Go public, or don't** | Licensed data, a legal entity, more users. | Decided on evidence: a rule has passed the bar **and** your real fills keep its edge. |
+1. **Install (done 2026-12-22).** `web/app.webmanifest`, icons, a bottom tab bar when installed, and a redraw when the app wakes to newer data. One app covers both sports.
+2. **Alerts (#44).** A phone alert when a candidate rule makes an opener bet. Done when 95% arrive within 2 minutes of the desk writing the bet, over two weeks.
+3. **"I took it".** Log the line and price you really got. It stays on your phone, with an export for the lab, because both repositories are public.
+   After 50 logged bets, compare with the paper prices. If the gap eats the edge, faster alerts come before any new feature.
 
-Phase 0 comes first because signing and push are the two things that can stop the project. Everything after it is ordinary work.
+## How alerts will work
 
-**Stop rule:** after 50 logged bets, compare your prices with the paper prices. If the gap eats the edge, faster alerts and more frequent looks come before any new feature. If it still does
-after that, the app stays a viewer.
+```
+desk writes a bet ──► encrypts a short message ──► Apple's web push service ──► your phone
+```
+
+- A button in the app asks for permission and shows one code. The owner pastes it into GitHub once, as a secret in each repository. It is what lets the desk reach that phone, so it never goes in the
+  code, a log or a chat.
+- The desk's job gains one package (`pywebpush`), because Python's standard library can't encrypt the message. A failed alert must never stop a bet from being recorded.
+- Candidate rules only, unless the owner asks for more. Alerts state facts and say "paper bet" until a rule is live.
+- An alert can't beat our own look at the line: every 10 minutes from 6 PM to midnight ET, every 15 otherwise.
 
 ## Risks
 
-- **No rule is proven yet.** The app will mostly show paper bets this season, and it says so on every one. Your phone may be quiet: the luck rules have had no on-time bets yet.
-- **Alert fatigue.** Alerts are for candidate rules only unless you opt in to more.
-- **ESPN's feed can change or stop.** The app only reads our file, so a fix never needs a new build.
-- **Secrets.** The signing and push keys live in GitHub Actions secrets, never in the code.
-
-## What the owner has to decide or do
-
-1. Join the Apple Developer Program ($99 a year), with your own Apple account. Nobody else can do this step.
-2. Private first (recommended), or aim for the App Store from the start.
-3. Once the membership is active: create two keys, one for uploading builds and one for push, and save them as GitHub secrets. We will give exact steps.
-
-**If you'd rather not pay yet:** the website can be added to the Home Screen and can receive alerts there on iOS 18.4 and later. It would prove the alerts, but not the widgets, Live Activities or feel.
-Most of that work would be thrown away once the native app exists.
+- iOS can drop a phone's subscription. The desk must notice a refused alert and say so, and the app must offer the button again.
+- WebKit has an open report of taps on alerts failing in installed apps (iOS 18.7). The alert's own text must be enough to act on.
+- No rule is proven yet. The luck rules have had no on-time bets, so alerts may be rare.
 
 ## Sources
 
-[App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) ·
-[TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/) ·
-[Developer Program](https://developer.apple.com/programs/) ·
-[Sending a push from the command line](https://developer.apple.com/documentation/usernotifications/sending-push-notifications-using-command-line-tools) ·
-[Web alerts for Home Screen apps](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/) ·
-[GitHub's Mac runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+[Web push for Home Screen apps](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) ·
+[Safari 16.4](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/) ·
+[Apple Developer Program](https://developer.apple.com/programs/) ·
+[pywebpush](https://github.com/web-push-libs/pywebpush)
