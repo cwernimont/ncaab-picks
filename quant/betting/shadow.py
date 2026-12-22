@@ -334,6 +334,31 @@ def _edge_luck(market, gap, part=1.5):
     return pick
 
 
+# Predicted open-to-close spread move, toward home: ridge regression on every DraftKings opener through
+# MOVE_FIT_THROUGH (6,199 games), frozen on purpose so its forward test can't drift. Refit or change
+# the cut = a new rule id. lab/findings/2026-12-22-predicted-move.md
+MOVE_FIT_THROUGH, MOVE_CUT = "2026-12-21", .02
+MOVE_SPREAD = {"const": 0.00406, "eff": 0.16322, "own": 0.43576, "eff_jan": 0.08387, "own_jan": 0.03661, "lean": 10.72441, "line": 0.00608}
+
+
+def _predicted_move_spread(g):
+    """The side whose number and price are worth MOVE_CUT+ a unit if the spread closes where we predict.
+    Inputs: the efficiency model's gap to the opener, what the edge model adds to it, both again from
+    January to June, and which side DraftKings charges more for. Never bets a game its fit has seen."""
+    x, hs, hp, ap = g["line"], g["line"].get("home_spread"), g["line"].get("home_price"), g["line"].get("away_price")
+    if None in (hs, g["m"], g["m_eff"]):
+        return None
+    if g["date"] <= MOVE_FIT_THROUGH or abs(hs) > C.MAX_ABS_SPREAD or abs(g["m"] + hs) > C.MAX_RAW_EDGE["spread"]:
+        return None
+    k, eff, own, jan = MOVE_SPREAD, g["m_eff"] + hs, g["m"] - g["m_eff"], g["month"] <= 6
+    lean = markets.implied(hp) - markets.implied(ap) if hp and ap else 0.0
+    move = k["const"] + eff * (k["eff"] + jan * k["eff_jan"]) + own * (k["own"] + jan * k["own_jan"]) + lean * k["lean"] + hs * k["line"]
+    worth = {s: markets.value_at_close("spread", s, n, side_price(x, s) or C.DEFAULT_PRICE, n - m, C.DEFAULT_PRICE)
+             for s, n, m in (("home", hs, move), ("away", -hs, -move))}
+    best = max(worth, key=worth.get)
+    return best if worth[best] > MOVE_CUT else None
+
+
 def _pace_spike_over(g):
     """Both teams' last game ran 6+ possessions above their own earlier average: over."""
     if not _total_known(g):
@@ -458,6 +483,7 @@ PORT = "lab/findings/2026-12-19-edge-portfolio.md"
 RUBRIC_WF = "lab/findings/2026-12-19-rubric-walkforward.md"
 MOVE = "lab/findings/2026-12-22-honest-opener.md"
 MARCH = "lab/findings/2026-12-19-march.md"
+PREDICT = "lab/findings/2026-12-22-predicted-move.md"
 # What each rule's line move is worth after the cut: lab/findings/2026-12-22-clv-value.md (VALUE below).
 
 RULES = [
@@ -545,6 +571,10 @@ RULES = [
     Rule("edge-luck-total-open", "Edge model's total side at the opener, when luck and the four factors drive the gap",
          "total", "open", _edge_luck("total", 4), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True,
          exact="Edge total side at the opener, gap 4+, 1.5+ of it from the luck, four-factor and totals terms"),
+    # Forward paper test, pre-registered in lab/IDEAS.md: the replay picked this cut, so only new games count.
+    Rule("predicted-move-spread-open", "Spread we expect to move enough to beat the cut", "spread", "open",
+         _predicted_move_spread, PREDICT, "2026-2027", evidence="forward-only", open_only=True,
+         exact="Predicted open-to-close move makes the opener worth 2%+ a unit at its real price (fit frozen 2026-12-21)"),
     Rule("edge-spread-first", "Edge model's spread side at the morning line, gap 3+", "spread", "first",
          _edge("spread", 3), EDGE, "2026-2027"),
     Rule("edge-total-first", "Edge model's total side at the morning line, gap 4+", "total", "first",
