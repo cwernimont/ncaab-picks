@@ -9,17 +9,18 @@ import { callLine, sayMargin } from "../viz/callit.js";
 import { bump } from "../motion.js";
 
 const POOLS = [["all", "Any game"], ["last", "Last night"], ["big", "Spread 10+"], ["tight", "Spread under 4"]];
-const state = { pool: {}, guess: {}, called: {} }; // per sport; guesses and calls by game id, for this visit
+const state = { pool: {}, guess: {}, called: {} }; // per sport; guesses and calls by game id
 const WHO = [["you", "You"], ["model", "Our model"], ["book", "DraftKings"]];
 const pts = (x) => fmt.num(Math.abs(x)).replace(/\.0$/, "");
 const its = (name) => name + (name.endsWith("s") ? "'" : "'s"); // DraftKings' line, FanDuel's line
 
-// The running tally lives in this browser only: how far off each of the three was, on average.
+// The running tally lives in this browser only: how far off each of the three was, on average, and the
+// calls themselves, so a reload never offers a game whose score you have already seen.
 const KEY = (sport) => `quant.callit.${sport}`;
 function readTally(sport) {
-  try { return { n: 0, miss: { you: 0, model: 0, book: 0 }, best: { you: 0, model: 0, book: 0 }, side: { right: 0, wrong: 0, push: 0 }, ...JSON.parse(localStorage.getItem(KEY(sport)) || "{}") }; } catch { return readTally.blank(); }
+  try { return { n: 0, miss: { you: 0, model: 0, book: 0 }, best: { you: 0, model: 0, book: 0 }, side: { right: 0, wrong: 0, push: 0 }, called: {}, ...JSON.parse(localStorage.getItem(KEY(sport)) || "{}") }; } catch { return readTally.blank(); }
 }
-readTally.blank = () => ({ n: 0, miss: { you: 0, model: 0, book: 0 }, best: { you: 0, model: 0, book: 0 }, side: { right: 0, wrong: 0, push: 0 } });
+readTally.blank = () => ({ n: 0, miss: { you: 0, model: 0, book: 0 }, best: { you: 0, model: 0, book: 0 }, side: { right: 0, wrong: 0, push: 0 }, called: {} });
 const saveTally = (sport, t) => { try { localStorage.setItem(KEY(sport), JSON.stringify(t)); } catch { /* private mode: the tally lasts the visit */ } };
 
 // A finished game we can grade all three on: a final, our frozen pre-game number and a DraftKings line.
@@ -56,7 +57,7 @@ export default function render(root, D, params) {
     (p === "big" && Math.abs(lineOf(g).home_spread) >= 10) || (p === "tight" && Math.abs(lineOf(g).home_spread) < 4);
   const choices = games.filter(inPool(pool));
   state.guess[sport] ||= {};
-  state.called[sport] ||= {};
+  state.called[sport] ||= readTally(sport).called;
   const guesses = state.guess[sport], called = state.called[sport];
   // A game from a pool you haven't called yet (any from the pool once you've called them all), never
   // the one on screen when there's another.
@@ -109,6 +110,7 @@ export default function render(root, D, params) {
     called[id] = guess;
     tally = readTally(sport);
     tally.n += 1;
+    tally.called[id] = guess;
     for (const [k] of WHO) tally.miss[k] += sc.miss[k];
     for (const k of sc.best) tally.best[k] += 1;
     tally.side[sc.side] += 1;

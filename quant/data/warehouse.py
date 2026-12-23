@@ -123,7 +123,7 @@ def build(path: Path | None = None) -> Path:
 
     games, cals, ratings = [], [], {}
     for f in sorted(C.SNAPSHOTS.glob("*.json")) if C.SNAPSHOTS.exists() else []:
-        snap = json.loads(f.read_text())
+        snap = snapshots.read(f)
         d = snap["date"]
         cal = snap.get("calibration") or {"spread_scale": 1.0, "total_scale": 1.0, "n_spread": 0, "n_total": 0}
         cals.append((d, cal["spread_scale"], cal["total_scale"], cal["n_spread"], cal["n_total"]))

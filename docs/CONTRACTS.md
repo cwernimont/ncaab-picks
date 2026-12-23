@@ -35,7 +35,7 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
                "eff_margin", "eff_total",        // the plain efficiency model beside it (from 2026-12-22): the luck rules bet the difference
                "minor_post"},                    // true: NIT/CBI/CIT-type game (see below); absent before 2026-12-19
       "lines": {                                         // Data
-        "book": "DraftKings",
+        "book": "DraftKings",                              // one spelling, whatever the feed says (espn.book_name)
         "open":   {"home_spread", "total"},              // book's opening line
         "first":  LineState,                             // first time we saw it (maybe the day before; below)
         "latest": LineState,                             // last pre-tip value = closing line

@@ -130,11 +130,19 @@ def _side(market: dict, side: str, when: str) -> dict:
     return ((market or {}).get(side) or {}).get(when) or {}
 
 
+# ESPN switches between spellings from day to day (first seen 2026-12-18).
+BOOK_NAMES = {"Draft Kings": "DraftKings"}
+
+
+def book_name(name: str | None) -> str | None:
+    return BOOK_NAMES.get(name, name)
+
+
 def parse_lines(odds: list) -> Lines | None:
     if not odds:
         return None
     o = sorted(odds, key=lambda x: (x.get("provider") or {}).get("priority", 99))[0]
-    ln = Lines(book=(o.get("provider") or {}).get("name", "unknown"))
+    ln = Lines(book=book_name((o.get("provider") or {}).get("name", "unknown")))
     ps, tot = o.get("pointSpread"), o.get("total")
 
     ln.home_spread = parse_line(_side(ps, "home", "close").get("line"))

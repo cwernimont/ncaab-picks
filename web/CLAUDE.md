@@ -47,7 +47,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/views/callit.js`, `js/viz/callit.js`: Call it, a finished game with the score hidden. Drag the
   orange ball to your call, then the final drops onto the line next to our frozen `proj.margin` and
   DraftKings' line, each with how far off it was. The tally (average miss, closest, side of the line)
-  lives in the visitor's `localStorage` only; the game in view rides in the hash (`#callit?game=id`)
+  and the calls behind it live in the visitor's `localStorage` only; the game in view rides in the hash (`#callit?game=id`)
   so Back reopens a called game. No streaks: it shows how a guess turned out, never a bet
 - `js/score.js`: where a game stands. `phase()` is the only definition of next / live / final /
   waiting / off, and every view uses it;

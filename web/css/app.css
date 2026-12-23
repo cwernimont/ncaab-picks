@@ -689,7 +689,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .callit-at { font-size:15px; font-weight:650; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em }
 .callit-when { margin-top:12px !important }
 .callit-host { margin-top:10px; min-height:212px }
-.callit-line { touch-action:none; cursor:grab; overflow:visible; outline-offset:6px; border-radius:12px }
+.callit-line { touch-action:pan-y; cursor:grab; overflow:visible; outline-offset:6px; border-radius:12px }
 .callit-line:active { cursor:grabbing } .callit-line.locked { cursor:default }
 .callit-line .callit-tag { fill:var(--ball-ink); font-size:15px; font-weight:720; font-stretch:108% }
 .callit-ball { filter:drop-shadow(0 3px 4px light-dark(rgba(26, 33, 48, .28), rgba(0, 0, 0, .55))) }
@@ -717,6 +717,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 }
 
 /* ---- narrower ---- */
+@media (min-width:1181px) and (max-width:1300px) { .tabs a { padding-inline:5.5px } }
 @media (max-width:1180px) { .topbar-inner { flex-wrap:wrap } .tabs { order:9; flex-basis:100% } .brand { margin-right:auto } }
 @media (max-width:960px) {
   .sheet, .plots, .g2, .rd-top { grid-template-columns:minmax(0, 1fr) }

@@ -37,7 +37,7 @@ from zoneinfo import ZoneInfo
 
 from quant import config as C
 from quant.betting import markets
-from quant.data import gamelog
+from quant.data import espn, gamelog
 from quant.data import snapshots as slate
 
 # --- team context: what each team had done before game day -----------------------
@@ -691,6 +691,7 @@ def load(path=None) -> list[Paper]:
             for k in FIELDS:
                 v = row.get(k, "")
                 kw[k] = None if v == "" and k in _CAST and k not in ("neutral", "vetoed") else _CAST.get(k, str)(v)
+            kw["book"] = espn.book_name(kw["book"])
             out.append(Paper(**kw))
     return out
 
