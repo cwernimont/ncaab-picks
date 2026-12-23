@@ -3537,8 +3537,11 @@
      "team": "Tennessee Tech"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 86,
+    "home_score": 95
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:30Z"
   },
   "401911832": {
@@ -5085,7 +5088,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401917586": {
@@ -7782,16 +7785,25 @@
       "over_price": -112,
       "total": 167.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-23T02:47:00Z",
+      "away_price": -113,
+      "home_price": -107,
+      "home_spread": -11.5,
+      "over_price": -105,
+      "total": 168.5,
+      "under_price": -115
      }
     ],
     "latest": {
-     "at": "2026-12-23T02:37:00Z",
+     "at": "2026-12-23T02:47:00Z",
      "away_price": -113,
      "home_price": -107,
      "home_spread": -11.5,
-     "over_price": -112,
-     "total": 167.5,
-     "under_price": -108
+     "over_price": -105,
+     "total": 168.5,
+     "under_price": -115
     },
     "open": {
      "home_spread": -10.5,
@@ -8967,16 +8979,25 @@
       "over_price": -113,
       "total": 149.5,
       "under_price": -107
+     },
+     {
+      "at": "2026-12-23T02:47:00Z",
+      "away_price": -117,
+      "home_price": -104,
+      "home_spread": 4.5,
+      "over_price": -111,
+      "total": 148.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-23T02:17:00Z",
-     "away_price": -101,
-     "home_price": -119,
-     "home_spread": 5.5,
-     "over_price": -113,
-     "total": 149.5,
-     "under_price": -107
+     "at": "2026-12-23T02:47:00Z",
+     "away_price": -117,
+     "home_price": -104,
+     "home_spread": 4.5,
+     "over_price": -111,
+     "total": 148.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": 5.5,
@@ -13715,16 +13736,25 @@
       "over_price": -116,
       "total": 148.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-23T02:47:00Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -22.5,
+      "over_price": -105,
+      "total": 149.5,
+      "under_price": -116
      }
     ],
     "latest": {
-     "at": "2026-12-23T02:37:00Z",
+     "at": "2026-12-23T02:47:00Z",
      "away_price": -110,
      "home_price": -110,
      "home_spread": -22.5,
-     "over_price": -116,
-     "total": 148.5,
-     "under_price": -105
+     "over_price": -105,
+     "total": 149.5,
+     "under_price": -116
     },
     "open": {
      "home_spread": -22.5,
