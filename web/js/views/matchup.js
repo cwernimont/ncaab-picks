@@ -129,7 +129,7 @@ function projection(D, H, A, neutral, hca, slate, day) {
     { rest: slate?.proj?.rest, playoffs: slate?.season_type === 3 });
   if (slate) {
     const q = slate.proj;
-    const p = { homePts: q.home_pts, awayPts: q.away_pts, poss: q.poss, margin: q.margin, total: q.total };
+    const p = { homePts: q.home_pts, awayPts: q.away_pts, poss: q.poss, margin: q.margin, total: q.total, oldTotal: q.old_total };
     const edge = slate.proj_source === "edge";
     return {
       p, edgeP: edge ? p : live,
@@ -168,10 +168,10 @@ function paperRule(D, p, first, home, away, book) {
     rows.push(["Spread", `model ${home} ${fmt.line(+(-p.margin).toFixed(1))} vs ${fmt.line(first.home_spread)}`, `${side} ${fmt.line(line)} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
   }
   if (first.total != null) {
-    const gap = p.total - first.total;
+    const ours = p.oldTotal ?? p.total, gap = ours - first.total;  // the total this rule was tested on
     const fires = Math.abs(gap) >= RULE.total && !tooBig(gap, "total");
     const why = tooBig(gap, "total") ? `gap past ${RULE.maxGap.total}, rule skips` : fires ? `gap ${RULE.total}+: rule fires` : `below ${RULE.total}`;
-    rows.push(["Total", `model ${fmt.num(p.total)} vs ${first.total}`, `${gap >= 0 ? "Over" : "Under"} ${first.total} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
+    rows.push(["Total", `${p.oldTotal == null ? "model" : "old model"} ${fmt.num(ours)} vs ${first.total}`, `${gap >= 0 ? "Over" : "Under"} ${first.total} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
   }
   return h("div", { class: "paper-rule", role: "group", "aria-label": "Paper rule" },
     h("strong", {}, h("span", { class: "chip", text: "Edge rule" }),

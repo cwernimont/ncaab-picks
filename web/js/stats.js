@@ -94,20 +94,23 @@ export function league(teams) {
 const FF = ["efg", "tov", "orb", "ftr"];
 
 export function hasEdge(M) {
-  if (M && M.sport === "nba") return Boolean(M.projection === "edge" && M.coef && M.coef.margin && M.coef.total);
+  if (M && M.sport === "nba") return Boolean(M.projection === "edge" && M.coef && M.coef.margin && M.coef.old_total);
   return Boolean(M && M.projection === "edge" && M.coef && M.teams && Object.keys(M.teams).length);
 }
 
-// The NBA desk's edge model (nba-picks quant/model/edge.py): the efficiency model plus rest and
-// playoffs. `rest` = {home, away}: days off before the game (0 = back-to-back; null = rested).
+// The NBA desk's edge model (nba-picks quant/model/edge.py): the efficiency model plus rest, playoffs
+// and the league's scoring (`recent_miss`: how far this season's totals have been missing lately).
+// `oldTotal` is the total its paper rules were tested on. `rest` = {home, away}: days off before the game (0 = back-to-back; null = rested).
 const REST_CAP = 3;
 function nbaEdgeProject(home, away, lg, neutral, M, rest = {}, playoffs = false) {
   const p = project(home, away, lg, neutral, M.hca_eff);
   const cap = (r) => (r == null ? REST_CAP : Math.min(r, REST_CAP));
   const hb = rest.home === 0 ? 1 : 0, ab = rest.away === 0 ? 1 : 0;
   const margin = dot(M.coef.margin, [p.margin, ab - hb, cap(rest.home) - cap(rest.away)]);
-  const total = dot(M.coef.total, [1, p.total, hb + ab, playoffs ? 1 : 0]);
-  return { homePts: (total + margin) / 2, awayPts: (total - margin) / 2, poss: p.poss, margin, total };
+  const league = (2 * lg.eff * lg.tempo) / 100, x = [hb + ab, playoffs ? 1 : 0];
+  const total = league + (M.recent_miss || 0) + dot(M.coef.total, [1, p.total - league, ...x]);
+  const oldTotal = dot(M.coef.old_total, [1, p.total, ...x]);
+  return { homePts: (total + margin) / 2, awayPts: (total - margin) / 2, poss: p.poss, margin, total, oldTotal };
 }
 
 function leagueTeam(lgf) {
