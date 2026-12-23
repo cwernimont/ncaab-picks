@@ -8,10 +8,6 @@ register: what was going to be tested, written before the run, and what came of 
 
 - [#72](https://github.com/cwernimont/ncaab-picks/issues/72) Compare notes: our lab against the NBA lab and the live record
 - [#73](https://github.com/cwernimont/ncaab-picks/issues/73) Scout outside research for new ideas
-- [#74](https://github.com/cwernimont/ncaab-picks/issues/74) Study: do unders hit when a fast team meets a slow one?
-- [#75](https://github.com/cwernimont/ncaab-picks/issues/75) Study: do underdogs that live on threes cover big numbers?
-- [#76](https://github.com/cwernimont/ncaab-picks/issues/76) Study: do the luck totals still pay at the closing line?
-- [#77](https://github.com/cwernimont/ncaab-picks/issues/77) Study: when more than three bets qualify, which three belong on the card?
 - [#78](https://github.com/cwernimont/ncaab-picks/issues/78) Read the card at 60 and 120 live bets
 - [#79](https://github.com/cwernimont/ncaab-picks/issues/79) Read the predicted-move paper test at 120 bets
 - [#80](https://github.com/cwernimont/ncaab-picks/issues/80) Read the forward test: does the model agreeing make a rule's bet better?
@@ -20,16 +16,18 @@ register: what was going to be tested, written before the run, and what came of 
 - [#83](https://github.com/cwernimont/ncaab-picks/issues/83) Re-grade the outlier board on fresh 2027 games
 - [#84](https://github.com/cwernimont/ncaab-picks/issues/84) Test the two leftover rating leads on fresh games
 - [#85](https://github.com/cwernimont/ncaab-picks/issues/85) Look again at opening moneylines we expect to shorten
+- [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
+- [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
-| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | open: #74 |
+| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | dead: 49.9% of 2,762 (2026-12-23-issue-queue.md) |
 | Line moved toward the model → bet it | Sharp money agreeing with us is confirmation | both | studied: `findings/2026-12-18-betting-strategy.md` (2027 +7.4%, n=115; keep watching) |
 | Line moved against the model → skip | Likely injury/news we don't have | both | studied: same file (−5.1% / −12.3%; ~75% of close picks; bet early instead) |
 | Early season (Nov–Dec) vs conference play | Preseason priors in ratings vs market adjusting faster | both | studied: `findings/2026-12-19-edge-portfolio.md` (early-season prior lag) |
 | Rest / back-to-backs / long road trips | Ratings ignore fatigue and travel | spread | dead: `findings/2026-12-18-situations-and-market.md` |
 | After a big upset win / blowout loss | Public overreacts to the last result | spread | no edge: `findings/2026-12-18-situations-and-market.md` |
-| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | open: #75 |
+| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | dead: 52.7% of 2,369, no better than chance (2026-12-23-issue-queue.md) |
 | Defense-first weighting (55/45) | Defense may travel better (neutral sites, March) | spread | studied: `findings/2026-12-19-rubric-walkforward.md` |
 | Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | no edge: in the outlier hunt (`x_ftr`), `findings/2026-12-18-outlier-hunt.md` |
 | Conference tournaments and March rounds | Round-specific ATS tendencies (see the March issue) | both | see #6 study below |
@@ -362,12 +360,14 @@ resampled, old consensus closes are graded at -110 and DraftKings lines at their
   `tempo_mismatch_totals.py` in the first week. Bet the under at the close. Gaps of 3 and 8 are shown, not chosen from.
 - Explore 2018-2023, holdout 2026-2027. Passes if unders beat 52.38% on explore at one-sided p < 0.05, and again on 200+ holdout games.
 - Seen before: the outlier hunt scanned the pace gap among hundreds of features and it did not reach its board. Expected: nothing.
+- **Done 2026-12-23** (`findings/2026-12-23-issue-queue.md`): dead, 49.9% of 2,762 on explore. The holdout stayed closed.
 
 **Underdogs that live on threes (#75).** Many threes mean bigger swings, which helps a team getting 10 or more.
 - Underdogs of 10+ at the line bet, both teams with 5+ games. **Three-heavy** = the underdog's share of shots from three is in the top third of all teams with 5+ games that morning.
 - Explore 2015-2023 closes. Holdout 2026-2027 closes, with the opener printed beside it.
 - Passes if, on both sets, the three-heavy group beats 52.38% and its win rate is above the other underdogs' by a gap whose range is above zero.
 - Expected: a small gap in the right direction that does not clear the bar. The cover is about the middle of the result, and bigger swings move the middle very little.
+- **Done 2026-12-23** (same finding): dead, 52.7% of 2,369, +1.3 points [-1.2, +3.8] on other big underdogs. The holdout stayed closed.
 
 **The luck totals at the close (#76).** `edge-luck-total-open`'s frozen pick (gap 4+, 1.5+ of it from luck, four factors and totals terms), made at the closing total with that morning's
 ratings and the slate's closing scale. Coefficients come from earlier seasons only.
@@ -375,6 +375,7 @@ ratings and the slate's closing scale. Coefficients come from earlier seasons on
 - The test is 2026 and 2027 at DraftKings' closing prices. Passes if the return is above zero in each season and the two together beat their break-even at one-sided p < 0.05.
 - Seen before: the same rule re-fired at a line three quarters of the way to the close, on these same games. So this is not a clean look, and a pass joins the paper book on **watch** only.
 - Expected: about break-even. The move is gone by the close and only a small error in the close itself is left.
+- **Done 2026-12-23** (same finding): dead, 47.6% of 286 at DraftKings' closes. The check gave 53.9% of 1,070, not 54.3% of 1,326: 232 of those bets were against other sites' projections (`findings/2026-12-23-site-lines.md`).
 
 **Which three bets belong on the card? (#77).** The card takes the first three luck bets of a day. A higher bar for later spots keeps a place open for a better bet.
 - Ten versions: the higher bar covers the third spot, or the second and third. It is one of: gap 1 or 2 points above the rule's own, or a luck part of 2.0, 2.5 or 3.0 points.
@@ -382,3 +383,4 @@ ratings and the slate's closing scale. Coefficients come from earlier seasons on
 - Choose the version with the highest worth a bet on 2026 among those keeping 90+ bets a season. Look at that one alone on 2027.
 - Passes if its worth beats the live card's by a range above zero in 2026 and by a positive average in 2027. Even then it is a proposal to the owner: these seasons found the rules.
 - Expected: worth rises a little with the gap, by less than can be told from noise.
+- **Done 2026-12-23** (same finding): fails on 2027 (-0.31% [-2.96%, +2.14%]). The card is unchanged.
