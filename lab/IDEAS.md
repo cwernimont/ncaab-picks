@@ -312,3 +312,20 @@ carries over, pulled toward average by one fixed share and counted as a fixed nu
 **Done 2026-12-23**: H passes and is live (`findings/2026-12-23-team-history.md`: margin -3.04 [-4.17, -2.06] over 19,291 games, first 60 days -6.5). The betting rules keep the old ratings: on the new ones their opener bets are worth 13 units less. W fails (`findings/2026-12-23-rating-weights.md`: -0.19
 [-0.47, +0.08]), so the college weights stay.
 - **Next:** `HCA_EFF` 0.011 with free-throw luck in the ratings, and a lighter pace prior, on games from 2026-12-23 on, on top of the new prior.
+
+### A card one bankroll can carry. Pre-registered 2026-12-23 before any run (`lab/studies/card.py`)
+
+The owner's worry: the paper book makes far more bets than a $100 unit can follow, and a cold streak would end the bankroll. It counts one bet once per rule
+that made it, so its record is also not a record anyone could have. Known when this was written: the five-day forward book (223-185, +17.4) is 272 distinct bets, 144-128, +3.3.
+
+- **Data:** DraftKings openers 2026 and 2027, evening information, walk-forward model (`honest_opener.open_bets`). 2026 is explore, 2027 is looked at once. Both seasons were
+  already used to find the rules, so this can compare cards; it can't prove any of them wins.
+- **Cards:** (1) every opener rule, every row, as the page counts; (2) every opener rule, one bet a game and market, opposite sides skipped; (3) the six candidate rules, the same way;
+  (4) the two luck rules; (5) the two luck rules, one bet a game. Then a daily limit of 1, 2, 3, 5 and 8 on cards 3 and 4.
+- **A limit works in the order prices appear.** Nobody can pick the best bets of a night before the night is over, so a limit takes a random order (200 draws), not the biggest gap.
+- **Risk:** 10,000 seasons made by resampling whole days, at the measured edge, at half of it, and at none (wins turned into losses at random until the return matches). Report bets a week,
+  worst drawdown (median, 95th percentile), longest losing run, chance of a losing season, and the bankroll that keeps the 95th percentile drawdown at half edge under 25%.
+- **Streaks:** does a card do better the day after a good day than after a bad one? And does betting 1% of the current bankroll beat a flat unit on drawdown for the same average return?
+- **Pass:** a smaller card replaces the full book as the headline if its bets are worth more after the cut (`worth`) with a 95% range above zero in *both* seasons, its return beats
+  break-even in both, and its 95th percentile drawdown at half edge is at most half that of card 2. Among cards that pass, take the one with the smallest drawdown that still makes 90+ bets a season.
+- **Expected:** cards 4 and 5 pass, daily limits cut risk only by cutting bets, streaks carry nothing.
