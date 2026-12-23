@@ -16,6 +16,7 @@ import teams from "./views/teams.js";
 import rubric from "./views/rubric.js";
 import research from "./views/research.js";
 import paper from "./views/paper.js";
+import callit from "./views/callit.js";
 
 const VIEWS = [
   ["today", "Today", today],
@@ -23,6 +24,7 @@ const VIEWS = [
   ["matchup", "Matchup", matchup],
   ["teams", "Teams", teams],
   ["games", "Games", games],
+  ["callit", "Call it", callit],
   ["performance", "Performance", performance],
   ["picks", "Pick history", picks],
   ["rubric", "Rubric", rubric],
