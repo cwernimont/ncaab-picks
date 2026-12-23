@@ -284,3 +284,23 @@ the book pays extra (boosts). Each is tested. Same tests on both desks, judged p
 - **Not a test, arithmetic:** what a ticket costs by band and legs, the boost needed to break even, and the swings and best stake of parlays against the same legs bet alone.
 - **Expected:** A, B and C fail. Heavy favorites lose least per leg, so they look best and still lose more with every leg added. Boosts are the only plausible profit.
 - **Seen before (NCAAB):** `findings/2026-12-23-moneylines.md`: DraftKings openers 2026-27 picked blind are worth -2.6% for favorites and -9.3% for underdogs, and spread-rule sides do worse as moneylines.
+
+### Better power-ranking weights, and what a team's past seasons say. Pre-registered 2026-12-23 before any run (`lab/studies/team_history.py`, `lab/studies/rating_weights.py`)
+
+The owner's idea: where teams finished in past years, and which way they were heading, should help rate them now. Today only last season's final rating
+carries over, pulled toward average by one fixed share and counted as a fixed number of games. Older seasons, trends and late form are ignored.
+
+- **Known at the time:** a game is projected only from games before its day. A setting or coefficient for season S uses seasons before S (test H) or explore seasons only (test W).
+- **Baseline:** the live ratings and live margin and total formulas (`quant.model.edge`), same games. Explore: NBA 2019-2023, NCAAB 2018-2023. Holdout, looked at once: 2024-2027.
+- **Test H, history.** The preseason rating becomes a prediction of this season's strength from: final ratings one to four years back (offense, defense, pace); finishing
+  position (rank, win share); the trend over those years; form late in last season against the whole season; how far the team went in the postseason; the long-run level of the
+  franchise or program, and for colleges its conference. NBA seasons without box scores (2016-2018) use ratings made from scores alone. Add one group at a time, keep it only if explore improves,
+  then choose how many games the prior is worth. *Pass:* squared error of the margin is lower on the holdout over all games, lower in at least 3 of its 4 seasons, and the
+  95% range (whole days resampled) for each season's first 60 days is wholly below zero.
+- **Test W, weights.** In this order, one at a time from the live setting: how fast the prior fades and its size apart for offense, defense and pace; recency; damping of blowouts;
+  shrinking the noisy parts of a game (3-point and free-throw luck) inside the rating; strength of schedule through the solver; home court. *Pass:* the one combination chosen
+  on explore has lower squared error of the margin on the holdout, range wholly below zero, and lower in at least 3 of 4 seasons.
+- **Both:** the total's error may not rise by a range wholly above zero. The projection is also set against closing lines (gap share) as a check on whether it knows anything the line doesn't.
+- **A pass goes live** in the ratings, on that desk only, with the paper rules' records marked. A better rating is not by itself a bet that pays; that is tested apart.
+- **Seen before:** `findings` on ratings baseline / own ratings, recency and model review: recency and prior size barely matter when moved together. Those grids included some holdout seasons.
+- **Expected:** H helps a little for the first weeks and fades by January, more for colleges than for the NBA (rosters turn over, programs don't). W moves little.
