@@ -3,19 +3,37 @@
 Hypotheses waiting for data. Add new ones at the bottom; move each to `findings/`
 when it's been studied. Each needs a reason the market might misprice it.
 
+**What's open is on GitHub** (label [`study`](https://github.com/cwernimont/ncaab-picks/issues?q=is%3Aopen+label%3Astudy)). This file is the
+register: what was going to be tested, written before the run, and what came of it. Filed 2026-12-23 from the ideas and findings here:
+
+- [#72](https://github.com/cwernimont/ncaab-picks/issues/72) Compare notes: our lab against the NBA lab and the live record
+- [#73](https://github.com/cwernimont/ncaab-picks/issues/73) Scout outside research for new ideas
+- [#74](https://github.com/cwernimont/ncaab-picks/issues/74) Study: do unders hit when a fast team meets a slow one?
+- [#75](https://github.com/cwernimont/ncaab-picks/issues/75) Study: do underdogs that live on threes cover big numbers?
+- [#76](https://github.com/cwernimont/ncaab-picks/issues/76) Study: do the luck totals still pay at the closing line?
+- [#77](https://github.com/cwernimont/ncaab-picks/issues/77) Study: when more than three bets qualify, which three belong on the card?
+- [#78](https://github.com/cwernimont/ncaab-picks/issues/78) Read the card at 60 and 120 live bets
+- [#79](https://github.com/cwernimont/ncaab-picks/issues/79) Read the predicted-move paper test at 120 bets
+- [#80](https://github.com/cwernimont/ncaab-picks/issues/80) Read the forward test: does the model agreeing make a rule's bet better?
+- [#81](https://github.com/cwernimont/ncaab-picks/issues/81) Read the January test: fade a team whose key player sat last game
+- [#82](https://github.com/cwernimont/ncaab-picks/issues/82) March 2027: grade the tournament leads
+- [#83](https://github.com/cwernimont/ncaab-picks/issues/83) Re-grade the outlier board on fresh 2027 games
+- [#84](https://github.com/cwernimont/ncaab-picks/issues/84) Test the two leftover rating leads on fresh games
+- [#85](https://github.com/cwernimont/ncaab-picks/issues/85) Look again at opening moneylines we expect to shorten
+
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
-| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | study written (`tempo_mismatch_totals`) |
+| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | open: #74 |
 | Line moved toward the model → bet it | Sharp money agreeing with us is confirmation | both | studied: `findings/2026-12-18-betting-strategy.md` (2027 +7.4%, n=115; keep watching) |
 | Line moved against the model → skip | Likely injury/news we don't have | both | studied: same file (−5.1% / −12.3%; ~75% of close picks; bet early instead) |
-| Early season (Nov–Dec) vs conference play | Preseason priors in ratings vs market adjusting faster | both | needs a full season |
-| Rest / back-to-backs / long road trips | Ratings ignore fatigue and travel | spread | needs rest data (Data hand-off) |
-| After a big upset win / blowout loss | Public overreacts to the last result | spread | needs data |
-| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | needs data |
-| Defense-first weighting (55/45) | Defense may travel better (neutral sites, March) | spread | test via Rubric weights |
-| Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | needs data |
+| Early season (Nov–Dec) vs conference play | Preseason priors in ratings vs market adjusting faster | both | studied: `findings/2026-12-19-edge-portfolio.md` (early-season prior lag) |
+| Rest / back-to-backs / long road trips | Ratings ignore fatigue and travel | spread | dead: `findings/2026-12-18-situations-and-market.md` |
+| After a big upset win / blowout loss | Public overreacts to the last result | spread | no edge: `findings/2026-12-18-situations-and-market.md` |
+| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | open: #75 |
+| Defense-first weighting (55/45) | Defense may travel better (neutral sites, March) | spread | studied: `findings/2026-12-19-rubric-walkforward.md` |
+| Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | no edge: in the outlier hunt (`x_ftr`), `findings/2026-12-18-outlier-hunt.md` |
 | Conference tournaments and March rounds | Round-specific ATS tendencies (see the March issue) | both | see #6 study below |
-| Mid-major totals | Books may set less-watched games less precisely | total | needs data |
+| Mid-major totals | Books may set less-watched games less precisely | total | studied: `findings/2026-12-19-edge-portfolio.md` |
 | Schedule spots: rest edge, back-to-back, 3-in-5, layoffs, road trips, homestands | Ratings average over the season; fatigue, rust and travel are game-specific | spread, total | `lab/studies/situations.py` |
 | Letdown / bounce-back: after upset wins, blowouts, OT, blown leads, comebacks, technicals | Public and books overweight the last result | spread | `situations.py` |
 | Last-game shooting luck (3P and FT makes vs norm) | Margins driven by luck move power ratings and lines | spread, total | `situations.py` |
