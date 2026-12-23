@@ -351,3 +351,36 @@ that made it, so its record is also not a record anyone could have. Known when t
 **Done 2026-12-23** (`findings/2026-12-23-card.md`): the two luck rules at most 3 a day pass with the smallest drawdown (28 units in a bad season at half edge, 118 for the full book). The six candidates fail on 2027 worth.
 Streaks repeat in no card. The first run drew each limit once in the risk table, which was too noisy; the final run averages all 200 draws.
 - **Next:** read the forward card at 60 and 120 bets. Nothing about it changes before then.
+
+### Does the market remember what it said? Pre-registered 2026-12-23 before any run (`lab/studies/market_memory.py`)
+
+Every study so far compares the line with our box-score ratings, which can't see injuries, lineups or trades. The closing line can. So rate the teams from
+**past closing lines alone** (no scores, no box scores): the market's own last word on each team. If a new opener disagrees with that number, either there
+is news, or the opener is off and will be corrected again.
+
+- **Market number:** ridge ratings from this season's closing spreads (team strength plus home court, none at neutral sites) and closing totals (a level plus a part for each team).
+  Recent games count more, and each season starts from a share of last season's final numbers where we have them. Flagged lines are dropped. A game is numbered only from
+  closes dated before the evening its opener posts, and only once both teams have 3 lined games this season.
+- **Settings** (half-life 10, 20, 40, 80 days or none; shrinkage 0.5, 1, 2 or 4 games; carry-over 0, 0.5 or 0.8), one set per market: lowest squared error predicting
+  the next **closing line** in seasons through 2023. No opener and no result is used, so 2026-27 openers play no part in the choice.
+- **Test A, the opener (main):** the predicted-move study with one more input, the market number's gap to the opener. Same walk-forward ridge, same guardrails, cut 0, with and without the
+  new input on the same games. *Pays* if the expected-ROI range (95%, whole days) is above zero in 2026 and in 2027; where the close failed the fairness test, real ROI must also be
+  above zero in both. *Helps* if the correlation with the real move is higher in both seasons.
+- **Test B, the close:** when the consensus or DraftKings close sits 2, 3, 4 or 6+ points from the market number, does it overreact? Bet back toward the market number at the close, -110 where
+  no price is saved. Threshold and side (back or follow) chosen on seasons through 2021; holdout 2022, 2023, 2026 and 2027 looked at once. *Passes* if explore wins 52.38%+ with one-sided p < 0.05
+  against 50% and the holdout also beats 52.38% on 200+ bets.
+- Shown only: each market's gap alone against the move, by size.
+- **Seen before:** 2026-27 openers and closes have been read by several opener studies, never this input. A pass joins the paper book on **watch**, nothing more.
+- **Expected:** A helps the correlation, more in the NBA (where who plays drives the move) than in college, and probably doesn't pay by itself. B fails.
+
+**Done 2026-12-23** (`findings/2026-12-23-market-memory.md`): A passes on spreads (+2.0% [+1.4%, +2.5%], above zero in both seasons), totals miss by 0.2 points in 2027. B fails.
+
+### Forward paper test: spreads by their predicted move, market number included. Pre-registered 2026-12-23, before its first bet
+
+Rule `market-move-spread-open` (watch). Only paper bets on games from 2026-12-24 on count.
+
+- **Frozen:** one fit on the 5,601 openers through 2026-12-22, the market number's settings, and cut 0. Changing any is a new rule with a new id and a new count.
+- **Passes** on the normal bar for a rule with a short history: 120 moves with both CLV and worth above zero over their whole 99% range, and 400 bets with a profit.
+- **Dies** (retired) if at 400 bets its expected ROI is below zero. The replay makes about 65 bets a week, so expect 400 by mid-February.
+- Also read then: its worth beside `predicted-move-spread-open` on the same games, which says whether the market number earned its place.
+- Expected: worth of +1% to +2%. It will bet far more often than the luck rule, for less each time.

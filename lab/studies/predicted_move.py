@@ -34,10 +34,12 @@ def moved(g: dict, market: str) -> float | None:
 
 
 def inputs(g: dict, market: str) -> np.ndarray | None:
-    """`g["gaps"][market]`: the model's gap to the opener toward home / over, in parts (efficiency first)."""
+    """`g["gaps"][market]`: the model's gap to the opener toward home / over, in parts (efficiency first).
+    `g["extra"][market]`: inputs another study adds; they don't count toward the guardrails."""
     parts = g["gaps"].get(market)
     if parts is None or g["open"].get(KEY[market]) is None:
         return None
+    parts = (*parts, *g.get("extra", {}).get(market, ()))
     late = float(int(g["date"][5:7]) <= 6)
     return np.array([*parts, *(late * p for p in parts), lean(g["open"], market), g["open"][KEY[market]]])
 
