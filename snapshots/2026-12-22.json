@@ -11913,8 +11913,11 @@
      "team": "Valparaiso"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 75,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401923314": {
@@ -13841,7 +13844,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401928355": {
