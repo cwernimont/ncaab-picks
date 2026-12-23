@@ -56,8 +56,8 @@ DESK_FULL_HOURS = (10, 23)        # full `quant run` once an hour, 10 AM through
 SITE_DAY_STARTS = 4               # the page shows last night until 4 AM, then the new day (pipeline.site_today)
 DESK_FULL_MINUTE = 7              # ... at :07, as the old cron did
 DESK_LINES_EVERY = 15             # minutes between `quant lines` passes
-DESK_LINES_EVERY_EVENING = 10     # ... from DESK_EVENING, when the next day's openers post
-DESK_EVENING = (18, 24)           # 6 PM to midnight ET
+DESK_LINES_EVERY_EVENING = 3      # ... inside DESK_EVENING, when openers post: a phone alert is only as fast as our next look
+DESK_EVENING = (15, 26)           # 3 PM to 2 AM ET (hours past 24 are the next morning)
 # ESPN conference id -> short label. Membership in one of these marks a D1 team.
 D1_CONFERENCES = {
     "1": "AE", "2": "ACC", "3": "A10", "4": "BE", "5": "BSky", "6": "BSth", "7": "B10",

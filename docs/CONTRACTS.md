@@ -81,7 +81,7 @@ blanked after the fact. `flag` lists the `why`s. Consumers need do nothing: a bl
 day's lines the day before, long before the day's snapshot exists (it is created by the first
 full run of the day, 10:07 ET). So every full run records the next `LINES_AHEAD_DAYS` (2) days'
 quotes, and `python -m quant lines [--days N]` (run by the desk, `quant/data/desk.py`: every 15
-minutes, every 10 from 6 PM to midnight ET, in season) records today's and the next N
+minutes, every 3 from 3 PM to 2 AM ET, in season) records today's and the next N
 days' quotes, then bets the openers among them (shadow book, and real picks once `LIVE_RULES` is set and unpaused; no ratings, grading, warehouse or site).
 A game already in its day's snapshot is updated there (lines, `tipoff`, `status`); any other D1
 game with a line goes to the day's pending file, `{date, season, games: {<id>: {id, tipoff,
@@ -167,7 +167,9 @@ book's prices; intervals are 95%; `worth` = expected profit per unit if the clos
 
 After a step is saved to `store`, the desk runs `quant alerts --since <step start, UTC>`. If a rule the site calls `candidate` (or `live`) posted an
 `open` bet since then, it starts the `alerts` workflow with the input `message`, a JSON string:
-`{title, body, url, tag}`. `url` is a page of the site as a hash (`#matchup?game=…&sport=…` for one bet, `#paper?sport=…` for several). Late bets and
+`{title, body, url, tag, at}`, and the input `at`. `at` is when the desk saw the price (UTC): the phone adds "Price seen 40 seconds ago" to the
+body, and `quant alerts --speed` reads it back from the runs' titles. The body starts with the worst price still worth taking (`shadow.Rule.slip`), and the strongest rule comes first
+(replay `worth`). `url` is a page of the site as a hash (`#matchup?game=…&sport=…` for one bet, `#paper?sport=…` for several). Late bets and
 games under way are left out, and two rules on one side of a game are one bet. The message is public, like everything in this repository.
 
 `PHONE_ALERTS` (repository secret, read only by that workflow): one code per phone, separated by spaces or new lines. A code is unpadded base64url of

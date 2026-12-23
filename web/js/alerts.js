@@ -73,11 +73,13 @@ export async function alertSetup() {
     return;
   }
   const sub = await current().catch(() => null);
+  const last = await caches.open("alerts").then((c) => c.match("last")).then((r) => r?.json()).catch(() => null);
   if (!box) return;
   if (!sub) { body.replaceChildren(say(what), ...begin("Turn on alerts")); return; }
   const off = h("button", { type: "button", class: "btn", text: "Turn off" });
   off.addEventListener("click", async () => { await sub.unsubscribe(); body.replaceChildren(say("Alerts are off for this phone."), ...begin("Turn on alerts")); });
   const [row, note] = begin("Make a new code");
   row.append(off);
-  body.replaceChildren(say("This phone can receive alerts."), say("If they stopped coming, make a new code and paste it over the old one in both desks. The old code stops working right away."), row, note);
+  const took = last && (last.age < 90 ? `${last.age} seconds` : `${Math.round(last.age / 60)} minutes`);
+  body.replaceChildren(say("This phone can receive alerts." + (took ? ` The last one arrived ${took} after the desk saw the price.` : "")), say("If they stopped coming, make a new code and paste it over the old one in both desks. The old code stops working right away."), row, note);
 }
