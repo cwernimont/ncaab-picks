@@ -157,7 +157,7 @@ function gameSquare(g, D, A, open) {
   return h("a", { class: `game sq tilt ${ph}` + (b?.paper ? " picked" : ""), "data-key": g.id, "data-tone": tone, href: "#matchup?" + new URLSearchParams({ ...(D.home ? {} : { sport: D.sport.id }), game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }),
     onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); open(g, e.currentTarget); } },
     h("div", { class: "game-top" }, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : h("span", { text: PHASE[ph] || tipTime(g.tipoff) }), h("span", { text: sc && g.proj ? `we said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}` : g.neutral ? "Neutral" : "" })),
-    h("div", { class: "game-teams" }, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), lines,
+    h("div", { class: "game-teams" }, !sc && g.proj ? h("small", { class: "proj-label", text: "Projected score" }) : null, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), lines,
     h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }),
       b ? h("b", {}, h("i", { class: "mark", "aria-hidden": "true", text: done ? (how > 0 ? "✓" : how < 0 ? "✕" : "") : "" }), betText(D, g, b)) : h("b", { text: Number.isFinite(c.home_spread) || Number.isFinite(c.total) ? "We match the line" : "No line yet" }),
       h("small", { class: "sq-note", text: note })));
