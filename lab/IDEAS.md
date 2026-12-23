@@ -384,3 +384,16 @@ Rule `market-move-spread-open` (watch). Only paper bets on games from 2026-12-24
 - **Dies** (retired) if at 400 bets its expected ROI is below zero. The replay makes about 65 bets a week, so expect 400 by mid-February.
 - Also read then: its worth beside `predicted-move-spread-open` on the same games, which says whether the market number earned its place.
 - Expected: worth of +1% to +2%. It will bet far more often than the luck rule, for less each time.
+
+### Repeat corrections: does DraftKings keep opening the same teams wrong? Pre-registered 2026-12-23 before any run (`lab/studies/repeat_moves.py`)
+
+If a team's last few openers were all bet the same way, the opener may be slow to learn about that team, and the next one may be wrong the same way.
+[The market-memory study](findings/2026-12-23-market-memory.md) asked what past *closes* say; this asks whether the *mistakes* repeat.
+
+- **Input:** each team's average open-to-close move over its last 5 games with a trusted opener and close this season (3 at least), counted only from days before the evening the opener posts.
+  Spreads: moves toward the team, home minus away. Totals: moves toward the over, both teams added.
+- **Test (main), one per market:** the predicted-move study, cut 0, on the same games with and without this input. The baseline already holds the market number, so this must add to it.
+- **Passes** only if all three hold: the expected-ROI range (95%, whole days) is above zero in 2026 and in 2027; the correlation with the real move is higher in both seasons; and the expected units it adds
+  over the baseline have a range above zero. The third is new: in market-memory a shuffled input cleared the first bar 1 time in 12. Where the close failed the fairness test, real ROI must also be above zero in both.
+- **Seen before:** these openers and moves have been read by several studies, never as a team's own history. A pass joins the paper book on **watch**, nothing more.
+- **Expected:** a small gain on totals at best. The market number should already hold most of it.
