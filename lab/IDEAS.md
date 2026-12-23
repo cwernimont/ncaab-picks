@@ -413,6 +413,8 @@ The poll says nothing the ratings didn't know, but it changes what the public se
 - **Checked first, no results:** polls come out on Mondays, so changes should first show Monday to Thursday. If they don't, the ranks aren't from that day and the study stops.
 - **Shown only:** the two halves apart. **Expected:** fails; rankings are the most public thing in the sport.
 
+**Done 2026-12-23** (`findings/2026-12-23-new-ranked.md`): dead, 49.8% of 846 on explore.
+
 ### New rosters and the opener (#87). Pre-registered 2026-12-23 before any run (`lab/studies/new_rosters.py`)
 
 - **Returning minutes:** the share of a team's minutes last season played by players who appear in its first five games this season. The roster is public before the season; box scores are only how we read it. A game's number is the average of its two teams.
@@ -422,6 +424,8 @@ The poll says nothing the ratings didn't know, but it changes what the public se
 - **Shown only:** test 1 with the size of the spread and both teams' power ranks held fixed, since weak leagues have more turnover and looser lines.
 - **Seen before:** both seasons' moves, many times; never by roster. November 2025 has few DraftKings lines, so 2026 is mostly December. A pass is a paper rule for November 2027.
 - **Expected:** test 1 passes on spreads by a tenth of a point or two; test 2 fails.
+
+**Done 2026-12-23** (`findings/2026-12-23-new-rosters.md`): dead, test 1 fails in both markets and test 2 was not run.
 
 ### Rematches: does the opener lean on the first game? (#90). Pre-registered 2026-12-23 before any run (`lab/studies/rematch_opener.py`)
 
@@ -434,3 +438,5 @@ The first meeting left two numbers: what the market closed at, and one noisy sco
   correlation with the real move is higher.
 - **Half two:** 2027's rematches, once, after 2027-03-15, same bar. Only if half one passes. If it fails, the idea is dead and 2027 is never read.
 - **Seen before:** 2026 openers by many studies; never by an earlier meeting. **Expected:** fails. The market number already holds the first meeting's close, and results between two teams tell little.
+
+**Done 2026-12-23** (`findings/2026-12-23-rematches.md`): dead, half one fails, 2027 never read.
