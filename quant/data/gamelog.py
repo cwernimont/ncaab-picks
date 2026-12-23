@@ -56,7 +56,7 @@ def load(season: int) -> list[dict]:
             r[k] = float(r[k]) if r.get(k) not in (None, "") else None
         for k in OPTIONAL:
             r[k] = int(r[k]) if r.get(k) not in (None, "") else None
-        r.setdefault("book", "")
+        r["book"] = espn.book_name(r.get("book", ""))
         r["line_flag"] = r.get("line_flag")  # None: logged before the line checks existed
         r["neutral"] = r["neutral"] == "1"
         r["conf_game"] = r["conf_game"] == "1"

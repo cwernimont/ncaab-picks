@@ -71,3 +71,8 @@ def test_consensus_flip_is_flagged_in_the_game_log():
     assert linecheck.resign(row, ln) and row["close_spread"] == 19.0  # idempotent
     del odds[0]["homeTeamOdds"]["moneyLine"], odds[0]["awayTeamOdds"]["moneyLine"]
     assert espn.parse_lines(odds).close_side_suspect  # no moneyline: the other provider decides
+
+
+def test_the_book_has_one_name():
+    """ESPN wrote "Draft Kings" on some days from 2026-12-18; studies that ask for DraftKings skipped those games."""
+    assert espn.parse_lines([{"provider": {"name": "Draft Kings"}}]).book == "DraftKings"

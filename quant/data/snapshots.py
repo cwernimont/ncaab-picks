@@ -23,7 +23,16 @@ def path_for(d: date) -> Path:
 
 def load(d: date) -> dict | None:
     p = path_for(d)
-    return json.loads(p.read_text()) if p.exists() else None
+    return read(p) if p.exists() else None
+
+
+def read(p: Path) -> dict:
+    """One saved day, with the book under its one name (espn.book_name). Every reader comes through here."""
+    snap = json.loads(p.read_text())
+    for rec in snap["games"].values():
+        if (rec.get("lines") or {}).get("book"):
+            rec["lines"]["book"] = espn.book_name(rec["lines"]["book"])
+    return snap
 
 
 def save(snap: dict) -> None:

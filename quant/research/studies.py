@@ -6,18 +6,18 @@ Each study is a plain function over `rows` (one dict per graded game with a
 line). Add new hypotheses as new functions and list them in `report()`.
 Everything carries its sample size; under ~300 games treat results as noise.
 """
-import json
 import math
 from pathlib import Path
 
 from quant import config as C
+from quant.data import snapshots
 from quant.model import norm_cdf
 
 
 def load_rows(snap_dir: Path | None = None) -> list[dict]:
     rows = []
     for f in sorted((snap_dir or C.SNAPSHOTS).glob("*.json")):
-        snap = json.loads(f.read_text())
+        snap = snapshots.read(f)
         for g in snap["games"].values():
             L, res = g.get("lines") or {}, g.get("result")
             if not res or "first" not in L or not g.get("proj"):

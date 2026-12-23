@@ -23,7 +23,7 @@ OUTLIERS = C.ROOT / "quant" / "research" / "outliers.json"
 def games_rows(look: dict | None = None) -> list[dict]:
     """Every saved game, then today's `first_look` games when its first full run hasn't happened."""
     out = []
-    for snap in [*(json.loads(f.read_text()) for f in sorted(C.SNAPSHOTS.glob("*.json"))), *([look] if look else [])]:
+    for snap in [*(slate.read(f) for f in sorted(C.SNAPSHOTS.glob("*.json"))), *([look] if look else [])]:
         cal = snap.get("calibration") or {"spread_scale": 1.0, "total_scale": 1.0}
         for g in snap["games"].values():
             if not g.get("proj"):
