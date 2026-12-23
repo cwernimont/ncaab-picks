@@ -263,3 +263,24 @@ a spread rule's side could be better value as a moneyline, and an opening moneyl
 - Expected: A is close to zero (both prices come from one number, with a similar cut). B finds few bets.
 
 **Done 2026-12-23** (`findings/2026-12-23-moneylines.md`): dead. Both tests fail, also with the cut split evenly. Bet the spread.
+
+### Moneyline parlays: does stacking the right prices pay? Pre-registered 2026-12-23 before any result was looked at (`lab/studies/parlay_*.py`)
+
+The owner's idea: a parlay of the right number of moneylines at the right prices may be worth more than the bets alone. For legs that don't affect each other, a
+ticket's expected return is the product of its legs': (1 + e1)(1 + e2)... - 1. So stacking multiplies whatever a leg is worth, the book's cut included.
+It can only pay in three ways: some prices are too long (a leg with e > 0), legs win together more than the book's multiplication assumes, or
+the book pays extra (boosts). Each is tested. Same tests on both desks, judged per sport.
+
+- **Data:** closing moneylines from ESPN's game summaries (`parlay_data`): ESPN's consensus 2018-2023, DraftKings 2026-27 (open too). Consensus is an average, not a
+  counter: a profit seen only there is a lead, never a pass. Explore = 2018-2021, holdout = 2022, 2023, 2026, 2027, looked at once.
+- **Scoring:** the average of every n-leg ticket a day allows, one side a game, days weighted by the tickets that share no leg; 95% ranges resample whole days.
+- **Test A, price alone:** 12 price bands (`parlay_kit.BANDS`) x 1, 2, 3, 4, 5, 6, 8, 10 legs. The two bands with the best explore return on single legs go to the holdout.
+  *Pass:* single-leg return above zero over its whole range in the holdout, and above zero on average at DraftKings alone.
+- **Test B, picked legs:** (1) our walk-forward win chance makes the leg worth 0%, 2% or 5%; (2) favorites -150 to -500 our model likes by 2+ points more than the spread; (3) the
+  consensus price beats the other providers' fair chance by 2%+; (4) opening legs whose price our model expects to shorten; (5) a few situations named before any run.
+  Each rule keeps one setting, chosen on explore. DraftKings-only rules use 2026 as explore, 2027 as holdout. Same pass as A, with ranges widened for the number of rules carried.
+- **Test C, legs that win together:** do a day's favorites win together more, or less, than independent games would? *Pass:* the real minus the independent win rate of pairs is
+  above zero over its whole range in the holdout and bigger than two legs' cut.
+- **Not a test, arithmetic:** what a ticket costs by band and legs, the boost needed to break even, and the swings and best stake of parlays against the same legs bet alone.
+- **Expected:** A, B and C fail. Heavy favorites lose least per leg, so they look best and still lose more with every leg added. Boosts are the only plausible profit.
+- **Seen before (NCAAB):** `findings/2026-12-23-moneylines.md`: DraftKings openers 2026-27 picked blind are worth -2.6% for favorites and -9.3% for underdogs, and spread-rule sides do worse as moneylines.
