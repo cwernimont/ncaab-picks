@@ -114,7 +114,12 @@ MIN_EV = 0.03  # expected return per unit risked
 # (injury, mismatched team, stale rating), not value. Skip those games.
 MAX_RAW_EDGE = {"spread": 8.0, "total": 12.0}
 MAX_ABS_SPREAD = 20.0  # efficiency models under-project blowouts; no spread bets past this
-MAX_PLAYS_PER_DAY = 8
+# The card: the few bets one bankroll would follow (shadow.card). The page's headline record, Today's picks and
+# phone alerts are these; every other rule keeps testing on paper. At half the edge measured, 3 a day is about 14 bets
+# a week, and a bad season (1 in 20) falls 28 units from its peak against 118 for one bet on everything
+# the rules like. lab/findings/2026-12-23-card.md. One unit is 1% of the bankroll: $100 bets need $10,000.
+CARD_RULES = ["edge-luck-spread-open", "edge-luck-total-open"]
+MAX_PLAYS_PER_DAY = 3  # the card's limit, and real picks'
 DEFAULT_PRICE = -110  # used when the feed has a line but no price
 BANKROLL_UNITS = 100.0
 KELLY_FRACTION = 0.25

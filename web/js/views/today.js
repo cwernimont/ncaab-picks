@@ -270,7 +270,7 @@ export default function render(root, D) {
     const parts = [group(anyScore() ? "Under way" : "Tipped off", live), group(live.length || done.length ? "Up next" : "Coming up", next),
       done.length ? h("details", { open: showFinals }, h("summary", { onclick: (e) => { state.finals = !e.currentTarget.parentNode.open; } }, "Finished", h("span", { text: done.length })), cards(done)) : null,
       group("Tomorrow", later)].filter(Boolean);
-    const none = state.slate === "paper" ? (canPick ? "No candidate rule has a bet right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there are no paper picks to show. Rules on watch still bet on paper, under Paper trades.`)
+    const none = state.slate === "paper" ? (canPick ? "No paper pick right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there are no paper picks to show. Rules on watch still bet on paper, under Paper trades.`)
       : slate.length ? "No games match." : "No games today. Good night to look at last night, or spin a surprise matchup.";
     list.replaceChildren(...(parts.length ? parts : [empty(none)]));
   };

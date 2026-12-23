@@ -1,11 +1,11 @@
 // What the paper trader would bet in each game, for the Today tab: its ledger picks plus the bets
 // its close-to-tip rules would make at the current line (shadow.json `picks` and `expected`).
-// Candidate and live rules speak first. Watch rules are only heard where no candidate has a side,
+// The card's bets speak first (candidate and live rules where the desk has no card). The rest are only heard where those have no side,
 // and two rules of the same rank on opposite sides cancel, as they do when picks are real.
 import { h, fmt } from "./util.js";
 import { abbr } from "./crest.js";
 import { gapOf, lineOf } from "./viz/gapboard.js";
-import { ruleName } from "./rules.js";
+import { hasCard, ruleName } from "./rules.js";
 import { outcome, phase, scoreOf, standing } from "./score.js";
 import { selection } from "./views/paper.js";
 
@@ -29,7 +29,7 @@ const PRICE = { home: "home_price", away: "away_price", over: "over_price", unde
 export function advice(D) {
   const games = new Map([...(D.meta.preview || []), ...D.games].map((g) => [g.date + ":" + g.id, g]));
   const front = new Set((D.shadow?.rules || []).filter((r) => FRONT.has(r.status)).map((r) => r.id));
-  const by = new Map();
+  const by = new Map(), onCard = hasCard(D);
   for (const p of [...(D.shadow?.picks || []), ...(D.shadow?.expected || []).map((e) => ({ ...e, expected: true, result: "pending" }))]) {
     if (p.date < D.meta.today || p.result === "void") continue;
     const key = [p.date + ":" + p.game_id, p.market].join("|");
@@ -39,7 +39,7 @@ export function advice(D) {
   const out = new Map();
   for (const [key, all] of by) {
     const [id, market] = key.split("|"), g = games.get(id);
-    const first = all.filter((p) => front.has(p.rule)), lead = first.length > 0, rows = lead ? first : all;
+    const first = all.filter((p) => (onCard ? p.card : front.has(p.rule))), lead = first.length > 0, rows = lead ? first : all;
     const split = new Set(rows.map((p) => p.side)).size > 1;
     // one bet speaks for the side: a placed one before an expected one, an on-time one before a late one
     const p = [...rows].sort((a, b) => !!a.expected - !!b.expected || !!a.late - !!b.late)[0];
@@ -114,7 +114,7 @@ export function adviceNotes(A, D) {
   const all = [A.spread, A.total].filter(Boolean), watch = all.filter((a) => !a.lead && !a.split);
   return [...all.filter((a) => a.lead).sort((a, b) => a.split - b.split).map((a) => note(a, D)),
     watch.length ? h("div", { class: "advice watch", title: watch.flatMap((a) => a.rules.map((r) => ruleName(D, r))).join("\n") },
-      h("small", {}, "Watch rules: ", h("b", { text: watch.map((a) => { const o = cameOut(a); return selection(a.bet) + (o ? ` (${o.text.toLowerCase()})` : a.expected ? " near tip" : ""); }).join(", ") }))) : null];
+      h("small", {}, "Test bets: ", h("b", { text: watch.map((a) => { const o = cameOut(a); return selection(a.bet) + (o ? ` (${o.text.toLowerCase()})` : a.expected ? " near tip" : ""); }).join(", ") }))) : null];
 }
 function note(a, D) {
   const names = a.rules.map((r) => ruleName(D, r)).join("\n");
