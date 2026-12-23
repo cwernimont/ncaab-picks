@@ -12,6 +12,7 @@ const POOLS = [["all", "Any game"], ["last", "Last night"], ["big", "Spread 10+"
 const state = { pool: {}, guess: {}, called: {} }; // per sport; guesses and calls by game id, for this visit
 const WHO = [["you", "You"], ["model", "Our model"], ["book", "DraftKings"]];
 const pts = (x) => fmt.num(Math.abs(x)).replace(/\.0$/, "");
+const its = (name) => name + (name.endsWith("s") ? "'" : "'s"); // DraftKings' line, FanDuel's line
 
 // The running tally lives in this browser only: how far off each of the three was, on average.
 const KEY = (sport) => `quant.callit.${sport}`;
@@ -46,6 +47,10 @@ export default function render(root, D, params) {
     return;
   }
   const last = games.reduce((a, g) => (g.date > a ? g.date : a), "");
+  // The desk's book, for words about every game at once (each game names its own book below).
+  const count = games.reduce((m, x) => m.set(x.book, (m.get(x.book) || 0) + 1), new Map());
+  const house = [...count].filter(([b]) => b).sort((a, b) => b[1] - a[1])[0]?.[0] || "DraftKings";
+  const who = WHO.map(([k, label]) => [k, k === "book" ? house : label]);
   const pool = state.pool[sport] || "all";
   const inPool = (p) => (g) => p === "all" || (p === "last" && g.date === last) ||
     (p === "big" && Math.abs(lineOf(g).home_spread) >= 10) || (p === "tight" && Math.abs(lineOf(g).home_spread) < 4);
@@ -71,7 +76,7 @@ export default function render(root, D, params) {
   let tally = readTally(sport);
 
   // ---- the stage: the two teams as they stood that day, then the line of margins ----
-  const facts = tally.n ? [["Your calls", String(tally.n)], ["Your average miss", pts(tally.miss.you / tally.n) + " pts"], ["DraftKings' average miss", pts(tally.miss.book / tally.n) + " pts"]] : null;
+  const facts = tally.n ? [["Your calls", String(tally.n)], ["Your average miss", pts(tally.miss.you / tally.n) + " pts"], [`${its(house)} average miss`, pts(tally.miss.book / tally.n) + " pts"]] : null;
   const filters = h("div", { class: "filters", style: "margin:16px 0 4px" },
     segmented(POOLS, pool, (v) => { state.pool[sport] = v; D.go("callit", { game: fresh(v, id) }); }),
     h("span", { class: "small muted", text: `${choices.length} game${choices.length === 1 ? "" : "s"}` }));
@@ -84,7 +89,7 @@ export default function render(root, D, params) {
   const host = h("div", { class: "callit-host" });
   const actions = h("div", { class: "callit-actions" });
   const result = h("div", { class: "callit-result", "aria-live": "polite" });
-  const top = stage("Call it", "A finished game, score hidden. Drag the ball to where you think it ended, then call it. You'll see the final next to our model's number and DraftKings' line.",
+  const top = stage("Call it", `A finished game, score hidden. Drag the ball to where you think it ended, then call it. You'll see the final next to our model's number and ${its(house)} line.`,
     facts, filters, vs, when, host, actions, result);
   root.append(top);
 
@@ -113,7 +118,7 @@ export default function render(root, D, params) {
   }
 
   function show(guess, still) {
-    const sc = score(g, guess), book = g.close ? "DraftKings close" : "DraftKings";
+    const sc = score(g, guess), bk = g.book || house, book = g.close ? `${bk} close` : bk;
     line.reveal(sc.final, [
       { who: "You", at: sc.at.you, shape: "ring", best: sc.best.includes("you") },
       { who: "Our model", at: sc.at.model, shape: "diamond", best: sc.best.includes("model") },
@@ -126,8 +131,8 @@ export default function render(root, D, params) {
     const lineText = `${g.home} ${fmt.line(sc.line)}`;
     const sideName = (sgn) => (sgn > 0 ? g.home : g.away);
     const verdict = sc.side === "push"
-      ? h("p", { class: "callit-side" }, sc.mineSide === 0 ? `Your call sat right on DraftKings' number (${lineText}), so it took no side.` : `The game landed exactly on DraftKings' number (${lineText}): a push.`)
-      : h("p", { class: "callit-side" }, `Against DraftKings' line (${lineText}) your call was on the ${sideName(sc.mineSide)} side, and the game finished on the ${sideName(sc.gameSide)} side `,
+      ? h("p", { class: "callit-side" }, sc.mineSide === 0 ? `Your call sat right on ${its(bk)} number (${lineText}), so it took no side.` : `The game landed exactly on ${its(bk)} number (${lineText}): a push.`)
+      : h("p", { class: "callit-side" }, `Against ${its(bk)} line (${lineText}) your call was on the ${sideName(sc.mineSide)} side, and the game finished on the ${sideName(sc.gameSide)} side `,
         h("b", { class: sc.side === "right" ? "tone-up" : "tone-down", text: sc.side === "right" ? "✓ right side" : "✕ wrong side" }), ".");
     result.replaceChildren(
       h("div", { class: "callit-score" },
@@ -152,9 +157,9 @@ export default function render(root, D, params) {
     const seasonMiss = (f) => mean(games.map((x) => Math.abs(f(x) - finalOf(x))));
     board.replaceChildren(card("Your calls so far", n ? `${n} game${n === 1 ? "" : "s"}, kept in this browser only.` : "Nothing called yet. Your average miss builds up here as you go.",
       h("div", { class: "tiles" },
-        WHO.map(([k, label]) => tile(`${label}: average miss`, n ? avg(k) + " pts" : "—", n ? `closest in ${t.best[k]} of ${n}` : null))),
+        who.map(([k, label]) => tile(`${label}: average miss`, n ? avg(k) + " pts" : "—", n ? `closest in ${t.best[k]} of ${n}` : null))),
       n ? h("p", { class: "sub", text: sides ? `Against the line your calls landed on the right side ${t.side.right} time${t.side.right === 1 ? "" : "s"} and the wrong side ${t.side.wrong}${t.side.push ? `, with ${t.side.push} on the number` : ""}. Break-even for a bettor at standard prices is 52.4%.` : "" }) : null,
-      h("p", { class: "sub", text: `Across all ${games.length} finished games here, DraftKings' line missed the final by ${pts(seasonMiss((x) => -lineOf(x).home_spread))} points on average and our model by ${pts(seasonMiss((x) => x.proj.margin))}. Basketball is noisy: even the best number in the building is usually off by a lot.` }),
+      h("p", { class: "sub", text: `Across all ${games.length} finished games here, ${its(house)} line missed the final by ${pts(seasonMiss((x) => -lineOf(x).home_spread))} points on average and our model by ${pts(seasonMiss((x) => x.proj.margin))}. Basketball is noisy: even the best number in the building is usually off by a lot.` }),
       n ? h("button", { type: "button", class: "btn", style: "margin-top:12px", onclick: () => { saveTally(sport, readTally.blank()); state.called[sport] = {}; state.guess[sport] = {}; D.go("callit", { game: fresh(pool, id) }); }, text: "Start over" }) : null));
     const v = board.querySelector(".tile-value");
     if (v && n) bump(v);
