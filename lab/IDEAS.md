@@ -401,3 +401,24 @@ If a team's last few openers were all bet the same way, the opener may be slow t
 **Done 2026-12-23** (`findings/2026-12-23-repeat-moves.md`): passes in both markets. On the paper book as `repeat-move-spread-open` and `repeat-move-total-open`, fits frozen, only games from 2026-12-24 on count. Read at 120 and 400 bets, #89.
 
 - **Next:** rematches against the first meeting's close (#90) and teams new to the AP poll (#91).
+
+### Teams new to the AP poll (#91). Pre-registered 2026-12-23 before any run (`lab/studies/new_ranked.py`)
+
+The poll says nothing the ratings didn't know, but it changes what the public sees beside a team's name.
+
+- **Ranks:** the number ESPN's scoreboard showed beside each team that day. Only games before March 8, because tournament seeds appear in the same place.
+- **Bet (one test):** at the close, against a team ranked now that was unranked in its previous game this season, and on a team unranked now that was ranked in its previous game. A game where these point at both sides is skipped.
+- **Explore** 2016-2021, **holdout** 2022, 2023, 2026 and 2027, opened once and only if explore passes. Lines that are another site's projection (#88) are left out. -110 where no price is saved.
+- **Passes** if explore beats 52.38% with one-sided p < 0.05 against 50%, and the holdout beats 52.38% on 200+ bets.
+- **Checked first, no results:** polls come out on Mondays, so changes should first show Monday to Thursday. If they don't, the ranks aren't from that day and the study stops.
+- **Shown only:** the two halves apart. **Expected:** fails; rankings are the most public thing in the sport.
+
+### New rosters and the opener (#87). Pre-registered 2026-12-23 before any run (`lab/studies/new_rosters.py`)
+
+- **Returning minutes:** the share of a team's minutes last season played by players who appear in its first five games this season. The roster is public before the season; box scores are only how we read it. A game's number is the average of its two teams.
+- **Test 1, one per market:** DraftKings games in November and December. Is the average size of the open-to-close move bigger in the third of games with the least returning minutes than in the third with the most? Thirds are cut
+  inside each season. **Passes** only if the 95% range of the difference (whole days) is above zero in 2026 and in 2027.
+- **Test 2, only if test 1 passes for spreads:** at the opener, back the team with more returning minutes in the third of games where the two teams differ most. **Passes** if it is worth more than the cut, over its whole range, in both seasons.
+- **Shown only:** test 1 with the size of the spread and both teams' power ranks held fixed, since weak leagues have more turnover and looser lines.
+- **Seen before:** both seasons' moves, many times; never by roster. November 2025 has few DraftKings lines, so 2026 is mostly December. A pass is a paper rule for November 2027.
+- **Expected:** test 1 passes on spreads by a tenth of a point or two; test 2 fails.
