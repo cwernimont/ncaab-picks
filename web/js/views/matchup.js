@@ -176,7 +176,7 @@ function paperRule(D, p, first, home, away, book) {
   }
   return h("div", { class: "paper-rule", role: "group", "aria-label": "Paper rule" },
     h("strong", {}, h("span", { class: "chip", text: "Edge rule" }),
-      ` What our edge rule alone says about ${!book || book === "Draft Kings" ? "DraftKings" : book}' first number. Other rules can still pick this game.`),
+      ` What our edge rule alone says about ${book || "DraftKings"}' first number. Other rules can still pick this game.`),
     rows.map(([name, model, side, why, fires]) => h("div", { class: "paper-rule-row" + (fires ? " fires" : "") },
       h("b", { text: name }), h("span", { text: model }), h("span", { class: "side", text: side }),
       h("span", { class: "why", text: (fires ? "✓ " : "") + why }))));

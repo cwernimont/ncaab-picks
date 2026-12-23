@@ -2,7 +2,7 @@
 // right. You drag the orange ball (a game that hasn't happened, for you) to your call. On the reveal
 // the final drops onto the line, and you, our model and DraftKings each get a pin and how far off it was.
 import { h, s, clear, fmt } from "../util.js";
-import { drop, bump } from "../motion.js";
+import { drop, bump, reduced } from "../motion.js";
 
 export const SPAN = 35; // fixed both ways, so the scale gives nothing away before the reveal
 const SEAMS = "M0 -15.5V15.5M-15.5 0H15.5M-10.8 -10.8C-4.6 -4.8 -4.6 4.8 -10.8 10.8M10.8 -10.8C4.6 -4.8 4.6 4.8 10.8 10.8";
@@ -55,15 +55,17 @@ export function callLine(el, { short, names, value = 0, onChange = () => {} }) {
     svg.setAttribute("aria-valuetext", sayMargin(v, names));
     onChange(v);
   };
-  let held = false;
+  let held = false, before = v;
   const move = (e) => {
     const b = svg.getBoundingClientRect();
     v = clamp(toM(((e.clientX - b.left) / b.width) * W));
     place();
   };
-  svg.addEventListener("pointerdown", (e) => { if (locked) return; held = true; svg.setPointerCapture(e.pointerId); move(e); });
+  svg.addEventListener("pointerdown", (e) => { if (locked) return; held = true; before = v; svg.setPointerCapture(e.pointerId); move(e); });
   svg.addEventListener("pointermove", (e) => { if (held && !locked) move(e); });
-  for (const t of ["pointerup", "pointercancel"]) svg.addEventListener(t, () => { held = false; });
+  svg.addEventListener("pointerup", () => { held = false; });
+  // The finger was scrolling the page, not dragging the ball: the call goes back to where it was.
+  svg.addEventListener("pointercancel", () => { if (held && !locked) { v = before; place(); } held = false; });
   svg.addEventListener("keydown", (e) => {
     if (locked) return;
     const by = { ArrowLeft: -0.5, ArrowDown: -0.5, ArrowRight: 0.5, ArrowUp: 0.5, PageDown: -5, PageUp: 5 }[e.key];
@@ -78,6 +80,7 @@ export function callLine(el, { short, names, value = 0, onChange = () => {} }) {
 
   // marks: [{who, at, shape: "ring" | "diamond" | "square", best}]. `still`: no motion (a redraw).
   function reveal(final, marks, still = false) {
+    still ||= reduced();
     locked = true;
     held = false;
     svg.classList.add("locked");
