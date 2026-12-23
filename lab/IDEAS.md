@@ -329,3 +329,7 @@ that made it, so its record is also not a record anyone could have. Known when t
 - **Pass:** a smaller card replaces the full book as the headline if its bets are worth more after the cut (`worth`) with a 95% range above zero in *both* seasons, its return beats
   break-even in both, and its 95th percentile drawdown at half edge is at most half that of card 2. Among cards that pass, take the one with the smallest drawdown that still makes 90+ bets a season.
 - **Expected:** cards 4 and 5 pass, daily limits cut risk only by cutting bets, streaks carry nothing.
+
+**Done 2026-12-23** (`findings/2026-12-23-card.md`): the two luck rules at most 3 a day pass with the smallest drawdown (28 units in a bad season at half edge, 118 for the full book). The six candidates fail on 2027 worth.
+Streaks repeat in no card. The first run drew each limit once in the risk table, which was too noisy; the final run averages all 200 draws.
+- **Next:** read the forward card at 60 and 120 bets. Nothing about it changes before then.
