@@ -67,7 +67,7 @@ Profit boost needed to break even (power / even split). Every added leg raises i
 | +110 to +149 | 10% / 8% | 14% / 11% | 19% / 15% | 24% / 19% | 38% / 28% | 70% / 51% |
 | +200 to +299 | 14% / 6% | 23% / 10% | 33% / 14% | 46% / 18% | 76% / 29% | 156% / 52% |
 
-DraftKings favorites of -149 to -110 returned -9.6% (1,432 legs, give or take 4.7), worse than either method says. If that is real, 3 such legs need a boost near 40%. Seen after the holdout was open, so it is a caution, not a rule.
+DraftKings favorites of -149 to -110 returned -9.6% (1,432 legs, give or take 4.7), worse than either method says. Their underdogs returned +2.2%, and in 2018-23 the favorites did better, so it is unsettled (2026-12-23-parlay-boosts.md). Three of them with a 30% boost returned -5%: never build a ticket from favorites only.
 
 What published offers are worth per unit staked on their best same-price ticket, by the worse of the two methods. The terms come from search extracts of the linked pages, which could not be
 opened from here: check them in the app. Many were for other sports or have ended. Three legs reach +400 at about -140 each or longer.
@@ -118,8 +118,9 @@ Exact arithmetic, not results: 480 legs that pay -200, one unit a leg, the same 
 - **A parlay beats singles in three cases:** a boost or refund is offered only on parlays; the book caps each bet and the singles are already at the cap (3 legs worth +5% make +0.150u as
   singles, and a ticket on top adds +0.158u); or money is short and swings don't matter. The last two need legs that win on their own.
 
-**Verdict:** dead for test C. Stacking multiplies what a leg is worth and adds nothing to it. Bet a parlay only for a boost of 30% or more, or a refund on any loss: the fewest legs allowed, each
-about -150 to +150, from different games. Stake the offer's maximum or a quarter of the best stake (about 0.3% of the bankroll for a 30% boost), whichever is less.
+**Verdict:** dead for test C. Stacking multiplies what a leg is worth and adds nothing to it. Bet a parlay only for a boost of 30% or more, or a refund on any loss: the fewest legs allowed (one, if the offer allows it), each
+about -150 to +150, from different games, sides drawn at random and not all favorites, and only where the two sides' implied chances add to 106% or less. Stake the offer's maximum or a quarter of
+the best stake (about 0.3% of the bankroll for a 30% boost), whichever is less. Checked on real results in [boosted parlays](2026-12-23-parlay-boosts.md).
 
 **Not checked:** most offers' maximum stakes (shown only after login), which offers the owner gets, and prices at any book but DraftKings.
 
