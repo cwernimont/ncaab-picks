@@ -114,6 +114,14 @@ def test_opener_is_bet_when_it_posts_or_not_at_all(sandbox, monkeypatch):
     assert (bet.date, bet.line, bet.entry_at, bet.posted_at, bet.late) == \
         ("2026-12-18", 1.5, "2026-12-18T02:00:00Z", "2026-12-18T02:10:00Z", False)
     before = snapshots.pending_path(day).read_text(), C.SHADOW_LEDGER.read_text()
+    # A page published before the morning's full run shows the day's games as a first look, and saves nothing
+    # (until 2026-12-23 it said there were no games).
+    cli.main(["export", "--date", "2026-12-18"])
+    table = json.loads((C.SITE / "data/games_table.json").read_text())
+    k = [c if isinstance(c, str) else c[0] for c in table["cols"]].index
+    [look] = [g for g in table["rows"] if g[k("id")] == "401925825"]
+    assert look[k("first_look")] is True and look[k("proj")] and look[k("result")] is None
+    assert not (C.SNAPSHOTS / "2026-12-18.json").exists()
     cli.lines_only(eve, 1)
     assert (snapshots.pending_path(day).read_text(), C.SHADOW_LEDGER.read_text()) == before  # idempotent
     others = [p for p in shadow.load() if p.game_id != "401925825"]

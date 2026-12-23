@@ -222,7 +222,8 @@ export default function render(root, D) {
   const asOf = h("p", { class: "as-of" });
   const drawAsOf = () => {
     asOf.textContent = `Lines as of ${tipTime(D.meta.generated)}` + (scoresAt() ? ` · scores as of ${tipTime(new Date(scoresAt()).toISOString())}`
-      : slate.some((g) => phase(g) !== "next") ? " · no live scores right now, so finals arrive with our next update" : "");
+      : slate.some((g) => phase(g) !== "next") ? " · no live scores right now, so finals arrive with our next update" : "")
+      + (slate.some((g) => g.first_look) ? " · a first look, using last night's ratings until this morning's full update" : "");
   };
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
   const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, paper);
