@@ -4,8 +4,8 @@
   "eff_total_scale": 1.0,
   "n_spread": 75,
   "n_total": 75,
-  "spread_scale": 1.0489,
-  "total_scale": 0.9956
+  "spread_scale": 1.0487,
+  "total_scale": 0.9958
  },
  "created": "2026-12-22T15:07:01Z",
  "date": "2026-12-22",
@@ -3155,7 +3155,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401911830": {
@@ -5094,7 +5094,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401917586": {
@@ -5269,7 +5269,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401917587": {
@@ -6610,8 +6610,11 @@
      "team": "Memphis"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 67,
+    "home_score": 102
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401919000": {
@@ -7078,8 +7081,11 @@
      "team": "TCU"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 79,
+    "home_score": 99
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401919742": {
@@ -7851,7 +7857,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920208": {
@@ -8222,7 +8228,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920314": {
@@ -9045,7 +9051,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920804": {
@@ -9367,8 +9373,11 @@
      "team": "Stanford"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 59,
+    "home_score": 72
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401920898": {
@@ -9533,8 +9542,11 @@
      "team": "Wisconsin"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 40,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401921040": {
@@ -10934,7 +10946,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401921807": {
@@ -11884,7 +11896,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401923314": {
