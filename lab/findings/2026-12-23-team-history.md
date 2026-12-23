@@ -84,4 +84,17 @@ rest on two seasons. The edge formula's own weights were fitted through 2026 wit
 
 **Verdict:** promote. A better rating for November and December, not a bet that pays by itself.
 
-**Hand-off:** Data builds the prior from this recipe (`make_prior`, `quant prior`, `PRIOR_GAMES` 7); the Model desk may then refit the edge weights.
+**Hand-off:** done in `quant/data/history.py`, in plain Python; it gives this study's prior to rounding (0.01) for every rated team, 2018-2027. It feeds the live ratings, projections and rankings only.
+
+**The betting rules do not use it (checked while building, after the holdout).** The four opener rules that read our projection, replayed on 2026-27 openers with evening information, on the plain prior and on the new one:
+
+| | Bets, plain | Bets, new | Worth of the line moves, plain | new | Change [95%] |
+|---|---|---|---|---|---|
+| `edge-luck-spread-open` | 120 | 69 | +5.4 units | +2.3 | -3.1 [-5.1, -1.0] |
+| `edge-luck-total-open` | 488 | 309 | +25.1 | +17.6 | -7.5 [-11.2, -3.9] |
+| `edge-spread-open` | 643 | 547 | +7.6 | +9.0 | +1.4 [-3.2, +6.2] |
+| `edge-total-open` | 929 | 870 | +22.1 | +18.2 | -3.9 [-8.6, +0.8] |
+| All four | 2,180 | 1,795 | +60.2 | +47.1 | **-13.1 [-23.1, -3.2]** |
+
+The 901 bets it drops were worth +1.7% each, the 516 it adds +0.4%. A better forecast of the score is not a better bet against the opener. Part of this may be that the rules were found on the plain ratings, which flatters
+them there. So `proj.rules` keeps the plain-prior numbers (249 of 249 paper bets on 2026-12-18 to 22 are unchanged), and each rule's record stays one rule. A rule on the new ratings would be a new rule, judged on new games.

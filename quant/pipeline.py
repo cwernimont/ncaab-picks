@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 from quant import config as C
 from quant import model
 from quant.betting import alerts, ledger, picker, shadow
-from quant.data import espn, gamelog, ratings as rt, snapshots as slate, teams, warehouse
+from quant.data import espn, gamelog, history, ratings as rt, snapshots as slate, teams, warehouse
 from quant.site import export
 
 
@@ -83,11 +83,11 @@ def team_profiles(today: date, cross: dict[str, str]) -> dict[str, dict]:
     season = gamelog.season_for(today)
     try:
         added = gamelog.update(season, today - timedelta(days=1), cross, log=warn)
-        prior = rt.load_prior(season)
+        prior = rt.load_prior(season, C.HISTORY_PRIORS)
         if not prior:
-            prior = {r["team"]: r for r in rt.make_prior(last_final(season))}
-            log(f"no {season}.csv prior committed; using one built from the {season - 1} game log")
-        profiles = rt.compute(gamelog.load(season), today, prior)
+            prior = {r["team"]: r for r in new_prior(season)}
+            log(f"no history/{season}.csv prior committed; using one built from the game logs")
+        profiles = rt.compute(gamelog.load(season), today, prior, prior_games=C.HISTORY_PRIOR_GAMES)
         rt.ratings_from_profiles(profiles)  # validates
     except Exception as e:
         if cached and (today - date.fromisoformat(cached["date"])).days <= C.STALE_RATINGS_DAYS:
@@ -233,21 +233,44 @@ def collect_history(first: int, last: int) -> None:
         log(f"{season}: +{n} games ({len(gamelog.load(season))} in the log)")
 
 
-def last_final(season: int) -> dict[str, dict]:
-    """The final ratings of the season before `season`, from its box scores alone: its own prior is
-    left out, so it isn't counted twice (lab/findings/2026-12-18-model-review.md)."""
-    return rt.compute(gamelog.load(season - 1), gamelog.season_days(season - 1)[1] + timedelta(days=1), {})
+def new_prior(season: int) -> list[dict]:
+    """The preseason ratings of `season` (quant/data/history.py); without enough logged seasons, last season's alone."""
+    rows = history.make_prior(season, coming_conferences(season))
+    if not rows:
+        warn("too few logged seasons for the full preseason rating; using last season's alone")
+        rows = rt.make_prior(history.plain_final(season))
+    return rows
+
+
+def coming_conferences(season: int) -> dict[str, str]:
+    """{team: the conference it plays in this season}, from its games so far or, before the season, from the first
+    weeks of the schedule. A team found in neither keeps last season's."""
+    played = history.conferences(gamelog.load(season))
+    if len(played) >= 300:
+        return played
+    cross, out = teams.load(C.TEAMS), {}
+    first = gamelog.season_days(season)[0]
+    for k in range(SCHEDULE_DAYS):
+        for g in attempt("the coming schedule", espn.fetch_scoreboard, first + timedelta(days=k)) or []:
+            for team_id, conf in ((g.home_id, g.home_conf), (g.away_id, g.away_conf)):
+                if team_id in cross and conf in C.D1_CONFERENCES:
+                    out[cross[team_id]] = C.D1_CONFERENCES[conf]
+    return {**out, **played}
+
+
+SCHEDULE_DAYS = 14  # by then nearly every team has a game on the schedule
 
 
 def build_prior(season: int) -> None:
-    """Preseason prior for `season` from the previous season's box scores."""
+    """Both preseason priors for `season`: the live one from every earlier season, and the betting rules' plain one."""
     last = season - 1
     cross = teams.load(C.TEAMS)
     end = gamelog.season_days(last)[1]
     log(f"collecting the {last} season (first time takes a few minutes)...")
     gamelog.update(last, end, cross)
-    final = last_final(season)
-    log(f"wrote {rt.write_prior(rt.make_prior(final), season)} ({len(final)} teams)")
+    rows = new_prior(season)
+    log(f"wrote {rt.write_prior(rows, season, C.HISTORY_PRIORS)} ({len(rows)} teams)")
+    log(f"wrote {rt.write_prior(rt.make_prior(history.plain_final(season)), season)}")
 
 
 def main(argv=None) -> int:

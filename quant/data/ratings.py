@@ -10,8 +10,8 @@ The method is the standard tempo-free one (KenPom / T-Rank style):
    iterating until nothing moves.
 3. Recent games count more: full weight for 40 days, sliding to 60% at 80 days
    (`RECENCY` for AdjO/AdjD, `RECENCY_TEMPO` for tempo; they can differ).
-4. Early season, each team starts from a prior (last season's final rating,
-   pulled toward average) worth a few games; it fades as real games pile up.
+4. Early season, each team starts from a prior worth a few games (live: `history.py`, four seasons and
+   the conference; the betting rules': last season alone); it fades as real games pile up.
 5. Barthag = chance of beating an average team = AdjO^11.5 / (AdjO^11.5 + AdjD^11.5).
 
 Profiles also carry the four factors and shooting splits (raw season totals),
@@ -90,7 +90,8 @@ def load_prior(season: int, folder: Path | None = None) -> dict[str, dict]:
 
 
 def make_prior(final: dict[str, dict]) -> list[dict]:
-    """Next season's starting point: this season's final ratings pulled toward average."""
+    """The plain prior: last season's final ratings pulled toward average. The betting rules' ratings start from it;
+    the live ones start from `quant/data/history.py`."""
     k = 1 - C.PRIOR_REGRESS
     lo = sum(p["adjoe"] for p in final.values()) / len(final)
     lt = sum(p["adjt"] for p in final.values()) / len(final)
@@ -100,9 +101,10 @@ def make_prior(final: dict[str, dict]) -> list[dict]:
              "adjt": round(lt + k * (p["adjt"] - lt), 2)} for n, p in sorted(final.items())]
 
 
-def write_prior(rows: list[dict], season: int) -> Path:
-    C.PRIORS.mkdir(parents=True, exist_ok=True)
-    p = C.PRIORS / f"{season}.csv"
+def write_prior(rows: list[dict], season: int, folder: Path | None = None) -> Path:
+    folder = folder or C.PRIORS
+    folder.mkdir(parents=True, exist_ok=True)
+    p = folder / f"{season}.csv"
     with p.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=PRIOR_FIELDS)
         w.writeheader()
@@ -133,11 +135,12 @@ def _phi(x: float) -> float:
 
 def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
             conf_labels: dict[str, str] | None = None,
-            warm: dict[str, dict] | None = None) -> dict[str, dict]:
+            warm: dict[str, dict] | None = None, prior_games: float | None = None) -> dict[str, dict]:
     """Team profiles from every game in `rows` played before `asof`.
 
     `warm`: optional earlier profiles (e.g. yesterday's) to start the solver from.
     It only changes how fast the answer is found, not the answer (within SOLVE_TOL).
+    `prior_games`: how many games `prior` counts as (default `C.PRIOR_GAMES`, the plain prior's).
     """
     prior = prior or {}
     labels = conf_labels if conf_labels is not None else C.D1_CONFERENCES
@@ -175,7 +178,7 @@ def compute(rows: list[dict], asof: date, prior: dict[str, dict] | None = None,
         return {}
 
     teams = set(obs) | set(prior)
-    o, d, tp = _solve(teams, obs, prior, lg_e, lg_t, k, warm or {})
+    o, d, tp = _solve(teams, obs, prior, lg_e, lg_t, k, warm or {}, C.PRIOR_GAMES if prior_games is None else prior_games)
 
     bart = {t: barthag(o[t], d[t]) for t in teams}
     order = sorted(teams, key=lambda t: -bart[t])
@@ -219,7 +222,7 @@ SOLVE_TOL = 1e-4   # stop when no rating moves more than this between sweeps
 SOLVE_MAX = 500
 
 
-def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
+def _solve(teams, obs, prior, lg_e, lg_t, k, warm, prior_games):
     """Fixed point of AdjO / AdjD / tempo given every team's games.
 
     o_t = mean over games of raw offense * league / opponent AdjD (home court removed),
@@ -244,7 +247,7 @@ def _solve(teams, obs, prior, lg_e, lg_t, k, warm):
     for t in names:
         gs = obs.get(t, ())
         pr = prior.get(t)
-        w0 = C.PRIOR_GAMES if pr else 0.0
+        w0 = prior_games if pr else 0.0
         opp.append([ix[g["opp"]] for g in gs])
         ao.append([g["w"] * g["oe"] / hf[g["venue"]] * lg_e for g in gs])
         ad.append([g["w"] * g["de"] / hf[-g["venue"]] * lg_e for g in gs])

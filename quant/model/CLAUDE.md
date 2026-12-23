@@ -18,6 +18,8 @@ statsmodels via `pip install -e ".[lab]"`. Model-fitting experiments go in `lab/
 lab protocol, then land here as code.
 
 ## Standing rules
+- Two sets of numbers per game: `proj` (the live ratings, what the site shows) and `proj.rules` (the ratings the betting rules were
+  tested on). Rules read the second through `rules_view`. Moving a rule to the live numbers makes it a new rule with a new record.
 - Sign conventions in `docs/CONTRACTS.md` are law; `tests/test_money_math.py` enforces them.
 - Projections are frozen once written (`annotate` never overwrites `proj`). That keeps
   the research dataset honest about what we knew in the morning.

@@ -24,11 +24,13 @@ Shapes are in `docs/CONTRACTS.md`.
   The method lives in the `ratings.py` docstring. Changing `RECENCY`, `RECENCY_TEMPO`, `PRIOR_GAMES`,
   `PRIOR_REGRESS`, `WAB_SIGMA` or the formula needs a lab study: the baseline is
   `lab/findings/2026-12-18-own-ratings.md`, the check is
-  `python -m lab.studies.ratings_backtest <season> [--grid]`.
-- Each November, before the season starts, build its prior from last season's game log:
-  `python -m quant prior --season <season>`, then commit `quant/data/priors/<season>.csv`.
-  Until it is committed, every run builds the same prior from the game log by itself
-  (`pipeline.last_final`), so a late commit costs nothing.
+  `python -m lab.studies.ratings_backtest <season> [--grid]` (for the prior itself, `lab.studies.team_history`).
+- There are two preseason priors. The live ratings start from `priors/history/` (`history.py`, lab/findings/2026-12-23-team-history.md):
+  a team's last four years and the conference it now plays in, fitted on every logged season. The betting rules keep the plain one in
+  `priors/` (last season alone), because their bets were worth less on the new ratings; don't tune it. Each November, before
+  the season starts, build both with the store worktree attached: `python -m quant prior --season <season>`, then commit them.
+  Conferences come from the first two weeks of the schedule, so run it once ESPN has that. Until they are committed, every run
+  builds the same priors by itself, so a late commit costs nothing.
 - ESPN's feed can pin a spread to the wrong team (old neutral-site consensus closes, ~1% of
   DraftKings openers). The game log keeps the numbers and flags them (`line_flag`,
   `linecheck.py`); snapshots never store such a spread (`snapshots.guard`). A new column in

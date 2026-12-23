@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 from quant import config as C
@@ -27,12 +28,12 @@ const { edgeProject } = await import(stats);
 const M = JSON.parse(readFileSync(modelPath)), cases = JSON.parse(readFileSync(casesPath));
 console.log(JSON.stringify(cases.map((c) => {
   const p = edgeProject(c.home, c.away, c.league, c.neutral, M, c.date, c.minor_post);
-  return p ? [p.margin, p.total] : null;
+  return p ? [p.margin, p.total, p.oldMargin, p.oldTotal].filter((x) => x != null) : null;
 })));
 """
 
 
-def cases(snap: dict) -> list[dict]:
+def cases(snap: dict, old: dict) -> list[dict]:
     rows = gamelog.load(snap["season"])
     factors, lgf = edge.team_factors(rows, snap["date"])
     day = edge.season_day(rows, snap["date"])
@@ -44,10 +45,14 @@ def cases(snap: dict) -> list[dict]:
         fa = factors.get(a.team) or edge.league_team(lgf)
         minor = bool((rec.get("proj") or {}).get("minor_post"))
         m, t = edge.project(h, a, lg, rec["neutral"], fh, fa, lgf, day, h.conf == a.conf,
-                            late=edge.is_late(snap["date"]), minor_post=minor)
+                            late=edge.is_late(snap["date"]), minor_post=minor, prior_games=C.HISTORY_PRIOR_GAMES)
+        ho, ao = (replace(r, **old["teams"][r.team]) if r.team in old["teams"] else r for r in (h, a))
+        both = h.team in old["teams"] and a.team in old["teams"]
+        rm, rt = edge.project(ho, ao, League(**old["league"]), rec["neutral"], fh, fa, lgf, day, h.conf == a.conf,
+                              late=edge.is_late(snap["date"]), minor_post=minor, prior_games=old["prior_games"]) if both else (None, None)
         out.append({"game": f"{a.team} at {h.team}", "home": rec["ratings"]["home"], "away": rec["ratings"]["away"],
                     "neutral": rec["neutral"], "date": snap["date"], "league": snap["league"],
-                    "minor_post": minor, "py": [m, t]})
+                    "minor_post": minor, "py": [m, t] + ([rm, rt] if both else [])})
     return out
 
 
@@ -58,7 +63,7 @@ def main(argv: list[str]) -> int:
     if not path or not path.exists() or not model.exists():
         print("need a snapshot and site/data/model.json (run `python -m quant export`)")
         return 2
-    cs = cases(json.loads(path.read_text()))
+    cs = cases(json.loads(path.read_text()), json.loads(model.read_text()).get("old") or {"teams": {}})
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(cs, f)
     stats = (C.WEB / "js" / "stats.js").resolve().as_uri()
