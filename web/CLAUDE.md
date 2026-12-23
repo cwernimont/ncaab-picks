@@ -30,6 +30,14 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   `sw.js` caches nothing: keep it that way, or a merge stops reaching phones at once
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
+- `js/preview.js`: the game preview, a sheet over Today that renders Matchup for one game (`peek`). It
+  adds a history entry at the same address (`history.state.peek`), so Back closes it and coming back
+  reopens it. Anything appended to `body` that must show above it uses `popover="manual"` (tooltips, terms)
+- `js/advice.js` `betsOn()`: the bet a game shows per market. A candidate rule's paper pick, else our
+  lean (0.5+ points off the line), and the page always says which, because a lean is not a bet
+- `js/viz/livebars.js`: the total and spread bars at the top of a game, each against its line. Orange
+  before the tip; then green while the bet is winning and red while it isn't, always with words. Today's
+  squares keep an undecided total orange, since an over is "losing" until late in every game
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four

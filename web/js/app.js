@@ -123,7 +123,7 @@ async function loadSport(id) {
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
     looks: Object.fromEntries(Object.entries(meta.looks || {}).map(([key, v]) => [label(key), v])),
-    go,
+    go, home: id === HOME,
   };
   cache.set(id, D);
   return D;

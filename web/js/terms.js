@@ -31,6 +31,7 @@ function open(btn, id) {
   pop = h("div", { class: "term-pop", role: "status" }, h("b", { text: TERMS[id][1] }), h("p", { text: TERMS[id][2] }));
   pop._y = scrollY;
   document.body.append(pop);
+  if (pop.showPopover) { pop.popover = "manual"; pop.showPopover(); }
   const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
   pop.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px";
   pop.style.top = (r.bottom + ht + 16 > innerHeight ? r.top - ht - 10 : r.bottom + 10) + "px";

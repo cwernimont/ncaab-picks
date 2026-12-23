@@ -3,7 +3,8 @@ import { bell } from "../viz/bell.js";
 import { bump, countUp, reveal, riffle } from "../motion.js";
 import { crest } from "../crest.js";
 import { phase, scoreOf } from "../score.js";
-import { pickNotes } from "../advice.js";
+import { advice, betsOn, pickNotes } from "../advice.js";
+import { liveBars } from "../viz/livebars.js";
 import { fit, nearest } from "../jump.js";
 import { h, court, fmt, card, empty, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, edgeProject, rankOf } from "../stats.js";
@@ -140,6 +141,13 @@ function projection(D, H, A, neutral, hca, slate, day) {
   return { p: project(H, A, D.lg, neutral, hca), edgeP: null, source: "Model: efficiency projection · edge team factors not published" };
 }
 
+// A game that has only a line yet (tomorrow's), with our number worked out here.
+export function withOurs(D, g) {
+  if (g.model || !D.lg || !D.teams[g.home] || !D.teams[g.away]) return g;
+  const { p } = projection(D, D.teams[g.home], D.teams[g.away], g.neutral, D.meta.params.hca_eff ?? 0.014, null, g.date);
+  return { ...g, proj: { away_pts: p.awayPts, home_pts: p.homePts }, model: { home_line: -p.margin, total: p.total }, hr: D.teams[g.home], ar: D.teams[g.away] };
+}
+
 // Edge model vs the first line we saw: the desk's opener rule. model.json `rule` carries its
 // thresholds (NBA); without it, the NCAAB desk's (spread gap >= 3, total gap >= 4, |spread| <= 20).
 // Information only, never a pick.
@@ -173,7 +181,8 @@ function paperRule(D, p, first, home, away, book) {
       h("span", { class: "why", text: (fires ? "✓ " : "") + why }))));
 }
 
-export default function render(root, D, params) {
+// `peek`: inside the home page's game preview (js/preview.js): one game, so no picker.
+export default function render(root, D, params, { peek = false, redraw = () => dispatchEvent(new Event("hashchange")) } = {}) {
   if (!D.lg) {
     viewHead(root, "Matchup", "Compare any two teams.");
     return root.append(empty("Team ratings haven't been published yet."));
@@ -240,6 +249,9 @@ export default function render(root, D, params) {
     same(x) && (x.close || x.first));
   const mkt = g ? g.close || g.first : null;
 
+  // Tomorrow's games carry only a line; our number for them is the live projection.
+  const seen = g && (g.model ? g : { ...g, model: { home_line: -p.margin, total: p.total } });
+  const bars = seen ? liveBars(D, seen, betsOn(D, seen, advice(D).get(g.date + ":" + g.id))) : null;
   const live = g ? scoreOf(g) : null, ph = g ? phase(g) : null;
   const curve = h("div"), final = g && finalScore(g.result) ? g : null, notes = g ? pickNotes(D, g) : [];
   // The big number is the real score once there is one; our projection steps down to a line of text.
@@ -255,7 +267,7 @@ export default function render(root, D, params) {
   drawNow();
   const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") }, crest(D, team, 64),
     h("div", { class: "name" }, h("span", { class: "t", text: team })), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
-  root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), controls, help,
+  root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), peek ? null : controls, help,
     h("div", { class: "vs" },
       side(away, A, false, ""),
       h("div", { class: "mid" },
@@ -264,6 +276,7 @@ export default function render(root, D, params) {
           : picked ? h("div", { class: "meta", text: "No market line posted yet" }) : null),
       side(home, H, true, neutral ? "" : " · home")),
     h("div", { class: "proj-source", text: [picked ? `${dayLabel(picked.date, D.meta.today)} · ${ph === "live" ? "under way" : ph === "final" ? "final" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` : null, source].filter(Boolean).join(" · ") }),
+    bars?.el,
     notes.length ? h("div", { class: "match-notes" }, notes) : null,
     h("h3", { text: live?.final ? "Where it landed" : "Drag the line" }),
     h("p", { class: "sub", text: `${live?.final ? "The ball marks the real final margin on the model's spread of outcomes. " : ""}The curve is every final margin the model thinks possible, and the split is who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` }),
@@ -274,8 +287,9 @@ export default function render(root, D, params) {
   if (params.surprise) setTimeout(() => surprise(), 350);
   const onScores = () => {
     if (!root.contains(now)) return document.removeEventListener("scores", onScores);
-    if (g && !live?.final && scoreOf(g)?.final) return dispatchEvent(new Event("hashchange"));
+    if (g && !live?.final && scoreOf(g)?.final) return redraw();
     drawNow();
+    bars?.update();
     const box = root.querySelector(".match-notes"); if (box) box.replaceChildren(...pickNotes(D, g));
   };
   document.addEventListener("scores", onScores);
