@@ -9,7 +9,7 @@
 #                                 today's slate and lines, picks, grading, shadow book, the next
 #                                 two days' lines; then the deploy workflow publishes the site
 #   every 15 minutes otherwise    `quant lines`: today's and the next two days' quotes
-#   every 10 minutes, 6 PM - midnight ET, when the next day's openers post
+#   every 3 minutes, 3 PM - 2 AM ET, when openers post
 #
 # Each step is pushed to the `store` branch as soon as it finishes. A step that crashes is a
 # warning and the desk goes on; the code is refreshed from main before every step, so a merge

@@ -43,7 +43,7 @@ Shapes are in `docs/CONTRACTS.md`.
   (`FETCH_WORKERS`), so the first run of a season backfills it.
 - The opener is the edge (issue #28, `lab/findings/2026-12-19-edge-rules.md`). DraftKings posts
   most of a day's lines the day before, so every run and the lean `python -m quant lines` pass
-  (the desk runs it every 10-15 minutes) record the days ahead into `data/pending/<day>.json` until the
+  (the desk runs it every 3-15 minutes) record the days ahead into `data/pending/<day>.json` until the
   day's snapshot exists; the full run seeds each new game record from it, keeping the first
   quote as `first`/`history[0]` (`snapshots.record_lines`, test
   `test_overnight_opener_survives_the_full_run`). Never let a snapshot rebuild drop that history.
@@ -69,7 +69,7 @@ Shapes are in `docs/CONTRACTS.md`.
 - Snapshot or ratings field added/renamed → update CONTRACTS.md, `quant/site/export.py`,
   `quant/research/studies.py`, any `web/js` readers, in the same PR.
 - Feed outage or format change → issue labeled `div:data`, plus `div:site` if the dashboard is affected.
-- Three failed desk steps in a row open one issue labeled `desk-alarm`; the next good step closes it (`desk.Alarm`). It can't see a desk that
+- Three failed desk steps in a row, over 20 minutes or more, open one issue labeled `desk-alarm`; the next good step closes it (`desk.Alarm`). It can't see a desk that
   never starts, or ESPN sending games without lines.
 
 Open work: issues labeled `div:data`.

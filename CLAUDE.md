@@ -89,7 +89,7 @@ Cloud sessions for this repo start with R, sqlite3 and the Python stats kit prei
 ```bash
 python -m quant run [--date YYYY-MM-DD]   # whole pipeline, idempotent
 python -m quant lines [--days N]          # lines only: record today's + next N days' quotes (openers)
-python -m quant desk [--dry-run]          # production loop: lines every 10-15 min, run hourly, push store
+python -m quant desk [--dry-run]          # production loop: lines every 3-15 min, run hourly, push store
 python -m quant export [--preview]        # rebuild warehouse + site/ (--preview fetches tomorrow's slate)
 python -m quant prior --season YYYY       # each November: preseason ratings prior from last season
 python -m quant sql lab/sql/edge_buckets.sql   # query the warehouse
@@ -101,7 +101,7 @@ git fetch origin store && git worktree add data store   # real data locally
 Production is the desk (`.github/workflows/pipeline.yml`, `quant/data/desk.py`): in season one
 GitHub job loops for about 5h40m and then starts its successor, because GitHub drops most
 scheduled runs. It runs the full pipeline at :07 every hour from 10:07 AM to 11:07 PM ET and
-`quant lines` every 15 minutes in between (every 10, 6 PM to midnight, when DraftKings' openers
+`quant lines` every 15 minutes in between (every 3, 3 PM to 2 AM, when DraftKings' openers
 post), pushing to `store` after each step. `.github/workflows/deploy.yml` publishes the site after
 each full run, each new bet and every merge to main. Backup crons restart a stopped desk; out of season it
 makes one pass a day.

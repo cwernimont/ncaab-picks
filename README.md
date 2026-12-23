@@ -39,7 +39,7 @@ ESPN box scores ─► our ratings ─► edge projection ─┼─► shadow bo
    [neutral totals](lab/findings/2026-12-19-neutral-totals.md)). Each run calibrates
    one scale for margins and one for totals to the day's slate.
 3. **Lines**: the desk records DraftKings quotes from the evening before
-   (every 10 minutes 6 PM to midnight ET, every 15 otherwise). A game's first quote is the
+   (every 3 minutes 3 PM to 2 AM ET, every 15 otherwise). A game's first quote is the
    opener, and every quote passes a guard that rejects spreads contradicting the book's
    own moneyline ([line hygiene](lab/findings/2026-12-19-line-hygiene.md)).
 4. **Shadow book** (`quant/betting/shadow.py`): about 30 research rules post flat 1u
@@ -92,7 +92,7 @@ and `store` doubles as the audit trail.
   successor. Full run at :07 every hour, 10:07 AM to 11:07 PM ET: refreshes ratings,
   grades results, projects the slate, posts paper picks (and real ones, if any rule is
   live), records line moves. Lines only (about 30 seconds) every 15 minutes in between,
-  every 10 from 6 PM to midnight ET when the next day's openers post. Every step is
+  every 3 from 3 PM to 2 AM ET when the next day's openers post. Every step is
   pushed to `store` as it finishes. Crons every 2 hours restart a desk that stopped; out
   of season, one pass a day. Run workflow by hand to start a desk (`desk`) or make one
   pass (`once`) when none is running.

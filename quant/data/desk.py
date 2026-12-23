@@ -8,7 +8,7 @@ instead of one cron tick per run, `python -m quant desk` loops for DESK_MINUTES:
   - a full `quant run` at :07 of every hour from 10 AM through the 11 PM hour ET, and right
     away when a desk starts inside those hours (`run` is idempotent);
   - `quant lines` every DESK_LINES_EVERY minutes in between (DESK_LINES_EVERY_EVENING in the
-    evening, when the next day's openers post: polling ESPN on Fri 2026-12-18, 56 of Saturday's
+    busy hours, 3 PM to 2 AM ET, when openers post: polling ESPN on Fri 2026-12-18, 56 of Saturday's
     83 D1 games had lines by 8:18 PM ET, 44 already off the open, 16 more appeared by 8:38 and
     the last 11 by 8:58, 5 of those moving within 20 minutes);
   - after each step, commits data/ and pushes it to `store` (pull --rebase first);
@@ -44,8 +44,9 @@ ET = ZoneInfo(C.TIMEZONE)
 ALERT_TIMEOUT = 60  # seconds
 TIMEOUT = {"run": 15 * 60, "lines": 5 * 60}  # seconds; a step is not started without this much time left
 DRY_SECONDS = {"run": 150, "lines": 40}       # what a step takes on GitHub, for --dry-run
-RUN_SOON = timedelta(minutes=5)                # skip a lines pass this close before a full run
-ALARM_AFTER, ALARM_LABEL = 3, "desk-alarm"     # failed steps in a row before an issue is opened
+RUN_SOON = timedelta(minutes=2)                # skip a lines pass this close before a full run
+ALARM_AFTER, ALARM_LABEL = 3, "desk-alarm"     # failed steps in a row before an issue is opened ...
+ALARM_MINUTES = 20                             # ... once they have been failing this long
 MIN_HANDOFF_MINUTES = 30                       # a desk that ends sooner (a crash loop) hands off nothing
 
 
@@ -82,7 +83,7 @@ def next_full(now: datetime) -> datetime:
 
 def lines_every(now: datetime) -> int:
     lo, hi = C.DESK_EVENING
-    return C.DESK_LINES_EVERY_EVENING if lo <= now.astimezone(ET).hour < hi else C.DESK_LINES_EVERY
+    return C.DESK_LINES_EVERY_EVENING if (now.astimezone(ET).hour - lo) % 24 < hi - lo else C.DESK_LINES_EVERY
 
 
 def loop(deadline: datetime, do, now, sleep, every: int | None = None) -> None:
@@ -191,11 +192,11 @@ def dispatch(workflow: str, inputs: dict | None = None) -> bool:
 
 class Alarm:
     """One open issue while the desk is failing: opener quotes can't be collected later, and a
-    warning in a job log reaches nobody. Opened after ALARM_AFTER failed steps in a row, closed by
+    warning in a job log reaches nobody. Opened after ALARM_AFTER failed steps in a row over ALARM_MINUTES, closed by
     the next good one (also by a new desk, whose first good step closes what the last one left)."""
 
     def __init__(self):
-        self.failed, self.clear = 0, False
+        self.failed, self.clear, self.since = 0, False, 0.0
 
     def step(self, ok: bool, what: str) -> None:
         if ok:
@@ -206,7 +207,9 @@ class Alarm:
             self.failed = 0
             return
         self.failed += 1
-        if self.failed >= ALARM_AFTER and self.open() == []:
+        if self.failed == 1:
+            self.since = time.time()
+        if self.failed >= ALARM_AFTER and time.time() - self.since >= ALARM_MINUTES * 60 and self.open() == []:
             github("POST", "issues", {"title": "Desk alarm: steps are failing, and quotes are being missed", "labels": [ALARM_LABEL, "div:data"],
                                       "body": f"{self.failed} steps in a row failed or could not be saved, the last one {what} ET. The reason is in the "
                                               "newest `pipeline` run under Actions. This issue closes itself when a step succeeds."})
