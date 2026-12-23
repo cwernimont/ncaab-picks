@@ -3,19 +3,37 @@
 Hypotheses waiting for data. Add new ones at the bottom; move each to `findings/`
 when it's been studied. Each needs a reason the market might misprice it.
 
+**What's open is on GitHub** (label [`study`](https://github.com/cwernimont/ncaab-picks/issues?q=is%3Aopen+label%3Astudy)). This file is the
+register: what was going to be tested, written before the run, and what came of it. Filed 2026-12-23 from the ideas and findings here:
+
+- [#72](https://github.com/cwernimont/ncaab-picks/issues/72) Compare notes: our lab against the NBA lab and the live record
+- [#73](https://github.com/cwernimont/ncaab-picks/issues/73) Scout outside research for new ideas
+- [#74](https://github.com/cwernimont/ncaab-picks/issues/74) Study: do unders hit when a fast team meets a slow one?
+- [#75](https://github.com/cwernimont/ncaab-picks/issues/75) Study: do underdogs that live on threes cover big numbers?
+- [#76](https://github.com/cwernimont/ncaab-picks/issues/76) Study: do the luck totals still pay at the closing line?
+- [#77](https://github.com/cwernimont/ncaab-picks/issues/77) Study: when more than three bets qualify, which three belong on the card?
+- [#78](https://github.com/cwernimont/ncaab-picks/issues/78) Read the card at 60 and 120 live bets
+- [#79](https://github.com/cwernimont/ncaab-picks/issues/79) Read the predicted-move paper test at 120 bets
+- [#80](https://github.com/cwernimont/ncaab-picks/issues/80) Read the forward test: does the model agreeing make a rule's bet better?
+- [#81](https://github.com/cwernimont/ncaab-picks/issues/81) Read the January test: fade a team whose key player sat last game
+- [#82](https://github.com/cwernimont/ncaab-picks/issues/82) March 2027: grade the tournament leads
+- [#83](https://github.com/cwernimont/ncaab-picks/issues/83) Re-grade the outlier board on fresh 2027 games
+- [#84](https://github.com/cwernimont/ncaab-picks/issues/84) Test the two leftover rating leads on fresh games
+- [#85](https://github.com/cwernimont/ncaab-picks/issues/85) Look again at opening moneylines we expect to shorten
+
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
-| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | study written (`tempo_mismatch_totals`) |
+| Tempo mismatch → under | Lines use average pace; the slow team may control tempo | total | open: #74 |
 | Line moved toward the model → bet it | Sharp money agreeing with us is confirmation | both | studied: `findings/2026-12-18-betting-strategy.md` (2027 +7.4%, n=115; keep watching) |
 | Line moved against the model → skip | Likely injury/news we don't have | both | studied: same file (−5.1% / −12.3%; ~75% of close picks; bet early instead) |
-| Early season (Nov–Dec) vs conference play | Preseason priors in ratings vs market adjusting faster | both | needs a full season |
-| Rest / back-to-backs / long road trips | Ratings ignore fatigue and travel | spread | needs rest data (Data hand-off) |
-| After a big upset win / blowout loss | Public overreacts to the last result | spread | needs data |
-| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | needs data |
-| Defense-first weighting (55/45) | Defense may travel better (neutral sites, March) | spread | test via Rubric weights |
-| Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | needs data |
+| Early season (Nov–Dec) vs conference play | Preseason priors in ratings vs market adjusting faster | both | studied: `findings/2026-12-19-edge-portfolio.md` (early-season prior lag) |
+| Rest / back-to-backs / long road trips | Ratings ignore fatigue and travel | spread | dead: `findings/2026-12-18-situations-and-market.md` |
+| After a big upset win / blowout loss | Public overreacts to the last result | spread | no edge: `findings/2026-12-18-situations-and-market.md` |
+| 3-point reliance for underdogs | High 3PA rate = high variance; helps dogs cover big numbers | spread | open: #75 |
+| Defense-first weighting (55/45) | Defense may travel better (neutral sites, March) | spread | studied: `findings/2026-12-19-rubric-walkforward.md` |
+| Free-throw rate vs foul-prone defense | Late-game fouling inflates totals | total | no edge: in the outlier hunt (`x_ftr`), `findings/2026-12-18-outlier-hunt.md` |
 | Conference tournaments and March rounds | Round-specific ATS tendencies (see the March issue) | both | see #6 study below |
-| Mid-major totals | Books may set less-watched games less precisely | total | needs data |
+| Mid-major totals | Books may set less-watched games less precisely | total | studied: `findings/2026-12-19-edge-portfolio.md` |
 | Schedule spots: rest edge, back-to-back, 3-in-5, layoffs, road trips, homestands | Ratings average over the season; fatigue, rust and travel are game-specific | spread, total | `lab/studies/situations.py` |
 | Letdown / bounce-back: after upset wins, blowouts, OT, blown leads, comebacks, technicals | Public and books overweight the last result | spread | `situations.py` |
 | Last-game shooting luck (3P and FT makes vs norm) | Margins driven by luck move power ratings and lines | spread, total | `situations.py` |
@@ -312,3 +330,24 @@ carries over, pulled toward average by one fixed share and counted as a fixed nu
 **Done 2026-12-23**: H passes and is live (`findings/2026-12-23-team-history.md`: margin -3.04 [-4.17, -2.06] over 19,291 games, first 60 days -6.5). The betting rules keep the old ratings: on the new ones their opener bets are worth 13 units less. W fails (`findings/2026-12-23-rating-weights.md`: -0.19
 [-0.47, +0.08]), so the college weights stay.
 - **Next:** `HCA_EFF` 0.011 with free-throw luck in the ratings, and a lighter pace prior, on games from 2026-12-23 on, on top of the new prior.
+
+### A card one bankroll can carry. Pre-registered 2026-12-23 before any run (`lab/studies/card.py`)
+
+The owner's worry: the paper book makes far more bets than a $100 unit can follow, and a cold streak would end the bankroll. It counts one bet once per rule
+that made it, so its record is also not a record anyone could have. Known when this was written: the five-day forward book (223-185, +17.4) is 272 distinct bets, 144-128, +3.3.
+
+- **Data:** DraftKings openers 2026 and 2027, evening information, walk-forward model (`honest_opener.open_bets`). 2026 is explore, 2027 is looked at once. Both seasons were
+  already used to find the rules, so this can compare cards; it can't prove any of them wins.
+- **Cards:** (1) every opener rule, every row, as the page counts; (2) every opener rule, one bet a game and market, opposite sides skipped; (3) the six candidate rules, the same way;
+  (4) the two luck rules; (5) the two luck rules, one bet a game. Then a daily limit of 1, 2, 3, 5 and 8 on cards 3 and 4.
+- **A limit works in the order prices appear.** Nobody can pick the best bets of a night before the night is over, so a limit takes a random order (200 draws), not the biggest gap.
+- **Risk:** 10,000 seasons made by resampling whole days, at the measured edge, at half of it, and at none (wins turned into losses at random until the return matches). Report bets a week,
+  worst drawdown (median, 95th percentile), longest losing run, chance of a losing season, and the bankroll that keeps the 95th percentile drawdown at half edge under 25%.
+- **Streaks:** does a card do better the day after a good day than after a bad one? And does betting 1% of the current bankroll beat a flat unit on drawdown for the same average return?
+- **Pass:** a smaller card replaces the full book as the headline if its bets are worth more after the cut (`worth`) with a 95% range above zero in *both* seasons, its return beats
+  break-even in both, and its 95th percentile drawdown at half edge is at most half that of card 2. Among cards that pass, take the one with the smallest drawdown that still makes 90+ bets a season.
+- **Expected:** cards 4 and 5 pass, daily limits cut risk only by cutting bets, streaks carry nothing.
+
+**Done 2026-12-23** (`findings/2026-12-23-card.md`): the two luck rules at most 3 a day pass with the smallest drawdown (28 units in a bad season at half edge, 118 for the full book). The six candidates fail on 2027 worth.
+Streaks repeat in no card. The first run drew each limit once in the risk table, which was too noisy; the final run averages all 200 draws.
+- **Next:** read the forward card at 60 and 120 bets. Nothing about it changes before then.

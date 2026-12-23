@@ -915,6 +915,24 @@ def post_openers(snap: dict) -> int:
     return len(new)
 
 
+# --- the card -------------------------------------------------------------------------
+
+def card(book: list[Paper]) -> list[Paper]:
+    """The few paper bets one bankroll would make: CARD_RULES only, bets written while their quote stood,
+    one a game and market, the first MAX_PLAYS_PER_DAY a day to appear (picker.rule_picks takes real
+    ones the same way). The rest of the book is a test of every rule, not a set of bets to follow."""
+    rank = {r: i for i, r in enumerate(C.CARD_RULES)}
+    out, seen, day = [], set(), defaultdict(int)
+    for p in sorted((p for p in book if p.rule in rank and not p.late),
+                    key=lambda p: (p.date, p.posted_at, rank[p.rule], p.tipoff, p.shadow_id)):
+        if (p.game_id, p.market) in seen or day[p.date] >= C.MAX_PLAYS_PER_DAY:
+            continue
+        seen.add((p.game_id, p.market))
+        day[p.date] += 1
+        out.append(p)
+    return out
+
+
 # --- the report ------------------------------------------------------------------------
 
 def stats(bets: list[dict]) -> dict:
@@ -1071,7 +1089,8 @@ def report() -> dict:
                       "live_late": stats(late[r.id]),
                       "live_kept": stats([b for b in by_rule[r.id] if not b["vetoed"]]),
                       "replay": past})
-    picks = [{"date": p.date, "game_id": p.game_id, "matchup": p.matchup, "rule": p.rule, "market": p.market,
+    on_card = {p.shadow_id for p in card(book)}
+    picks = [{"date": p.date, "game_id": p.game_id, "matchup": p.matchup, "rule": p.rule, "market": p.market, "card": p.shadow_id in on_card,
               "side": p.side, "entry": p.entry, "line": p.line, "price": p.price, "posted_at": p.posted_at,
               "entry_at": p.entry_at, "late": p.late,
               "tipoff": p.tipoff, "open_line": p.open_line, "move": p.move, "vetoed": p.vetoed,
@@ -1088,4 +1107,5 @@ def report() -> dict:
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "worth_fair": list(C.WORTH_FAIR), "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
+            "card": {"rules": list(C.CARD_RULES), "per_day": C.MAX_PLAYS_PER_DAY},
             "expected": ahead, "picks": picks}

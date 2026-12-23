@@ -35,7 +35,7 @@ export default function render(root, D) {
     const days = new Map();
     for (const p of paper) days.set(p.date, [...(days.get(p.date) || []), p]);
     root.append(h("div", { class: "grid plots", style: "margin-top:16px" },
-      card("The paper bankroll", "Running paper units, one a bet. Rules overlap on the same games, so swings look bigger than they are.", lineEl,
+      card("The paper bankroll", "Running paper units over every rule we test, one unit a bet. A bet several rules made counts once.", lineEl,
         h("div", { class: "legend" }, series.map((x) => h("span", {}, h("i", { style: `background:${x.color}` }), x.name)))),
       card("Night by night", "Paper units won or lost each night.", dayEl)));
     root.append(h("div", { style: "height:16px" }), card("By market", null, marketTable(paper)));

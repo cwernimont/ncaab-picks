@@ -89,3 +89,25 @@ def test_history_blocks_but_never_promotes():
     assert not close(800, 13.6)  # the same profit means less over more bets
     published = json.loads(C.SHADOW_REPLAY.read_text())["rules"]
     assert not [r for r in C.LIVE_RULES if shadow.history(published.get(r)) == "failed"]
+
+
+def _paper(rule, posted, game, side="over", market="total", entry_at=None):
+    return shadow.Paper(shadow_id=f"{game}-{rule}", rule=rule, date="2026-12-18", posted_at=posted, entry_at=entry_at or posted, tipoff="2026-12-19T00:00Z",
+                        game_id=game, away="A", home="B", neutral=False, market=market, side=side, entry="open", line=140.5, price=-110,
+                        book="DraftKings", open_line=140.5, move=0.0, vetoed=False)
+
+
+def test_card_is_the_first_few_bets_and_counts_each_once(monkeypatch):
+    monkeypatch.setattr(C, "CARD_RULES", ["a", "b"])
+    monkeypatch.setattr(C, "MAX_PLAYS_PER_DAY", 2)
+    book = [_paper("other", "2026-12-17T22:00:00Z", "g0"),                                       # not a card rule
+            _paper("a", "2026-12-17T22:30:00Z", "g1", entry_at="2026-12-17T20:00:00Z"),           # its price was long gone
+            _paper("b", "2026-12-17T23:00:00Z", "g2"), _paper("a", "2026-12-17T23:00:00Z", "g2"),  # one bet, two rules
+            _paper("b", "2026-12-18T01:00:00Z", "g4"), _paper("a", "2026-12-18T00:00:00Z", "g3")]  # g4 posts third: over the limit
+    assert [p.shadow_id for p in shadow.card(book)] == ["g2-a", "g3-a"]
+    monkeypatch.setattr(C, "CARD_RULES", [])
+    assert shadow.card(book) == []
+
+
+def test_card_rules_exist_and_are_candidates():
+    assert all(shadow.BY_ID[r].status in ("candidate", "live") for r in C.CARD_RULES)  # a typo'd id would empty the card, silently
