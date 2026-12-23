@@ -116,11 +116,13 @@ def message(book: list[shadow.Paper], since: str, rules: dict[str, dict], now: f
 
 
 def new_bets(since: str) -> dict | None:
-    """The alert for what the ledger gained since `since`. "Candidate" is what the site calls one."""
+    """The alert for what the ledger gained since `since`: the card's bets (shadow.card), or every candidate
+    rule's where the desk has no card. "Candidate" is what the site calls one."""
     slip = {r.id: r.slip for r in shadow.RULES}
     rules = {r["id"]: {"worth": (r["replay"] or {}).get("worth"), "slip": slip[r["id"]]}
              for r in shadow.report()["rules"] if r["status"] in ("candidate", "live")}
-    return message(shadow.load(), since, rules) if rules else None
+    book = shadow.load()
+    return message(shadow.card(book) if C.CARD_RULES else book, since, rules) if rules else None
 
 
 def speed(runs: list[dict]) -> str:
