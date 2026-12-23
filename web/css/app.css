@@ -688,16 +688,17 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .vs.callit-vs { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr) }
 .callit-at { font-size:15px; font-weight:650; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em }
 .callit-when { margin-top:12px !important }
-.callit-host { margin-top:10px; min-height:196px }
+.callit-host { margin-top:10px; min-height:212px }
 .callit-line { touch-action:none; cursor:grab; overflow:visible; outline-offset:6px; border-radius:12px }
 .callit-line:active { cursor:grabbing } .callit-line.locked { cursor:default }
 .callit-line .callit-tag { fill:var(--ball-ink); font-size:15px; font-weight:720; font-stretch:108% }
 .callit-ball { filter:drop-shadow(0 3px 4px light-dark(rgba(26, 33, 48, .28), rgba(0, 0, 0, .55))) }
 .callit-pin .miss { stroke:var(--mark); stroke-width:3; stroke-linecap:round }
 .callit-pin .drop { stroke:var(--mark); stroke-width:1; stroke-dasharray:2 3 }
-.callit-pin text { fill:var(--ink-2); font-size:13px; font-weight:600 }
+.callit-pin text { fill:var(--ink-2); font-size:13px; font-weight:600; paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round }
 .callit-pin.best .miss { stroke:var(--ink-3) } .callit-pin.best text { fill:var(--ink); font-weight:760 }
-.callit-final .final-stem { stroke:var(--ink-3); stroke-width:1.2; stroke-dasharray:3 3 }
+.callit-final .final-bar { stroke:var(--ink); stroke-width:3; stroke-linecap:round }
+.callit-line .final-label { fill:var(--ink); font-size:15px; font-weight:780; font-stretch:108% }
 .callit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:6px }
 .btn.primary { border-color:var(--ink-3); font-weight:720; padding-inline:20px }
 .callit-result:empty { display:none }

@@ -21,7 +21,7 @@ export function sayMargin(m, [away, home]) {
 // `short`: [away, home] abbreviations for the line; `names`: the full names, for screen readers.
 export function callLine(el, { short, names, value = 0, onChange = () => {} }) {
   clear(el);
-  const W = el.clientWidth || 800, small = W < 560, H = small ? 196 : 212, base = H - 44, R = small ? 13 : 15;
+  const W = el.clientWidth || 800, small = W < 560, H = small ? 232 : 212, base = H - 44, rowH = small ? 40 : 28, R = small ? 13 : 15;
   const pad = R + 8, x = (m) => pad + ((Math.max(-SPAN, Math.min(SPAN, m)) + SPAN) / (2 * SPAN)) * (W - 2 * pad);
   const toM = (px) => ((px - pad) / (W - 2 * pad)) * 2 * SPAN - SPAN;
   const clamp = (m) => Math.max(-SPAN, Math.min(SPAN, Math.round(m * 2) / 2)) || 0;
@@ -88,15 +88,23 @@ export function callLine(el, { short, names, value = 0, onChange = () => {} }) {
     const sorted = [...marks].sort((a, b) => Math.abs(a.at - final) - Math.abs(b.at - final));
     sorted.forEach((m, i) => {
       const mx = x(m.at), right = m.at >= final, off = Math.abs(m.at - final);
-      const text = `${m.who} · ${off === 0 ? "dead on" : pts(off) + " off"}`, w = text.length * (small ? 6.4 : 7.2) + 14;
-      // The label sits past the pin, away from the final, unless that would run off the edge.
+      const text = `${m.who} · ${sayMargin(Math.round(m.at * 10) / 10, short)} · ${off === 0 ? "dead on" : pts(off) + " off"}`, w = text.length * (small ? 6.4 : 7.2) + 14;
+      // Wide: the label sits past the pin, away from the final, unless that would run off the edge, and
+      // pins share a row when they fit. Narrow: each pin has its own row, its label above it, kept on screen.
       const outward = right ? mx + 10 + w < W : mx - 10 - w > 0;
-      const lx = (right === outward) ? mx + 10 : mx - 10, anchor = (right === outward) ? "start" : "end";
-      const span = [Math.min(fx, mx, anchor === "start" ? lx : lx - w) - 4, Math.max(fx, mx, anchor === "start" ? lx + w : lx) + 4];
-      let row = rows.findIndex((r) => r.every(([a, b]) => span[1] < a || span[0] > b));
-      if (row < 0) { rows.push([]); row = rows.length - 1; }
-      rows[row].push(span);
-      const y = base - 34 - row * 28;
+      let lx = (right === outward) ? mx + 10 : mx - 10, anchor = (right === outward) ? "start" : "end", row;
+      if (small) {
+        anchor = "start";
+        lx = Math.max(4, Math.min(W - 4 - w, Math.min(fx, mx)));
+        rows.push([]);
+        row = rows.length - 1;
+      } else {
+        const span = [Math.min(fx, mx, anchor === "start" ? lx : lx - w) - 4, Math.max(fx, mx, anchor === "start" ? lx + w : lx) + 4];
+        row = rows.findIndex((r) => r.every(([a, b]) => span[1] < a || span[0] > b));
+        if (row < 0) { rows.push([]); row = rows.length - 1; }
+        rows[row].push(span);
+      }
+      const y = base - 34 - row * rowH, ty = small ? y - 10 : y + 4.5;
       const shape = m.shape === "ring" ? s("circle", { r: 6, fill: "var(--pane)", stroke: "var(--ink)", "stroke-width": 2.4 })
         : m.shape === "diamond" ? s("rect", { x: -5, y: -5, width: 10, height: 10, transform: "rotate(45)", fill: "var(--ink-2)" })
           : s("rect", { x: -5, y: -5, width: 10, height: 10, rx: 1.5, fill: "var(--axis)" });
@@ -104,13 +112,16 @@ export function callLine(el, { short, names, value = 0, onChange = () => {} }) {
         s("line", { x1: fx, x2: mx, y1: y, y2: y, class: "miss" }),
         s("line", { x1: mx, x2: mx, y1: y, y2: base - 6, class: "drop" }),
         s("g", { transform: `translate(${mx.toFixed(1)} ${y})` }, shape),
-        s("text", { x: lx, y: y + 4.5, "text-anchor": anchor, text: (m.at > SPAN || m.at < -SPAN ? "off the scale: " : "") + text }));
+        s("text", { x: lx, y: ty, "text-anchor": anchor, text: (m.at > SPAN || m.at < -SPAN ? "off the scale: " : "") + text }));
       pins.append(g);
       if (!still) g.animate?.([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 900 + i * 160, easing: "ease-out", fill: "backwards" });
     });
-    const skin = ball(R, "var(--ink)", "var(--surface)");
-    finalG.append(s("line", { x1: fx, x2: fx, y1: base - 34 - Math.max(0, rows.length - 1) * 28 - 10, y2: base, class: "final-stem" }),
+    const skin = ball(R, "var(--ink)", "var(--surface)"), topY = base - 34 - Math.max(0, rows.length - 1) * rowH - (small ? 26 : 16);
+    const say = `Final: ${sayMargin(final, short)}`, half = say.length * (small ? 3.6 : 4.1) + 6;
+    finalG.append(s("line", { x1: fx, x2: fx, y1: topY, y2: base, class: "final-bar" }),
+      s("text", { class: "final-label", x: Math.max(half, Math.min(W - half, fx)).toFixed(1), y: topY - 8, "text-anchor": "middle", text: say }),
       s("g", { transform: `translate(${fx.toFixed(1)} ${base - R + 2})` }, skin));
+    if (small) svg.append(pins); // narrow labels can cross the bar: they go on top, their halo clearing it
     if (!still) drop(skin, { height: base - R, delay: 150, keep: 0.32, bounces: 4 });
     svg.setAttribute("aria-valuetext", `Final: ${sayMargin(final, names)}. ` + sorted.map((m) => `${m.who} ${pts(Math.abs(m.at - final))} off`).join(", "));
     if (!still) setTimeout(() => bump(skin), 1100);
