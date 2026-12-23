@@ -333,3 +333,15 @@ is news, or the opener is off and will be corrected again.
 - Shown only: each market's gap alone against the move, by size.
 - **Seen before:** 2026-27 openers and closes have been read by several opener studies, never this input. A pass joins the paper book on **watch**, nothing more.
 - **Expected:** A helps the correlation, more in the NBA (where who plays drives the move) than in college, and probably doesn't pay by itself. B fails.
+
+**Done 2026-12-23** (`findings/2026-12-23-market-memory.md`): A passes on spreads (+2.0% [+1.4%, +2.5%], above zero in both seasons), totals miss by 0.2 points in 2027. B fails.
+
+### Forward paper test: spreads by their predicted move, market number included. Pre-registered 2026-12-23, before its first bet
+
+Rule `market-move-spread-open` (watch). Only paper bets on games from 2026-12-24 on count.
+
+- **Frozen:** one fit on the 5,601 openers through 2026-12-22, the market number's settings, and cut 0. Changing any is a new rule with a new id and a new count.
+- **Passes** on the normal bar for a rule with a short history: 120 moves with both CLV and worth above zero over their whole 99% range, and 400 bets with a profit.
+- **Dies** (retired) if at 400 bets its expected ROI is below zero. The replay makes about 65 bets a week, so expect 400 by mid-February.
+- Also read then: its worth beside `predicted-move-spread-open` on the same games, which says whether the market number earned its place.
+- Expected: worth of +1% to +2%. It will bet far more often than the luck rule, for less each time.
