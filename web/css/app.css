@@ -684,6 +684,37 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .night { padding:14px 0; border-top:1px solid var(--hair) } .night header { display:flex; justify-content:space-between; margin-bottom:8px; font-variant-numeric:tabular-nums } .night header span { color:var(--ink-2) }
 .phone-only { display:none !important } .plots-fold { margin-bottom:16px }
 
+/* ---- call it: guess a finished game's margin (js/views/callit.js, js/viz/callit.js) ---- */
+.vs.callit-vs { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr) }
+.callit-at { font-size:15px; font-weight:650; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em }
+.callit-when { margin-top:12px !important }
+.callit-host { margin-top:10px; min-height:196px }
+.callit-line { touch-action:none; cursor:grab; overflow:visible; outline-offset:6px; border-radius:12px }
+.callit-line:active { cursor:grabbing } .callit-line.locked { cursor:default }
+.callit-line .callit-tag { fill:var(--ball-ink); font-size:15px; font-weight:720; font-stretch:108% }
+.callit-ball { filter:drop-shadow(0 3px 4px light-dark(rgba(26, 33, 48, .28), rgba(0, 0, 0, .55))) }
+.callit-pin .miss { stroke:var(--mark); stroke-width:3; stroke-linecap:round }
+.callit-pin .drop { stroke:var(--mark); stroke-width:1; stroke-dasharray:2 3 }
+.callit-pin text { fill:var(--ink-2); font-size:13px; font-weight:600 }
+.callit-pin.best .miss { stroke:var(--ink-3) } .callit-pin.best text { fill:var(--ink); font-weight:760 }
+.callit-final .final-stem { stroke:var(--ink-3); stroke-width:1.2; stroke-dasharray:3 3 }
+.callit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:6px }
+.btn.primary { border-color:var(--ink-3); font-weight:720; padding-inline:20px }
+.callit-result:empty { display:none }
+.callit-result { margin-top:18px; display:grid; gap:12px }
+.callit-score { display:grid; gap:2px; max-width:640px; background:var(--surface-2); border-radius:18px; padding:12px 16px }
+.callit-score .final-line { display:flex; gap:10px; align-items:baseline; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid var(--hair); font-size:17px }
+.callit-row { display:grid; grid-template-columns:7.5em minmax(0, 1fr) auto 6.5em; gap:4px 12px; align-items:baseline; padding:5px 0; font-variant-numeric:tabular-nums }
+.callit-row .who { color:var(--ink-2); font-size:14px } .callit-row .off { color:var(--ink-2); font-size:14px; text-align:right }
+.callit-row .tag { font-size:12.5px; font-weight:700; color:var(--ink); text-align:right }
+.callit-row small { grid-column:2 / -1; margin-top:-4px }
+.callit-row.best b { font-weight:780 }
+.callit-side { margin:0; max-width:70ch; color:var(--ink-2) }
+@media (max-width:560px) {
+  .callit-row { grid-template-columns:6.2em minmax(0, 1fr) auto; } .callit-row .tag { grid-column:2 / -1; text-align:left; margin-top:-3px }
+  .vs.callit-vs { column-gap:10px; align-items:start } .callit-at { padding-top:18px; font-size:12px }
+}
+
 /* ---- narrower ---- */
 @media (max-width:1180px) { .topbar-inner { flex-wrap:wrap } .tabs { order:9; flex-basis:100% } .brand { margin-right:auto } }
 @media (max-width:960px) {

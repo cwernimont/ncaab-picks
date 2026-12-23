@@ -44,6 +44,11 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   cards), `road` (Paper trades: candidate rules rolling toward the rim as their bets add up),
   `replay` (Games: the season night by night, each ball rolling from our lean to the final), `luck`
   (Research: a hundred coin-flippers against break-even). Rubric's live ladder is in its view
+- `js/views/callit.js`, `js/viz/callit.js`: Call it, a finished game with the score hidden. Drag the
+  orange ball to your call, then the final drops onto the line next to our frozen `proj.margin` and
+  DraftKings' line, each with how far off it was. The tally (average miss, closest, side of the line)
+  lives in the visitor's `localStorage` only; the game in view rides in the hash (`#callit?game=id`)
+  so Back reopens a called game. No streaks: it shows how a guess turned out, never a bet
 - `js/score.js`: where a game stands. `phase()` is the only definition of next / live / final /
   waiting / off, and every view uses it;
   `played()` wears a live final as a result, marked `early`. `rules.js` `tonight()` is the one count of
