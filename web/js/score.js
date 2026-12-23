@@ -55,10 +55,15 @@ export function standing(p, sc, minutes) {
     const m = margin(p, sc);
     return m == null ? null : m === 0 ? "Right on the number" : m > 0 ? `Covering by ${pts(m)}` : `${pts(m)} short`;
   }
+  const at = pace(sc, minutes);
+  return at == null ? null : `On pace for ${Math.round(at)}`;
+}
+// Where the total ends up if both teams keep scoring like this. Null early on and in overtime.
+export function pace(sc, minutes) {
   const len = minutes === 48 ? 12 : 20, periods = minutes / len;
   if (!sc.period || sc.period > periods) return null;
   const played = sc.period * len - (sc.clock ?? 0) / 60;
-  return played < minutes * 0.2 ? null : `On pace for ${Math.round(((sc.away + sc.home) * minutes) / played)}`;
+  return played < minutes * 0.2 ? null : ((sc.away + sc.home) * minutes) / played;
 }
 
 let timer = 0, watching = null, asOf = 0, fails = 0;

@@ -20,6 +20,8 @@ export function showTip(evt, rows) {
       r.color ? h("span", { class: "tip-key", style: `background:${r.color}` }) : null,
       h("strong", { text: r.value }), r.label ? h("span", { class: "tip-label", text: r.label }) : null));
   }
+  // The top layer, so it shows over an open sheet too.
+  if (t.showPopover) { t.popover = "manual"; if (!t.matches(":popover-open")) t.showPopover(); }
   t.style.opacity = "1";
   shownAt = performance.now();
   const pad = 14, w = t.offsetWidth, hgt = t.offsetHeight;

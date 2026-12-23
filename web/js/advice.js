@@ -3,7 +3,8 @@
 // Candidate and live rules speak first. Watch rules are only heard where no candidate has a side,
 // and two rules of the same rank on opposite sides cancel, as they do when picks are real.
 import { h, fmt } from "./util.js";
-import { lineOf } from "./viz/gapboard.js";
+import { abbr } from "./crest.js";
+import { gapOf, lineOf } from "./viz/gapboard.js";
 import { ruleName } from "./rules.js";
 import { outcome, phase, scoreOf, standing } from "./score.js";
 import { selection } from "./views/paper.js";
@@ -26,7 +27,7 @@ const PRICE = { home: "home_price", away: "away_price", over: "over_price", unde
 
 // Every game-market with a bet from today on: Map "date:game id" -> { spread, total }.
 export function advice(D) {
-  const games = new Map(D.games.map((g) => [g.date + ":" + g.id, g]));
+  const games = new Map([...(D.meta.preview || []), ...D.games].map((g) => [g.date + ":" + g.id, g]));
   const front = new Set((D.shadow?.rules || []).filter((r) => FRONT.has(r.status)).map((r) => r.id));
   const by = new Map();
   for (const p of [...(D.shadow?.picks || []), ...(D.shadow?.expected || []).map((e) => ({ ...e, expected: true, result: "pending" }))]) {
@@ -44,13 +45,31 @@ export function advice(D) {
     const p = [...rows].sort((a, b) => !!a.expected - !!b.expected || !!a.late - !!b.late)[0];
     const bet = { home: g?.home, away: g?.away, tipoff: g?.tipoff, ...p }, now = currentLine(g, market, p.side);
     const a = { market, side: p.side, lead, split, bet, g, rules: [...new Set(rows.map((q) => q.rule))], late: !!p.late, expected: !!p.expected,
-      edge: g ? modelEdge(g, market, p.side, p.line) : p.model_edge ?? null, now, price: g ? lineOf(g)[PRICE[p.side]] : null,
+      edge: modelEdge(g, market, p.side, p.line) ?? p.model_edge ?? null, now, price: g ? lineOf(g)[PRICE[p.side]] : null,
       worse: now == null || p.line == null ? 0 : p.side === "over" ? now - p.line : p.line - now };
     if (!out.has(id)) out.set(id, {});
     out.get(id)[market] = a;
   }
   return out;
 }
+
+// The bet to follow in each market of a game: a candidate rule's paper pick where there is one, else
+// the side our number leans to. A lean is not a bet, and the page always says which it is.
+// `main` is the one the home page shows: a paper pick first, then the bigger gap for its market.
+const LEAN_MIN = 0.5; // closer than this and our number agrees with the line
+export function betsOn(D, g, A = {}) {
+  const c = lineOf(g), sigma = { spread: D.meta.params?.spread_sigma ?? 11, total: D.meta.params?.total_sigma ?? 15 };
+  const one = (market) => {
+    const base = market === "total" ? c.total : c.home_spread, gap = gapOf(g, market), a = A[market];
+    if (!num(base)) return null;
+    if (a?.lead && !a.split && num(a.bet.line)) return { market, side: a.side, line: a.bet.line, homeLine: a.side === "away" ? -a.bet.line : a.bet.line, price: a.bet.price, gap: a.edge ?? gap, paper: a, size: 9 };
+    const side = gap == null || Math.abs(gap) < LEAN_MIN ? null : market === "total" ? (gap > 0 ? "over" : "under") : gap > 0 ? "home" : "away";
+    return { market, side, line: side === "away" ? -base : base, homeLine: base, price: side ? c[PRICE[side]] : null, gap, paper: null, size: side ? Math.abs(gap) / sigma[market] : 0 };
+  };
+  const spread = one("spread"), total = one("total");
+  return { spread, total, main: [spread, total].filter((b) => b?.side).sort((x, y) => y.size - x.size)[0] || null };
+}
+export const betText = (D, g, b) => (b.market === "total" ? `${b.side === "over" ? "Over" : "Under"} ${String(+b.line)}` : `${abbr(D, b.side === "home" ? g.home : g.away)} ${fmt.line(b.line)}`);
 
 // What the lab found when it asked whether agreement matters (lab/findings/2026-12-22-agreement.md in each desk).
 export const AGREEMENT = {
@@ -61,8 +80,8 @@ export const AGREEMENT = {
 // The same notes on their own, for the top of a matchup.
 export const pickNotes = (D, g) => { const A = advice(D).get(g.date + ":" + g.id); return A ? adviceNotes(A, D).filter(Boolean) : []; };
 
-export const ruleText = (D, a) => (a.rules.length > 1 ? `${a.rules.length} ${a.lead ? "candidate" : "watch"} rules` : ruleName(D, a.rules[0]));
-export const modelText = (a) => (a.edge == null ? "No model number" : Math.abs(a.edge) < 0.05 ? "Model matches the line"
+const ruleText = (D, a) => (a.rules.length > 1 ? `${a.rules.length} ${a.lead ? "candidate" : "watch"} rules` : ruleName(D, a.rules[0]));
+const modelText = (a) => (a.edge == null ? "No model number" : Math.abs(a.edge) < 0.05 ? "Model matches the line"
   : `Model ${a.edge > 0 ? "agrees" : "disagrees"} by ${fmt.num(Math.abs(a.edge))}`);
 const show = (a, v) => (a.market === "total" ? fmt.num(v, 1) : fmt.line(v));
 
@@ -73,7 +92,7 @@ export function stageOf(a) {
   return ["W", "L", "P"].includes(a.bet.result) || ph === "final" ? "final" : ph !== "next" ? "live" : a.worse > 0 ? "moved" : "open";
 }
 // The result of a finished bet, from its grade or, until that lands in the morning, the final score.
-export function cameOut(a) {
+function cameOut(a) {
   if (stageOf(a) !== "final") return null;
   const o = outcome(a.bet, scoreOf(gameOf(a))), done = a.bet.result;
   if (["W", "L", "P"].includes(done)) return { tone: done, text: o?.tone === done ? o.text : { W: "Won", L: "Lost", P: "Push" }[done], graded: true };

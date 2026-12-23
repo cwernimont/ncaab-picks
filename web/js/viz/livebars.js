@@ -1,0 +1,81 @@
+// The two bars at the top of a game: how the total is adding up, and who leads by how much, each
+// against the number that was bet. Before the tip they show our projection in orange. While the game is
+// on, green means the bet is winning right now and red that it isn't, so an over is red until the total
+// passes its number and an under is green until it does. Words always say the same as the color.
+import { h, fmt } from "../util.js";
+import { abbr } from "../crest.js";
+import { betText } from "../advice.js";
+import { margin, outcome, pace, phase, scoreOf } from "../score.js";
+
+const pts = (x) => (Math.abs(x) % 1 ? Math.abs(x).toFixed(1) : String(Math.abs(x)));
+const TONE = { 1: "good", 0: "even", [-1]: "bad" };
+
+// What the total still needs. Points only ever go up, so an over that is in stays in.
+function totalText(b, m, final) {
+  if (m === 0) return "Right on the number";
+  const over = b.side === "over";
+  if (final) return `${m > 0 ? "Won" : "Lost"} by ${pts(m)}`;
+  return over ? (m > 0 ? `Over is in, by ${pts(m)}` : `${pts(m)} more to go over`) : m > 0 ? `${pts(m)} points of room` : `Under is beaten, by ${pts(m)}`;
+}
+
+function gauge(kind, name) {
+  const el = { fill: h("i", { class: "fill" }), hash: h("span", { class: "hash" }, h("b")), end: h("span", { class: "end" }), pace: h("span", { class: "pace", hidden: true }), bet: h("b"), state: h("span", { class: "state" }) };
+  el.track = h("div", { class: "track-live", role: "img" }, kind === "spread" ? h("span", { class: "zero" }) : null, el.fill, el.pace, el.hash, el.end);
+  el.foot = h("div", { class: "bar-foot" });
+  el.root = h("div", { class: "live-bar " + kind }, h("div", { class: "bar-head" }, h("span", { class: "bar-name", text: name }), el.bet, el.state), el.track, el.foot);
+  return el;
+}
+const put = (el, at) => { el.style.left = Math.max(0, Math.min(100, at)) + "%"; el.classList.toggle("far", at > 82); el.classList.toggle("near", at < 18); };
+
+// bets: advice.js betsOn(). Returns { el, update }, or null when the game has no line.
+export function liveBars(D, g, bets) {
+  if (!bets.spread && !bets.total) return null;
+  const S = bets.spread && gauge("spread", "Spread"), T = bets.total && gauge("total", "Total"), key = h("p", { class: "bar-key" });
+  let span = 0, top = 0;
+
+  function dress(G, b, sc) {
+    const m = b.side ? margin(b, sc) : null, tone = !sc ? "ahead" : m == null ? "even" : TONE[Math.sign(m)];
+    G.root.dataset.tone = tone;
+    G.bet.replaceChildren(h("small", { text: b.paper ? "Paper pick " : b.side ? "Our lean " : "" }), b.side ? betText(D, g, b) : "No lean");
+    return m;
+  }
+  function spread(sc) {
+    const b = bets.spread, m = dress(S, b, sc), ours = -g.model?.home_line;
+    // The bar runs from a tied game toward whoever leads; the hash is the lead the home team needs.
+    const lead = sc ? sc.home - sc.away : ours, need = -b.homeLine;
+    span = Math.max(span, ...[10, 15, 20, 30, 40, 60, 90].filter((v, i, a) => v >= Math.max(Math.abs(lead || 0), Math.abs(need)) * 1.15 || i === a.length - 1).slice(0, 1));
+    const at = (v) => 50 + (v / span) * 50, end = at(lead || 0);
+    S.fill.style.left = Math.min(50, end) + "%";
+    S.fill.style.width = Math.abs(end - 50) + "%";
+    put(S.hash, at(need)); put(S.end, end);
+    S.hash.firstChild.textContent = need === 0 ? "Pick" : `${abbr(D, need > 0 ? g.home : g.away)} −${pts(need)}`;
+    const who = Number.isFinite(lead) ? (Math.abs(lead) < 0.05 ? "Tied" : `${abbr(D, lead > 0 ? g.home : g.away)} by ${sc ? Math.abs(lead) : fmt.num(Math.abs(lead))}`) : "";
+    S.end.textContent = who;
+    S.state.textContent = !sc ? (ours == null || !b.side ? "" : `${fmt.num(Math.abs(b.gap))} apart`) : m == null ? "" : sc.final ? outcome(b, sc).text : m === 0 ? "Right on the number" : m > 0 ? `Covering by ${pts(m)}` : `${pts(m)} short`;
+    S.foot.replaceChildren(h("span", { text: `← ${abbr(D, g.away)} leads` }), h("span", { text: `${abbr(D, g.home)} leads →` }));
+    S.track.setAttribute("aria-label", `Spread: ${sc ? who : "we expect " + who}. The line is ${S.hash.textContent}. ${S.bet.textContent}. ${S.state.textContent}`);
+  }
+  function total(sc) {
+    const b = bets.total, m = dress(T, b, sc), line = b.line, now = sc ? sc.home + sc.away : g.model?.total, p = sc && !sc.final ? pace(sc, D.sport.minutes) : null;
+    top = Math.max(top, line * 1.22, (now || 0) * 1.08, Math.min(p || 0, line * 1.6) * 1.05);
+    const at = (v) => (v / top) * 100;
+    T.fill.style.left = "0";
+    T.fill.style.width = at(now || 0) + "%";
+    put(T.hash, at(line)); put(T.end, at(now || 0));
+    T.hash.firstChild.textContent = pts(line);
+    T.end.textContent = now == null ? "" : sc ? String(now) : fmt.num(now);
+    T.pace.hidden = p == null;
+    if (p != null) put(T.pace, at(p));
+    T.state.textContent = !sc ? (b.side ? `${fmt.num(Math.abs(b.gap))} apart` : "") : m == null ? "" : totalText(b, m, sc.final);
+    T.foot.replaceChildren(h("span", { text: "0" }), h("span", {}, p != null ? [h("i", { class: "pace-key" }), `On pace for ${Math.round(p)}`] : ""));
+    T.track.setAttribute("aria-label", `Total: ${now == null ? "no score yet" : sc ? now + " points" : "we expect " + fmt.num(now)}. The line is ${pts(line)}. ${T.bet.textContent}. ${T.state.textContent}${p == null ? "" : ". On pace for " + Math.round(p)}`);
+  }
+  const update = () => {
+    const sc = scoreOf(g), ph = phase(g);
+    if (S) spread(sc);
+    if (T) total(sc);
+    key.textContent = sc?.final ? "Green won, red lost." : sc ? "Green is winning right now, red isn't, so an over stays red until the total passes its line." : ph === "next" ? "Orange is the number we compare with the line: our projection, adjusted once a day to fit all of the day's lines, so it can sit a little off the score above. Once the game tips, the bars follow the real score." : ph === "off" ? "This game was called off." : "No live score right now, so orange still shows what we expect.";
+  };
+  update();
+  return { el: h("div", { class: "live-bars" }, S?.root, T?.root, key), update };
+}
