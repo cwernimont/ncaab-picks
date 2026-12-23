@@ -4,7 +4,7 @@
   "eff_total_scale": 1.0,
   "n_spread": 75,
   "n_total": 75,
-  "spread_scale": 1.0482,
+  "spread_scale": 1.0489,
   "total_scale": 0.9956
  },
  "created": "2026-12-22T15:07:01Z",
@@ -684,8 +684,11 @@
      "team": "Boston College"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 55,
+    "home_score": 57
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401909704": {
@@ -2045,7 +2048,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911064": {
@@ -2582,7 +2585,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401911387": {
@@ -3302,8 +3305,11 @@
      "team": "East Tennessee St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 84,
+    "home_score": 86
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911831": {
@@ -4303,8 +4309,11 @@
      "team": "Indiana"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 61,
+    "home_score": 92
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401916323": {
@@ -5064,7 +5073,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401917586": {
@@ -6728,8 +6737,11 @@
      "team": "Charleston"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 86,
+    "home_score": 81
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401919013": {
@@ -7046,7 +7058,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401919742": {
@@ -7275,7 +7287,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401919814": {
@@ -9278,7 +9290,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T01:00Z"
   },
   "401920898": {
@@ -10382,7 +10394,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401921751": {
@@ -10838,7 +10850,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401921807": {
@@ -12086,8 +12098,11 @@
      "team": "Princeton"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 78,
+    "home_score": 67
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401925635": {
@@ -13895,8 +13910,11 @@
      "team": "Fresno St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 56,
+    "home_score": 68
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401929376": {
