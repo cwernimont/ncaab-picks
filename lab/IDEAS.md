@@ -422,3 +422,15 @@ The poll says nothing the ratings didn't know, but it changes what the public se
 - **Shown only:** test 1 with the size of the spread and both teams' power ranks held fixed, since weak leagues have more turnover and looser lines.
 - **Seen before:** both seasons' moves, many times; never by roster. November 2025 has few DraftKings lines, so 2026 is mostly December. A pass is a paper rule for November 2027.
 - **Expected:** test 1 passes on spreads by a tenth of a point or two; test 2 fails.
+
+### Rematches: does the opener lean on the first game? (#90). Pre-registered 2026-12-23 before any run (`lab/studies/rematch_opener.py`)
+
+The first meeting left two numbers: what the market closed at, and one noisy score. If DraftKings opens the rematch too close to the score, the line should come back.
+
+- **Two inputs, spreads only,** added to the repeat-moves model (market number and recent moves included), both toward today's home team and from the two teams' last meeting this season:
+  *old line*, that meeting's close moved to today's floor, minus today's opener; *surprise*, how far its result beat its close. Zero when there was no earlier meeting. A game on a new floor is moved by one home court a step,
+  measured on home-and-home pairs of closes in 2016-2023 only.
+- **Half one, now:** 2026 openers, January to March, walk-forward, cut 0, with and without the two inputs, on games that are rematches. **Goes on** only if they add expected units with a 95% range above zero, and the
+  correlation with the real move is higher.
+- **Half two:** 2027's rematches, once, after 2027-03-15, same bar. Only if half one passes. If it fails, the idea is dead and 2027 is never read.
+- **Seen before:** 2026 openers by many studies; never by an earlier meeting. **Expected:** fails. The market number already holds the first meeting's close, and results between two teams tell little.
