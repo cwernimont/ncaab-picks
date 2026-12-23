@@ -285,6 +285,10 @@ the book pays extra (boosts). Each is tested. Same tests on both desks, judged p
 - **Expected:** A, B and C fail. Heavy favorites lose least per leg, so they look best and still lose more with every leg added. Boosts are the only plausible profit.
 - **Seen before (NCAAB):** `findings/2026-12-23-moneylines.md`: DraftKings openers 2026-27 picked blind are worth -2.6% for favorites and -9.3% for underdogs, and spread-rule sides do worse as moneylines.
 
+**Done 2026-12-23**: A, B and C fail (`findings/2026-12-23-parlay-{prices,picks,mechanics}.md`). The least bad range, -1000 or shorter, returned -0.7% (2,952) and -10.4% as a 10-leg ticket. Stacking multiplies the book's cut. The one paying case is a
+book's own boost or refund (`findings/2026-12-23-parlay-boosts.md`, checked after the fact): a 30% boost on 3 near-even legs is worth about +10% from the prices, and made +11% [+7%, +14%] on real results (2,919 tickets), +13% at DraftKings (642).
+- **Next:** opening moneylines our model expects to shorten were worth about +1.3% as single bets, gone a quarter of the way to the close. Look again after the 2027 season (300+ legs).
+
 ### Better power-ranking weights, and what a team's past seasons say. Pre-registered 2026-12-23 before any run (`lab/studies/team_history.py`, `lab/studies/rating_weights.py`)
 
 The owner's idea: where teams finished in past years, and which way they were heading, should help rate them now. Today only last season's final rating
@@ -304,3 +308,7 @@ carries over, pulled toward average by one fixed share and counted as a fixed nu
 - **A pass goes live** in the ratings, on that desk only, with the paper rules' records marked. A better rating is not by itself a bet that pays; that is tested apart.
 - **Seen before:** `findings` on ratings baseline / own ratings, recency and model review: recency and prior size barely matter when moved together. Those grids included some holdout seasons.
 - **Expected:** H helps a little for the first weeks and fades by January, more for colleges than for the NBA (rosters turn over, programs don't). W moves little.
+
+**Done 2026-12-23**: H passes and is live (`findings/2026-12-23-team-history.md`: margin -3.04 [-4.17, -2.06] over 19,291 games, first 60 days -6.5). The betting rules keep the old ratings: on the new ones their opener bets are worth 13 units less. W fails (`findings/2026-12-23-rating-weights.md`: -0.19
+[-0.47, +0.08]), so the college weights stay.
+- **Next:** `HCA_EFF` 0.011 with free-throw luck in the ratings, and a lighter pace prior, on games from 2026-12-23 on, on top of the new prior.
