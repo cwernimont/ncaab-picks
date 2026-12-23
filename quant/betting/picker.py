@@ -5,7 +5,7 @@ from quant import config as C
 from quant.betting import markets
 from quant.betting.ledger import Pick
 from quant.data.snapshots import now
-from quant.model import Projection, calibrated
+from quant.model import Projection, calibrated, rules_view
 
 
 def candidates(rec: dict, cal: dict) -> list[markets.Option]:
@@ -32,6 +32,7 @@ def make_picks(snap: dict, ledger: list[Pick], at: str | None = None) -> list[Pi
     rules make the picks (`rule_picks`) and the EV picker (`select`) is not used."""
     if C.PICKS_PAUSED:
         return []
+    snap = rules_view(snap)  # real picks read the projection the rules were tested on
     if C.LIVE_RULES:
         return rule_picks(snap, ledger, C.LIVE_RULES, at)
     return select(snap, ledger)

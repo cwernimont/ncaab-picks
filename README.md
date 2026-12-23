@@ -28,8 +28,9 @@ ESPN box scores ─► our ratings ─► edge projection ─┼─► shadow bo
 
 1. **Ratings**: our own opponent-adjusted offense, defense and tempo, plus four
    factors, SOS and wins above bubble, computed once a day from every D1 box score of
-   the season (`quant/data/ratings.py`). A preseason prior built from last season's
-   data-only final fades out over the first weeks. They match Torvik's final 2026
+   the season (`quant/data/ratings.py`). A preseason prior fitted from each team's
+   last four seasons and its conference fades out over the first weeks ([team history](lab/findings/2026-12-23-team-history.md));
+   the betting rules keep the simpler prior they were tested on. They match Torvik's final 2026
    ratings at 0.996 correlation ([own ratings](lab/findings/2026-12-18-own-ratings.md)).
 2. **Projection** (`quant/model/edge.py`): efficiency × opponent × pace, plus a
    regression of 3-point shooting luck, four-factor gaps and a totals model. The totals
@@ -137,7 +138,7 @@ For entertainment. Not financial advice.
 Before opening day, use the ending year for the new season. For 2027-28 run
 `python -m quant prior --season 2028` with the store worktree attached, then
 `python -m lab.season_check 2028`. Review unmatched names against ESPN IDs.
-New entrants may have no prior. Preserve stable keys for returning teams.
+New Division I teams start from the average newcomer. Preserve stable keys for returning teams.
 Check new conference IDs in `quant/config.py` and review the prior CSV and
 team changes by PR. Run the audit again after any corrections.
 

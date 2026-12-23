@@ -263,3 +263,52 @@ a spread rule's side could be better value as a moneyline, and an opening moneyl
 - Expected: A is close to zero (both prices come from one number, with a similar cut). B finds few bets.
 
 **Done 2026-12-23** (`findings/2026-12-23-moneylines.md`): dead. Both tests fail, also with the cut split evenly. Bet the spread.
+
+### Moneyline parlays: does stacking the right prices pay? Pre-registered 2026-12-23 before any result was looked at (`lab/studies/parlay_*.py`)
+
+The owner's idea: a parlay of the right number of moneylines at the right prices may be worth more than the bets alone. For legs that don't affect each other, a
+ticket's expected return is the product of its legs': (1 + e1)(1 + e2)... - 1. So stacking multiplies whatever a leg is worth, the book's cut included.
+It can only pay in three ways: some prices are too long (a leg with e > 0), legs win together more than the book's multiplication assumes, or
+the book pays extra (boosts). Each is tested. Same tests on both desks, judged per sport.
+
+- **Data:** closing moneylines from ESPN's game summaries (`parlay_data`): ESPN's consensus 2018-2023, DraftKings 2026-27 (open too). Consensus is an average, not a
+  counter: a profit seen only there is a lead, never a pass. Explore = 2018-2021, holdout = 2022, 2023, 2026, 2027, looked at once.
+- **Scoring:** the average of every n-leg ticket a day allows, one side a game, days weighted by the tickets that share no leg; 95% ranges resample whole days.
+- **Test A, price alone:** 12 price bands (`parlay_kit.BANDS`) x 1, 2, 3, 4, 5, 6, 8, 10 legs. The two bands with the best explore return on single legs go to the holdout.
+  *Pass:* single-leg return above zero over its whole range in the holdout, and above zero on average at DraftKings alone.
+- **Test B, picked legs:** (1) our walk-forward win chance makes the leg worth 0%, 2% or 5%; (2) favorites -150 to -500 our model likes by 2+ points more than the spread; (3) the
+  consensus price beats the other providers' fair chance by 2%+; (4) opening legs whose price our model expects to shorten; (5) a few situations named before any run.
+  Each rule keeps one setting, chosen on explore. DraftKings-only rules use 2026 as explore, 2027 as holdout. Same pass as A, with ranges widened for the number of rules carried.
+- **Test C, legs that win together:** do a day's favorites win together more, or less, than independent games would? *Pass:* the real minus the independent win rate of pairs is
+  above zero over its whole range in the holdout and bigger than two legs' cut.
+- **Not a test, arithmetic:** what a ticket costs by band and legs, the boost needed to break even, and the swings and best stake of parlays against the same legs bet alone.
+- **Expected:** A, B and C fail. Heavy favorites lose least per leg, so they look best and still lose more with every leg added. Boosts are the only plausible profit.
+- **Seen before (NCAAB):** `findings/2026-12-23-moneylines.md`: DraftKings openers 2026-27 picked blind are worth -2.6% for favorites and -9.3% for underdogs, and spread-rule sides do worse as moneylines.
+
+**Done 2026-12-23**: A, B and C fail (`findings/2026-12-23-parlay-{prices,picks,mechanics}.md`). The least bad range, -1000 or shorter, returned -0.7% (2,952) and -10.4% as a 10-leg ticket. Stacking multiplies the book's cut. The one paying case is a
+book's own boost or refund (`findings/2026-12-23-parlay-boosts.md`, checked after the fact): a 30% boost on 3 near-even legs is worth about +10% from the prices, and made +11% [+7%, +14%] on real results (2,919 tickets), +13% at DraftKings (642).
+- **Next:** opening moneylines our model expects to shorten were worth about +1.3% as single bets, gone a quarter of the way to the close. Look again after the 2027 season (300+ legs).
+
+### Better power-ranking weights, and what a team's past seasons say. Pre-registered 2026-12-23 before any run (`lab/studies/team_history.py`, `lab/studies/rating_weights.py`)
+
+The owner's idea: where teams finished in past years, and which way they were heading, should help rate them now. Today only last season's final rating
+carries over, pulled toward average by one fixed share and counted as a fixed number of games. Older seasons, trends and late form are ignored.
+
+- **Known at the time:** a game is projected only from games before its day. A setting or coefficient for season S uses seasons before S (test H) or explore seasons only (test W).
+- **Baseline:** the live ratings and live margin and total formulas (`quant.model.edge`), same games. Explore: NBA 2019-2023, NCAAB 2018-2023. Holdout, looked at once: 2024-2027.
+- **Test H, history.** The preseason rating becomes a prediction of this season's strength from: final ratings one to four years back (offense, defense, pace); finishing
+  position (rank, win share); the trend over those years; form late in last season against the whole season; how far the team went in the postseason; the long-run level of the
+  franchise or program, and for colleges its conference. NBA seasons without box scores (2016-2018) use ratings made from scores alone. Add one group at a time, keep it only if explore improves,
+  then choose how many games the prior is worth. *Pass:* squared error of the margin is lower on the holdout over all games, lower in at least 3 of its 4 seasons, and the
+  95% range (whole days resampled) for each season's first 60 days is wholly below zero.
+- **Test W, weights.** In this order, one at a time from the live setting: how fast the prior fades and its size apart for offense, defense and pace; recency; damping of blowouts;
+  shrinking the noisy parts of a game (3-point and free-throw luck) inside the rating; strength of schedule through the solver; home court. *Pass:* the one combination chosen
+  on explore has lower squared error of the margin on the holdout, range wholly below zero, and lower in at least 3 of 4 seasons.
+- **Both:** the total's error may not rise by a range wholly above zero. The projection is also set against closing lines (gap share) as a check on whether it knows anything the line doesn't.
+- **A pass goes live** in the ratings, on that desk only, with the paper rules' records marked. A better rating is not by itself a bet that pays; that is tested apart.
+- **Seen before:** `findings` on ratings baseline / own ratings, recency and model review: recency and prior size barely matter when moved together. Those grids included some holdout seasons.
+- **Expected:** H helps a little for the first weeks and fades by January, more for colleges than for the NBA (rosters turn over, programs don't). W moves little.
+
+**Done 2026-12-23**: H passes and is live (`findings/2026-12-23-team-history.md`: margin -3.04 [-4.17, -2.06] over 19,291 games, first 60 days -6.5). The betting rules keep the old ratings: on the new ones their opener bets are worth 13 units less. W fails (`findings/2026-12-23-rating-weights.md`: -0.19
+[-0.47, +0.08]), so the college weights stay.
+- **Next:** `HCA_EFF` 0.011 with free-throw luck in the ratings, and a lighter pace prior, on games from 2026-12-23 on, on top of the new prior.

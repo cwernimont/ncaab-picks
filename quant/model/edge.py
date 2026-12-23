@@ -24,6 +24,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from quant import config as C
+from quant.data import history, ratings as rt
 from quant.data.ratings import League, Rating
 
 FACTORS = ("efg", "tov", "orb", "ftr", "tpar", "tp", "ft")
@@ -132,9 +133,10 @@ def _pts(o_h, d_h, o_a, d_a, poss, lg: League, neutral: bool) -> tuple[float, fl
     return hp, ap
 
 
-def luck(f: dict, lg: dict, alpha_d: float, alpha_o: float) -> tuple[float, float]:
-    """Points per 100 possessions of 3P% luck in a team's (AdjO, AdjD)."""
-    w = f["g"] / (f["g"] + C.PRIOR_GAMES)
+def luck(f: dict, lg: dict, alpha_d: float, alpha_o: float, prior_games: float | None = None) -> tuple[float, float]:
+    """Points per 100 possessions of 3P% luck in a team's (AdjO, AdjD). `prior_games`: what the ratings' prior counts
+    as (default `C.PRIOR_GAMES`, the plain prior's), so only this season's share of the rating is corrected."""
+    w = f["g"] / (f["g"] + (C.PRIOR_GAMES if prior_games is None else prior_games))
     lo = (f["o"]["tp"] - lg["tp"]) * f["tpa_o_pp"] * 300 * w
     ld = (f["d"]["tp"] - lg["tp"]) * f["tpa_d_pp"] * 300 * w
     return alpha_o * lo, alpha_d * ld
@@ -158,14 +160,14 @@ def conf_feature(home: Rating, away: Rating, conf_game: bool, table: dict) -> fl
 
 def features(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa: dict, lgf: dict,
              season_day: int, conf_game: bool, params: dict, late: bool = False,
-             minor_post: bool = False) -> tuple[list[float], list[float], tuple]:
+             minor_post: bool = False, prior_games: float | None = None) -> tuple[list[float], list[float], tuple]:
     """(margin features, total features, (luck margin, luck total)) for one game.
 
     `late`: the game is in March or April (`is_late`); `minor_post`: an NIT/CBI/CIT-type game
     (`minor_postseason`)."""
     ad, ao = params["luck"]
-    lo_h, ld_h = luck(fh, lgf, ad, ao)
-    lo_a, ld_a = luck(fa, lgf, ad, ao)
+    lo_h, ld_h = luck(fh, lgf, ad, ao, prior_games)
+    lo_a, ld_a = luck(fa, lgf, ad, ao, prior_games)
     poss = home.adjt * away.adjt / lg.tempo
     hp, ap = _pts(home.adjoe - lo_h, home.adjde - ld_h, away.adjoe - lo_a, away.adjde - ld_a, poss, lg, neutral)
     luck_m, luck_t = hp - ap, hp + ap
@@ -186,11 +188,18 @@ def features(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa
 
 def project(home: Rating, away: Rating, lg: League, neutral: bool, fh: dict, fa: dict, lgf: dict,
             season_day: int, conf_game: bool, params: dict | None = None, late: bool = False,
-            minor_post: bool = False) -> tuple[float, float]:
+            minor_post: bool = False, prior_games: float | None = None) -> tuple[float, float]:
     """(margin, total) from the edge model."""
     params = params or PARAMS
-    m, t, _ = features(home, away, lg, neutral, fh, fa, lgf, season_day, conf_game, params, late, minor_post)
+    m, t, _ = features(home, away, lg, neutral, fh, fa, lgf, season_day, conf_game, params, late, minor_post, prior_games)
     return (sum(b * x for b, x in zip(params["margin"], m)), sum(b * x for b, x in zip(params["total"], t)))
+
+
+def rule_ratings(rows: list[dict], season: int, asof: str) -> dict[str, Rating]:
+    """The ratings the betting rules were tested on: the live ones, but started from last season alone (`history.plain_prior`).
+    On the live ones the opener rules' bets were worth less (lab/findings/2026-12-23-team-history.md)."""
+    prof = rt.compute(rows, date.fromisoformat(asof), history.plain_prior(season))
+    return {t: Rating(**{k: p[k] for k in Rating.__dataclass_fields__}) for t, p in prof.items()}
 
 
 def is_late(day: str) -> bool:

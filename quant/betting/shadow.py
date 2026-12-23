@@ -756,7 +756,8 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
     day's snapshot; pregame and close rules within PREGAME_MINUTES of tip at the latest line. Nothing fires after tip. `early` lets
     pregame and close rules fire before that window, for `expected`. `skip(rec, rule)` drops a pair before
     any work (already posted). Shared by the shadow book and the desk's rule picks."""
-    from quant.model import calibrated  # upstream (Model); imported here to keep module import light
+    from quant.model import calibrated, rules_view  # upstream (Model); imported here to keep module import light
+    snap = rules_view(snap)  # rules read the projection they were tested on
     now = _ts(at or slate.now())
     teams = teams or season_teams(snap["season"], snap["date"])
     profiles = _profiles() if profiles is None else profiles
@@ -808,7 +809,9 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
 def model_edge(snap: dict, rec: dict, market: str, side: str, line: float) -> float | None:
     """Points the calibrated projection sits toward `side` from the number bet. No rule reads it: it is
     recorded so forward bets can say whether agreement matters (lab/findings/2026-12-22-agreement.md)."""
-    from quant.model import calibrated
+    from quant.model import calibrated, rules_view
+    snap = rules_view(snap)
+    rec = snap["games"].get(rec["id"], rec)
     if not rec.get("proj") or not snap.get("calibration"):
         return None
     p = calibrated(rec, snap["calibration"])

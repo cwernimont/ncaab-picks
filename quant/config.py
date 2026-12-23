@@ -70,7 +70,12 @@ D1_CONFERENCES = {
 # Ratings (quant/data/ratings.py). Tune with evidence from lab/ like any model number.
 RECENCY = (40, 80, 0.6)   # full weight to 40 days old, sliding to 60% at 80 days and older
 RECENCY_TEMPO = (40, 80, 0.6)  # the same curve, for tempo only
-PRIOR_GAMES = 5.0         # the preseason prior counts as this many games (lab/findings/2026-12-18-own-ratings.md)
+# The live ratings start from four seasons and the conference (quant/data/history.py; lab/findings/2026-12-23-team-history.md).
+HISTORY_PRIORS = PRIORS / "history"
+HISTORY_PRIOR_GAMES = 7.0  # that prior counts as this many games
+# The plain prior (PRIORS), live until 2026-12-23: last season alone. The betting rules were tested on ratings made with it and
+# still read them (`proj.rules`); lab replays read it too. Don't tune it.
+PRIOR_GAMES = 5.0         # it counts as this many games (lab/findings/2026-12-18-own-ratings.md)
 PRIOR_REGRESS = 0.3       # last season's final rating is pulled 30% of the way to average
 WAB_SIGMA = 11.0          # spread of game results around the projection, for wins above bubble
 

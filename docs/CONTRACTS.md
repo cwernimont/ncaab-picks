@@ -24,7 +24,8 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
              "projection"},                              // Data: model settings at creation (audit); projection = C.PROJECTION
   "calibration": {"spread_scale": 1.13, "total_scale": 1.01,
                   "n_spread": 32, "n_total": 32,         // Model: refit every run
-                  "eff_spread_scale", "eff_total_scale"}, // the same for proj.eff_* (from 2026-12-22)
+                  "eff_spread_scale", "eff_total_scale",  // the same for proj.eff_* (from 2026-12-22)
+                  "rules": {the same six}}, // fit to proj.rules (from 2026-12-23)
   "games": {
     "<espn event id>": {
       "id": "...", "tipoff": "<UTC ISO>", "neutral": false, "status": "STATUS_SCHEDULED",
@@ -33,6 +34,8 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
       "ratings": {"home": Rating, "away": Rating},       // Data: frozen at first sight
       "proj": {"home_pts", "away_pts", "poss", "margin", "total",   // Model: raw, frozen once made
                "eff_margin", "eff_total",        // the plain efficiency model beside it (from 2026-12-22): the luck rules bet the difference
+               "rules": {the same seven numbers},   // from 2026-12-23: the projection on the ratings the betting rules were tested on (edge.rule_ratings);
+                                                 // every rule and paper bet reads it through model.rules_view; absent = `proj` itself
                "minor_post"},                    // true: NIT/CBI/CIT-type game (see below); absent before 2026-12-19
       "lines": {                                         // Data
         "book": "DraftKings",                              // one spelling, whatever the feed says (espn.book_name)
@@ -222,12 +225,15 @@ the missing ones.
 for the feed checks: their `line_flag` holds the number checks only. `python -m quant history`
 retries them.
 
-## `quant/data/priors/<season>.csv` (main)
+## `quant/data/priors/<season>.csv` and `quant/data/priors/history/<season>.csv` (main)
 
-Owned by **Data**. Preseason starting point for `<season>`: the previous season's final ratings,
-computed without that season's own prior (a data-only final), pulled toward average
-(`python -m quant prior --season <season>`; built on the spot while the file is missing). Columns: `team, conf, adjoe,
-adjde, adjt`.
+Owned by **Data**. Two preseason starting points for `<season>`, both written by `python -m quant prior --season <season>` and
+built on the spot while a file is missing. Columns: `team, conf, adjoe, adjde, adjt`.
+- `history/` (`quant/data/history.py`, worth `HISTORY_PRIOR_GAMES` games): what the live ratings start from. Fitted from each team's last four
+  data-only final ratings and last season's ratings of the conference it now plays in, on earlier seasons only; `conf` is the
+  conference of `<season>` itself. 2027 onward.
+- the plain one (worth `PRIOR_GAMES` games): last season's final ratings, computed without that season's own prior (a data-only
+  final), pulled toward average. The betting rules' ratings (`edge.rule_ratings`), the line checks and lab replays start from it.
 
 ## `quant/research/outliers.json` (main): the published outlier board
 
@@ -267,7 +273,7 @@ rules that held in the situations and strategy studies. Committed, because CI ne
 | `meta.json` | `{sport, sports, generated, today, picks_paused, params, display_names, looks, preview}`; `sport` = `{id, label, name}` of this desk (`"ncaab"`), `sports` = `quant/config.py` `SPORTS` (every desk: `{id, label, name, repo, url}`), which the page's sport toggle uses (`web/js/sports.js`; QUANT.md); `params` = `{hca_eff, model_weight, spread_sigma, total_sigma, min_ev, kelly_fraction, max_units, max_plays_per_day, max_raw_edge: {spread, total}}` from `quant/config.py` | every tab (Rubric: the betting rules; Paper trades: sizing on the go-live checklist) |
 | `meta.json` details | `today` is the day the page shows: it turns over at `SITE_DAY_STARTS` (4 AM ET, `pipeline.site_today`), not midnight. `display_names` maps internal team keys to ESPN labels for browser rendering only. `looks` maps each team key to `[abbr, color, alt]` from `quant/data/teams.csv` (ESPN's abbreviation and hex colors without `#`, either color may be empty), for the team crests. `preview` lists tomorrow's scheduled D1 games as `{id,date,tipoff,home,away,neutral,first:{home_spread,total}\|null}` (`first` null until the book posts a spread or total), empty on fetch failure or offline export (`quant export` without `--preview`; the deploy workflow passes it). Excluded from snapshots and grading. | Matchup (game picker, market line) |
 | `games_table.json` | list of games as a table, `{cols, rows}` with key names once (`export.as_table`, read by `untable` in `web/js/util.js`; a nested object is a column `[name, cols]`). About 390 bytes a game, so a full NCAAB season is near 2.5 MB. Before the day's first full run, today's games are a `first_look: true` row each (absent otherwise): the pending lines projected with the saved ratings (`export.first_look`), never saved as a snapshot. Each game: snapshot game fields flattened + `date`, `season`, `hr`/`ar` (ratings incl. record/conf), `first`, `close`, `model: {home_line, total}` (calibrated), `proj_source` (`"edge"` \| `"efficiency"` \| `"unknown"`: which model froze `proj`; the snapshot's `params.projection` when present, else inferred by re-running the efficiency model on the snapshot's ratings and `params.hca_eff`) | Today, Games, Pick history drill-downs, Matchup (frozen projection + its label) |
-| `model.json` | the live projection's inputs, for projecting any two teams in the browser: `{sport: "ncaab", projection, asof, season_start, hca_eff, prior_games, early_days, coef: edge.PARAMS (luck, pace, margin, total, conf), league: {efg, tov, orb, ftr, tpar, tp, ft}, teams: {team: {g, o: {factor: rate}, d: {factor: rate}, tpa_o_pp, tpa_d_pp}}}`. `teams`/`league` are `quant.model.edge.team_factors(game log, asof)` (games before `asof` = export day), rates rounded to 5 decimals. `teams` is `{}` (and `coef` null) when `PROJECTION` isn't `"edge"` or there's no game log; the tab then shows the efficiency model. `web/js/stats.js` `edgeProject()` must match `edge.project` to 0.01 points. | Matchup |
+| `model.json` | the live projection's inputs, for projecting any two teams in the browser: `{sport: "ncaab", projection, asof, season_start, hca_eff, prior_games, old: {league: {eff, tempo}, prior_games, teams: {<team>: {adjoe, adjde, adjt}}} (this morning's `edge.rule_ratings`, for the paper-rule panel), early_days, coef: edge.PARAMS (luck, pace, margin, total, conf), league: {efg, tov, orb, ftr, tpar, tp, ft}, teams: {team: {g, o: {factor: rate}, d: {factor: rate}, tpa_o_pp, tpa_d_pp}}}`. `teams`/`league` are `quant.model.edge.team_factors(game log, asof)` (games before `asof` = export day), rates rounded to 5 decimals. `teams` is `{}` (and `coef` null) when `PROJECTION` isn't `"edge"` or there's no game log; the tab then shows the efficiency model. `web/js/stats.js` `edgeProject()` must match `edge.project` to 0.01 points. | Matchup |
 | `picks.json` | ledger rows + `selection`, `clv` | Today, Performance, Pick history (`rule` labels a rule pick and links to it in Paper trades; its `ev` and `raw_edge` show as "model view") |
 | `teams.json` | copy of `ratings.json` | Matchup, Teams, Rubric |
 | `research.json` | `quant.research.report()` output | Research |

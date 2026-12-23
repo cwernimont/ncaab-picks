@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from quant import config as C
 from quant import model, research
 from quant.betting.ledger import Pick
-from quant.data import gamelog, snapshots as slate
+from quant.data import gamelog, ratings as rt, snapshots as slate
 
 WEB = C.WEB
 # R&D's curated positive-outlier board, committed on main and refreshed by
@@ -101,7 +101,7 @@ def model_doc(today: date) -> dict:
     efficiency model and says so.
     """
     doc = {"sport": C.SPORT, "projection": C.PROJECTION, "asof": today.isoformat(), "season_start": None,
-           "hca_eff": C.HCA_EFF, "prior_games": C.PRIOR_GAMES, "early_days": None,
+           "hca_eff": C.HCA_EFF, "prior_games": C.HISTORY_PRIOR_GAMES, "early_days": None,
            "coef": None, "league": {}, "teams": {}}
     if C.PROJECTION != "edge":
         return doc
@@ -118,7 +118,10 @@ def model_doc(today: date) -> dict:
     def r5(d):
         return {k: round(v, 5) for k, v in d.items()}
 
+    plain = edge.rule_ratings(rows, gamelog.season_for(today), today.isoformat())  # what the paper-rule panel reads
     doc.update(
+        old={"league": asdict(rt.league(plain)), "prior_games": C.PRIOR_GAMES,
+             "teams": {t: {k: getattr(r, k) for k in ("adjoe", "adjde", "adjt")} for t, r in plain.items()}},
         season_start=min(r["date"] for r in rows), early_days=edge.EARLY_DAYS,
         coef={k: (dict(v) if isinstance(v, dict) else list(v)) for k, v in edge.PARAMS.items()},
         league=r5(lgf),

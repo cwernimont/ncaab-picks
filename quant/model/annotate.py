@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from quant import config as C
 from quant.data import gamelog, snapshots as slate
-from quant.data.ratings import League, Rating, ratings_from_profiles
+from quant.data.ratings import League, Rating, league, ratings_from_profiles
 from quant.model import edge
 from quant.model.core import Projection, calibrate, project, scaled
 
@@ -31,25 +31,48 @@ def annotate(snap: dict, fallback: dict | None = None) -> None:
     ed = _edge_inputs(snap, rows) if todo else None
     day, late = snap["date"], edge.is_late(snap["date"])
     minor_teams = edge.minor_post_teams(rows, snap["season"], day) if todo and late else set()
+    plain = edge.rule_ratings(rows, snap["season"], day) if ed else {}
+    plain_lg = league(plain) if plain else lg
     for rec in todo:
         h, a = Rating(**rec["ratings"]["home"]), Rating(**rec["ratings"]["away"])
         minor = edge.minor_postseason(snap["season"], day, h.team, a.team, rec["neutral"], minor_teams)
-        p = eff = project(h, a, lg, rec["neutral"])
-        if ed:
-            factors, lgf, sday = ed
-            fh = factors.get(h.team) or edge.league_team(lgf)
-            fa = factors.get(a.team) or edge.league_team(lgf)
-            margin, total = edge.project(h, a, lg, rec["neutral"], fh, fa, lgf, sday, h.conf == a.conf,
-                                         late=late, minor_post=minor)
-            p = Projection((total + margin) / 2, (total - margin) / 2, p.poss)
-        rec["proj"] = {"home_pts": round(p.home_pts, 2), "away_pts": round(p.away_pts, 2),
-                       "poss": round(p.poss, 2), "margin": round(p.margin, 2), "total": round(p.total, 2),
-                       "eff_margin": round(eff.margin, 2), "eff_total": round(eff.total, 2), "minor_post": minor}
-    snap["calibration"] = slate_calibration(snap)
+
+        def numbers(h, a, lg, prior_games):
+            p = eff = project(h, a, lg, rec["neutral"])
+            if ed:
+                factors, lgf, sday = ed
+                fh = factors.get(h.team) or edge.league_team(lgf)
+                fa = factors.get(a.team) or edge.league_team(lgf)
+                margin, total = edge.project(h, a, lg, rec["neutral"], fh, fa, lgf, sday, h.conf == a.conf,
+                                             late=late, minor_post=minor, prior_games=prior_games)
+                p = Projection((total + margin) / 2, (total - margin) / 2, p.poss)
+            return {"home_pts": round(p.home_pts, 2), "away_pts": round(p.away_pts, 2),
+                    "poss": round(p.poss, 2), "margin": round(p.margin, 2), "total": round(p.total, 2),
+                    "eff_margin": round(eff.margin, 2), "eff_total": round(eff.total, 2)}
+        rec["proj"] = {**numbers(h, a, lg, C.HISTORY_PRIOR_GAMES), "minor_post": minor}
+        if h.team in plain and a.team in plain:
+            rec["proj"]["rules"] = numbers(plain[h.team], plain[a.team], plain_lg, C.PRIOR_GAMES)
+    snap["calibration"] = _scales(snap, fallback)
+    if any((g.get("proj") or {}).get("rules") for g in snap["games"].values()):
+        snap["calibration"]["rules"] = _scales(rules_view(snap), (fallback or {}).get("rules") or fallback)
+
+
+def _scales(snap: dict, fallback: dict | None) -> dict:
+    cal = slate_calibration(snap)
     if fallback:  # openers trickle in: until a market has a slate's worth, use the last slate's scale
         for n, keys in (("n_spread", ("spread_scale", "eff_spread_scale")), ("n_total", ("total_scale", "eff_total_scale"))):
-            if snap["calibration"][n] < C.CALIBRATE_MIN_GAMES:
-                snap["calibration"].update({k: fallback[k] for k in keys if k in fallback})
+            if cal[n] < C.CALIBRATE_MIN_GAMES:
+                cal.update({k: fallback[k] for k in keys if k in fallback})
+    return cal
+
+
+def rules_view(snap: dict) -> dict:
+    """The day as the betting rules read it: each game's `proj.rules` (the projection on the ratings the rules were tested
+    on) in place of `proj`, and the scales fit to those. A day from before 2026-12-23 has neither and comes back as it is."""
+    cal = snap.get("calibration") or {}
+    return {**snap, "calibration": cal.get("rules") or cal,
+            "games": {k: {**g, "proj": {**g["proj"], **g["proj"]["rules"]}} if (g.get("proj") or {}).get("rules") else g
+                      for k, g in snap["games"].items()}}
 
 
 def first_look(pend: dict, profiles: dict[str, dict]) -> dict:

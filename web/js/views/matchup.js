@@ -129,7 +129,8 @@ function projection(D, H, A, neutral, hca, slate, day) {
     { rest: slate?.proj?.rest, playoffs: slate?.season_type === 3 });
   if (slate) {
     const q = slate.proj;
-    const p = { homePts: q.home_pts, awayPts: q.away_pts, poss: q.poss, margin: q.margin, total: q.total, oldTotal: q.old_total };
+    const p = { homePts: q.home_pts, awayPts: q.away_pts, poss: q.poss, margin: q.margin, total: q.total,
+      oldMargin: q.rules?.margin, oldTotal: q.old_total ?? q.rules?.total };
     const edge = slate.proj_source === "edge";
     return {
       p, edgeP: edge ? p : live,
@@ -160,19 +161,20 @@ function paperRule(D, p, first, home, away, book) {
   if (!p || !first || (first.home_spread == null && first.total == null)) return null;
   const rows = [];
   if (first.home_spread != null) {
-    const gap = p.margin + first.home_spread;  // > 0: the model likes the home side more than the book
+    const ours = p.oldMargin ?? p.margin;  // the margin this rule was tested on
+    const gap = ours + first.home_spread;  // > 0: the model likes the home side more than the book
     const side = gap >= 0 ? home : away;
     const line = gap >= 0 ? first.home_spread : -first.home_spread;
     const fires = Math.abs(gap) >= RULE.spread && Math.abs(first.home_spread) <= RULE.maxSpread && !tooBig(gap, "spread");
     const why = Math.abs(first.home_spread) > RULE.maxSpread ? `line past ${RULE.maxSpread}, rule skips`
       : tooBig(gap, "spread") ? `gap past ${RULE.maxGap.spread}, rule skips` : fires ? `gap ${RULE.spread}+: rule fires` : `below ${RULE.spread}`;
-    rows.push(["Spread", `model ${home} ${fmt.line(+(-p.margin).toFixed(1))} vs ${fmt.line(first.home_spread)}`, `${side} ${fmt.line(line)} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
+    rows.push(["Spread", `${p.oldMargin == null ? "model" : "rule's model"} ${home} ${fmt.line(+(-ours).toFixed(1))} vs ${fmt.line(first.home_spread)}`, `${side} ${fmt.line(line)} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
   }
   if (first.total != null) {
     const ours = p.oldTotal ?? p.total, gap = ours - first.total;  // the total this rule was tested on
     const fires = Math.abs(gap) >= RULE.total && !tooBig(gap, "total");
     const why = tooBig(gap, "total") ? `gap past ${RULE.maxGap.total}, rule skips` : fires ? `gap ${RULE.total}+: rule fires` : `below ${RULE.total}`;
-    rows.push(["Total", `${p.oldTotal == null ? "model" : "old model"} ${fmt.num(ours)} vs ${first.total}`, `${gap >= 0 ? "Over" : "Under"} ${first.total} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
+    rows.push(["Total", `${p.oldTotal == null ? "model" : "rule's model"} ${fmt.num(ours)} vs ${first.total}`, `${gap >= 0 ? "Over" : "Under"} ${first.total} · gap ${fmt.num(Math.abs(gap))}`, why, fires]);
   }
   return h("div", { class: "paper-rule", role: "group", "aria-label": "Paper rule" },
     h("strong", {}, h("span", { class: "chip", text: "Edge rule" }),
