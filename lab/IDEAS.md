@@ -223,3 +223,20 @@ the rule can't fire on a game its fit has seen, and only paper bets from 2026-12
 
 **Done 2026-12-22** (`findings/2026-12-22-bar-race.md`): break-even rules pass 9.4% of the time, over the 5% limit. A 99% range gives 3.4% at almost no
 cost to real edges. Proposed to the owner.
+
+### Do college totals follow the league's scoring? Pre-registered 2026-12-23 before any run (`lab/studies/league_level.py`, #57)
+
+The NBA desk's totals improved when they followed the league's current scoring and their own recent misses (nba-picks `lab/findings/2026-12-23-league-level.md`).
+Evidence doesn't cross sports. Two reasons to expect less here: our college total leans only about 5% on a fixed number (the NBA's leaned 17%), and before
+betting it is already scaled to each day's lines.
+
+- **Versions**, known the morning of the game, none using a line: *recent misses* (the average miss of this season's earlier games from day 14 on, half-life 3, 5, 10, 20
+  or 40 days, shrunk as if 50, 100, 200 or 400 games had missed by nothing), *league center* (pull toward the league's own rated scoring instead of a fixed number), and *both*.
+- **Choice:** lowest squared error on 2016-2023, each season graded by a fit on the other seven. The live formula is in the contest; if it wins, the idea is dead and later seasons stay closed.
+- **Test 1, the projection:** the chosen version, fit on 2016-2023, against the live formula with the same fit, on 2024-2027. It passes if its squared error is lower in at least 3 of the 4
+  seasons and the 95% range of the overall change (whole days resampled) is **wholly below zero**. That is stricter than the NBA's test because six candidate rules read this
+  projection. A pass changes the projection only; those rules keep the total they were tested on.
+- **Test 2, the bet:** `edge-total-open` and `edge-luck-total-open` as the replay bets them (evening-before information, scaled to the slate), with the old total and the new one.
+  A new-total version joins the paper book on **watch** only if its expected-ROI range is above zero in 2026 and in 2027 and its expected ROI beats the old one's in both.
+- **Seen before:** overall error by period and the replay records of both rules. The season-by-season bias of these totals was not looked at for this registration.
+- Expected: recent misses win the choice by a little, Test 1 is close, and Test 2 changes almost nothing.
