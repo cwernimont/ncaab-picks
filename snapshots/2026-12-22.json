@@ -235,8 +235,11 @@
      "team": "SMU"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 51,
+    "home_score": 73
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401909511": {
