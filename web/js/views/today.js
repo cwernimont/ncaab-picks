@@ -147,9 +147,11 @@ function gameSquare(g, D, A, open) {
   };
   // Both spreads are said for the team DraftKings favors, so the two numbers compare at a glance.
   const fav = c.home_spread > 0 ? "away" : "home", say = (v) => (!Number.isFinite(v) ? "—" : fmt.line(+(fav === "away" ? -v : v).toFixed(1)));
-  const lines = h("div", { class: "sq-lines" }, h("span"), h("small", { text: "Line" }), h("small", { text: "Ours" }),
-    h("span", {}, h("span", { class: "long", text: "Spread " }), Number.isFinite(c.home_spread) ? abbr(D, g[fav]) : h("span", { class: "short", text: "Spread" })), h("span", { text: say(c.home_spread) }), h("b", { text: say(m.home_line) }),
-    h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }));
+  // A final adds a third column: the same two numbers as they really landed.
+  const fin = sc?.final, real = (v) => (fin ? h("b", { text: v }) : null);
+  const lines = h("div", { class: "sq-lines" + (fin ? " fin" : "") }, h("span"), h("small", { text: "Line" }), h("small", { text: "Ours" }), fin ? h("small", { text: "Final" }) : null,
+    h("span", {}, h("span", { class: "long", text: "Spread " }), Number.isFinite(c.home_spread) || fin ? abbr(D, g[fav]) : h("span", { class: "short", text: "Spread" })), h("span", { text: say(c.home_spread) }), h("b", { text: say(m.home_line) }), real(fin && say(sc.away - sc.home)),
+    h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }), real(fin && String(sc.away + sc.home)));
   const how = b && sc ? Math.sign(margin(b, sc)) : null, done = ph === "final" && how != null, mine = b?.market === "total" && !done && !(b.side === "over" ? how > 0 : how < 0);
   // A total isn't winning or losing until it is decided, so its square stays orange and says the pace.
   const tone = how == null || mine ? "ahead" : ["bad", "even", "good"][how + 1];
