@@ -53,6 +53,7 @@ SEASON_LAST_DAY = (4, 15)
 # fired 2026-12-19 12:00 to 2026-12-20 16:20 UTC). Times are ET.
 DESK_MINUTES = 340                # one desk job's loop; GitHub ends a job at 6 hours
 DESK_FULL_HOURS = (10, 23)        # full `quant run` once an hour, 10 AM through the 11 PM hour
+SITE_DAY_STARTS = 4               # the page shows last night until 4 AM, then the new day (pipeline.site_today)
 DESK_FULL_MINUTE = 7              # ... at :07, as the old cron did
 DESK_LINES_EVERY = 15             # minutes between `quant lines` passes
 DESK_LINES_EVERY_EVENING = 10     # ... from DESK_EVENING, when the next day's openers post

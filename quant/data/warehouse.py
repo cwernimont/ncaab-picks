@@ -145,7 +145,8 @@ def build(path: Path | None = None) -> Path:
                 *(snapshots.held_line(g).get(k) for k in LINE), *(close.get(k) for k in LINE),
                 res.get("home_score"), res.get("away_score"), L.get("flag") or None, g.get("event"),
             ))
-    db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})" if games else "SELECT 1", games if games else [])
+    if games:  # sqlite3 refuses executemany on a non-DML placeholder statement
+        db.executemany(f"INSERT INTO games VALUES ({','.join('?' * len(games[0]))})", games)
     db.executemany("INSERT INTO calibration VALUES (?,?,?,?,?)", cals)
     db.executemany("INSERT INTO team_ratings_daily VALUES (?,?,?,?,?,?,?)", [(d, t, *v) for (d, t), v in ratings.items()])
 

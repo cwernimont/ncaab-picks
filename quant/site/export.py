@@ -10,8 +10,9 @@ from dataclasses import asdict
 from datetime import date, datetime, timezone
 
 from quant import config as C
-from quant import research
+from quant import model, research
 from quant.betting.ledger import Pick
+from quant.data import gamelog, snapshots as slate
 
 WEB = C.WEB
 # R&D's curated positive-outlier board, committed on main and refreshed by
@@ -19,10 +20,10 @@ WEB = C.WEB
 OUTLIERS = C.ROOT / "quant" / "research" / "outliers.json"
 
 
-def games_rows() -> list[dict]:
+def games_rows(look: dict | None = None) -> list[dict]:
+    """Every saved game, then today's `first_look` games when its first full run hasn't happened."""
     out = []
-    for f in sorted(C.SNAPSHOTS.glob("*.json")):
-        snap = json.loads(f.read_text())
+    for snap in [*(json.loads(f.read_text()) for f in sorted(C.SNAPSHOTS.glob("*.json"))), *([look] if look else [])]:
         cal = snap.get("calibration") or {"spread_scale": 1.0, "total_scale": 1.0}
         for g in snap["games"].values():
             if not g.get("proj"):
@@ -40,9 +41,28 @@ def games_rows() -> list[dict]:
                 "model": {"home_line": round(-g["proj"]["margin"] * cal["spread_scale"], 1),
                           "total": round(g["proj"]["total"] * cal["total_scale"], 1)},
                 "open": L.get("open"), "first": L.get("first"), "close": L.get("latest"),
-                "result": g.get("result"),
+                "result": g.get("result"), **({"first_look": True} if snap is look else {}),
             })
     return out
+
+
+def first_look(today: date, listed: list[dict] | None = None) -> dict | None:
+    """Today before its first full run: the games whose lines the desk already holds, plus the rest of the
+    schedule (`listed`, as `preview_rows`), projected with the ratings we have. None once the day is saved.
+    A failure is a warning on the run page: the page then has no games yet, as it would without this."""
+    if slate.load(today) or not C.RATINGS.exists():
+        return None
+    try:
+        saved = json.loads(C.RATINGS.read_text())
+        if (today - date.fromisoformat(saved["date"])).days > C.LINES_AHEAD_DAYS + C.STALE_RATINGS_DAYS:
+            return None
+        pend = slate.load_pending(today) or {"date": today.isoformat(), "season": gamelog.season_for(today), "games": {}}
+        for r in listed or []:
+            pend["games"].setdefault(r["id"], {**{k: r[k] for k in ("id", "tipoff", "neutral", "home", "away")}, "lines": {}, "result": None})
+        return model.first_look(pend, saved["teams"]) if pend["games"] else None
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::first look at {today} failed: {e}", flush=True)
+        return None
 
 
 def proj_source(snap: dict, g: dict) -> str:
@@ -86,7 +106,6 @@ def model_doc(today: date) -> dict:
     if C.PROJECTION != "edge":
         return doc
     try:
-        from quant.data import gamelog
         from quant.model import edge
         rows = gamelog.load(gamelog.season_for(today))
         factors, lgf = edge.team_factors(rows, today.isoformat()) if rows else ({}, {})
@@ -191,7 +210,7 @@ def as_table(rows: list[dict]) -> dict:
     return {"cols": cols, "rows": [cells(cols, r) for r in rows]}
 
 
-def write(ledger: list[Pick], today: date, preview=None) -> None:
+def write(ledger: list[Pick], today: date, preview=None, todays=None) -> None:
     out = C.SITE
     if out.exists():
         shutil.rmtree(out)
@@ -206,7 +225,7 @@ def write(ledger: list[Pick], today: date, preview=None) -> None:
         (data / "teams.json").write_text(C.RATINGS.read_text())
     if C.WAREHOUSE.exists():
         shutil.copy(C.WAREHOUSE, data / "quant.db")  # downloadable SQL warehouse
-    dump("games_table.json", as_table(games_rows()))
+    dump("games_table.json", as_table(games_rows(first_look(today, todays))))
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())

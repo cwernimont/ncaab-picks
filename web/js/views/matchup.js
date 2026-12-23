@@ -133,7 +133,8 @@ function projection(D, H, A, neutral, hca, slate, day) {
     const edge = slate.proj_source === "edge";
     return {
       p, edgeP: edge ? p : live,
-      source: edge ? `Model: edge projection · frozen ${slate.date === D.meta.today ? "this" : "that"} morning`
+      source: slate.first_look ? "Model: a first look from last night's ratings · final numbers come with this morning's full update"
+        : edge ? `Model: edge projection · frozen ${slate.date === D.meta.today ? "this" : "that"} morning`
         : `Model: efficiency projection · frozen ${slate.date === D.meta.today ? "this" : "that"} morning, before the edge model went live`,
     };
   }

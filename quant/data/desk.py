@@ -12,7 +12,8 @@ instead of one cron tick per run, `python -m quant desk` loops for DESK_MINUTES:
     83 D1 games had lines by 8:18 PM ET, 44 already off the open, 16 more appeared by 8:38 and
     the last 11 by 8:58, 5 of those moving within 20 minutes);
   - after each step, commits data/ and pushes it to `store` (pull --rebase first);
-  - after each full run, and any step that wrote a bet, dispatches the deploy workflow: an opener
+  - after each full run, any step that wrote a bet, and the first step after 4 AM ET (when the page
+    turns to the new day, `pipeline.site_today`), dispatches the deploy workflow: an opener
     is worth most in its first minutes, so its bet can't wait for the hourly run;
   - after each saved step, hands any new opener bet by a candidate rule to the `alerts` workflow
     (`quant alerts`, quant/betting/alerts.py), which reaches the owner's phone;
@@ -226,9 +227,10 @@ def alert(since: datetime) -> None:
 
 
 def real_step(store: Store, pull: bool):
-    alarm = Alarm()
+    alarm, turned = Alarm(), None  # turned: the day the page was last turned over to
 
     def do(cmd: str) -> None:
+        nonlocal turned
         began = datetime.now(timezone.utc)
         stamp = began.astimezone(ET).strftime("%Y-%m-%d %H:%M")
         print(f"::group::{stamp} ET  quant {cmd}", flush=True)
@@ -250,8 +252,10 @@ def real_step(store: Store, pull: bool):
                 store.save("")  # still push anything an earlier step left unpushed
             if ok:
                 alert(began)
-            if ok and (cmd == "run" or bets):
-                dispatch("deploy.yml")
+            et = began.astimezone(ET)  # the page moves on to the new day early that morning (pipeline.site_today)
+            new_day = C.SITE_DAY_STARTS <= et.hour < C.DESK_FULL_HOURS[0] and turned != et.date()
+            if ok and (cmd == "run" or bets or new_day) and dispatch("deploy.yml") and new_day:
+                turned = et.date()
         except Exception as e:  # never let one step end the desk
             warn(f"desk: {cmd} step at {stamp} ET failed: {e}")
         finally:

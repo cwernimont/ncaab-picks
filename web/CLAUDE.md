@@ -5,7 +5,7 @@ You make everything the other divisions produce readable at a glance, on a phone
 **Owns:** `web/` (static dashboard: HTML, CSS, ES modules, no build step, no libraries)
 and `quant/site/export.py` (writes `site/data/*.json`).
 **Consumes:** snapshots, ledger, ratings, research report (shapes in `docs/CONTRACTS.md`).
-**Deploys:** GitHub Pages via `.github/workflows/deploy.yml` (owned by Data & Platform), after each hourly full run and on every merge to main.
+**Deploys:** GitHub Pages via `.github/workflows/deploy.yml` (owned by Data & Platform), after each hourly full run and on every merge to main. The page's day turns over at 4 AM ET, not midnight; until the 10:07 AM run its games are marked `first_look` (last night's ratings).
 
 **`web/` is shared core of The Quant** (`QUANT.md`): the same files ship in every desk's
 repository, so one page serves every sport. Change it in both `nba-picks` and `ncaab-picks`

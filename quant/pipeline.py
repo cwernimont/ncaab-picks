@@ -37,6 +37,11 @@ def et_today() -> date:
     return datetime.now(ZoneInfo(C.TIMEZONE)).date()
 
 
+def site_today() -> date:
+    """The day the page shows: tonight's games stay up until SITE_DAY_STARTS, so a late West Coast game isn't lost at midnight."""
+    return (datetime.now(ZoneInfo(C.TIMEZONE)) - timedelta(hours=C.SITE_DAY_STARTS)).date()
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)
 
@@ -198,9 +203,7 @@ def post_openers(today: date, book: list) -> list:
         if (d - date.fromisoformat(saved["date"])).days > C.LINES_AHEAD_DAYS + C.STALE_RATINGS_DAYS:
             warn(f"openers for {d}: ratings are from {saved['date']}; not betting")
             continue
-        snap = slate.evening_snapshot(pend, rt.ratings_from_profiles(saved["teams"]))
-        last = next((s for s in (slate.load(d - timedelta(days=n)) for n in range(1, 8)) if s and s.get("calibration")), {})
-        model.annotate(snap, fallback=last.get("calibration"))
+        snap = model.first_look(pend, saved["teams"])
         n = shadow.post_openers(snap)
         real = picker.make_picks(snap, book + picks) if C.LIVE_RULES else []  # the EV picker waits for the full run
         picks += real
@@ -261,11 +264,11 @@ def main(argv=None) -> int:
     ap.add_argument("--days", type=int, default=C.LINES_AHEAD_DAYS,
                     help="for `lines`: days past today to record (default %(default)s)")
     ap.add_argument("--preview", action="store_true",
-                    help="for `export`: fetch tomorrow's scoreboard for the Matchup preview (the deploy job)")
+                    help="for `export`: fetch tomorrow's scoreboard, and today's before its first full run (the deploy job)")
     ap.add_argument("--since", help="for `alerts`: alert on opener bets posted since this UTC time")
     ap.add_argument("--send", action="store_true", help="for `alerts`: send ALERT_MESSAGE, or a test (the alerts workflow)")
     a = ap.parse_args(argv)
-    today = a.date or et_today()
+    today = a.date or (site_today() if a.command == "export" else et_today())
     if a.command == "run":
         run(today)
     elif a.command == "lines":
@@ -282,12 +285,14 @@ def main(argv=None) -> int:
             return 0 if desk.dispatch("alerts.yml", {"message": json.dumps(msg)}) else 1
     elif a.command == "export":
         warehouse.build()
-        preview = None
+        preview = todays = None
         if a.preview:
-            tomorrow = today + timedelta(days=1)
+            cross, tomorrow = teams.load(C.TEAMS), today + timedelta(days=1)
+            if not slate.load(today):  # before the day's first full run
+                todays = export.preview_rows(today, attempt("today's scoreboard", espn.fetch_scoreboard, today) or [], cross)
             games = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
-            preview = export.preview_rows(tomorrow, games, teams.load(C.TEAMS))
-        export.write(ledger.load(C.LEDGER), today, preview)
+            preview = export.preview_rows(tomorrow, games, cross)
+        export.write(ledger.load(C.LEDGER), today, preview, todays)
     elif a.command == "warehouse":
         log(f"built {warehouse.build()}")
     elif a.command == "sql":
