@@ -2609,7 +2609,7 @@
    "home": "IU Indy",
    "id": "401911387",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-22T03:27:00Z",
      "away_price": -104,
@@ -3157,8 +3157,11 @@
      "team": "Seattle"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401911830": {
@@ -5274,8 +5277,11 @@
      "team": "Sacramento St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 83,
+    "home_score": 75
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401917587": {
@@ -5872,7 +5878,7 @@
    "home": "Clemson",
    "id": "401918082",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T23:47:00Z",
      "away_price": -112,
@@ -6131,7 +6137,7 @@
    "home": "William & Mary",
    "id": "401918460",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T22:52:01Z",
      "away_price": -105,
@@ -6255,7 +6261,7 @@
    "home": "N.C. State",
    "id": "401918965",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-22T03:27:00Z",
      "away_price": null,
@@ -6780,7 +6786,7 @@
    "home": "Tulane",
    "id": "401919013",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T23:07:01Z",
      "away_price": -115,
@@ -7862,8 +7868,11 @@
      "team": "UNLV"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 89,
+    "home_score": 92
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920208": {
@@ -8233,8 +8242,11 @@
      "team": "Cal St. Northridge"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 90
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920314": {
@@ -9059,8 +9071,11 @@
      "team": "Eastern Washington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 65,
+    "home_score": 59
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920804": {
@@ -9790,7 +9805,7 @@
    "home": "Rice",
    "id": "401921103",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-22T03:27:00Z",
      "away_price": -111,
@@ -10716,7 +10731,7 @@
    "home": "UCF",
    "id": "401921759",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T23:07:01Z",
      "away_price": -115,
@@ -10973,7 +10988,7 @@
    "home": "Kentucky",
    "id": "401921807",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T23:07:01Z",
      "away_price": -113,
@@ -11926,7 +11941,7 @@
    "home": "New Hampshire",
    "id": "401923314",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-22T03:27:00Z",
      "away_price": -110,
@@ -12616,8 +12631,11 @@
      "team": "Hawaii"
     }
    },
-   "result": null,
-   "status": "STATUS_SCHEDULED",
+   "result": {
+    "away_score": 67,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T04:59Z"
   },
   "401925759": {
@@ -12930,7 +12948,7 @@
    "home": "Davidson",
    "id": "401925778",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-21T23:07:01Z",
      "away_price": -106,
@@ -13852,8 +13870,11 @@
      "team": "USC"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 62,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401928355": {
