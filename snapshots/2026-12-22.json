@@ -236,7 +236,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401909511": {
@@ -7773,16 +7773,25 @@
       "over_price": -107,
       "total": 167.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-23T02:37:00Z",
+      "away_price": -113,
+      "home_price": -107,
+      "home_spread": -11.5,
+      "over_price": -112,
+      "total": 167.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-23T02:17:00Z",
+     "at": "2026-12-23T02:37:00Z",
      "away_price": -113,
      "home_price": -107,
      "home_spread": -11.5,
-     "over_price": -107,
+     "over_price": -112,
      "total": 167.5,
-     "under_price": -113
+     "under_price": -108
     },
     "open": {
      "home_spread": -10.5,
@@ -8581,7 +8590,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401920575": {
@@ -9190,7 +9199,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401920854": {
@@ -13697,16 +13706,25 @@
       "over_price": -109,
       "total": 148.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-23T02:37:00Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -22.5,
+      "over_price": -116,
+      "total": 148.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-23T02:17:00Z",
+     "at": "2026-12-23T02:37:00Z",
      "away_price": -110,
      "home_price": -110,
      "home_spread": -22.5,
-     "over_price": -109,
+     "over_price": -116,
      "total": 148.5,
-     "under_price": -111
+     "under_price": -105
     },
     "open": {
      "home_spread": -22.5,
