@@ -36,6 +36,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/pull.js`: pulling that sheet down to close it, from anywhere on it. At the top of its content it follows the
   finger. Scrolled down, only a hard swipe that runs to the bottom of the screen closes it (`HARD`), so a flick back up
   the page still scrolls
+- `js/viz/backdrop.js`: the ink sketches in a wide screen's margins (plays, equations, a brain, curves), at 30% in
+  `.wing`. Decoration, never data. The equations are the desk's real ones: keep them true. It stops under an open
+  dialog, isn't drawn on phones, and is a still picture under reduced motion
 - `js/advice.js` `betsOn()`: the bet a game shows per market. A candidate rule's paper pick, else our
   lean (0.5+ points off the line), and the page always says which, because a lean is not a bet
 - `js/viz/livebars.js`: the total and spread bars at the top of a game, each against its line. Orange
