@@ -261,3 +261,5 @@ a spread rule's side could be better value as a moneyline, and an opening moneyl
 - **A pass** joins the paper book on **watch** and needs the data and grading work in #47 first. A fail on both closes #47 without adding columns nobody uses: ESPN keeps these prices.
 - **Seen before:** the spread bets' own records and worth. No moneyline price or result has been looked at.
 - Expected: A is close to zero (both prices come from one number, with a similar cut). B finds few bets.
+
+**Done 2026-12-23** (`findings/2026-12-23-moneylines.md`): dead. Both tests fail, also with the cut split evenly. Bet the spread.
