@@ -351,3 +351,34 @@ that made it, so its record is also not a record anyone could have. Known when t
 **Done 2026-12-23** (`findings/2026-12-23-card.md`): the two luck rules at most 3 a day pass with the smallest drawdown (28 units in a bad season at half edge, 118 for the full book). The six candidates fail on 2027 worth.
 Streaks repeat in no card. The first run drew each limit once in the risk table, which was too noisy; the final run averages all 200 draws.
 - **Next:** read the forward card at 60 and 120 bets. Nothing about it changes before then.
+
+### Four studies from the issue queue, pre-registered 2026-12-23 before any run (`lab/studies/issue_queue.py`)
+
+One session, so four tests here and two on the NBA desk: six chances at a lucky pass. Lines are filtered by `lab/lines.py`, ranges are 95% with whole days
+resampled, old consensus closes are graded at -110 and DraftKings lines at their real prices. 2027 runs through 2026-12-22. If explore fails, the holdout stays closed.
+
+**Fast team against slow team (#74).** The slower team may set the tempo more often than an average of the two says, so the total is too high.
+- Pace gap = the difference between the two teams' adjusted tempo that morning (our ratings, games from day 14 on). **The cut is 5 possessions**, the one written into
+  `tempo_mismatch_totals.py` in the first week. Bet the under at the close. Gaps of 3 and 8 are shown, not chosen from.
+- Explore 2018-2023, holdout 2026-2027. Passes if unders beat 52.38% on explore at one-sided p < 0.05, and again on 200+ holdout games.
+- Seen before: the outlier hunt scanned the pace gap among hundreds of features and it did not reach its board. Expected: nothing.
+
+**Underdogs that live on threes (#75).** Many threes mean bigger swings, which helps a team getting 10 or more.
+- Underdogs of 10+ at the line bet, both teams with 5+ games. **Three-heavy** = the underdog's share of shots from three is in the top third of all teams with 5+ games that morning.
+- Explore 2015-2023 closes. Holdout 2026-2027 closes, with the opener printed beside it.
+- Passes if, on both sets, the three-heavy group beats 52.38% and its win rate is above the other underdogs' by a gap whose range is above zero.
+- Expected: a small gap in the right direction that does not clear the bar. The cover is about the middle of the result, and bigger swings move the middle very little.
+
+**The luck totals at the close (#76).** `edge-luck-total-open`'s frozen pick (gap 4+, 1.5+ of it from luck, four factors and totals terms), made at the closing total with that morning's
+ratings and the slate's closing scale. Coefficients come from earlier seasons only.
+- First, as a check on the code, 2018-2023 must come out near the 54.3% of 1,326 found on 2026-12-22. That number is the reason for this test and counts for nothing.
+- The test is 2026 and 2027 at DraftKings' closing prices. Passes if the return is above zero in each season and the two together beat their break-even at one-sided p < 0.05.
+- Seen before: the same rule re-fired at a line three quarters of the way to the close, on these same games. So this is not a clean look, and a pass joins the paper book on **watch** only.
+- Expected: about break-even. The move is gone by the close and only a small error in the close itself is left.
+
+**Which three bets belong on the card? (#77).** The card takes the first three luck bets of a day. A higher bar for later spots keeps a place open for a better bet.
+- Ten versions: the higher bar covers the third spot, or the second and third. It is one of: gap 1 or 2 points above the rule's own, or a luck part of 2.0, 2.5 or 3.0 points.
+  The order of a day's bets is drawn at random 200 times, as in `card.py`, and every version sees the same orders.
+- Choose the version with the highest worth a bet on 2026 among those keeping 90+ bets a season. Look at that one alone on 2027.
+- Passes if its worth beats the live card's by a range above zero in 2026 and by a positive average in 2027. Even then it is a proposal to the owner: these seasons found the rules.
+- Expected: worth rises a little with the gap, by less than can be told from noise.
