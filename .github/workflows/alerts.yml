@@ -4,12 +4,17 @@
 # PHONE_ALERTS (a repository secret) is the code the app shows under More, Phone alerts. This job is
 # the only place that ever sees it. Without it the job says so and stops.
 name: alerts
+run-name: ${{ inputs.at && format('Opener alert, price seen {0}', inputs.at) || 'Test alert' }}  # read by `quant alerts --speed`
 
 on:
   workflow_dispatch:
     inputs:
       message:
         description: "Leave empty to send a test alert (the desk fills this in)"
+        type: string
+        default: ""
+      at:
+        description: "Leave empty (when the desk saw the price)"
         type: string
         default: ""
 

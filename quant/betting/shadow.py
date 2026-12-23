@@ -472,6 +472,9 @@ class Rule:
     # only forward shadow bets count; lab/findings/2026-12-19-edge-portfolio.md).
     evidence: str = "replay"
     open_only: bool = False  # entry "open" only when our first line is still the book's opener
+    # How far an opener bet may slip and still be worth taking in every replay season: (points, cents on
+    # the price), one or the other. (0, 0): only the number and price posted. Told in phone alerts.
+    slip: tuple[float, int] = (0.0, 0)
     exact: str = ""  # the precise test, when `name` puts it in plain words
 
 
@@ -567,7 +570,8 @@ RULES = [
     # Every cut of the luck part from 0.5 to 2.5 points wins in both seasons (2026-12-22-honest-opener.md).
     Rule("edge-luck-spread-open", "Edge model's spread side at the opener, when luck and the four factors drive the gap",
          "spread", "open", _edge_luck("spread", 3), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True,
-         exact="Edge spread side at the opener, gap 3+, 1.5+ of it from the luck and four-factor terms"),
+         exact="Edge spread side at the opener, gap 3+, 1.5+ of it from the luck and four-factor terms",
+         slip=(0.5, 10)),  # +1.3% half a point worse, +0.4% ten cents dearer; no other candidate can slip (lab/findings/2026-12-23-alert-limits.md)
     Rule("edge-luck-total-open", "Edge model's total side at the opener, when luck and the four factors drive the gap",
          "total", "open", _edge_luck("total", 4), MOVE, "2026-2027", "candidate", evidence="walk-forward", open_only=True,
          exact="Edge total side at the opener, gap 4+, 1.5+ of it from the luck, four-factor and totals terms"),

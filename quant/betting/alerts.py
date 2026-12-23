@@ -5,6 +5,7 @@ in the NCAAB desk), so the alert leaves right after the bet is saved. Two halves
 
   `quant alerts --since T`   the desk, after a step is saved: message() over the paper bets posted since
                              T, handed to the `alerts` workflow. Standard library only, no secrets.
+  `quant alerts --speed`     how long past alerts took, from that workflow's runs.
   `quant alerts --send`      that workflow (.github/workflows/alerts.yml): encrypts the message for each
                              phone in the PHONE_ALERTS secret and hands it to the phone's push service.
 
@@ -17,8 +18,10 @@ PHONE_ALERTS is one code per phone, separated by spaces or new lines. A code is 
 import base64
 import json
 import os
+import re
+import statistics
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -27,6 +30,8 @@ from quant.betting import shadow
 
 ET = ZoneInfo(C.TIMEZONE)
 SHOWN = 4      # bets spelled out in one alert; the rest are counted
+STRONG = 0.04  # replay worth a bet at the opener that earns the word "Strong"
+GOAL = 120     # seconds from seeing a price to the alert leaving (issue #44 in the NCAAB desk)
 TTL = 60 * 60  # seconds a push service may hold an alert for a phone that is off: later, the price is gone
 
 
@@ -34,46 +39,105 @@ def _when(iso: str, fmt: str) -> str:
     return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(ET).strftime(fmt).replace(" 0", " ").lstrip("0")
 
 
+def _line(market: str, side: str, line: float) -> str:
+    return f"{line:g}" if market == "total" else "PK" if line == 0 else f"{line:+g}"
+
+
+def dearer(price: int, cents: int) -> int:
+    """`price` made `cents` worse: 5 cents worse than -105 is -110, 10 worse than +102 is -108."""
+    p = (price if price > 0 else price + 200) - cents
+    return p if p >= 100 else p - 200
+
+
 def _bet(p: shadow.Paper) -> str:
+    who = p.side.title() if p.market == "total" else p.home if p.side == "home" else p.away
+    return f"{who} {_line(p.market, p.side, p.line)} ({p.price:+d})"
+
+
+def _game(p: shadow.Paper) -> str:
     if p.market == "total":
-        what = f"{p.side.title()} {p.line:g}"
-    else:
-        what = f"{p.home if p.side == 'home' else p.away} {'PK' if p.line == 0 else f'{p.line:+g}'}"
-    return f"{what} ({p.price:+d})"
+        return p.matchup
+    return f"vs {p.away}" if p.side == "home" else f"{'vs' if p.neutral else 'at'} {p.home}"
 
 
-def message(book: list[shadow.Paper], since: str, candidates: set[str], now: float | None = None) -> dict | None:
+def _ours(p: shadow.Paper) -> str:
+    """Our own number for the bet's side, on the same scale as the book's."""
+    if p.model_edge is None:
+        return ""
+    n = round(p.line + (p.model_edge if p.side == "over" else -p.model_edge), 1)
+    return f", ours is {_line(p.market, p.side, n + 0.0)}"
+
+
+def _slipped(p: shadow.Paper, points: float) -> str:
+    return _line(p.market, p.side, p.line + (points if p.side == "over" else -points))
+
+
+def _target(p: shadow.Paper, slip: tuple[float, int]) -> str:
+    """The worst number and price still worth taking (shadow.Rule.slip)."""
+    points, cents = slip
+    if not points:
+        return f"Only at {_line(p.market, p.side, p.line)} ({p.price:+d}) or better."
+    return f"Good to {_slipped(p, points)} at {p.price:+d}, or {_line(p.market, p.side, p.line)} at {dearer(p.price, cents):+d}."
+
+
+def message(book: list[shadow.Paper], since: str, rules: dict[str, dict], now: float | None = None) -> dict | None:
     """One alert for every opener bet a candidate rule posted at or after `since`, or None.
+    `rules`: {candidate rule id: {"worth": replay worth or None, "slip": (points, cents)}}.
 
-    Only prices that could still be there: a late bet or a game already under way is left out.
-    Two rules on the same side of one game are one bet."""
+    Only prices that could still be there: a late bet or a game already under way is left out. Two
+    rules on the same side of one game are one bet, told by the stronger rule. A lock screen shows
+    about four lines, so the team and its number come first, then the worst price still worth taking.
+    `at` is when the desk saw the price: the phone turns it into "seen 40 seconds ago" (web/sw.js)."""
     now = time.time() if now is None else now
+    worth = lambda p: rules[p.rule].get("worth") or 0.0  # noqa: E731
+    fresh = [p for p in book if p.rule in rules and p.entry == "open" and p.result == "pending" and not p.late
+             and shadow._ts(p.posted_at) >= shadow._ts(since) and shadow._ts(p.tipoff) > now]
     bets: dict[tuple, shadow.Paper] = {}
-    for p in book:
-        if (p.rule in candidates and p.entry == "open" and p.result == "pending" and not p.late
-                and shadow._ts(p.posted_at) >= shadow._ts(since) and shadow._ts(p.tipoff) > now):
-            bets.setdefault((p.game_id, p.market, p.side), p)
+    for p in sorted(fresh, key=lambda p: (-worth(p), p.tipoff, p.game_id, p.market)):
+        bets.setdefault((p.game_id, p.market, p.side), p)
     if not bets:
         return None
-    first, *rest = ps = sorted(bets.values(), key=lambda p: (p.tipoff, p.game_id, p.market))
-    seen = f"{first.book} opener{'s' if rest else ''} seen {_when(max(p.entry_at for p in ps), '%I:%M %p')} ET. Check {'they' if rest else 'it'}'{'re' if rest else 's'} still there."
+    first, *rest = ps = list(bets.values())
     url = f"#paper?sport={C.SPORT}"
     if not rest:
-        title = f"Paper bet: {_bet(first)}"
-        body = f"{first.matchup}, {_when(first.tipoff, '%a %I:%M %p')} ET\n{seen}"
+        title = _bet(first) + (f", {first.matchup}" if first.market == "total" else "")
+        kind = "Strong paper bet" if worth(first) >= STRONG else "Paper bet"
+        body = "\n".join([_target(first, rules[first.rule]["slip"]),
+                          f"{_game(first)}, {_when(first.tipoff, '%a %I:%M %p')} ET{_ours(first)}",
+                          f"{kind} at {first.book}."])
         url = "#matchup?" + urlencode({"game": first.game_id, "away": first.away, "home": first.home, "neutral": int(first.neutral), "sport": C.SPORT})
     else:
-        title = f"{len(ps)} new {C.SPORT.upper()} paper bets"
-        lines = [f"{_bet(p)}, {p.matchup}" if p.market == "total" else _bet(p) for p in ps[:SHOWN]]
+        title = f"{_bet(first)} and {len(rest)} more"
+        good = lambda p: f", good to {_slipped(p, rules[p.rule]['slip'][0])}" if rules[p.rule]["slip"][0] else ""  # noqa: E731
+        lines = [f"{_bet(p)}{',' if p.market == 'total' else ''} {_game(p)}{good(p)}" for p in ps[:SHOWN]]
         more = [f"and {len(ps) - SHOWN} more"] if len(ps) > SHOWN else []
-        body = "\n".join([*lines, *more, seen])
-    return {"title": title, "body": body, "url": url, "tag": f"{C.SPORT}-{first.posted_at}"}
+        body = "\n".join([*lines, *more, f"Paper bets at {first.book}, strongest first. Pass on worse numbers."])
+    return {"title": title, "body": body, "url": url, "tag": f"{C.SPORT}-{first.posted_at}", "at": min(p.entry_at for p in ps)}
 
 
 def new_bets(since: str) -> dict | None:
     """The alert for what the ledger gained since `since`. "Candidate" is what the site calls one."""
-    candidates = {r["id"] for r in shadow.report()["rules"] if r["status"] in ("candidate", "live")}
-    return message(shadow.load(), since, candidates) if candidates else None
+    slip = {r.id: r.slip for r in shadow.RULES}
+    rules = {r["id"]: {"worth": (r["replay"] or {}).get("worth"), "slip": slip[r["id"]]}
+             for r in shadow.report()["rules"] if r["status"] in ("candidate", "live")}
+    return message(shadow.load(), since, rules) if rules else None
+
+
+def speed(runs: list[dict]) -> str:
+    """How long each alert took from the desk seeing the price to the push service taking it, read from
+    the alerts workflow's own runs: their titles carry `at`, and a run ends within seconds of sending. Without a phone set up
+    a run still counts, though it sent nothing."""
+    took = []
+    for r in runs:
+        seen = re.search(r"price seen (\S+Z)", r.get("display_title") or "")
+        if seen and r.get("conclusion") == "success" and r.get("head_branch") == "main":  # a branch only rehearses
+            took.append((seen[1], shadow._ts(r["updated_at"]) - shadow._ts(seen[1])))
+    if not took:
+        return "No bet has set off an alert yet."
+    took.sort()
+    quick = sum(s <= GOAL for _, s in took)
+    return "\n".join([*(f"{at}  {s:.0f} seconds" for at, s in took[-20:]),
+                      f"{quick} of {len(took)} left within {GOAL} seconds ({quick / len(took):.0%}, the goal is 95%); the typical one took {statistics.median(s for _, s in took):.0f}."])
 
 
 # --- sending: only in the alerts workflow -----------------------------------------------------
@@ -127,10 +191,13 @@ def send(msg: dict, secret: str, push=None) -> int:
     return failed
 
 
-TEST = {"title": "The Quant: test alert", "body": f"This is how a new {C.SPORT.upper()} paper bet will reach you.",
-        "url": f"#paper?sport={C.SPORT}", "tag": "test"}
+def test_message() -> dict:
+    """What a real one looks like, with teams that don't exist."""
+    return {"title": "Test: Road St. +4.5 (-108)", "body": "Good to +4 at -108, or +4.5 at -118.\nThis is how a new "
+            f"{C.SPORT.upper()} paper bet will reach you.", "url": f"#paper?sport={C.SPORT}", "tag": "test",
+            "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
 def send_from_env() -> int:
     raw = os.environ.get("ALERT_MESSAGE", "").strip()
-    return 1 if send(json.loads(raw) if raw else TEST, os.environ.get("PHONE_ALERTS", "")) else 0
+    return 1 if send(json.loads(raw) if raw else test_message(), os.environ.get("PHONE_ALERTS", "")) else 0

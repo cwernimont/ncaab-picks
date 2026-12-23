@@ -266,6 +266,7 @@ def main(argv=None) -> int:
     ap.add_argument("--preview", action="store_true",
                     help="for `export`: fetch tomorrow's scoreboard, and today's before its first full run (the deploy job)")
     ap.add_argument("--since", help="for `alerts`: alert on opener bets posted since this UTC time")
+    ap.add_argument("--speed", action="store_true", help="for `alerts`: how long past alerts took to leave")
     ap.add_argument("--send", action="store_true", help="for `alerts`: send ALERT_MESSAGE, or a test (the alerts workflow)")
     a = ap.parse_args(argv)
     today = a.date or (site_today() if a.command == "export" else et_today())
@@ -276,13 +277,17 @@ def main(argv=None) -> int:
     elif a.command == "alerts":
         if a.send:
             return alerts.send_from_env()
+        from quant.data import desk
+        if a.speed:
+            runs = desk.github("GET", "actions/workflows/alerts.yml/runs?per_page=100")
+            log("GitHub didn't answer, so there is nothing to measure." if runs is None else alerts.speed(runs["workflow_runs"]))
+            return int(runs is None)
         if not a.since:
-            ap.error("alerts needs --since or --send")
+            ap.error("alerts needs --since, --send or --speed")
         msg = alerts.new_bets(a.since)
         if msg:
-            from quant.data import desk
             log(f"alert: {msg['title']}")
-            return 0 if desk.dispatch("alerts.yml", {"message": json.dumps(msg)}) else 1
+            return 0 if desk.dispatch("alerts.yml", {"message": json.dumps(msg), "at": msg["at"]}) else 1
     elif a.command == "export":
         warehouse.build()
         preview = todays = None
