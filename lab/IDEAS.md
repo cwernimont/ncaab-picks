@@ -240,3 +240,5 @@ betting it is already scaled to each day's lines.
   A new-total version joins the paper book on **watch** only if its expected-ROI range is above zero in 2026 and in 2027 and its expected ROI beats the old one's in both.
 - **Seen before:** overall error by period and the replay records of both rules. The season-by-season bias of these totals was not looked at for this registration.
 - Expected: recent misses win the choice by a little, Test 1 is close, and Test 2 changes almost nothing.
+
+**Done 2026-12-23** (`findings/2026-12-23-league-level.md`): dead. Fails both tests; the college total had almost no league-wide miss to fix.
