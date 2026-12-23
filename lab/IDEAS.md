@@ -242,3 +242,24 @@ betting it is already scaled to each day's lines.
 - Expected: recent misses win the choice by a little, Test 1 is close, and Test 2 changes almost nothing.
 
 **Done 2026-12-23** (`findings/2026-12-23-league-level.md`): dead. Fails both tests; the college total had almost no league-wide miss to fix.
+
+### Moneylines: the same bet, a better price? Pre-registered 2026-12-23 before any price was fetched (`lab/studies/moneylines.py`, #47)
+
+DraftKings posts a moneyline beside every spread. If it sets the moneyline with less care, or moves it later, two things could pay:
+a spread rule's side could be better value as a moneyline, and an opening moneyline that disagrees with its own spread could be wrong.
+
+- **Data:** DraftKings' opening and closing moneylines from ESPN's game summaries, every DraftKings game of 2026 and 2027 through 2026-12-21, joined to the opener
+  replay (evening-before information, flagged lines out). Only sides priced -500 to +500 at the opener with both prices posted at the open and the close.
+- **What a bet is worth:** the closing moneyline with the cut taken out by the power method (it takes more from longshots, which books are known to overprice), as a chance to win;
+  the bet is valued at its opening price with that chance. Spreads keep `markets.value_at_close`. Ranges are 95%, whole days resampled.
+- **Yardstick check first:** for the side whose moneyline shortened, real wins minus the close's chance, in 2026 and 2027 together. If its range leaves out zero, the tests
+  below are only a rough guide and nothing can pass. Favorites and underdogs are printed apart.
+- **Test A, the same side as a moneyline:** each bet of `edge-luck-spread-open` and of `edge-spread-open`, spread and moneyline worth paired. Passes for a rule if the moneyline
+  is worth more by a range wholly above zero in 2026 and by a positive average in 2027, and the moneyline's own worth is above zero in both. The other spread rules are printed only.
+- **Test B, the opener that disagrees with itself:** a curve from spread to win chance, fit on 2026 *closing* pairs, turns each opening spread (its two prices included) into a
+  chance. Bet the opening moneyline wherever that chance makes it worth 2% or more. Passes if worth is above zero over its whole range in 2027 on 100+ bets, and above zero on average in 2026.
+- **A pass** joins the paper book on **watch** and needs the data and grading work in #47 first. A fail on both closes #47 without adding columns nobody uses: ESPN keeps these prices.
+- **Seen before:** the spread bets' own records and worth. No moneyline price or result has been looked at.
+- Expected: A is close to zero (both prices come from one number, with a similar cut). B finds few bets.
+
+**Done 2026-12-23** (`findings/2026-12-23-moneylines.md`): dead. Both tests fail, also with the cut split evenly. Bet the spread.
