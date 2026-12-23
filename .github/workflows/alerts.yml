@@ -1,0 +1,47 @@
+# Sends one phone alert. The desk starts it after saving a new opener bet from a candidate rule
+# (quant/data/desk.py, quant/betting/alerts.py). Run it by hand, with the box empty, for a test alert.
+#
+# PHONE_ALERTS (a repository secret) is the code the app shows under More, Phone alerts. This job is
+# the only place that ever sees it. Without it the job says so and stops.
+name: alerts
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Leave empty to send a test alert (the desk fills this in)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      READY: ${{ secrets.PHONE_ALERTS != '' }}
+    steps:
+      - if: env.READY != 'true'
+        run: echo "::notice::No phone is set up, so nothing was sent. In the app, open More, then Phone alerts."
+
+      - if: env.READY == 'true'
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - if: env.READY == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - if: env.READY == 'true'
+        run: pip install -q pywebpush==2.5.0
+
+      - if: env.READY == 'true'
+        env:
+          PHONE_ALERTS: ${{ secrets.PHONE_ALERTS }}
+          ALERT_MESSAGE: ${{ inputs.message }}
+        run: python -m quant alerts --send
