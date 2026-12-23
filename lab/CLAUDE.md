@@ -11,8 +11,9 @@ Get it locally with `git fetch origin store && git worktree add data store`.
 
 ## The protocol (why most "edges" are noise)
 
-1. **Write the hypothesis first.** Add it to `IDEAS.md` with what you expect and why
-   the market might miss it.
+1. **Write the hypothesis first.** Every open idea is a `study` issue: that's the queue. Before you run one,
+   register it in `IDEAS.md` (what you expect, why the market might miss it, the settings and the pass bar) and
+   commit that. The commit is the proof that the test came before the result.
 2. **Study it** in Python (`lab/studies/`), R (`lab/r/`) or SQL (`lab/sql/`). Every study splits games
    by date: build and tune on the **explore** set (earlier ~70%), then look at the
    **holdout** (latest ~30%) once.

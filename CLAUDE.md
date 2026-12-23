@@ -73,6 +73,29 @@ divisions are written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That fil
 9. **Evidence is per sport.** An NBA finding is an NCAAB hypothesis until it is proven on
    college games. Cite NCAAB findings (`lab/findings/`) for NCAAB settings.
 
+## Working through the open issues
+
+"Go through the open issues" means research as well as building. The queue is the open issues
+(`gh api "repos/cwernimont/ncaab-picks/issues?state=open&per_page=100"`), and their labels say what kind of work each one is:
+
+| Label | The work | It's finished when |
+|---|---|---|
+| none of these | build or fix something | the change is merged |
+| `study` | a research question: register it, run it once, write it up (`lab/CLAUDE.md`) | the finding is merged. "Dead" is a finished study |
+| `compare-notes` | read our findings against the other desk's lab and the live record | this round's note is merged. The issue stays open |
+| `waiting` | not yet: its **Ready** line names a date or a bet count | check that line each session; once it's met, remove the label and do it |
+
+1. **Order:** money or live-service bugs first, then `waiting` issues that have come due, then take turns: one build,
+   one study. A session that works through several issues includes at least one `study` or `compare-notes`
+   when one is ready.
+2. **More studies must not mean more lucky finds.** Write the test and its pass bar in `lab/IDEAS.md` and commit
+   them before any run. Look at the holdout once. Never loosen a bar, retry a failed test with new cuts, or read a `waiting` test early.
+   Say how many studies the session ran when you report one that passed.
+3. **New ideas become issues** (the `Study` template) with a row in `lab/IDEAS.md`. Search the findings first: most ideas are already answered.
+4. **Close by pull request** (`Closes #N`), so the finding and the issue stay tied. Standing issues say so and stay open.
+5. **Still the owner's call:** `LIVE_RULES`, `PICKS_PAUSED`, the promotion bar, and what goes on the card.
+6. **End with a list:** closed, opened, still waiting and until when.
+
 ## Tools for the statistical divisions (R&D, Model)
 
 | Tool | How |
