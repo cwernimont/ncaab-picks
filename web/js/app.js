@@ -5,6 +5,7 @@ import { percentiles, league } from "./stats.js";
 import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.js";
 import { follow } from "./score.js";
 import { jump } from "./jump.js";
+import { backdrop } from "./viz/backdrop.js";
 import { alertSetup, onAlert } from "./alerts.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
 import today from "./views/today.js";
@@ -180,6 +181,7 @@ async function main() {
   const tabs = $("#tabs"), toggle = $("#sports");
   tilt();
   lens($(".topbar-inner"));
+  backdrop();
   // The team map is a canvas, so a new theme needs a redraw.
   themeToggle(() => render(true));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render(true));
