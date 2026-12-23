@@ -195,8 +195,9 @@ export default function render(root, D) {
   const board = h("div", { class: "board" }), pickMarket = h("div", { class: "filters", style: "margin:0" }), said = h("p", { class: "sub" }), head = h("h3");
   // Every way into a game opens its preview over this page; the arrows step through what is on screen.
   let shown = [];
-  const openGame = (g, from = null, restore = false) => preview(D, g, { from, restore, games: shown.some((x) => x.id === g.id) ? shown : [g],
-    closed: (last) => root.querySelector(`[data-key="${CSS.escape(String(last.id))}"]`)?.focus({ preventScroll: true }) });
+  const square = (g) => root.querySelector(`[data-key="${CSS.escape(String(g.id))}"]`);
+  const openGame = (g, from = null, restore = false) => preview(D, g, { from: restore ? null : from || square(g), restore, games: shown.some((x) => x.id === g.id) ? shown : [g],
+    home: square, closed: (last) => square(last)?.focus({ preventScroll: true }) });
   // Finals to replay: today's once a few are in, the last slate's until then.
   const finals = () => { const now = slate.filter((g) => scoreOf(g)?.final && landed(g, state.board) != null); const L = lastFinals(D);
     return now.length >= Math.min(5, slate.length || 1) || !L.date ? { games: now, when: "today" } : { games: L.games.filter((g) => landed(g, state.board) != null), when: shortDate(L.date) }; };

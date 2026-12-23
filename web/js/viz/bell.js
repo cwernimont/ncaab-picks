@@ -38,7 +38,7 @@ export function bell(el, { margin, sigma, home, away, market, actual = null }) {
   const move = (e) => { const b = svg.getBoundingClientRect(); line = Math.round(-(lo + ((e.clientX - b.left) / b.width) * (hi - lo)) * 2) / 2 || 0; line = Math.max(-40, Math.min(40, line)); draw(); };
   svg.addEventListener("pointerdown", (e) => { held = true; svg.setPointerCapture(e.pointerId); move(e); });
   svg.addEventListener("pointermove", (e) => { if (held) move(e); });
-  for (const t of ["pointerup", "pointercancel"]) svg.addEventListener(t, () => { held = false; });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(t, () => { held = false; });
   svg.addEventListener("keydown", (e) => {
     const by = { ArrowLeft: 0.5, ArrowDown: 0.5, ArrowRight: -0.5, ArrowUp: -0.5 }[e.key];
     if (!by) return;

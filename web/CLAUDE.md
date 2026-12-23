@@ -32,7 +32,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
 - `js/preview.js`: the game preview, a sheet over Today that renders Matchup for one game (`peek`). It
   adds a history entry at the same address (`history.state.peek`), so Back closes it and coming back
-  reopens it. Anything appended to `body` that must show above it uses `popover="manual"` (tooltips, terms)
+  reopens it. A square spins into the sheet and the sheet turns back into its square (`flight` in `js/motion.js`). Anything appended to `body` that must show above it uses `popover="manual"` (tooltips, terms)
+- `js/pull.js`: pulling that sheet down to close it, from anywhere on it. At the top of its content it follows the
+  finger. Scrolled down, only a hard swipe that runs to the bottom of the screen closes it (`HARD`), so a flick back up
+  the page still scrolls
 - `js/advice.js` `betsOn()`: the bet a game shows per market. A candidate rule's paper pick, else our
   lean (0.5+ points off the line), and the page always says which, because a lean is not a bet
 - `js/viz/livebars.js`: the total and spread bars at the top of a game, each against its line. Orange
@@ -58,7 +61,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   words; `js/jump.js`: the quick finder (`/` or Ctrl/Cmd+K)
 - `js/charts.js`: SVG line, bar (+CI whiskers), scatter, histogram, with hover tooltips
 - `js/motion.js`: all motion: `onView`/`reveal` (draw when seen), `drop`, `countUp`, `tilt`, `swap` (view transitions),
-  `flip` (cards glide to their new places), `roll`, `bump`, `turn`, `riffle`
+  `flip` (cards glide to their new places), `flight` (a card spins open into the sheet, and back), `land`, `roll`, `bump`, `turn`, `riffle`
 - `js/stats.js`: stat catalogue, percentiles, and JS copies of the Model's projections:
   `edgeProject()` (the live `quant/model/edge.py`, from `model.json`; `model.json`'s `sport`
   picks the NBA or NCAAB formula) and `project()` (the efficiency model, the fallback)

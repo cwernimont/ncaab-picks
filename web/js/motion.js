@@ -135,6 +135,12 @@ export function bump(el) {
   el.animate([{ transform: "scale(1.45)" }, { transform: "scale(1)" }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 
+// A card taking the weight of what just landed on it.
+export function land(el) {
+  if (reduced() || !el.animate) return;
+  el.animate({ scale: ["1", ".965", "1.012", "1"] }, { duration: 380, easing: "ease-out" });
+}
+
 // A tile turning over, for a bet that just got its answer.
 export function turn(el, delay = 0) {
   if (reduced() || !el.animate) return;
@@ -154,6 +160,41 @@ export function riffle(el, names, last, ms = 1100) {
     };
     next();
   });
+}
+
+// A card picked up off the page: it spins as it grows and lands as the sheet, which is its other
+// side. `home`: the same trip back, a half turn. The sheet can be used, or closed, in mid-air.
+export function flight(card, sheet, home = false) {
+  const a = card.getBoundingClientRect(), b = sheet.getBoundingClientRect();
+  const face = card.cloneNode(true), flyer = document.createElement("div");
+  for (const k of ["data-key", "href", "style"]) face.removeAttribute(k);
+  face.classList.remove("tilt");
+  Object.assign(flyer, { className: "flyer", popover: "manual", inert: true });
+  flyer.setAttribute("aria-hidden", "true");
+  flyer.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
+  flyer.append(face);
+  document.body.append(flyer);
+  flyer.showPopover(); // the top layer, over the sheet
+  card.style.visibility = "hidden";
+  sheet.classList.add("flying");
+  const mix = (p, q, k) => p + (q - p) * k, smooth = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
+  const spin = (u) => Math.sin((Math.PI * u) / 2) ** 1.3; // off the page at once, slowing as it opens
+  const mid = (r) => [r.left + r.width / 2, r.top + r.height / 2], [ax, ay] = mid(a), [bx, by] = mid(b);
+  const N = 48, front = [], back = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, g = home ? 1 - smooth(u) : smooth(u), turn = home ? 180 * g : 540 * spin(u), up = Math.sin(Math.PI * u);
+    const x = mix(ax, bx, g), y = mix(ay, by, g) - up * (home ? 24 : 46), w = mix(a.width, b.width, g), hh = mix(a.height, b.height, g);
+    const face = (cx, cy, r, deg) => `translate(${(x - cx).toFixed(1)}px, ${(y - cy).toFixed(1)}px) perspective(1800px) rotateX(${(up * 13).toFixed(2)}deg) rotateY(${deg.toFixed(2)}deg) rotateZ(${(up * (home ? 2 : -5)).toFixed(2)}deg) scale(${(w / r.width).toFixed(4)}, ${(hh / r.height).toFixed(4)})`;
+    const shows = Math.cos((turn * Math.PI) / 180) > 0;
+    front.push({ transform: face(ax, ay, a, turn), opacity: shows ? 1 : 0 });
+    back.push({ transform: face(bx, by, b, turn - 180), opacity: shows ? 0 : 1 });
+  }
+  const how = { duration: home ? 440 : 820, fill: "both" }, runs = [flyer.animate(front, how), sheet.animate(back, how)];
+  // Home, the sheet stays turned away until its owner removes it.
+  let air = true;
+  const tidy = () => { if (!air) return; air = false; flyer.remove(); card.style.visibility = ""; sheet.classList.remove("flying"); if (!home) runs[1].cancel(); };
+  const done = Promise.all(runs.map((r) => r.finished)).then(tidy, tidy);
+  return { done, flying: () => air, cancel: () => { tidy(); runs.forEach((r) => r.cancel()); }, reverse: () => { home = true; runs.forEach((r) => { r.updatePlaybackRate(-1.6); }); } };
 }
 
 // Real glass bends what passes behind its edge. Chromium can run an SVG displacement over the
