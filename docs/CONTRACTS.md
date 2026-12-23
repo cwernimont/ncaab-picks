@@ -163,6 +163,17 @@ open, `first` = a modelled first look half-way from the open to the close, `preg
 `Stats` = `{n, w, l, p, units, roi, win, clv_n, clv_mean, clv_lo, clv_hi, worth, worth_lo, worth_hi}` (ROI per unit risked at the
 book's prices; intervals are 95%; `worth` = expected profit per unit if the close was fair, `markets.value_at_close`, null in replays of rules that bet the close; `C.WORTH_FAIR` lists the markets where it can be taken at face value).
 
+## Phone alerts (`quant/betting/alerts.py`, `.github/workflows/alerts.yml`)
+
+After a step is saved to `store`, the desk runs `quant alerts --since <step start, UTC>`. If a rule the site calls `candidate` (or `live`) posted an
+`open` bet since then, it starts the `alerts` workflow with the input `message`, a JSON string:
+`{title, body, url, tag}`. `url` is a page of the site as a hash (`#matchup?game=…&sport=…` for one bet, `#paper?sport=…` for several). Late bets and
+games under way are left out, and two rules on one side of a game are one bet. The message is public, like everything in this repository.
+
+`PHONE_ALERTS` (repository secret, read only by that workflow): one code per phone, separated by spaces or new lines. A code is unpadded base64url of
+`{endpoint, p256dh, auth, key}`: the phone's push subscription and the private half (32 raw bytes, base64url) of the key pair the subscription was
+made with. `web/js/alerts.js` makes it on the phone; `web/sw.js` shows the message. Never print a code or an endpoint.
+
 ## `data/ratings.json` (store branch)
 
 Owned by **Data**. `{date, season, teams: {<team name>: Profile}}`, where a Profile is the

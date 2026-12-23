@@ -5,6 +5,7 @@ import { percentiles, league } from "./stats.js";
 import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.js";
 import { follow } from "./score.js";
 import { jump } from "./jump.js";
+import { alertSetup, onAlert } from "./alerts.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
 import today from "./views/today.js";
 import performance from "./views/performance.js";
@@ -201,6 +202,7 @@ async function main() {
   tabs.after(menu);
   const seek = () => { const D = cache.get(currentSport(parseHash().params)); if (D) jump(D, VIEWS); };
   menu.append(h("button", { type: "button", onclick: () => { openMenu(false); seek(); }, text: "Find a team or game" }));
+  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); alertSetup(); }, text: "Phone alerts" }));
   $("#find").addEventListener("click", seek);
   document.addEventListener("keydown", (e) => {
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest?.("input, select, textarea, dialog"))) { e.preventDefault(); seek(); }
@@ -308,6 +310,8 @@ async function main() {
     cache.clear();
     render(true);
   });
+  // An alert is about something new, so it opens on fresh data.
+  onAlert((hash) => { cache.clear(); if (location.hash === hash) render(true); else location.hash = hash; });
   render();
 }
 

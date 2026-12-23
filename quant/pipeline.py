@@ -1,6 +1,6 @@
 """The pipeline: runs every division in order. Owned by Data & Platform.
 
-Entry point: `python -m quant [run|lines|desk|export|prior|history|warehouse|sql] [--date YYYY-MM-DD]`.
+Entry point: `python -m quant [run|lines|desk|alerts|export|prior|history|warehouse|sql] [--date YYYY-MM-DD]`.
 
 `run` is idempotent and safe to call as often as you like: it collects final
 scores for recent days, adds yesterday's box scores to the season game log,
@@ -28,7 +28,7 @@ from zoneinfo import ZoneInfo
 
 from quant import config as C
 from quant import model
-from quant.betting import ledger, picker, shadow
+from quant.betting import alerts, ledger, picker, shadow
 from quant.data import espn, gamelog, ratings as rt, snapshots as slate, teams, warehouse
 from quant.site import export
 
@@ -253,7 +253,7 @@ def main(argv=None) -> int:
         from quant.data import desk
         return desk.main(argv[1:])
     ap = argparse.ArgumentParser(prog="quant")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "lines", "desk", "export", "prior", "history", "warehouse", "sql"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "lines", "desk", "alerts", "export", "prior", "history", "warehouse", "sql"])
     ap.add_argument("query", nargs="?", help="for `sql`: a SQL string or a path to a .sql file")
     ap.add_argument("--date", type=date.fromisoformat, help="betting day (default: today, ET)")
     ap.add_argument("--season", type=int, help="for `prior`: the season to build a prior for (default: this one)")
@@ -262,12 +262,24 @@ def main(argv=None) -> int:
                     help="for `lines`: days past today to record (default %(default)s)")
     ap.add_argument("--preview", action="store_true",
                     help="for `export`: fetch tomorrow's scoreboard for the Matchup preview (the deploy job)")
+    ap.add_argument("--since", help="for `alerts`: alert on opener bets posted since this UTC time")
+    ap.add_argument("--send", action="store_true", help="for `alerts`: send ALERT_MESSAGE, or a test (the alerts workflow)")
     a = ap.parse_args(argv)
     today = a.date or et_today()
     if a.command == "run":
         run(today)
     elif a.command == "lines":
         lines_only(today, a.days)
+    elif a.command == "alerts":
+        if a.send:
+            return alerts.send_from_env()
+        if not a.since:
+            ap.error("alerts needs --since or --send")
+        msg = alerts.new_bets(a.since)
+        if msg:
+            from quant.data import desk
+            log(f"alert: {msg['title']}")
+            return 0 if desk.dispatch("alerts.yml", {"message": json.dumps(msg)}) else 1
     elif a.command == "export":
         warehouse.build()
         preview = None

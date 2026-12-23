@@ -14,6 +14,8 @@ instead of one cron tick per run, `python -m quant desk` loops for DESK_MINUTES:
   - after each step, commits data/ and pushes it to `store` (pull --rebase first);
   - after each full run, and any step that wrote a bet, dispatches the deploy workflow: an opener
     is worth most in its first minutes, so its bet can't wait for the hourly run;
+  - after each saved step, hands any new opener bet by a candidate rule to the `alerts` workflow
+    (`quant alerts`, quant/betting/alerts.py), which reaches the owner's phone;
   - at the end, in season, dispatches its own successor (`--handoff`).
 
 Each step runs in its own process, so a crash is a ::warning:: and the loop goes on; a step
@@ -38,6 +40,7 @@ from quant import config as C
 from quant.data import gamelog
 
 ET = ZoneInfo(C.TIMEZONE)
+ALERT_TIMEOUT = 60  # seconds
 TIMEOUT = {"run": 15 * 60, "lines": 5 * 60}  # seconds; a step is not started without this much time left
 DRY_SECONDS = {"run": 150, "lines": 40}       # what a step takes on GitHub, for --dry-run
 RUN_SOON = timedelta(minutes=5)                # skip a lines pass this close before a full run
@@ -212,11 +215,22 @@ class Alarm:
         return github("GET", f"issues?state=open&labels={ALARM_LABEL}")
 
 
+def alert(since: datetime) -> None:
+    """Hand the bets this step made to the alerts workflow. They are saved by now, and nothing here can stop the desk."""
+    try:
+        r = subprocess.run([sys.executable, "-m", "quant", "alerts", "--since", since.strftime("%Y-%m-%dT%H:%M:%SZ")], cwd=C.ROOT, timeout=ALERT_TIMEOUT)
+        if r.returncode:
+            warn(f"desk: quant alerts exited {r.returncode}; the bets are saved, but no phone alert went out")
+    except Exception as e:
+        warn(f"desk: phone alert failed: {e}")
+
+
 def real_step(store: Store, pull: bool):
     alarm = Alarm()
 
     def do(cmd: str) -> None:
-        stamp = datetime.now(ET).strftime("%Y-%m-%d %H:%M")
+        began = datetime.now(timezone.utc)
+        stamp = began.astimezone(ET).strftime("%Y-%m-%d %H:%M")
         print(f"::group::{stamp} ET  quant {cmd}", flush=True)
         ok = bets = False
         try:
@@ -234,6 +248,8 @@ def real_step(store: Store, pull: bool):
             else:
                 store.discard()
                 store.save("")  # still push anything an earlier step left unpushed
+            if ok:
+                alert(began)
             if ok and (cmd == "run" or bets):
                 dispatch("deploy.yml")
         except Exception as e:  # never let one step end the desk

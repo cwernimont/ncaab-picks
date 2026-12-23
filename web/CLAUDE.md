@@ -26,6 +26,8 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/app.js`: loads each sport's JSON, hash router (`#tab?key=value&sport=id`, so any view is linkable), sport toggle
 - `app.webmanifest`, `icons/`: make the site installable on a phone's Home Screen. Installed, the tabs sit at the bottom (`display-mode:standalone` in
   `css/app.css`), and the page redraws when it wakes to newer data (end of `main()` in `js/app.js`)
+- `js/alerts.js`, `sw.js`: phone alerts. The first makes the owner's setup code (More, Phone alerts), the second shows an alert and opens its page.
+  `sw.js` caches nothing: keep it that way, or a merge stops reaching phones at once
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus

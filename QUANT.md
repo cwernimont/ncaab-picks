@@ -101,6 +101,7 @@ These files do the same job in every desk. Fix a bug in one, fix it in all of th
 | `web/` (the whole dashboard) | one page serves every sport (below) |
 | `quant/betting/markets.py`, `ledger.py`, `picker.py` | the money math and the ledger |
 | `quant/betting/shadow.py` (everything but `RULES` and its helpers) | the paper book and the promotion bar |
+| `quant/betting/alerts.py`, `.github/workflows/alerts.yml` | phone alerts |
 | `quant/data/net.py`, `snapshots.py`, `linecheck.py`, `warehouse.py` | feed handling and line hygiene |
 | `quant/research/studies.py`, `quant/site/export.py` (except `model_doc`) | the Research tab and the site JSON |
 | `tests/test_money_math.py`, `tests/test_live_rules.py` | guards on real money |

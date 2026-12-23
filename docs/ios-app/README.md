@@ -21,25 +21,27 @@ record the price you really got.**
 ## Phases
 
 1. **Install (done 2026-12-22).** `web/app.webmanifest`, icons, a bottom tab bar when installed, and a redraw when the app wakes to newer data. One app covers both sports.
-2. **Alerts (#44).** A phone alert when a candidate rule makes an opener bet. Done when 95% arrive within 2 minutes of the desk writing the bet, over two weeks.
+2. **Alerts (#44, built 2026-12-22, waiting for the owner's phone).** A phone alert when a candidate rule makes an opener bet. Done when 95% arrive within 2 minutes of the desk writing the bet, over two weeks.
 3. **"I took it".** Log the line and price you really got. It stays on your phone, with an export for the lab, because both repositories are public.
    After 50 logged bets, compare with the paper prices. If the gap eats the edge, faster alerts come before any new feature.
 
 ## How alerts will work
 
 ```
-desk writes a bet ──► encrypts a short message ──► Apple's web push service ──► your phone
+desk saves a bet ──► starts the `alerts` job ──► encrypts the message ──► Apple's web push service ──► your phone
 ```
 
 - A button in the app asks for permission and shows one code. The owner pastes it into GitHub once, as a secret in each repository. It is what lets the desk reach that phone, so it never goes in the
   code, a log or a chat.
-- The desk's job gains one package (`pywebpush`), because Python's standard library can't encrypt the message. A failed alert must never stop a bet from being recorded.
+- Sending runs in its own short job, the only place that sees the secret or installs a package (`pywebpush`, because Python's standard library can't encrypt the message). It starts
+  after the bet is saved, so a failed alert can't cost a bet, and a new code works at once instead of at the desk's next restart. The price is a job start, well under a minute.
+- An alert waits an hour at most for a phone that is off. After that the price is probably gone.
 - Candidate rules only, unless the owner asks for more. Alerts state facts and say "paper bet" until a rule is live.
 - An alert can't beat our own look at the line: every 10 minutes from 6 PM to midnight ET, every 15 otherwise.
 
 ## Risks
 
-- iOS can drop a phone's subscription. The desk must notice a refused alert and say so, and the app must offer the button again.
+- iOS can drop a phone's subscription. The `alerts` job then fails and says to make a new code, and the app offers the button again.
 - WebKit has an open report of taps on alerts failing in installed apps (iOS 18.7). The alert's own text must be enough to act on.
 - No rule is proven yet. The luck rules have had no on-time bets, so alerts may be rare.
 
