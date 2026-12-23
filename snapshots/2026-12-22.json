@@ -9234,8 +9234,11 @@
      "team": "Auburn"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 90
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401920854": {
