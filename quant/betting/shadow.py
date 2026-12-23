@@ -134,18 +134,19 @@ def season_teams(season: int, before: str) -> Teams:
 def view(*, day: str, game_id: str, home: str, away: str, neutral: bool, entry: dict, opened: dict,
          m: float | None, t: float | None, h: dict, a: dict, h_conf: str, a_conf: str,
          rubric: dict | None = None, minor_post: bool = False,
-         m_eff: float | None = None, t_eff: float | None = None) -> dict:
+         m_eff: float | None = None, t_eff: float | None = None, mkt: float | None = None) -> dict:
     """One game as every rule sees it, live or in the replay.
 
     entry / opened: {home_spread, home_price, away_price, total, over_price, under_price}
     (opened = the book's opening line, for moves). m, t: calibrated model margin and total.
     rubric: {"home"|"away": {"score", "rank", "games"}} from that morning's team profiles.
     minor_post: an NIT/CBI/CIT-type game (the Model's `proj.minor_post`); no rule bets those.
-    m_eff, t_eff: the plain efficiency model's margin and total, calibrated to the same slate."""
+    m_eff, t_eff: the plain efficiency model's margin and total, calibrated to the same slate.
+    mkt: the home margin past closing lines alone say (quant/model/memory.py); live opener spreads only."""
     return {"date": day, "month": int(day[5:7]), "game_id": game_id, "home": home, "away": away,
             "neutral": bool(neutral), "line": entry, "open": opened, "m": m, "t": t, "h": h, "a": a,
             "h_conf": h_conf, "a_conf": a_conf, "rubric": rubric or {}, "minor_post": bool(minor_post),
-            "m_eff": m_eff, "t_eff": t_eff}
+            "m_eff": m_eff, "t_eff": t_eff, "mkt": mkt}
 
 
 def side_line(line: dict, market: str, side: str) -> float | None:
@@ -353,10 +354,38 @@ def _predicted_move_spread(g):
     k, eff, own, jan = MOVE_SPREAD, g["m_eff"] + hs, g["m"] - g["m_eff"], g["month"] <= 6
     lean = markets.implied(hp) - markets.implied(ap) if hp and ap else 0.0
     move = k["const"] + eff * (k["eff"] + jan * k["eff_jan"]) + own * (k["own"] + jan * k["own_jan"]) + lean * k["lean"] + hs * k["line"]
-    worth = {s: markets.value_at_close("spread", s, n, side_price(x, s) or C.DEFAULT_PRICE, n - m, C.DEFAULT_PRICE)
+    return _worth_side(x, move, MOVE_CUT)
+
+
+def _worth_side(line, move, cut):
+    """The spread side worth more than `cut` a unit at `line`'s number and price if it moves `move` points toward home."""
+    hs = line["home_spread"]
+    worth = {s: markets.value_at_close("spread", s, n, side_price(line, s) or C.DEFAULT_PRICE, n - m, C.DEFAULT_PRICE)
              for s, n, m in (("home", hs, move), ("away", -hs, -move))}
     best = max(worth, key=worth.get)
-    return best if worth[best] > MOVE_CUT else None
+    return best if worth[best] > cut else None
+
+
+# The same prediction with one more input: how far the opener sits from what past closing lines say
+# (quant/model/memory.py). Fit on 5,601 openers through MARKET_FIT_THROUGH, frozen for its forward test.
+# lab/findings/2026-12-23-market-memory.md
+MARKET_FIT_THROUGH, MARKET_CUT = "2026-12-23", 0.0
+MARKET_SPREAD = {"const": -0.13744, "eff": 0.16718, "own": 0.45084, "mkt": 0.10029, "eff_jan": 0.02737, "own_jan": -0.05728,
+                 "mkt_jan": 0.02959, "lean": 9.58667, "line": -0.01093}
+
+
+def _market_move_spread(g):
+    """The side worth anything at all after the cut if the spread closes where we predict, market number included."""
+    x, hs, hp, ap = g["line"], g["line"].get("home_spread"), g["line"].get("home_price"), g["line"].get("away_price")
+    if g["date"] <= MARKET_FIT_THROUGH or None in (hs, g["m"], g["m_eff"], g["mkt"]):
+        return None
+    if abs(hs) > C.MAX_ABS_SPREAD or abs(g["m"] + hs) > C.MAX_RAW_EDGE["spread"]:
+        return None
+    k, jan = MARKET_SPREAD, g["month"] <= 6
+    lean = markets.implied(hp) - markets.implied(ap) if hp and ap else 0.0
+    parts = {"eff": g["m_eff"] + hs, "own": g["m"] - g["m_eff"], "mkt": g["mkt"] + hs}
+    move = k["const"] + sum(v * (k[n] + jan * k[f"{n}_jan"]) for n, v in parts.items()) + lean * k["lean"] + hs * k["line"]
+    return _worth_side(x, move, MARKET_CUT)
 
 
 def _pace_spike_over(g):
@@ -476,6 +505,7 @@ class Rule:
     # the price), one or the other. (0, 0): only the number and price posted. Told in phone alerts.
     slip: tuple[float, int] = (0.0, 0)
     exact: str = ""  # the precise test, when `name` puts it in plain words
+    market_number: bool = False  # reads view["mkt"], worked out only for rules that ask
 
 
 SIT = "lab/findings/2026-12-18-situations-and-market.md"
@@ -487,6 +517,7 @@ RUBRIC_WF = "lab/findings/2026-12-19-rubric-walkforward.md"
 MOVE = "lab/findings/2026-12-22-honest-opener.md"
 MARCH = "lab/findings/2026-12-19-march.md"
 PREDICT = "lab/findings/2026-12-22-predicted-move.md"
+MEMORY = "lab/findings/2026-12-23-market-memory.md"
 # What each rule's line move is worth after the cut: lab/findings/2026-12-22-clv-value.md (VALUE below).
 
 RULES = [
@@ -579,6 +610,9 @@ RULES = [
     Rule("predicted-move-spread-open", "Spread we expect to move enough to beat the cut", "spread", "open",
          _predicted_move_spread, PREDICT, "2026-2027", evidence="forward-only", open_only=True,
          exact="Predicted open-to-close move makes the opener worth 2%+ a unit at its real price (fit frozen 2026-12-21)"),
+    Rule("market-move-spread-open", "Spread we expect to move, counting what past closing lines say about both teams", "spread", "open",
+         _market_move_spread, MEMORY, "2026-2027", evidence="forward-only", open_only=True, market_number=True,
+         exact="Predicted open-to-close move, market number included, makes the opener worth more than 0 a unit at its real price (fit frozen 2026-12-23)"),
     Rule("edge-spread-first", "Edge model's spread side at the morning line, gap 3+", "spread", "first",
          _edge("spread", 3), EDGE, "2026-2027"),
     Rule("edge-total-first", "Edge model's total side at the morning line, gap 4+", "total", "first",
@@ -757,7 +791,9 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
     pregame and close rules fire before that window, for `expected`. `skip(rec, rule)` drops a pair before
     any work (already posted). Shared by the shadow book and the desk's rule picks."""
     from quant.model import calibrated, rules_view  # upstream (Model); imported here to keep module import light
+    from quant.model.memory import market_margins
     snap = rules_view(snap)  # rules read the projection they were tested on
+    past = None  # the day's market numbers, once a rule needs them
     now = _ts(at or slate.now())
     teams = teams or season_teams(snap["season"], snap["date"])
     profiles = _profiles() if profiles is None else profiles
@@ -792,6 +828,8 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
                 state = lines.get("latest")
             else:
                 continue
+            if rule.market_number and past is None:
+                past = market_margins(snap["date"])
             g = view(day=snap["date"], game_id=rec["id"], home=rec["home"], away=rec["away"],
                      neutral=rec["neutral"], entry=_state(state), opened=opened,
                      m=proj.margin if proj else None, t=proj.total if proj else None,
@@ -800,7 +838,8 @@ def fires(snap: dict, rules: list[Rule], skip=lambda rec, rule: False, teams: Te
                      a_conf=ar.get("conf") or teams.conf.get(rec["away"], ""),
                      rubric=rubric_view(profiles, rscores, rec["home"], rec["away"]),
                      minor_post=(rec.get("proj") or {}).get("minor_post", False),
-                     m_eff=_scaled(rec, cal, "eff_margin", "eff_spread_scale"), t_eff=_scaled(rec, cal, "eff_total", "eff_total_scale"))
+                     m_eff=_scaled(rec, cal, "eff_margin", "eff_spread_scale"), t_eff=_scaled(rec, cal, "eff_total", "eff_total_scale"),
+                     mkt=past(rec["home"], rec["away"], rec["neutral"]) if rule.market_number else None)
             side = fire(rule, g)
             if side is not None:
                 yield rec, rule, g, side, opened
