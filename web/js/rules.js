@@ -29,11 +29,24 @@ export function ruleTag(D, id) {
     h("span", { class: "k", text: "Rule" }), ruleName(D, id));
 }
 
+// The same side of the same game is one bet however many rules made it: the first one posted speaks for them all.
+export function distinct(picks) {
+  const by = new Map();
+  for (const p of picks) {
+    const k = [p.date, p.game_id, p.market, p.side].join("|"), q = by.get(k);
+    if (!q || (p.posted_at || "") < (q.posted_at || "")) by.set(k, p);
+  }
+  return [...by.values()];
+}
+// The card: the few bets one bankroll would follow (shadow.json `card`). Null where the desk has none yet.
+export const hasCard = (D) => (D.shadow?.card?.rules || []).length > 0;
+export const cardPicks = (D) => (hasCard(D) ? (D.shadow.picks || []).filter((p) => p.card) : null);
+
 // The paper book in numbers, defined once for every tab. A bet written long after its quote
 // (`late`) counts toward nothing; an open bet is one still waiting for its result.
 const GRADED = new Set(["W", "L", "P"]);
 export function book(picks, today) {
-  const counted = picks.filter((p) => !p.late && p.result !== "void"), graded = counted.filter((p) => GRADED.has(p.result));
+  const counted = distinct(picks.filter((p) => !p.late && p.result !== "void")), graded = counted.filter((p) => GRADED.has(p.result));
   const n = (r) => graded.filter((p) => p.result === r).length, [w, l, p] = ["W", "L", "P"].map(n);
   const clvs = counted.map((q) => q.clv).filter(Number.isFinite);
   return {
@@ -64,6 +77,8 @@ export function tonight(D, picks = D.shadow?.picks || []) {
 }
 
 export function paperLine(D) {
+  const mine = cardPicks(D);
+  if (mine) return cardLine(D, mine);
   const B = book(D.shadow?.picks || [], D.meta.today), T = tonight(D), n = T.riding.length;
   const parts = [n ? `${n} paper bet${n === 1 ? "" : "s"} riding` : T.waiting.length ? `${T.waiting.length} paper bet${T.waiting.length === 1 ? "" : "s"} waiting on a final score` : T.early.length ? `Today's paper bets are in: ${T.tally}, not graded yet` : "No paper bets riding right now"];
   if (T.done.length && (n || T.waiting.length || !T.early.length)) parts.push(`${T.tally} so far today`);
@@ -75,6 +90,17 @@ export function paperLine(D) {
     h("b", { "aria-hidden": "true", text: "→" }));
 }
 
+// Today's line where the desk has a card: its bets and record first, the test book as the small print.
+function cardLine(D, mine) {
+  const B = book(mine, D.meta.today), T = tonight(D, mine), all = book(D.shadow.picks || [], D.meta.today), n = T.riding.length + T.waiting.length, max = D.shadow.card.per_day;
+  const parts = [n ? `${n} bet${n === 1 ? "" : "s"} on the card` : "Nothing on the card right now", B.graded.length ? `${B.record}, ${fmt.units(B.units)}` : "no results yet"];
+  if (T.done.length) parts.splice(1, 0, `${T.tally} so far today`);
+  return h("a", { class: "paper-line", href: "#paper" },
+    h("span", { class: "num" }, parts.join(" · ")),
+    h("small", { text: `At most ${max} a day. Testing every rule on the side: ${all.record}${all.graded.length ? `, ${fmt.units(all.units)}` : ""}` }),
+    h("b", { "aria-hidden": "true", text: "→" }));
+}
+
 // Real-money tabs while picks are paused: say so, and show the record that does exist.
 export function pausedPanel(D, what) {
   const B = book(D.shadow?.picks || [], D.meta.today);
@@ -82,8 +108,8 @@ export function pausedPanel(D, what) {
     h("div", {}, h("h3", { text: what }),
       h("p", { class: "muted", text: "Real-money picks are paused until a rule proves itself on paper. Every rule is betting pretend units at real prices meanwhile, and that record is live." })),
     h("div", { class: "tiles" },
-      tile("Paper record", B.record, B.risked ? fmt.pct(B.w / B.risked) + " wins, 52.4% breaks even" : "nothing graded yet"),
-      tile("Paper units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
+      tile("Test record", B.record, B.risked ? fmt.pct(B.w / B.risked) + " wins, 52.4% breaks even" : "nothing graded yet"),
+      tile("Test units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
       tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv))),
     h("a", { class: "btn", href: "#paper", text: "See the paper trades" }));
 }
