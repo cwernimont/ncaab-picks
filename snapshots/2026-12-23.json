@@ -1035,7 +1035,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T20:00Z"
   },
   "401920874": {
@@ -1283,8 +1283,11 @@
      "team": "Wagner"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 69,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T18:00Z"
   },
   "401921738": {
@@ -1638,7 +1641,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T19:00Z"
   },
   "401929173": {
