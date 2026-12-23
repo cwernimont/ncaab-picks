@@ -397,3 +397,7 @@ If a team's last few openers were all bet the same way, the opener may be slow t
   over the baseline have a range above zero. The third is new: in market-memory a shuffled input cleared the first bar 1 time in 12. Where the close failed the fairness test, real ROI must also be above zero in both.
 - **Seen before:** these openers and moves have been read by several studies, never as a team's own history. A pass joins the paper book on **watch**, nothing more.
 - **Expected:** a small gain on totals at best. The market number should already hold most of it.
+
+**Done 2026-12-23** (`findings/2026-12-23-repeat-moves.md`): passes in both markets. On the paper book as `repeat-move-spread-open` and `repeat-move-total-open`, fits frozen, only games from 2026-12-24 on count. Read at 120 and 400 bets, #89.
+
+- **Next:** rematches against the first meeting's close (#90) and teams new to the AP poll (#91).
