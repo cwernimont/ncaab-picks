@@ -2,6 +2,7 @@
 // them into one code; pasted into GitHub as the PHONE_ALERTS secret, it lets quant/betting/alerts.py
 // reach this phone. The code is never shown, stored or sent anywhere: it goes to the clipboard, once.
 import { h } from "./util.js";
+import { cardPicks } from "./rules.js";
 import { SPORTS } from "./sports.js";
 
 const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -15,6 +16,8 @@ export function onAlert(open) {
 
 // Runs inside the tap: iPhones only ask for permission straight from one.
 async function makeCode() {
+  await caches.delete("alerts").catch(() => {}); // what an old code brought says nothing about the new one
+  forget();
   if (await Notification.requestPermission() !== "granted") throw new Error("Alerts are blocked for this app. Allow them in your phone's Settings, under Notifications, then try again.");
   await navigator.serviceWorker.register("sw.js");
   const reg = await navigator.serviceWorker.ready;
@@ -31,6 +34,32 @@ function copier(label, text) {
     try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; setTimeout(() => { b.textContent = label; }, 1800); } catch { b.textContent = "Couldn't copy. Tap again"; }
   });
   return b;
+}
+
+// Alerts can stop without anyone being told: a push service accepts them for a phone it can no longer reach.
+// The phone knows what arrived (sw.js) and the page knows which bets sent one, so the page can compare.
+const SINCE = "quant.alerts.since", HELD = 70 * 60e3, SAME = 10 * 60e3; // a push waits an hour for a phone that's off; bets this close share an alert
+const forget = () => { try { localStorage.removeItem(SINCE); } catch { /* private mode */ } };
+export async function missedAlerts(D, now = Date.now()) {
+  if (D.missing || !(await current().catch(() => null))) return 0;
+  let since = NaN;
+  try { since = Number(localStorage.getItem(SINCE) || NaN); if (!since) localStorage.setItem(SINCE, String(since = now)); } catch { return 0; }
+  const got = (await caches.open("alerts").then((c) => c.match("got")).then((r) => r?.json()).catch(() => null)) || [];
+  const front = new Set((D.shadow?.rules || []).filter((r) => r.status === "candidate" || r.status === "live").map((r) => r.id));
+  const sent = [...new Set((cardPicks(D) || D.shadow?.picks || []).filter((p) => p.entry === "open" && !p.late && front.has(p.rule)).map((p) => Date.parse(p.posted_at)))]
+    .filter((t) => t > since && t < now - HELD).sort((a, b) => b - a);
+  let missed = 0, last = Infinity;
+  for (const t of sent) {
+    if (got.some((a) => a.came >= t - SAME && (a.tag === "test" || a.tag.startsWith(D.sport.id + "-") && Math.abs(Date.parse(a.tag.slice(D.sport.id.length + 1)) - t) < SAME))) break;
+    if (last - t > SAME) missed++;
+    last = t;
+  }
+  return missed;
+}
+// One can be a phone that was off for an hour. Two in a row is worth a look.
+export async function alertNotice(D) {
+  const n = await missedAlerts(D);
+  return n < 2 ? null : h("p", { class: "note", role: "status" }, `The last ${n} ${D.sport.label} alerts never reached this phone. `, h("button", { type: "button", class: "btn", onclick: alertSetup, text: "Fix alerts" }));
 }
 
 let box = null;

@@ -10,8 +10,12 @@ self.addEventListener("push", (e) => {
   const age = Math.max(0, Math.round((Date.now() - Date.parse(m.at)) / 1000)); // NaN without a time
   const old = age >= 600, n = age < 90 ? age : Math.round(age / 60), unit = age < 90 ? "second" : "minute";
   const seen = age >= 0 ? ` Price seen ${n} ${unit}${n === 1 ? "" : "s"} ago${old ? ", so it may be gone." : ". Check it now."}` : "";
-  // The phone remembers how long the last one took, for More, Phone alerts (js/alerts.js).
-  if (age >= 0) e.waitUntil(caches.open("alerts").then((c) => c.put("last", new Response(JSON.stringify({ at: m.at, age })))).catch(() => {}));
+  // The phone remembers what arrived and how long the last one took, so the page can tell when alerts stop (js/alerts.js).
+  e.waitUntil(caches.open("alerts").then(async (c) => {
+    if (age >= 0) await c.put("last", new Response(JSON.stringify({ at: m.at, age })));
+    const got = await c.match("got").then((r) => r?.json()).catch(() => null) || [];
+    await c.put("got", new Response(JSON.stringify([...got, { tag: String(m.tag || ""), came: Date.now() }].slice(-60))));
+  }).catch(() => {}));
   e.waitUntil(self.registration.showNotification(m.title || "The Quant", {
     body: (m.body || "Something new on the desk.") + seen, tag: m.tag, icon: "icons/icon-192.png", data: { url: m.url || "#today" },
   }));

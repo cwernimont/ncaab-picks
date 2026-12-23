@@ -27,7 +27,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `app.webmanifest`, `icons/`: make the site installable on a phone's Home Screen. Installed, the tabs sit at the bottom (`display-mode:standalone` in
   `css/app.css`), and the page redraws when it wakes to newer data (end of `main()` in `js/app.js`)
 - `js/alerts.js`, `sw.js`: phone alerts. The first makes the owner's setup code (More, Phone alerts), the second shows an alert and opens its page.
-  `sw.js` caches nothing: keep it that way, or a merge stops reaching phones at once
+  `sw.js` keeps no copy of the site: keep it that way, or a merge stops reaching phones at once. It does note which alerts arrived, and
+  `missedAlerts()` compares that with the bets that should have sent one: two missed in a row put a notice on Today and Paper trades
+- `js/mine.js`: "I took it", the line and price the owner really got on a followed bet, against the desk's. Saved in `localStorage`
+  (`quant.mine`) for both sports, never sent anywhere; "Copy for the lab" puts it on the clipboard as CSV
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
 - `js/views/*.js`: one file per tab; `drill.js` is the shared drill-down and sortable table
 - `js/preview.js`: the game preview, a sheet over Today that renders Matchup for one game (`peek`). It
