@@ -57,3 +57,5 @@ simulated rules, up to 800 bets at -110. Cells: ROI bar alone / ROI and CLV bars
 - Every opener rule, so every current candidate, has a short history and faces the higher bar.
 - The since-found check was the owner's call (2026-12-22), made after seeing which rules it blocks.
 - **Not done:** tightening the ROI bar for closing-line rules, which would make the bar more honest.
+
+**Later (2026-12-23):** the records before 2026 include other sites' projections as closes. `2026-12-23-site-lines.md` has them rebuilt; the same three rules are blocked.
