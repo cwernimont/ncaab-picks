@@ -4,8 +4,8 @@
   "eff_total_scale": 1.0,
   "n_spread": 75,
   "n_total": 75,
-  "spread_scale": 1.0444,
-  "total_scale": 0.9958
+  "spread_scale": 1.0464,
+  "total_scale": 0.9953
  },
  "created": "2026-12-22T15:07:01Z",
  "date": "2026-12-22",
@@ -161,16 +161,25 @@
       "over_price": -108,
       "total": 143.5,
       "under_price": -112
+     },
+     {
+      "at": "2026-12-23T00:07:00Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -3.5,
+      "over_price": -109,
+      "total": 144.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-22T23:47:00Z",
+     "at": "2026-12-23T00:07:00Z",
      "away_price": -109,
      "home_price": -111,
      "home_spread": -3.5,
-     "over_price": -108,
-     "total": 143.5,
-     "under_price": -112
+     "over_price": -109,
+     "total": 144.5,
+     "under_price": -111
     },
     "open": {
      "home_spread": -2.5,
@@ -640,7 +649,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401909704": {
@@ -1560,7 +1569,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401911062": {
@@ -1744,7 +1753,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401911063": {
@@ -1991,7 +2000,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911064": {
@@ -2175,7 +2184,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911317": {
@@ -3231,7 +3240,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911831": {
@@ -3617,7 +3626,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401911833": {
@@ -4214,7 +4223,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401916323": {
@@ -4540,7 +4549,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401917584": {
@@ -5386,8 +5395,11 @@
      "team": "Long Beach St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 83,
+    "home_score": 75
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-22T22:00Z"
   },
   "401917588": {
@@ -5553,7 +5565,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401918063": {
@@ -5710,7 +5722,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401918082": {
@@ -6603,7 +6615,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401919013": {
@@ -7288,7 +7300,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401920082": {
@@ -7454,7 +7466,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401920127": {
@@ -7777,7 +7789,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401920303": {
@@ -8217,7 +8229,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401920574": {
@@ -8712,16 +8724,25 @@
       "over_price": -115,
       "total": 149.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-23T00:07:00Z",
+      "away_price": -101,
+      "home_price": -119,
+      "home_spread": 5.5,
+      "over_price": -107,
+      "total": 149.5,
+      "under_price": -113
      }
     ],
     "latest": {
-     "at": "2026-12-22T21:52:00Z",
+     "at": "2026-12-23T00:07:00Z",
      "away_price": -101,
      "home_price": -119,
      "home_spread": 5.5,
-     "over_price": -115,
+     "over_price": -107,
      "total": 149.5,
-     "under_price": -105
+     "under_price": -113
     },
     "open": {
      "home_spread": 5.5,
@@ -9973,7 +9994,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-22T23:00Z"
   },
   "401921745": {
@@ -10314,7 +10335,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401921759": {
@@ -11346,7 +11367,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401922520": {
@@ -11775,7 +11796,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T00:00Z"
   },
   "401925635": {
