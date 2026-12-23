@@ -3158,7 +3158,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401911830": {
@@ -5096,8 +5096,11 @@
      "team": "Saint Mary's"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 72,
+    "home_score": 87
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401917586": {
@@ -5272,7 +5275,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401917587": {
@@ -7860,7 +7863,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920208": {
@@ -8231,7 +8234,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401920314": {
@@ -8619,8 +8622,11 @@
      "team": "Xavier"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 65,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T01:30Z"
   },
   "401920575": {
@@ -10492,8 +10498,11 @@
      "team": "BYU"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 49,
+    "home_score": 78
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401921751": {
@@ -10951,8 +10960,11 @@
      "team": "Utah"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 58,
+    "home_score": 68
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T02:00Z"
   },
   "401921807": {
@@ -13820,7 +13832,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-23T03:00Z"
   },
   "401928355": {
