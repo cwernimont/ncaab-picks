@@ -632,6 +632,9 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .jump-list button { display:grid; grid-template-columns:32px minmax(0, 1fr) auto; align-items:center; gap:12px; min-height:46px; padding:5px 13px; border:0; border-radius:13px; background:none; text-align:left; cursor:pointer } .jump-list b { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .jump-list small { color:var(--ink-2); font-size:13px }
 .jump-list [aria-selected="true"] { background:var(--surface-2) } .jump-list [aria-selected="true"] .crest { transform:scale(1.14) rotate(-6deg) } .jump-list .crest { transition:transform .35s var(--spring) }
 .more-tab, .more-menu { display:none }
+.setup { padding:22px 22px 18px; max-height:86vh; overflow-y:auto; margin-top:7vh } .setup h2 { margin:0 0 10px; font-size:24px } .setup p { margin:0 0 12px; color:var(--ink-2); font-size:15px; line-height:1.5 }
+.setup ol { margin:4px 0 14px; padding-left:22px } .setup li { margin-bottom:16px } .setup li::marker { font-weight:700 } .setup li p { margin:2px 0 8px } .setup-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px }
+.setup .go { background:var(--ink); color:var(--surface); border-color:transparent } .setup-note:empty { display:none }
 .loading { display:grid; place-items:center; min-height:52vh } .loading i { width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 34% 28%, #f3cdb2, #d59570 48%, #a9683f) }
 @media (prefers-reduced-motion:no-preference) {
   .loading i { animation:dribble .52s cubic-bezier(.3, 0, .7, .35) infinite alternate }
