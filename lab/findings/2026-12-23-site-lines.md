@@ -28,4 +28,7 @@ The model's own tests already left these lines out.
 - The opener rules that need no model still all lose at old closes (`2026-12-22-clv-value.md`, part 3): `dk-dog-10-open` 51.7% of 7,957, `neutral-dog-open` 50.5% of 1,090.
 - The model's totals at old closes were the one lead that rested on these lines, and it is gone (`2026-12-23-issue-queue.md`).
 
+- `quant/model/memory.py` (the market-memory paper rules) still reads these lines as closes. They only helped choose its settings from 2015-2023, and its fit is frozen for the
+  forward test, so it is left alone. Anyone refitting it should drop them.
+
 **Verdict:** promoted (plumbing).
