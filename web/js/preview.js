@@ -1,6 +1,6 @@
 // The game preview: a sheet over the home page with everything Matchup knows about one game.
 // Opening it adds a history entry at the same address, so Back closes it, and so does a pull down
-// from anywhere on a phone (js/pull.js). A square spins into the sheet and the sheet turns back into it.
+// from anywhere on a phone (js/pull.js). The sheet is the back of a game's square: opening turns the square over, closing turns it back.
 import { h, clear } from "./util.js";
 import { flight, land, reduced } from "./motion.js";
 import { pullDown } from "./pull.js";
