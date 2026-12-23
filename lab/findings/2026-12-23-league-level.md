@@ -3,7 +3,7 @@
 **Hypothesis:** the NBA desk's totals improved when they followed the league's current scoring and their own recent misses
 (nba-picks `lab/findings/2026-12-23-league-level.md`). The college total also has a fixed starting number, so it might drift the same way. (#57)
 
-**Data:** results only, no lines, for the projection: 36,645 games in 2016-2023 to choose, 16,838 in 2024-2027 (through Dec 22) to grade, once.
+**Data:** results only, no lines, for the projection: 36,645 games in 2016-2023 to choose, 16,838 in 2024-2027 (through Dec 21) to grade, once.
 The bet test uses the opener replay (2026-2027, DraftKings, evening-before information). Registered in `lab/IDEAS.md` before any run.
 Study: `python -m lab.studies.league_level [holdout|bets]`.
 
