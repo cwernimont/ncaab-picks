@@ -27,6 +27,29 @@ function gauge(kind, name) {
 }
 const put = (el, at) => { el.style.left = Math.max(0, Math.min(100, at)) + "%"; el.classList.toggle("far", at > 82); el.classList.toggle("near", at < 18); };
 
+// How many points each half of a spread bar holds, and where a total bar ends.
+const reach = (lead, need) => [10, 15, 20, 30, 40, 60, 90].find((v) => v >= Math.max(Math.abs(lead), Math.abs(need)) * 1.15) || 90;
+const ceiling = (line, now) => Math.max(line * 1.22, now * 1.08);
+const leader = (D, g, lead) => `${abbr(D, lead > 0 ? g.home : g.away)} by ${Math.abs(lead)}`;
+
+// The same bar, small, for one graded bet: the final score, the number it bet as a tick, and how far
+// apart they ended. The color is the desk's own grade. Null when the game has no final score.
+export function finalBar(D, g, p) {
+  const sc = g && scoreOf(g), m = margin(p, sc);
+  if (!sc?.final || m == null) return null;
+  const total = p.market === "total", tone = { W: "good", L: "bad" }[p.result] || "even";
+  const lead = sc.home - sc.away, need = p.side === "home" ? -p.line : p.line, points = sc.home + sc.away;
+  const span = reach(lead, need), top = ceiling(p.line, points), at = total ? (v) => (v / top) * 100 : (v) => 50 + (v / span) * 50;
+  const end = at(total ? points : lead), from = total ? 0 : Math.min(50, end);
+  const said = total ? `${points} points` : leader(D, g, lead), how = total ? totalText(p, m, true) : outcome(p, sc).text;
+  const hash = h("span", { class: "hash" }), tip = h("span", { class: "end", text: said });
+  put(hash, at(total ? p.line : need)); put(tip, end);
+  return h("div", { class: `live-bar mini ${total ? "total" : "spread"}`, "data-tone": tone },
+    h("div", { class: "bar-head" }, h("span", { class: "bar-name", text: "Final" }), h("b", { text: `${abbr(D, g.away)} ${sc.away}, ${abbr(D, g.home)} ${sc.home}` }), h("span", { class: "state", text: how })),
+    h("div", { class: "track-live", role: "img", "aria-label": `${said}. The bet was ${betText(D, g, p)}. ${how}` },
+      total ? null : h("span", { class: "zero" }), h("i", { class: "fill", style: `left:${from}%;width:${total ? end : Math.abs(end - 50)}%` }), hash, tip));
+}
+
 // bets: advice.js betsOn(). Returns { el, update }, or null when the game has no line.
 export function liveBars(D, g, bets) {
   if (!bets.spread && !bets.total) return null;
@@ -43,7 +66,7 @@ export function liveBars(D, g, bets) {
     const b = bets.spread, m = dress(S, b, sc), ours = -g.model?.home_line;
     // The bar runs from a tied game toward whoever leads; the hash is the lead the home team needs.
     const lead = sc ? sc.home - sc.away : ours, need = -b.homeLine;
-    span = Math.max(span, ...[10, 15, 20, 30, 40, 60, 90].filter((v, i, a) => v >= Math.max(Math.abs(lead || 0), Math.abs(need)) * 1.15 || i === a.length - 1).slice(0, 1));
+    span = Math.max(span, reach(lead || 0, need));
     const at = (v) => 50 + (v / span) * 50, end = at(lead || 0);
     S.fill.style.left = Math.min(50, end) + "%";
     S.fill.style.width = Math.abs(end - 50) + "%";
@@ -57,7 +80,7 @@ export function liveBars(D, g, bets) {
   }
   function total(sc) {
     const b = bets.total, m = dress(T, b, sc), line = b.line, now = sc ? sc.home + sc.away : g.model?.total, p = sc && !sc.final ? pace(sc, D.sport.minutes) : null;
-    top = Math.max(top, line * 1.22, (now || 0) * 1.08, Math.min(p || 0, line * 1.6) * 1.05);
+    top = Math.max(top, ceiling(line, now || 0), Math.min(p || 0, line * 1.6) * 1.05);
     const at = (v) => (v / top) * 100;
     T.fill.style.left = "0";
     T.fill.style.width = at(now || 0) + "%";

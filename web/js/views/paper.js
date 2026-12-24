@@ -9,6 +9,7 @@ import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, tipTime, 
 import { sparkline, showTip, hideTip } from "../charts.js";
 import { reduced, reveal, turn } from "../motion.js";
 import { forest } from "../viz/forest.js";
+import { finalBar } from "../viz/livebars.js";
 import { readinessPanel } from "./readiness.js";
 
 const state = { market: "all", status: "all", watchOpen: true };
@@ -295,7 +296,8 @@ function multiples(rules, picks) {
 }
 
 // `D`: where to offer "I took it", on the bets worth following.
-function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null }) {
+// `finals` (a pick's bar, or null) adds the final score against the number under each bet.
+function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null, finals = null }) {
   return h("div", { class: "pt-picks" }, picks.map((p) => {
     const r = rulesById[p.rule], t = now?.get(p);
     return h("div", { class: "pt-pick" },
@@ -316,7 +318,8 @@ function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = nu
       t ? h("div", { class: "pt-pick-res" }, t.o ? resultBadge(t.o.tone) : h("span", { class: "badge" }, h("span", { class: "dot" }), { live: "Under way", next: tipTime(p.tipoff), waiting: "Awaiting score" }[t.at]),
         h("span", { class: "num", text: t.o ? `${t.sc.away}-${t.sc.home}` : t.sc ? `${t.sc.away}-${t.sc.home}${standing(p, t.sc, minutes) ? ", " + standing(p, t.sc, minutes).toLowerCase() : ""}` : "" }))
       : h("div", { class: "pt-pick-res" }, resultBadge(p.result || "pending"),
-        h("span", { class: "num" + (p.profit > 0 ? " tone-up" : p.profit < 0 ? " tone-down" : ""), text: p.profit == null ? "" : fmt.units(p.profit) })));
+        h("span", { class: "num" + (p.profit > 0 ? " tone-up" : p.profit < 0 ? " tone-down" : ""), text: p.profit == null ? "" : fmt.units(p.profit) })),
+      finals?.(p));
   }));
 }
 
@@ -459,11 +462,12 @@ export default function render(root, D, params = {}) {
     root.append(words("clv", "worth", "roi", "replay", "holdout", "forward", "veto", "opener", "interval", "unit", "edge", "bar"));
 
     const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
+    const wanted = new Set(recent.map((p) => p.date + ":" + p.game_id)), played = new Map(D.games.map((g) => [g.date + ":" + g.id, g]).filter(([key]) => wanted.has(key)));
     root.append(h("div", { class: "grid", id: "results", style: "margin-bottom:16px;grid-template-columns:minmax(0,1fr)" },
       todayCard(D, picks, rulesById, few),
       lastSlate(graded, rulesById, D.meta.today),
-      card("Recently graded", recent.length ? "Newest first." : null,
-        recent.length ? longList(recent, rulesById, few) : empty("Nothing graded yet. Results land in the hours after each game.")),
+      card("Recently graded", recent.length ? "Newest first. The bar is the final score and the tick is the number we bet. Green won, red lost." : null,
+        recent.length ? longList(recent, rulesById, few, null, (p) => finalBar(D, played.get(p.date + ":" + p.game_id), p)) : empty("Nothing graded yet. Results land in the hours after each game.")),
       card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks.filter((p) => !p.late && GRADED.has(p.result))))));
 
     if (S.readiness || allRules.length) root.append(readinessPanel(S, D));
@@ -500,8 +504,8 @@ export default function render(root, D, params = {}) {
 }
 
 // A few at first, the rest on request.
-function longList(picks, rulesById, n, D = null) {
-  const box = h("div", {}, pickList(picks.slice(0, n), rulesById, { showDate: true, D }));
-  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true, D })) }));
+function longList(picks, rulesById, n, D = null, finals = null) {
+  const box = h("div", {}, pickList(picks.slice(0, n), rulesById, { showDate: true, D, finals }));
+  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true, D, finals })) }));
   return box;
 }
