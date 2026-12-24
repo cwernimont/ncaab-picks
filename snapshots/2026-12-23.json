@@ -1610,8 +1610,11 @@
      "team": "Arizona St."
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 60,
+    "home_score": 72
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-24T01:00Z"
   },
   "401928827": {
