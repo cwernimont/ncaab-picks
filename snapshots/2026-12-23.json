@@ -608,8 +608,11 @@
      "team": "Butler"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 80,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T23:00Z"
   },
   "401920577": {
@@ -867,7 +870,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-24T01:00Z"
   },
   "401920578": {
