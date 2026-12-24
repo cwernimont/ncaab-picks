@@ -52,3 +52,6 @@ One file per study, named `<YYYY-MM-DD>-<study>.md`, written whether the idea wo
 - [2026-12-23 Old closes that were never betting lines](2026-12-23-site-lines.md): promoted (plumbing); 5,039 closes before 2024 were numberFire's or TeamRankings' own numbers. Every closing-line rule's history is rebuilt without them; none changes status.
 - [2026-12-23 Scouting round 1](2026-12-23-scouting.md): six sources, abstracts only; one new idea, new rosters and coaches (#87).
 - [2026-12-23 Compare notes, round 1](2026-12-23-compare-notes.md): nothing new from the NBA lab. The first 21 live opener bets moved 0.3 points our way against 1.3 in the replay: too few to tell, #92 checks at 60.
+- [2026-12-23 Are teams that just entered the AP poll priced too high?](2026-12-23-new-ranked.md): dead; 49.8% of 846 at the close on explore, holdout not opened.
+- [2026-12-23 Do openers miss more on teams with a new roster?](2026-12-23-new-rosters.md): dead; the open-to-close move is no bigger for teams that turned over their roster, spreads or totals, 2026 or 2027.
+- [2026-12-23 When two teams meet again, does the opener lean on the first game?](2026-12-23-rematches.md): dead; the first meeting's line and score make the move forecast worse (-1.1 units [-2.4, -0.1]).
