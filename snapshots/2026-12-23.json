@@ -218,8 +218,11 @@
      "team": "Dayton"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 54,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-24T00:00Z"
   },
   "401917589": {
