@@ -6,7 +6,7 @@ import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.
 import { follow } from "./score.js";
 import { jump } from "./jump.js";
 import { backdrop } from "./viz/backdrop.js";
-import { alertSetup, onAlert } from "./alerts.js";
+import { alertNotice, alertSetup, onAlert } from "./alerts.js";
 import { SPORTS, byId, dataBase, homeSport } from "./sports.js";
 import today from "./views/today.js";
 import performance from "./views/performance.js";
@@ -281,6 +281,7 @@ async function main() {
       console.error(e);
       root.append(h("div", { class: "empty" }, h("p", { text: "Something went wrong rendering this view: " + e.message })));
     }
+    if (entry[0] === "today" || entry[0] === "paper") alertNotice(D).then((note) => { if (note && cache.get(showing) === D && parseHash().tab === (location.hash ? entry[0] : "today") && !root.querySelector(".alert-gone")) { note.classList.add("alert-gone"); root.prepend(note); } }).catch(() => {});
     for (const el of root.querySelectorAll(".tile-value, .facts dd:not(.clock)")) countUp(el);
     root.querySelectorAll(".tiles .tile, .card, .pick").forEach((el, i) => {
       el.classList.add("rise");

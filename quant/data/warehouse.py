@@ -50,7 +50,7 @@ CREATE TABLE box_scores (season INT, {", ".join(f"{f} {'TEXT' if f in ('date', '
 CREATE VIEW v_box_scores AS
 SELECT b.*,
   CASE WHEN line_flag IS NULL OR close_spread IS NULL THEN NULL
-       WHEN line_flag LIKE '%close_%' THEN 0 ELSE 1 END                     AS close_ok,
+       WHEN line_flag LIKE '%close_%' OR book IN ('numberfire', 'teamrankings') THEN 0 ELSE 1 END AS close_ok,
   CASE WHEN line_flag IS NULL OR open_spread IS NULL THEN NULL
        WHEN line_flag LIKE '%open_side%' OR line_flag LIKE '%open_flip%' THEN 0 ELSE 1 END AS open_ok,
   CASE WHEN line_flag IS NULL OR open_total IS NULL THEN NULL

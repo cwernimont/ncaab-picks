@@ -2,7 +2,8 @@
 average pace, but the slow team controls tempo more often, so unders hit.
 
 Rule tested: in games with a large tempo gap, bet the under at the first line we saw.
-Compared against the same rule in games with a small tempo gap.
+Compared against the same rule in games with a small tempo gap. Answered on six seasons in
+lab/findings/2026-12-23-issue-queue.md (dead); kept as the shortest example of a study.
 """
 from lab.kit import load_rows, score, show, split
 
