@@ -377,8 +377,11 @@
      "team": "Oregon St."
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 100,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-23T23:00Z"
   },
   "401920576": {
