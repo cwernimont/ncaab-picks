@@ -299,7 +299,7 @@ committed. Read by R&D, Model, and anyone with R, Python, DuckDB or a SQL client
 | `v_games` | view on `games` | adds `actual_margin/total`, `spread_edge_home`, `total_edge_over`, `home_vs_close`, `total_vs_close`, `home_vs_pregame`, `total_vs_pregame`, `spread_move`, `total_move`, `spread/total_model_side_won` (1/0, NULL on push or no line), `line_ok` (0 when a spread quote was rejected live or the game log flags the close `close_*`; NULL with no spread) |
 | `v_picks` | view on `picks` | adds `won` (1/0) |
 | `box_scores` | one row per game, every season | the game log above (`line_flag` included), plus `season` |
-| `v_box_scores` | view on `box_scores` | adds `close_ok`, `open_ok` (spread), `open_total_ok`: 1 usable, 0 flagged, NULL when there's no such line or the season isn't checked yet |
+| `v_box_scores` | view on `box_scores` | adds `close_ok`, `open_ok` (spread), `open_total_ok`: 1 usable, 0 flagged (for `close_ok` also a `book` that is another site's model, `numberfire` or `teamrankings`), NULL when there's no such line or the season isn't checked yet |
 | `v_team_games` | (game, team) | each team's side of every game: `pts`, `opp_pts`, `poss`, `off_eff`, `def_eff`, `efg`, `venue`, `won` |
 
 Adding a column is a contract change: update this table and `lab/r/quant.R` helpers if they rely on it.

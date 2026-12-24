@@ -1,6 +1,7 @@
 // Paper trades: the Betting desk's shadow book (site/data/shadow.json). Rules bet on
 // paper, graded against the real close, until one earns promotion to real money.
-import { book, cardPicks, HISTORY, historyChip, seasonsRun, tonight } from "../rules.js";
+import { book, cardPicks, hasCard, HISTORY, historyChip, seasonsRun, tonight } from "../rules.js";
+import { myBets, tookButton } from "../mine.js";
 import { standing } from "../score.js";
 import { term, words } from "../terms.js";
 import { road } from "../viz/road.js";
@@ -293,7 +294,8 @@ function multiples(rules, picks) {
     grid);
 }
 
-function pickList(picks, rulesById, { showDate, now = null, minutes = 40 }) {
+// `D`: where to offer "I took it", on the bets worth following.
+function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null }) {
   return h("div", { class: "pt-picks" }, picks.map((p) => {
     const r = rulesById[p.rule], t = now?.get(p);
     return h("div", { class: "pt-pick" },
@@ -304,7 +306,8 @@ function pickList(picks, rulesById, { showDate, now = null, minutes = 40 }) {
           h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
           " ", r?.name || p.rule,
           p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · the veto would skip it${p.move == null ? "" : `, line moved ${fmt.num(p.move, 1)}`}` }) : null,
-          p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null)),
+          p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null),
+        D && (hasCard(D) ? p.card : ["candidate", "live"].includes(r?.status)) ? tookButton(D, p) : null),
       h("div", { class: "pt-pick-num num" },
         h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
         h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),
@@ -363,7 +366,7 @@ function todayCard(D, picks, rulesById, few) {
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}` }),
       h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." })),
     ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
-    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes, D: hasCard(D) ? null : D }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
     ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();
@@ -383,7 +386,7 @@ function theCard(D, rulesById, few) {
       tile("Card units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
       tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv)),
       tile("Most at risk in a day", `${max}u`, `${max}% of the bankroll`)),
-    rows.length ? longList(rows, rulesById, few) : empty("No bets yet. Most days have a few games these rules like, and some have none."));
+    rows.length ? longList(rows, rulesById, few, D) : empty("No bets yet. Most days have a few games these rules like, and some have none."));
   box.id = "card";
   box.style.marginBottom = "16px";
   return box;
@@ -436,7 +439,7 @@ export default function render(root, D, params = {}) {
       court);
     top.classList.add("plain");
     const few = innerWidth < 700 ? 4 : 6, followed = theCard(D, rulesById, few);
-    root.append(...(followed ? [followed] : []), top);
+    root.append(...(followed ? [followed] : []), myBets(D), top);
     const last = top.querySelector(".facts > :last-child"), recount = () => {
       if (!top.isConnected) return document.removeEventListener("scores", recount);
       const [label, value] = outFact(D, picks);
@@ -497,8 +500,8 @@ export default function render(root, D, params = {}) {
 }
 
 // A few at first, the rest on request.
-function longList(picks, rulesById, n) {
-  const box = h("div", {}, pickList(picks.slice(0, n), rulesById, { showDate: true }));
-  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true })) }));
+function longList(picks, rulesById, n, D = null) {
+  const box = h("div", {}, pickList(picks.slice(0, n), rulesById, { showDate: true, D }));
+  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true, D })) }));
   return box;
 }

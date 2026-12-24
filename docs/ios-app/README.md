@@ -22,7 +22,7 @@ record the price you really got.**
 
 1. **Install (done 2026-12-22).** `web/app.webmanifest`, icons, a bottom tab bar when installed, and a redraw when the app wakes to newer data. One app covers both sports.
 2. **Alerts (#44, built 2026-12-22, waiting for the owner's phone).** A phone alert when a candidate rule makes an opener bet. Done when 95% arrive within 2 minutes of the desk writing the bet, over two weeks.
-3. **"I took it".** Log the line and price you really got. It stays on your phone, with an export for the lab, because both repositories are public.
+3. **"I took it" (built 2026-12-23).** Log the line and price you really got, from the bet's own card or its matchup page. It stays on your phone, with an export for the lab, because both repositories are public.
    After 50 logged bets, compare with the paper prices. If the gap eats the edge, faster alerts come before any new feature.
 
 ## How alerts will work
@@ -41,7 +41,8 @@ desk saves a bet ──► starts the `alerts` job ──► encrypts the messag
 
 ## Risks
 
-- iOS can drop a phone's subscription. The `alerts` job then fails and says to make a new code, and the app offers the button again.
+- iOS can drop a phone's subscription. The `alerts` job then fails and says to make a new code, and the app offers the button again. If a push service
+  keeps accepting alerts that never arrive, the app says so after two missed in a row.
 - WebKit has an open report of taps on alerts failing in installed apps (iOS 18.7). The alert's own text must be enough to act on.
 - No rule is proven yet. The luck rules have had no on-time bets, so alerts may be rare.
 

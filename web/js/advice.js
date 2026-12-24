@@ -5,6 +5,7 @@
 import { h, fmt } from "./util.js";
 import { abbr } from "./crest.js";
 import { gapOf, lineOf } from "./viz/gapboard.js";
+import { tookButton } from "./mine.js";
 import { hasCard, ruleName } from "./rules.js";
 import { outcome, phase, scoreOf, standing } from "./score.js";
 import { selection } from "./views/paper.js";
@@ -124,5 +125,6 @@ function note(a, D) {
     o ? h("span", { class: "stamp " + o.tone, text: o.text }) : null,
     h("div", { class: "advice-top" }, h("span", { class: "advice-tag", text: "Paper pick" }), h("b", { text: selection(a.bet) }), h("span", { class: "advice-price", text: fmt.price(a.bet.price) })),
     h("div", { class: "advice-facts" }, h("span", { text: modelText(a) }), h("span", { text: numberText(a, D) })),
-    h("small", { text: ruleText(D, a) + (a.late ? " · recorded late, so it won't count" : "") }));
+    h("small", { text: ruleText(D, a) + (a.late ? " · recorded late, so it won't count" : "") }),
+    a.expected ? null : tookButton(D, a.bet));
 }
