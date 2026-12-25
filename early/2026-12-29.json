@@ -1,0 +1,186 @@
+{
+ "date": "2026-12-29",
+ "games": {
+  "401918093": {
+   "away": "Syracuse",
+   "event": null,
+   "home": "Florida St.",
+   "id": "401918093",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -118,
+     "home_price": -102,
+     "home_spread": -1.5,
+     "over_price": -111,
+     "total": 160.5,
+     "under_price": -109
+    },
+    "history": [
+     {
+      "at": "2026-12-25T21:07:00Z",
+      "away_price": -118,
+      "home_price": -102,
+      "home_spread": -1.5,
+      "over_price": -111,
+      "total": 160.5,
+      "under_price": -109
+     }
+    ],
+    "latest": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -118,
+     "home_price": -102,
+     "home_spread": -1.5,
+     "over_price": -111,
+     "total": 160.5,
+     "under_price": -109
+    },
+    "open": {
+     "home_spread": -1.5,
+     "total": 160.5
+    }
+   },
+   "neutral": false,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-29T23:00Z"
+  },
+  "401918094": {
+   "away": "N.C. State",
+   "event": null,
+   "home": "Miami FL",
+   "id": "401918094",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -119,
+     "home_price": -102,
+     "home_spread": -10.5,
+     "over_price": -113,
+     "total": 156.5,
+     "under_price": -107
+    },
+    "history": [
+     {
+      "at": "2026-12-25T21:07:00Z",
+      "away_price": -119,
+      "home_price": -102,
+      "home_spread": -10.5,
+      "over_price": -113,
+      "total": 156.5,
+      "under_price": -107
+     }
+    ],
+    "latest": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -119,
+     "home_price": -102,
+     "home_spread": -10.5,
+     "over_price": -113,
+     "total": 156.5,
+     "under_price": -107
+    },
+    "open": {
+     "home_spread": -10.5,
+     "total": 156.5
+    }
+   },
+   "neutral": false,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T01:00Z"
+  },
+  "401918095": {
+   "away": "Virginia",
+   "event": null,
+   "home": "Clemson",
+   "id": "401918095",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -111,
+     "home_price": -109,
+     "home_spread": 10.5,
+     "over_price": -107,
+     "total": 140.5,
+     "under_price": -113
+    },
+    "history": [
+     {
+      "at": "2026-12-25T21:07:00Z",
+      "away_price": -111,
+      "home_price": -109,
+      "home_spread": 10.5,
+      "over_price": -107,
+      "total": 140.5,
+      "under_price": -113
+     }
+    ],
+    "latest": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -111,
+     "home_price": -109,
+     "home_spread": 10.5,
+     "over_price": -107,
+     "total": 140.5,
+     "under_price": -113
+    },
+    "open": {
+     "home_spread": 10.5,
+     "total": 140.5
+    }
+   },
+   "neutral": false,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-29T17:00Z"
+  },
+  "401926140": {
+   "away": "San Diego St.",
+   "event": null,
+   "home": "UCLA",
+   "id": "401926140",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -112,
+     "home_price": -108,
+     "home_spread": -9.5,
+     "over_price": -113,
+     "total": 148.5,
+     "under_price": -107
+    },
+    "history": [
+     {
+      "at": "2026-12-25T21:07:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -9.5,
+      "over_price": -113,
+      "total": 148.5,
+      "under_price": -107
+     }
+    ],
+    "latest": {
+     "at": "2026-12-25T21:07:00Z",
+     "away_price": -112,
+     "home_price": -108,
+     "home_spread": -9.5,
+     "over_price": -113,
+     "total": 148.5,
+     "under_price": -107
+    },
+    "open": {
+     "home_spread": -9.5,
+     "total": 148.5
+    }
+   },
+   "neutral": false,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T03:00Z"
+  }
+ },
+ "season": 2027
+}
