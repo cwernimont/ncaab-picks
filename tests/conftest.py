@@ -39,6 +39,7 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "RATINGS", data / "ratings.json")
     monkeypatch.setattr(C, "SNAPSHOTS", data / "snapshots")
     monkeypatch.setattr(C, "PENDING", data / "pending")
+    monkeypatch.setattr(C, "EARLY", data / "early")
     monkeypatch.setattr(C, "GAMES", data / "games")
     monkeypatch.setattr(C, "SITE", tmp_path / "site")
     monkeypatch.setattr(C, "WAREHOUSE", tmp_path / "warehouse" / "quant.db")

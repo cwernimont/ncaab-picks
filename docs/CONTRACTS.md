@@ -95,6 +95,11 @@ ever seen and later quotes append. The run then drops pending games its snapshot
 and pending files for past days. Nothing but the pipeline reads `data/pending/`: consumers keep
 reading snapshots only. Lines-only runs are idempotent (the same feed changes no file).
 
+**Early quotes (`data/early/<YYYY-MM-DD>.json`, store branch).** DraftKings opens some big games before
+a day is `LINES_AHEAD_DAYS` away. Each full run logs the quotes it finds up to `EARLY_DAYS` (7) days out, in the
+pending file's shape, and never deletes them. `lines.first.at` is within about an hour of the posting time from 10 AM to 11 PM ET.
+Research only: no bet, snapshot or export reads it, and `first` above is still the first quote *inside* the window.
+
 Derived from `history` (`snapshots.pregame_line`, `snapshots.held_line`): the **pregame** line is
 the one on the board `PREGAME_MINUTES` (60) before tip, what you'd see making picks an hour or
 two out; the **held** line is the one that stood longest before tip. Judge the model by these,

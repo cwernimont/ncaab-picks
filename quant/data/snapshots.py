@@ -205,6 +205,28 @@ def record_lines(d: date, games: list[espn.Game], crosswalk: dict[str, str],
     return len(held), sorted(set(warnings))
 
 
+def record_early(d: date, games: list[espn.Game], crosswalk: dict[str, str]) -> int:
+    """Log the quotes of a day further out than `LINES_AHEAD_DAYS` in data/early/<day>.json, and return how
+    many games have one. DraftKings opens some big games long before the desk's window: on 2026-12-25 all five
+    NBA games had left their opening number by our first look. Research only and kept apart on purpose: no rule
+    bets a quote from here, and `first` in the pending file and the snapshot is still the first quote inside
+    the window, so the forward tests keep making the bets they were registered to make."""
+    p = C.EARLY / f"{d.isoformat()}.json"
+    doc = json.loads(p.read_text()) if p.exists() else {"date": d.isoformat(), "season": gamelog.season_for(d), "games": {}}
+    for g in games:
+        hn, an = crosswalk.get(g.home_id), crosswalk.get(g.away_id)
+        if not hn or not an:
+            continue
+        rec = doc["games"].get(g.id) or {"id": g.id, "tipoff": g.tipoff, "neutral": g.neutral, "home": hn, "away": an, "lines": {}}
+        merge(rec, g, None, f"{an} @ {hn}")
+        if rec["lines"]:
+            doc["games"][g.id] = rec
+    if doc["games"]:
+        C.EARLY.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(doc, indent=1, sort_keys=True))
+    return len(doc["games"])
+
+
 def evening_snapshot(pend: dict, ratings: dict[str, rt.Rating]) -> dict:
     """A pending day in the snapshot's shape, rated with the ratings we already have, so the Model
     and the Betting desk can act on an opener the moment it posts. Never saved: the day's real
