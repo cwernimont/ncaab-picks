@@ -18,6 +18,7 @@ register: what was going to be tested, written before the run, and what came of 
 - [#85](https://github.com/cwernimont/ncaab-picks/issues/85) Look again at opening moneylines we expect to shorten
 - [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
+- [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|

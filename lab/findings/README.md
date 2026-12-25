@@ -55,3 +55,4 @@ One file per study, named `<YYYY-MM-DD>-<study>.md`, written whether the idea wo
 - [2026-12-23 Are teams that just entered the AP poll priced too high?](2026-12-23-new-ranked.md): dead; 49.8% of 846 at the close on explore, holdout not opened.
 - [2026-12-23 Do openers miss more on teams with a new roster?](2026-12-23-new-rosters.md): dead; the open-to-close move is no bigger for teams that turned over their roster, spreads or totals, 2026 or 2027.
 - [2026-12-23 When two teams meet again, does the opener lean on the first game?](2026-12-23-rematches.md): dead; the first meeting's line and score make the move forecast worse (-1.1 units [-2.4, -0.1]).
+- [2026-12-25 Scouting round 2](2026-12-25-scouting.md): one paper read in full (Moskowitz, no college games in it): recent form moves lines but pays nothing at the opener, and every strategy loses after the cut. No new study.
