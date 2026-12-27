@@ -383,13 +383,13 @@ function theCard(D, rulesById, few) {
   const mine = cardPicks(D);
   if (!mine) return null;
   const B = book(mine, D.meta.today), max = D.shadow.card.per_day, rows = [...B.open, ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))];
-  const box = card("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it.`,
+  const box = card("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it.${rows.some((p) => GRADED.has(p.result)) ? " " + BAR_KEY : ""}`,
     h("div", { class: "tiles" },
       tile("Card record", B.record, B.risked ? fmt.pct(B.w / B.risked) + " wins, 52.4% breaks even" : "nothing graded yet"),
       tile("Card units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
       tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv)),
       tile("Most at risk in a day", `${max}u`, `${max}% of the bankroll`)),
-    rows.length ? longList(rows, rulesById, few, D) : empty("No bets yet. Most days have a few games these rules like, and some have none."));
+    rows.length ? longList(rows, rulesById, few, D, barsFor(D, rows)) : empty("No bets yet. Most days have a few games these rules like, and some have none."));
   box.id = "card";
   box.style.marginBottom = "16px";
   return box;
@@ -462,12 +462,11 @@ export default function render(root, D, params = {}) {
     root.append(words("clv", "worth", "roi", "replay", "holdout", "forward", "veto", "opener", "interval", "unit", "edge", "bar"));
 
     const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
-    const wanted = new Set(recent.map((p) => p.date + ":" + p.game_id)), played = new Map(D.games.map((g) => [g.date + ":" + g.id, g]).filter(([key]) => wanted.has(key)));
     root.append(h("div", { class: "grid", id: "results", style: "margin-bottom:16px;grid-template-columns:minmax(0,1fr)" },
       todayCard(D, picks, rulesById, few),
       lastSlate(graded, rulesById, D.meta.today),
-      card("Recently graded", recent.length ? "Newest first. The bar is the final score and the tick is the number we bet. Green won, red lost." : null,
-        recent.length ? longList(recent, rulesById, few, null, (p) => finalBar(D, played.get(p.date + ":" + p.game_id), p)) : empty("Nothing graded yet. Results land in the hours after each game.")),
+      card("Recently graded", recent.length ? "Newest first. " + BAR_KEY : null,
+        recent.length ? longList(recent, rulesById, few, null, barsFor(D, recent)) : empty("Nothing graded yet. Results land in the hours after each game.")),
       card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks.filter((p) => !p.late && GRADED.has(p.result))))));
 
     if (S.readiness || allRules.length) root.append(readinessPanel(S, D));
@@ -501,6 +500,14 @@ export default function render(root, D, params = {}) {
   draw();
   if (focus) setTimeout(() => openRule(focus), 60); // after the router's scroll to the top
   if (params.see) setTimeout(() => document.getElementById(params.see)?.scrollIntoView({ block: "start" }), 60);
+}
+
+// The small final-score bar for each graded bet in a list; a bet still out has none.
+const BAR_KEY = "The bar is the final score and the tick is the number we bet. Green won, red lost.";
+function barsFor(D, picks) {
+  const key = (p) => p.date + ":" + p.game_id, wanted = new Set(picks.map(key)), games = new Map();
+  for (const g of D.games) if (wanted.has(g.date + ":" + g.id)) games.set(g.date + ":" + g.id, g);
+  return (p) => (GRADED.has(p.result) ? finalBar(D, games.get(key(p)), p) : null);
 }
 
 // A few at first, the rest on request.
