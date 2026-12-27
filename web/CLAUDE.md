@@ -47,7 +47,8 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `js/viz/livebars.js`: the total and spread bars at the top of a game, each against its line. Orange
   before the tip; then green while the bet is winning and red while it isn't, always with words. Today's
   squares keep an undecided total orange, since an over is "losing" until late in every game. `finalBar()` is the
-  small one under each graded bet in Paper trades' The card and Recently graded, colored by the desk's own grade
+  small one under each finished bet in Paper trades: The card and Recently graded (the desk's own grade), today's
+  bets (the early answer from the live score) and Your bets (against the line you got)
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four

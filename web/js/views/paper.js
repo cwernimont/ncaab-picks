@@ -299,7 +299,7 @@ function multiples(rules, picks) {
 // `finals` (a pick's bar, or null) adds the final score against the number under each bet.
 function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null, finals = null }) {
   return h("div", { class: "pt-picks" }, picks.map((p) => {
-    const r = rulesById[p.rule], t = now?.get(p);
+    const r = rulesById[p.rule], t = now?.get(p), bar = finals?.(p);
     return h("div", { class: "pt-pick" },
       h("div", { class: "pt-pick-main" },
         h("b", {}, selection(p), h("small", { class: "muted", text: " " + fmt.price(p.price) })),
@@ -316,10 +316,10 @@ function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = nu
       h("div", { class: "pt-pick-num num" + (p.clv > 0 ? " tone-up" : p.clv < 0 ? " tone-down" : "") },
         h("span", { class: "k", text: "CLV" }), p.clv == null ? "—" : fmt.signed(p.clv, 1)),
       t ? h("div", { class: "pt-pick-res" }, t.o ? resultBadge(t.o.tone) : h("span", { class: "badge" }, h("span", { class: "dot" }), { live: "Under way", next: tipTime(p.tipoff), waiting: "Awaiting score" }[t.at]),
-        h("span", { class: "num", text: t.o ? `${t.sc.away}-${t.sc.home}` : t.sc ? `${t.sc.away}-${t.sc.home}${standing(p, t.sc, minutes) ? ", " + standing(p, t.sc, minutes).toLowerCase() : ""}` : "" }))
+        h("span", { class: "num", text: t.o ? (bar ? "" : `${t.sc.away}-${t.sc.home}`) : t.sc ? `${t.sc.away}-${t.sc.home}${standing(p, t.sc, minutes) ? ", " + standing(p, t.sc, minutes).toLowerCase() : ""}` : "" }))
       : h("div", { class: "pt-pick-res" }, resultBadge(p.result || "pending"),
         h("span", { class: "num" + (p.profit > 0 ? " tone-up" : p.profit < 0 ? " tone-down" : ""), text: p.profit == null ? "" : fmt.units(p.profit) })),
-      finals?.(p));
+      bar);
   }));
 }
 
@@ -366,10 +366,11 @@ function todayCard(D, picks, rulesById, few) {
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
     });
+    const answers = new Map(rows.filter((r) => r.o).map((r) => [r.p, r])), early = (p) => { const r = answers.get(p); return r ? finalBar(D, r.g, p, r.o.tone) : null; };
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}` }),
       h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." })),
     ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
-    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes, D: hasCard(D) ? null : D }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes, D: hasCard(D) ? null : D, finals: early }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
     ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();

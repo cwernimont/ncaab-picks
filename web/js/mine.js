@@ -3,6 +3,7 @@
 // question: does the edge survive the time it takes a person to place the bet? docs/ios-app/README.md, step 3.
 import { h, fmt, card, resultBadge, shortDate, tile, tone } from "./util.js";
 import { outcome, phase, scoreOf } from "./score.js";
+import { finalBar } from "./viz/livebars.js";
 
 const KEY = "quant.mine", ENOUGH = 50; // logged bets before the gap means anything
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -108,7 +109,8 @@ export function myBets(D) {
         h("div", { class: "pt-pick-main" }, h("b", {}, nameOf(b, b.line), h("small", { class: "muted", text: " " + fmt.price(b.price) })),
           h("small", { class: "muted", text: `${shortDate(b.date)} · ${b.away} at ${b.home} · desk had ${lineOf(b, b.paper.line)} at ${fmt.price(b.paper.price)}` })),
         h("button", { type: "button", class: "btn", "aria-label": `Change ${nameOf(b, b.line)}`, text: "Change", onclick: () => ask(D, { ...b, ...b.paper }, keyOf(D, b)) }),
-        h("div", { class: "pt-pick-res" }, resultBadge(mine?.t || "pending"), h("span", { class: "num", text: mine ? fmt.units(mine.u) : sc ? `${sc.away}-${sc.home}` : "" }))))),
+        h("div", { class: "pt-pick-res" }, resultBadge(mine?.t || "pending"), h("span", { class: "num", text: mine ? fmt.units(mine.u) : sc ? `${sc.away}-${sc.home}` : "" })),
+        mine ? finalBar(D, gameOf(D, b), b, mine.t) : null))),
       h("div", { class: "setup-row", style: "margin:12px 0 0" }, copy));
     el.style.marginBottom = "16px";
     host.replaceChildren(el);
