@@ -429,6 +429,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-29T00:00Z"
   },
+  "401917946": {
+   "away": "Stetson",
+   "event": null,
+   "home": "Central Arkansas",
+   "id": "401917946",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-27T14:06:37Z",
+     "away_price": -107,
+     "home_price": -113,
+     "home_spread": -13.5,
+     "over_price": -108,
+     "total": 156.5,
+     "under_price": -112
+    },
+    "history": [
+     {
+      "at": "2026-12-27T14:06:37Z",
+      "away_price": -107,
+      "home_price": -113,
+      "home_spread": -13.5,
+      "over_price": -108,
+      "total": 156.5,
+      "under_price": -112
+     }
+    ],
+    "latest": {
+     "at": "2026-12-27T14:06:37Z",
+     "away_price": -107,
+     "home_price": -113,
+     "home_spread": -13.5,
+     "over_price": -108,
+     "total": 156.5,
+     "under_price": -112
+    },
+    "open": {
+     "home_spread": -13.5,
+     "total": 156.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-29T00:30Z"
+  },
   "401921041": {
    "away": "Jackson St.",
    "event": null,
