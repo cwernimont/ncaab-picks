@@ -32,12 +32,13 @@ const reach = (lead, need) => [10, 15, 20, 30, 40, 60, 90].find((v) => v >= Math
 const ceiling = (line, now) => Math.max(line * 1.22, now * 1.08);
 const leader = (D, g, lead) => `${abbr(D, lead > 0 ? g.home : g.away)} by ${Math.abs(lead)}`;
 
-// The same bar, small, for one graded bet: the final score, the number it bet as a tick, and how far
-// apart they ended. The color is the desk's own grade. Null when the game has no final score.
-export function finalBar(D, g, p) {
-  const sc = g && scoreOf(g), m = margin(p, sc);
+// The same bar, small, for one finished bet: the final score, the number it bet as a tick, and how far
+// apart they ended. `grade` (W, L or P) sets the color: the desk's own, or the early answer a list
+// already shows. Null when the game has no final score.
+export function finalBar(D, g, p, grade = p.result) {
+  const sc = g?.home && scoreOf(g), m = margin(p, sc);
   if (!sc?.final || m == null) return null;
-  const total = p.market === "total", tone = { W: "good", L: "bad" }[p.result] || "even";
+  const total = p.market === "total", tone = { W: "good", L: "bad" }[grade] || "even";
   const lead = sc.home - sc.away, need = p.side === "home" ? -p.line : p.line, points = sc.home + sc.away;
   const span = reach(lead, need), top = ceiling(p.line, points), at = total ? (v) => (v / top) * 100 : (v) => 50 + (v / span) * 50;
   const end = at(total ? points : lead), from = total ? 0 : Math.min(50, end);

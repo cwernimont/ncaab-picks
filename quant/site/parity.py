@@ -4,7 +4,7 @@
     python -m quant.site.parity [YYYY-MM-DD]     # needs node; default: the newest snapshot
 
 Projects every game in the day's snapshot the way `quant.model.annotate` does (snapshot
-ratings and league, morning team factors at full precision), runs the JS port on the same
+ratings and league, team factors as of the exported model.json at full precision), runs the JS port on the same
 inputs with the exported (rounded) model.json, and fails if any margin or total differs by
 0.01 points or more. Run it whenever edge.py or stats.js changes.
 """
@@ -33,9 +33,9 @@ console.log(JSON.stringify(cases.map((c) => {
 """
 
 
-def cases(snap: dict, old: dict) -> list[dict]:
+def cases(snap: dict, old: dict, asof: str) -> list[dict]:
     rows = gamelog.load(snap["season"])
-    factors, lgf = edge.team_factors(rows, snap["date"])
+    factors, lgf = edge.team_factors(rows, asof)  # the page's factors; the slate can be days older
     day = edge.season_day(rows, snap["date"])
     lg = League(**snap["league"])
     out = []
@@ -63,7 +63,8 @@ def main(argv: list[str]) -> int:
     if not path or not path.exists() or not model.exists():
         print("need a snapshot and site/data/model.json (run `python -m quant export`)")
         return 2
-    cs = cases(json.loads(path.read_text()), json.loads(model.read_text()).get("old") or {"teams": {}})
+    M = json.loads(model.read_text())
+    cs = cases(json.loads(path.read_text()), M.get("old") or {"teams": {}}, M["asof"])
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(cs, f)
     stats = (C.WEB / "js" / "stats.js").resolve().as_uri()
