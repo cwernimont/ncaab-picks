@@ -70,15 +70,11 @@ function outlierRow(r, domain) {
 }
 
 function outlierBoard(root, D) {
-  const O = D.outliers;
+  const O = D.outliers, rows = O?.rows || [];
+  if (!rows.length) return; // a desk whose board was never published has nothing to say here
   const wrap = h("div");
   root.append(card("Positive outliers",
     "Every rule that beat break-even where it was found, then again on games it never saw. Announced however odd, labeled honestly. Tap a row for the details.", wrap));
-  const rows = (O && O.rows) || [];
-  if (!rows.length) {
-    wrap.append(empty("No outliers published yet. R&D refreshes this board with python -m lab.studies.outlier_board --publish."));
-    return;
-  }
   const odds = (O.noise || []).reduce((a, t) => ({ found: a.found + t.outliers, held: a.held + t.holds, chance: a.chance + t.expected }), { found: 0, held: 0, chance: 0 });
   wrap.append(h("p", { class: "note ol-caveat" },
     h("strong", { text: "Break-even is 52.4% at −110. " }),
@@ -180,7 +176,7 @@ export default function render(root, D) {
     [["Edge buckets", "If the model knows something the market doesn't, bars should rise from left to right and clear the breakeven line. Flat bars at about 50% mean the market already has it priced in."],
      ["Closing-line value", "If the line tends to move toward the model's side after we see it, the model is spotting what sharp money spots. This shows up long before the win-loss record means anything."],
      ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: our ratings add nothing the market lacks. Higher than the current setting: we're being too timid."],
-     ["Next studies", D.sport.id === "nba" ? "Back-to-backs and rest, injury news vs the opener, playoff totals, line movement direction. See lab/IDEAS.md and the open GitHub issues." : "Tempo mismatches on totals, early-season vs conference play, line movement direction, and rest/travel. See the open GitHub issues."],
-    ].map(([t, d], i) => h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", { text: d })))))));
+     ["Next studies", h("a", { href: `https://github.com/cwernimont/${D.sport.repo}/issues?q=is%3Aopen+label%3Astudy`, target: "_blank", rel: "noopener", text: "The open studies, and what each is waiting for" })],
+    ].map(([t, d], i) => h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", {}, d)))))));
   requestAnimationFrame(() => { bucketChart(sEl, R.spread_buckets); bucketChart(tEl, R.total_buckets); });
 }
