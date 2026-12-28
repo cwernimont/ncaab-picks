@@ -490,3 +490,17 @@ treats every game alike.
 - **Seen before:** both seasons, for all games together (`2026-12-22-clv-value.md`); never by who was playing. A true gap under about 4 points of win rate would probably be missed. **Expected:** fails.
 
 **Done 2026-12-28** (`findings/2026-12-28-small-games.md`): dead in both markets on explore, holdout not opened.
+
+### Openers bet on a half-posted slate (#106). Registered 2026-12-28 before any run (`lab/studies/part_slate.py`)
+
+The rules read our number after it is scaled to the day's lines. The replay scales to the whole slate; live, only the openers up so far, and below 10 of them the last slate's scale. A check of the live code, not a search for a bet.
+
+- **Replay** of 2026 and 2027 to 2026-12-27, evening information, at DraftKings' opener, for the six candidate opener rules. Four ways to scale:
+  *whole* (the replay's); *last* (the last slate with 10+ lines, known before anything posts); *first sight* (the openers up when this one posts, itself included); *while up* (fires if any scale from first sight to the end of the slate
+  would fire it, the most the live code could bet if no price moved). Live sits between the last two. Real posting order isn't saved for old games, so order is drawn at random, 5 draws.
+- **Printed for each rule and for the card's two luck rules together:** bets; the share *whole* would not make (extra) and the share of *whole*'s it misses; how many of *while up*'s bets come after first sight; expected return after the cut
+  (whole days resampled, 95%) of the shared, extra and missed bets, and of each way as a whole.
+- **Acts if**, for the two luck rules together under *while up*, the extra bets are at least 10% of its bets and their expected return is below zero over its whole range, **and** *last* returns no more than 1 point a bet less than *whole*. Then a
+  `handoff` issue asks Model to scale openers with the last slate. Otherwise the live code stays as it is. No rule or threshold changes here either way.
+- **Seen before:** the whole, last and unscaled returns of every opener rule (`2026-12-22-honest-opener.md`); four live bets that came late. **Not seen:** any bet the scales disagree on.
+- **Expected:** a tenth or so of bets differ, all of them right at a rule's gap, worth a little less than the rest; no action.
