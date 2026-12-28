@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0323,
-  "eff_total_scale": 0.9923,
+  "eff_spread_scale": 1.0275,
+  "eff_total_scale": 0.9924,
   "n_spread": 11,
   "n_total": 11,
   "rules": {
-   "eff_spread_scale": 1.0623,
-   "eff_total_scale": 0.9935,
+   "eff_spread_scale": 1.0573,
+   "eff_total_scale": 0.9936,
    "n_spread": 11,
    "n_total": 11,
-   "spread_scale": 1.0513,
-   "total_scale": 0.99
+   "spread_scale": 1.0466,
+   "total_scale": 0.9901
   },
-  "spread_scale": 1.0177,
-  "total_scale": 0.9887
+  "spread_scale": 1.0132,
+  "total_scale": 0.9889
  },
  "created": "2026-12-28T15:07:00Z",
  "date": "2026-12-28",
@@ -1498,16 +1498,25 @@
       "over_price": -116,
       "total": 132.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-28T18:07:00Z",
+      "away_price": -107,
+      "home_price": -113,
+      "home_spread": -37.5,
+      "over_price": -106,
+      "total": 133.5,
+      "under_price": -115
      }
     ],
     "latest": {
-     "at": "2026-12-28T17:22:00Z",
+     "at": "2026-12-28T18:07:00Z",
      "away_price": -107,
      "home_price": -113,
      "home_spread": -37.5,
-     "over_price": -116,
-     "total": 132.5,
-     "under_price": -105
+     "over_price": -106,
+     "total": 133.5,
+     "under_price": -115
     },
     "open": {
      "home_spread": -36.5,
@@ -1906,16 +1915,25 @@
       "over_price": -112,
       "total": 140.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-28T18:07:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -8.5,
+      "over_price": -111,
+      "total": 139.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-28T16:52:00Z",
+     "at": "2026-12-28T18:07:00Z",
      "away_price": -112,
      "home_price": -108,
      "home_spread": -8.5,
-     "over_price": -112,
-     "total": 140.5,
-     "under_price": -108
+     "over_price": -111,
+     "total": 139.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": -8.5,
