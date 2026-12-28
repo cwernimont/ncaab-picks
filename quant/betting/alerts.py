@@ -128,18 +128,22 @@ def new_bets(since: str) -> dict | None:
 def speed(runs: list[dict]) -> str:
     """How long each alert took from the desk seeing the price to the push service taking it, read from
     the alerts workflow's own runs: their titles carry `at`, and a run ends within seconds of sending. Without a phone set up
-    a run still counts, though it sent nothing."""
+    a run still counts, though it sent nothing.
+
+    The wait has two parts, told apart because only the second is the sending. The first ends when the desk starts the
+    run. It is long when the bet came after its price: every new opener moves the slate's scale (`calibrate`), so a game
+    whose price still stands can reach a rule's gap up to OPEN_POST_MINUTES later."""
     took = []
     for r in runs:
         seen = re.search(r"price seen (\S+Z)", r.get("display_title") or "")
         if seen and r.get("conclusion") == "success" and r.get("head_branch") == "main":  # a branch only rehearses
-            took.append((seen[1], shadow._ts(r["updated_at"]) - shadow._ts(seen[1])))
+            took.append((seen[1], *(shadow._ts(r[k]) - shadow._ts(seen[1]) for k in ("updated_at", "created_at"))))
     if not took:
         return "No bet has set off an alert yet."
     took.sort()
-    quick = sum(s <= GOAL for _, s in took)
-    return "\n".join([*(f"{at}  {s:.0f} seconds" for at, s in took[-20:]),
-                      f"{quick} of {len(took)} left within {GOAL} seconds ({quick / len(took):.0%}, the goal is 95%); the typical one took {statistics.median(s for _, s in took):.0f}."])
+    quick = sum(s <= GOAL for _, s, _ in took)
+    return "\n".join([*(f"{at}  {s:.0f} seconds: {first:.0f} until the desk sent it, {s - first:.0f} to leave" for at, s, first in took[-20:]),
+                      f"{quick} of {len(took)} left within {GOAL} seconds ({quick / len(took):.0%}, the goal is 95%); the typical one took {statistics.median(s for _, s, _ in took):.0f}."])
 
 
 # --- sending: only in the alerts workflow -----------------------------------------------------
