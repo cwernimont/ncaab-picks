@@ -93,6 +93,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-30T03:00Z"
   },
+  "401911464": {
+   "away": "South Dakota St.",
+   "event": null,
+   "home": "Nevada",
+   "id": "401911464",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:42:47Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": -16.5,
+     "over_price": -113,
+     "total": 148.5,
+     "under_price": -107
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:42:47Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": -16.5,
+      "over_price": -113,
+      "total": 148.5,
+      "under_price": -107
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:42:47Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": -16.5,
+     "over_price": -113,
+     "total": 148.5,
+     "under_price": -107
+    },
+    "open": {
+     "home_spread": -16.5,
+     "total": 148.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T03:00Z"
+  },
   "401913534": {
    "away": "Seattle",
    "event": null,
@@ -118,16 +164,25 @@
       "over_price": -113,
       "total": 170.5,
       "under_price": -107
+     },
+     {
+      "at": "2026-12-28T20:42:47Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -27.5,
+      "over_price": -109,
+      "total": 170.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-28T20:13:00Z",
+     "at": "2026-12-28T20:42:47Z",
      "away_price": -110,
      "home_price": -110,
      "home_spread": -27.5,
-     "over_price": -113,
+     "over_price": -109,
      "total": 170.5,
-     "under_price": -107
+     "under_price": -111
     },
     "open": {
      "home_spread": -27.5,
