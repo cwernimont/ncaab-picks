@@ -87,3 +87,5 @@ They size the leads and can't turn a fail into a pass.
 setting, as single bets. It needs 300+ legs, worth above zero over its whole range, and a record of how long opening moneylines last.
 
 **Hand-off:** none. To judge rule 4, Data would have to save moneylines in each quote; that is not worth it for +1.3% alone.
+
+**Rerun 2026-12-28** (#110), games through 2026-12-27: explore is identical, no holdout return moves by more than 0.8 points, and all five still fail.

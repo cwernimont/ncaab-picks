@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
+from lab import fetched
 from lab.studies import parlay_data
 from lab.studies.parlay_kit import BANDS, EXPLORE, HOLDOUT, LEGS, band, boot, decimal, fair, legs, stack
 from quant.betting import markets
@@ -79,8 +80,7 @@ def calibration(games: list[dict]) -> None:
 
 
 def check(games: list[dict]) -> None:
-    import json
-    ml = json.loads(parlay_data.CACHE.read_text())
+    ml = fetched.load("parlay_lines")
     kept = {g["game_id"]: g for g in games}
     print("season  logged  with a spread  fetched  pair  thrown out  used | cut  | favorite blind, underdog blind (expected)")
     for s in EXPLORE + HOLDOUT:

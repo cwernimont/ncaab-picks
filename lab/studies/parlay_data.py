@@ -1,6 +1,6 @@
 """Moneylines for the parlay studies: every provider ESPN kept, 2016 on.
 
-    python -m lab.studies.parlay_data fetch    # game summaries -> lab/out/parlay_lines.json (safe to stop and rerun)
+    python -m lab.studies.parlay_data fetch    # the games no one has fetched yet (lab/fetched.py; safe to stop and rerun)
     python -m lab.studies.parlay_data          # coverage by season
 
 Books: DraftKings (2026-, open and close, real prices) and ESPN's `consensus` (2018-2023, close only). numberfire and
@@ -11,12 +11,11 @@ import sys
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
+from lab import fetched
 from quant.betting import markets
 from quant.data import espn, gamelog, net
 
-CACHE = Path(__file__).resolve().parents[1] / "out" / "parlay_lines.json"
 SEASONS = (2027, 2026, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016)
 
 
@@ -35,10 +34,9 @@ def lines(payload: dict) -> dict:
 
 def fetch(workers: int = 16) -> None:
     net.UA = "Python-urllib/3"
-    CACHE.parent.mkdir(exist_ok=True)
-    have = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    have = fetched.load("parlay_lines")
     todo = [r["game_id"] for s in SEASONS for r in gamelog.load(s)
-            if r["close_spread"] is not None and r["game_id"] not in have]
+            if (r["close_spread"] is not None or r["book"] == "DraftKings") and r["game_id"] not in have]
     failed, lock = 0, threading.Lock()
 
     def one(gid):
@@ -55,20 +53,20 @@ def fetch(workers: int = 16) -> None:
         for i, _ in enumerate(pool.map(one, todo), 1):
             if i % 1000 == 0 or i == len(todo):
                 with lock:
-                    CACHE.write_text(json.dumps(have))
+                    fetched.save("parlay_lines", have)
                 print(f"{i} of {len(todo)}, {failed} failed", flush=True)
 
 
 def games(book: str | None = None) -> list[dict]:
-    """Finished games with a closing moneyline pair, oldest first. `book` None = DraftKings from 2026, consensus before.
+    """Finished games with a closing spread and moneyline pair, oldest first. `book` None = DraftKings from 2026, consensus before.
 
     `open`/`close` = {home, away} American odds (`open` None unless DraftKings), `won` = home|away, plus the log's row."""
-    ml, out = json.loads(CACHE.read_text()), []
+    ml, out = fetched.load("parlay_lines"), []
     for s in sorted(SEASONS):
         want = book or ("DraftKings" if s >= 2026 else "consensus")
         for r in gamelog.load(s):
             v = (ml.get(r["game_id"]) or {}).get(want)
-            if not v or not v[2] or not v[3]:
+            if not v or not v[2] or not v[3] or r["close_spread"] is None:
                 continue
             both = markets.implied(v[2]) + markets.implied(v[3])
             if not 1.0 <= both <= 1.15:  # a pair no book would post: a feed error
@@ -80,7 +78,7 @@ def games(book: str | None = None) -> list[dict]:
 
 
 def main() -> None:
-    ml = json.loads(CACHE.read_text())
+    ml = fetched.load("parlay_lines")
     kept = Counter(g["season"] for g in games())
     for s in sorted(SEASONS):
         R = [r for r in gamelog.load(s) if r["game_id"] in ml]

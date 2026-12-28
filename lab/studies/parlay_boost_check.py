@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+from lab import fetched
+
 ROOT = Path(__file__).resolve().parents[2]
 SPORT = "nba" if "nba" in ROOT.name else "ncaab"
 SEASONS = (2018, 2019, 2020, 2021, 2022, 2023, 2026, 2027)
@@ -43,12 +45,12 @@ def fair(a: float, b: float, even: bool = False) -> float:
 
 def load(when: str = "close") -> list[dict]:
     """One dict a side of a game, at the closing (or opening, DraftKings only) moneyline."""
-    ml = json.loads((ROOT / "lab/out/parlay_lines.json").read_text())
+    ml = fetched.load("parlay_lines")
     out = []
     for s in SEASONS:
         for r in csv.DictReader(open(ROOT / f"data/games/{s}.csv")):
             v = ml.get(r["game_id"], {}).get("DraftKings" if s >= 2026 else "consensus")
-            if not v:
+            if not v or not r["close_spread"]:
                 continue
             h, a = v[:2] if when == "open" else v[2:]
             if not h or not a or not 1 <= 1 / dec(h) + 1 / dec(a) <= 1.15:

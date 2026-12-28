@@ -230,6 +230,12 @@ the missing ones.
 for the feed checks: their `line_flag` holds the number checks only. `python -m quant history`
 retries them.
 
+## `data/lab/<name>.json.gz` (store branch): games fetched for studies
+
+Written by the `lab-data` workflow only (run by hand; `python -m lab.fetched`, `lab/fetched.py`), read by the **R&D** lab only. One JSON object each, 2016 on.
+`parlay_lines`, by ESPN game id: `{book: [home open, away open, home close, away close]}`, American moneylines, null where blank. `ranks`, by day then game id: `{home, away}` AP rank as ESPN's scoreboard
+showed it, 99 = unranked. An empty answer from ESPN is left out and asked for again next time. A study run on its own fetches only what's newer than the copy and keeps that in `lab/out/`.
+
 ## `quant/data/priors/<season>.csv` and `quant/data/priors/history/<season>.csv` (main)
 
 Owned by **Data**. Two preseason starting points for `<season>`, both written by `python -m quant prior --season <season>` and
