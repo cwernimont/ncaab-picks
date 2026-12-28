@@ -48,7 +48,6 @@ PRICE BAND IN DISGUISE: the rule's return minus the return of every leg at the s
 rule's legs are), whole days resampled. If that range includes zero, the rule has shown nothing beyond its prices.
 Expected: all five fail.
 """
-import json
 import math
 import multiprocessing
 import pickle
@@ -61,7 +60,7 @@ from statistics import NormalDist
 
 import numpy as np
 
-from lab import lines
+from lab import fetched, lines
 from lab.studies import parlay_data as D, parlay_kit as K
 from quant import config as C
 from quant.betting import markets
@@ -135,7 +134,7 @@ def agree(spread, pair) -> bool:
 
 
 def games(fake: bool = False) -> list[dict]:
-    logged, other = D.games(), json.loads(D.CACHE.read_text())
+    logged, other = D.games(), fetched.load("parlay_lines")
     proj = projections()
     curve, last, hist, out, dropped = curves(proj["morning"]), {}, defaultdict(list), [], 0
     for s in K.EXPLORE + HOLD:       # what each team did last, from the whole log

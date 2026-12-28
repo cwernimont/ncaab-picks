@@ -1,0 +1,53 @@
+# Fetch the ESPN game summaries that lab studies need and keep them on the store branch
+# (data/lab/, lab/fetched.py), so a study can be rerun in a minute. Run by hand (Actions ->
+# lab-data -> Run workflow); it asks only for games that aren't kept yet.
+#
+# Its own concurrency group, like history.yml: it never holds up the desk, pulls --rebase before
+# it pushes, and writes only data/lab/, which nothing else touches.
+name: lab-data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the lab kit
+        run: pip install -q -e ".[lab]"
+
+      - name: Check out the store branch into ./data
+        run: |
+          git config --global user.name "quant-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin store:refs/remotes/origin/store
+          git worktree add -B store data origin/store
+
+      - name: Fetch what's missing
+        run: python -m lab.fetched
+
+      - name: Save to the store branch
+        run: |
+          cd data
+          git add -A lab
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "data: lab games"
+          for try in 1 2 3 4; do
+            git pull -q --rebase origin store && git push -q origin store && exit 0
+            sleep 10
+          done
+          echo "::error::could not push to store"; exit 1

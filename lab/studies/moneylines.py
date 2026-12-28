@@ -1,53 +1,23 @@
 """Moneylines: the same bet at a better price? Pre-registered in lab/IDEAS.md (2026-12-23, #47).
 
-    python -m lab.studies.moneylines fetch    # opening and closing moneylines from ESPN, kept in lab/out/
+    python -m lab.studies.parlay_data fetch   # only for games newer than the kept copy (lab/fetched.py)
     python -m lab.studies.moneylines          # the yardstick check, then tests A and B
     python -m lab.studies.moneylines even     # the same with the cut split evenly (a check made after the first run)
 """
-import json
 import sys
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from statistics import NormalDist
 
 import numpy as np
 
+from lab import fetched
 from quant import config as C
 from quant.betting import markets
-from quant.data import espn, gamelog, net
 
-CACHE = Path(__file__).resolve().parents[1] / "out" / "moneylines.json"
 SEASONS, THROUGH = (2026, 2027), "2026-12-21"
-KEYS = ("home_ml_open", "away_ml_open", "home_ml", "away_ml")
 PRICED = 500        # only sides from -500 to +500 at the opener
 CURVE_EDGE = 0.02   # test B bets a moneyline worth this much by its own spread
 N = NormalDist()
-
-
-def fetch(workers: int = 8) -> None:
-    """Every DraftKings game's four moneylines. Safe to stop and rerun: it only asks for what's missing."""
-    net.UA = "Python-urllib/3"  # a one-off pull says nothing about who is asking
-    have = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    todo = [r["game_id"] for s in SEASONS for r in gamelog.load(s)
-            if r["book"] == "DraftKings" and r["date"] <= THROUGH and r["game_id"] not in have]
-
-    def one(gid):
-        try:
-            ln = espn.parse_lines(json.loads(net.get(espn.SUMMARY.format(id=gid), retries=2, timeout=15)).get("pickcenter"))
-        except (RuntimeError, ValueError):
-            return gid, None
-        return gid, [getattr(ln, k) for k in KEYS] if ln and ln.book == "DraftKings" else []
-    failed = 0
-    with ThreadPoolExecutor(workers) as pool:
-        for i, (gid, v) in enumerate(pool.map(one, todo), 1):
-            if v is None:
-                failed += 1
-            else:
-                have[gid] = v
-            if i % 500 == 0 or i == len(todo):
-                CACHE.write_text(json.dumps(have))
-                print(f"{i} of {len(todo)}, {failed} failed", flush=True)
 
 
 EVEN = False  # `even`: take the cut from both sides alike, the kindest method to underdogs (added after the first run)
@@ -74,9 +44,9 @@ def worth(p: float, price: int) -> float:
 def games() -> dict[str, dict]:
     """{game_id: the replay's game, its four moneylines, and each side's fair closing chance}."""
     from lab.studies import shadow_replay as SR
-    ml, out = json.loads(CACHE.read_text()), {}
+    ml, out = fetched.load("parlay_lines"), {}
     for g in SR.rows(SEASONS):
-        v = ml.get(g["game_id"])
+        v = (ml.get(g["game_id"]) or {}).get("DraftKings")
         if not v or None in v or g["date"] > THROUGH:
             continue
         ho, ao, hc, ac = v
@@ -178,4 +148,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    {"fetch": fetch, "even": even}.get((sys.argv[1:] or [""])[0], main)()
+    {"even": even}.get((sys.argv[1:] or [""])[0], main)()

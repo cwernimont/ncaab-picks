@@ -42,6 +42,8 @@ pip install -e ".[lab]"                           # pandas, numpy, scipy, statsm
 - No R locally? Actions → **lab** → Run workflow with the study path. It runs on GitHub with
   R, SQL and the Python kit installed, and attaches `lab/out/` to the run.
 - Need a table or column the warehouse doesn't have? Open a `div:data` + `handoff` issue.
+- Studies that ask ESPN for old games one by one: keep the answers through `lab/fetched.py`, so a rerun takes a minute.
+  Actions → **lab-data** → Run workflow adds new games to the shared copy.
 - Bad lines (the file is the same in both desks): filter through `lab/lines.py` (`close_ok`, `open_ok`, `open_total_ok`, `clean`), which reads
   the game log's `line_flag`. Don't write a study's own line filter; ask Data to add a check instead.
 

@@ -1,21 +1,20 @@
 """Are teams that just entered the AP poll priced too high? Pre-registered in lab/IDEAS.md (#91).
 
-    python -m lab.studies.new_ranked      # the first run reads ~1,700 past scoreboards from ESPN (a few minutes)
+    python -m lab.studies.new_ranked      # asks ESPN only for the days no one has fetched yet (lab/fetched.py)
 """
 import json
 import math
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from pathlib import Path
 
+from lab import fetched
 from lab.lines import close_ok
 from lab.studies.clv_value import boot, pct
 from quant import config as C
-from quant.betting import markets, shadow
+from quant.betting import markets
 from quant.data import gamelog, net
 
-RANKS = Path(__file__).resolve().parents[1] / "out" / "ranks.json"
 URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates={}&groups=50&limit=400"
 EXPLORE, HOLDOUT = range(2016, 2022), (2022, 2023, 2026, 2027)
 NOT_A_LINE = {"numberfire", "teamrankings"}  # sites' own projections saved as closes (#88)
@@ -23,7 +22,7 @@ NOT_A_LINE = {"numberfire", "teamrankings"}  # sites' own projections saved as c
 
 def ranks() -> dict[str, dict]:
     """{day: {game_id: {"home": rank, "away": rank}}} as ESPN's scoreboard showed them; 99 = unranked."""
-    got = json.loads(RANKS.read_text()) if RANKS.exists() else {}
+    got = fetched.load("ranks")
     todo = sorted({r["date"] for s in (*EXPLORE, *HOLDOUT) for r in gamelog.load(s)} - set(got))
 
     def one(day):
@@ -36,8 +35,7 @@ def ranks() -> dict[str, dict]:
     if todo:
         with ThreadPoolExecutor(6) as pool:
             got.update({d: v for d, v in pool.map(one, todo) if v is not None})
-        RANKS.parent.mkdir(parents=True, exist_ok=True)
-        RANKS.write_text(json.dumps(got))
+        fetched.save("ranks", got)
     return got
 
 
