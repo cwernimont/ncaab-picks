@@ -34,3 +34,15 @@ earlier studies, though never with this input. The best shrinkage was the smalle
 **Verdict:** spreads join the paper book on **watch** as `market-move-spread-open` (cut 0, the registered one; fit frozen 2026-12-23). Totals: keep watching. The close: dead.
 
 **Hand-off:** none needed; paper only. The forward test is in `lab/IDEAS.md`.
+
+**Corrected 2026-12-28.** The study read spread closes that were numberFire's or TeamRankings' numbers (5,039 through 2023) ([why that is wrong](2026-12-23-site-lines.md)). Rerun without them, both versions on the same games through 2026-12-27:
+
+| | With the site lines | Without |
+|---|---|---|
+| Best spread half-life (what the paper rule was given) | 20 days | **40 days**, by 0.013 points |
+| Spreads, with the market number | +2.0% [+1.4%, +2.5%] on 1,301 | +2.1% [+1.6%, +2.7%] on 1,343 |
+| The same, 2027 only | +1.5% [+0.3%, +2.9%] | +2.0% [+0.8%, +3.3%] |
+| Betting the close back, spreads 3+ off, holdout | 50.6%, -3.6% | 50.9%, -3.1% |
+| Betting the close back, totals 6+ off | failed explore | passes explore, 51.1% of 1,026 on the holdout, -2.6%: fails |
+
+Totals' settings don't change. **Every verdict stands.** The live paper rules keep the 20-day setting they were frozen with, so their forward test (#89) stays one test.
