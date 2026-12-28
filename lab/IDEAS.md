@@ -19,6 +19,7 @@ register: what was going to be tested, written before the run, and what came of 
 - [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 - [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
+- [#102](https://github.com/cwernimont/ncaab-picks/issues/102) Study: are line moves in small games worth more than in big ones?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
@@ -474,3 +475,16 @@ The first meeting left two numbers: what the market closed at, and one noisy sco
 - **Seen before:** 2026 openers by many studies; never by an earlier meeting. **Expected:** fails. The market number already holds the first meeting's close, and results between two teams tell little.
 
 **Done 2026-12-23** (`findings/2026-12-23-rematches.md`): dead, half one fails, 2027 never read.
+
+### Line moves in small games and big ones (#102). Pre-registered 2026-12-28 before any run (`lab/studies/small_games.py`)
+
+[Krieger and Fodor (2013)](https://ideas.repec.org/a/eee/jebusi/v68y2013icp70-82.html): without a power-conference team in it, a game's line moves on information; with one, more of the move is noise. Our yardstick, beating the close,
+treats every game alike.
+
+- **Small game:** neither team is in the ACC, Big 12, Big Ten, SEC or Big East (`line_movement.POWER`). Every other game is big.
+- **Measured on** every game whose DraftKings line moved from open to close, on the side it moved toward: whether that side won at the close, minus the chance the close's prices gave it. Spreads and totals apart; pushes out.
+- **Test:** small games minus big games. **Explore** 2026, **holdout** 2027 to 2026-12-27, opened once and only for a market that passes explore.
+- **Passes** if the difference is above zero with one-sided p < 0.05 on 2026 (whole days resampled) and above zero on 2027. That alone is a note for reading line value. It is a **bet** only if following the move at the close in small games
+  also returns more than zero on 200+ bets in 2027.
+- **Shown only:** both groups apart, and the return at the opener's number against what the close says it was worth.
+- **Seen before:** both seasons, for all games together (`2026-12-22-clv-value.md`); never by who was playing. A true gap under about 4 points of win rate would probably be missed. **Expected:** fails.
