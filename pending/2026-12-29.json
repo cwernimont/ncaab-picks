@@ -1,6 +1,98 @@
 {
  "date": "2026-12-29",
  "games": {
+  "401906768": {
+   "away": "Samford",
+   "event": null,
+   "home": "Alabama",
+   "id": "401906768",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": -27.5,
+     "over_price": -109,
+     "total": 170.5,
+     "under_price": -111
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -27.5,
+      "over_price": -109,
+      "total": 170.5,
+      "under_price": -111
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": -27.5,
+     "over_price": -109,
+     "total": 170.5,
+     "under_price": -111
+    },
+    "open": {
+     "home_spread": -27.5,
+     "total": 170.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T03:00Z"
+  },
+  "401911344": {
+   "away": "Air Force",
+   "event": null,
+   "home": "Utah",
+   "id": "401911344",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -10.5,
+     "over_price": -111,
+     "total": 163.5,
+     "under_price": -109
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -10.5,
+      "over_price": -111,
+      "total": 163.5,
+      "under_price": -109
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -10.5,
+     "over_price": -111,
+     "total": 163.5,
+     "under_price": -109
+    },
+    "open": {
+     "home_spread": -10.5,
+     "total": 163.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T03:00Z"
+  },
   "401913534": {
    "away": "Seattle",
    "event": null,
@@ -46,6 +138,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-30T00:00Z"
+  },
+  "401917594": {
+   "away": "Pepperdine",
+   "event": null,
+   "home": "Loyola Marymount",
+   "id": "401917594",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": 101,
+     "home_price": -122,
+     "home_spread": 1.5,
+     "over_price": -111,
+     "total": 147.5,
+     "under_price": -108
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": 101,
+      "home_price": -122,
+      "home_spread": 1.5,
+      "over_price": -111,
+      "total": 147.5,
+      "under_price": -108
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": 101,
+     "home_price": -122,
+     "home_spread": 1.5,
+     "over_price": -111,
+     "total": 147.5,
+     "under_price": -108
+    },
+    "open": {
+     "home_spread": 1.5,
+     "total": 147.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T03:00Z"
   },
   "401918093": {
    "away": "Syracuse",
@@ -356,6 +494,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-29T17:00Z"
   },
+  "401920361": {
+   "away": "Harvard",
+   "event": null,
+   "home": "Bryant",
+   "id": "401920361",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": 2.5,
+     "over_price": -105,
+     "total": 134.5,
+     "under_price": -115
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": 2.5,
+      "over_price": -105,
+      "total": 134.5,
+      "under_price": -115
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": 2.5,
+     "over_price": -105,
+     "total": 134.5,
+     "under_price": -115
+    },
+    "open": {
+     "home_spread": 2.5,
+     "total": 134.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-29T19:00Z"
+  },
   "401920929": {
    "away": "Marist",
    "event": null,
@@ -436,14 +620,23 @@
       "over_price": -112,
       "total": 151.5,
       "under_price": -107
+     },
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": -23.5,
+      "over_price": -113,
+      "total": 151.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-28T20:24:47Z",
+     "at": "2026-12-28T20:39:47Z",
      "away_price": -106,
      "home_price": -114,
      "home_spread": -23.5,
-     "over_price": -112,
+     "over_price": -113,
      "total": 151.5,
      "under_price": -107
     },
@@ -603,6 +796,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-30T00:00Z"
+  },
+  "401922525": {
+   "away": "Valparaiso",
+   "event": null,
+   "home": "Bradley",
+   "id": "401922525",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": 3.5,
+     "over_price": -115,
+     "total": 140.5,
+     "under_price": -105
+    },
+    "history": [
+     {
+      "at": "2026-12-28T20:39:47Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": 3.5,
+      "over_price": -115,
+      "total": 140.5,
+      "under_price": -105
+     }
+    ],
+    "latest": {
+     "at": "2026-12-28T20:39:47Z",
+     "away_price": -114,
+     "home_price": -106,
+     "home_spread": 3.5,
+     "over_price": -115,
+     "total": 140.5,
+     "under_price": -105
+    },
+    "open": {
+     "home_spread": 3.5,
+     "total": 140.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-30T02:00Z"
   },
   "401924767": {
    "away": "Siena",
