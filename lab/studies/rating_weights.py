@@ -597,14 +597,9 @@ def carried():
 def line_arrays(season):
     """{name: (margin line, total line)} per game, nan where there is no usable line."""
     rows, nan = load(season).rows, float("nan")
-    if NBA:
-        from lab.backtest import close_ok, open_ok
-        ot, mk = (lambda r: "open_total" not in (r["line_flag"] or "")), (lambda r: True)
-    else:
-        from lab.lines import close_ok, open_ok, open_total_ok as ot
-        mk = lambda r: r["book"] in ("DraftKings", "consensus")  # noqa: E731
-    val = lambda r, k, ok, sg=1: sg * r[k] if r[k] is not None and mk(r) and ok(r) else nan  # noqa: E731
-    return {"open": (np.array([val(r, "open_spread", open_ok, -1) for r in rows]), np.array([val(r, "open_total", ot) for r in rows])),
+    from lab.lines import close_ok, market, open_ok, open_total_ok
+    val = lambda r, k, ok, sg=1: sg * r[k] if r[k] is not None and market(r) and ok(r) else nan  # noqa: E731
+    return {"open": (np.array([val(r, "open_spread", open_ok, -1) for r in rows]), np.array([val(r, "open_total", open_total_ok) for r in rows])),
             "close": (np.array([val(r, "close_spread", close_ok, -1) for r in rows]), np.array([val(r, "close_total", lambda r: True) for r in rows]))}
 
 

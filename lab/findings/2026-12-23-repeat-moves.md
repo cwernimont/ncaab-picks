@@ -29,3 +29,6 @@ across both desks. It needs the opener within minutes of posting, 60 to 140 bets
 **Verdict:** both join the paper book on **watch**, `repeat-move-spread-open` and `repeat-move-total-open`, fits frozen 2026-12-23. The live code made the same decision as the frozen fit on all 5,569 spreads and 5,610 totals.
 
 **Hand-off:** the forward read is #89.
+
+**Rerun 2026-12-28** on the corrected market number (see [its correction](2026-12-23-market-memory.md)), games through 2026-12-27: spreads +2.4% [+1.9%, +2.9%] on 1,375, recent moves add +4.7 units [+1.5, +8.3]
+(was +5.5 on the same games). Totals are unchanged. Both still pass.

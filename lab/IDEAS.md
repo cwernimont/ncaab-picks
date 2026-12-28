@@ -19,7 +19,7 @@ register: what was going to be tested, written before the run, and what came of 
 - [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 - [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
-- [#106](https://github.com/cwernimont/ncaab-picks/issues/106) Study: does a half-posted slate make opener bets the full slate wouldn't?
+- [#108](https://github.com/cwernimont/ncaab-picks/issues/108) Study: does the market number want a 40-day memory, not 20?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
@@ -490,3 +490,24 @@ treats every game alike.
 - **Seen before:** both seasons, for all games together (`2026-12-22-clv-value.md`); never by who was playing. A true gap under about 4 points of win rate would probably be missed. **Expected:** fails.
 
 **Done 2026-12-28** (`findings/2026-12-28-small-games.md`): dead in both markets on explore, holdout not opened.
+
+### Openers bet on a half-posted slate (#106). Registered 2026-12-28 before any run (`lab/studies/part_slate.py`)
+
+The rules read our number after it is scaled to the day's lines. The replay scales to the whole slate; live, only the openers up so far, and below 10 of them the last slate's scale. A check of the live code, not a search for a bet.
+
+- **Replay** of 2026 and 2027 to 2026-12-27, evening information, at DraftKings' opener, for the six candidate opener rules. Four ways to scale:
+  *whole* (the replay's); *last* (the last slate with 10+ lines, known before anything posts); *first sight* (the openers up when this one posts, itself included); *while up* (fires if any scale from first sight to the end of the slate
+  would fire it, the most the live code could bet if no price moved). Live sits between the last two. Real posting order isn't saved for old games, so order is drawn at random, 5 draws.
+- **Printed for each rule and for the card's two luck rules together:** bets; the share *whole* would not make (extra) and the share of *whole*'s it misses; how many of *while up*'s bets come after first sight; expected return after the cut
+  (whole days resampled, 95%) of the shared, extra and missed bets, and of each way as a whole.
+- **Acts if**, for the two luck rules together under *while up*, the extra bets are at least 10% of its bets and their expected return is below zero over its whole range, **and** *last* returns no more than 1 point a bet less than *whole*. Then a
+  `handoff` issue asks Model to scale openers with the last slate. Otherwise the live code stays as it is. No rule or threshold changes here either way.
+- **Seen before:** the whole, last and unscaled returns of every opener rule (`2026-12-22-honest-opener.md`); four live bets that came late. **Not seen:** any bet the scales disagree on.
+- **Expected:** a tenth or so of bets differ, all of them right at a rule's gap, worth a little less than the rest; no action.
+
+**Done 2026-12-28** (`findings/2026-12-28-part-slate.md`): leave it. A fifth of the bets are extra, but they return +2.3% [+1.0%, +3.6%]; the last slate's scale would do worse.
+
+### A 40-day memory for the market number? (#108). Registered 2026-12-28, not to be read before 2027-04-15
+
+`market_memory`'s spread half-life, 20 against 40 days, on spread games from 2026-12-29 to the season's end; everything else as frozen. **Passes if** 40 has the lower error against the next close, whole 95% range (days resampled) below
+zero, and its forecast of the open-to-close move is no worse. Then a `handoff` issue for 2028; otherwise 20 stays. **Seen before:** both settings on games to 2026-12-27. The paper rules (#89) don't change either way this season.

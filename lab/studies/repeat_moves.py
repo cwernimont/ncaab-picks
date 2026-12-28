@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
+from lab import lines
 from lab.studies import market_memory as MM, predicted_move as PM
 from lab.studies.clv_value import SIDES, boot, pct
 from quant import config as C
@@ -15,21 +16,20 @@ from quant.data import gamelog
 
 LAST, LEAST = 5, 3
 BASE_MARKET = C.SPORT == "ncaab"  # the baseline holds the market number only where that study passed
-FLAGS = {"spread": ("open_side", "open_flip", "close_"), "total": ("open_total",)}
 
 
 def history(market: str) -> dict[str, float]:
     """{game_id: the two teams' recent average move, toward home / over}, known the evening the opener posts."""
     out = {}
     for s in (2026, 2027):
-        rows = sorted(gamelog.load(s), key=lambda r: (r["date"], r["game_id"]))
+        rows = sorted(map(lines.clean, gamelog.load(s)), key=lambda r: (r["date"], r["game_id"]))
         past, i = defaultdict(list), 0
         for r in rows:
             eve = (date.fromisoformat(r["date"]) - timedelta(days=1)).isoformat()
             while rows[i]["date"] < eve:
                 p, i = rows[i], i + 1
                 o, c = p[f"open_{market}"], p[f"close_{market}"]
-                if o is None or c is None or any(f in (p["line_flag"] or "") for f in FLAGS[market]):
+                if o is None or c is None:
                     continue
                 mv = o - c if market == "spread" else c - o
                 past[p["home"]].append(mv)
@@ -45,7 +45,7 @@ def main() -> None:
     best = MM.tuned(False)
     for m in SIDES:
         num, past = MM._numbers((m, best[m])), history(m)
-        flagged = {r["game_id"] for s in (2026, 2027) for r in gamelog.load(s) if any(f in (r["line_flag"] or "") for f in FLAGS[m][:2])}
+        flagged = {r["game_id"] for s in (2026, 2027) for r in gamelog.load(s) if not lines.OPEN[m](r)}
         G = []
         for g in games:
             i, o = g["game_id"], g["open"][PM.KEY[m]]

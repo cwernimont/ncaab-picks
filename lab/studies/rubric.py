@@ -12,6 +12,7 @@ from itertools import groupby
 from pathlib import Path
 from statistics import mean
 
+from lab import lines
 from quant.data import gamelog, ratings
 
 LOW = {"to_o", "efg_d", "orb_d", "ftr_d", "tp_d", "twp_d"}
@@ -105,7 +106,7 @@ def main():
     args = parser.parse_args()
     try:
         cats = validate(json.loads(args.weights.read_text(encoding="utf-8")))
-        split, samples = replay(gamelog.load(args.season), ratings.load_prior(args.season), cats)
+        split, samples = replay([lines.clean(r) for r in gamelog.load(args.season)], ratings.load_prior(args.season), cats)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     print(f"Rubric vs power rank, closing ATS. Holdout starts {split}.")

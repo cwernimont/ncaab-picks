@@ -18,6 +18,7 @@ from pathlib import Path
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # one core a worker
 import numpy as np  # noqa: E402
 
+from lab import lines  # noqa: E402
 from lab.studies import predicted_move as PM  # noqa: E402
 from lab.studies.clv_value import SIDES, boot, pct  # noqa: E402
 from quant import config as C  # noqa: E402
@@ -35,9 +36,9 @@ BACK = (2, 3, 4, 6)
 def lined(season: int, market: str) -> list[dict]:
     """This season's games with a trusted close, oldest first. `y`: the close toward home / over."""
     out = []
-    for r in gamelog.load(season) if gamelog.path(season).exists() else []:
+    for r in map(lines.clean, gamelog.load(season)):
         c = r[CLOSE[market]]
-        if c is not None and not (market == "spread" and "close_" in (r["line_flag"] or "")):
+        if c is not None:
             out.append({**r, "y": -c if market == "spread" else c})
     return sorted(out, key=lambda r: (r["date"], r["game_id"]))
 
@@ -129,8 +130,7 @@ def corr(ps: list[dict]) -> str:
 def opener(games: list[dict], num: dict[str, dict]) -> None:
     print("\nTEST A. THE PREDICTED MOVE, with and without the market number, same games")
     for m in SIDES:
-        bad = {"spread": ("open_side", "open_flip"), "total": ("open_total",)}[m]
-        flagged = {r["game_id"] for s in (2026, 2027) for r in gamelog.load(s) if any(b in (r["line_flag"] or "") for b in bad)}
+        flagged = {r["game_id"] for s in (2026, 2027) for r in gamelog.load(s) if not lines.OPEN[m](r)}
         G = [g for g in games if g["game_id"] in num[m] and g["game_id"] not in flagged and g["gaps"].get(m) and g["open"][PM.KEY[m]] is not None]
         for g in G:
             g["mgap"] = num[m][g["game_id"]] + (g["open"]["home_spread"] if m == "spread" else -g["open"]["total"])
