@@ -1,11 +1,12 @@
 // Paper trades: the Betting desk's shadow book (site/data/shadow.json). Rules bet on
 // paper, graded against the real close, until one earns promotion to real money.
 import { book, cardPicks, hasCard, HISTORY, historyChip, seasonsRun, tonight } from "../rules.js";
+import { stillThere } from "../advice.js";
 import { myBets, tookButton } from "../mine.js";
 import { standing } from "../score.js";
 import { term, words } from "../terms.js";
 import { road } from "../viz/road.js";
-import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, tipTime, resultBadge } from "../util.js";
+import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, etDay, tipTime, resultBadge } from "../util.js";
 import { sparkline, showTip, hideTip } from "../charts.js";
 import { reduced, reveal, turn } from "../motion.js";
 import { forest } from "../viz/forest.js";
@@ -297,19 +298,27 @@ function multiples(rules, picks) {
 
 // `D`: where to offer "I took it", on the bets worth following.
 // `finals` (a pick's bar, or null) adds the final score against the number under each bet.
+// Opener bets are made the evening before, so a clock time alone can read as after tip.
+function postedAt(p) {
+  const day = etDay(p.posted_at);
+  return (day === p.date ? "" : shortDate(day) + ", ") + tipTime(p.posted_at);
+}
+
 function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null, finals = null }) {
+  const there = D && stillThere(D);
   return h("div", { class: "pt-picks" }, picks.map((p) => {
-    const r = rulesById[p.rule], t = now?.get(p), bar = finals?.(p);
+    const r = rulesById[p.rule], t = now?.get(p), bar = finals?.(p), front = D && (hasCard(D) ? p.card : ["candidate", "live"].includes(r?.status)), can = front && there(p);
     return h("div", { class: "pt-pick" },
       h("div", { class: "pt-pick-main" },
         h("b", {}, selection(p), h("small", { class: "muted", text: " " + fmt.price(p.price) })),
-        h("small", { class: "muted", text: `${showDate ? shortDate(p.date) + " · " : ""}${p.matchup || `${p.away} at ${p.home}`}${p.posted_at ? " · posted " + tipTime(p.posted_at) : ""}` }),
+        h("small", { class: "muted", text: `${showDate ? shortDate(p.date) + " · " : ""}${p.matchup || `${p.away} at ${p.home}`}${p.posted_at ? " · posted " + postedAt(p) : ""}` }),
         h("small", {},
           h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
           " ", r?.name || p.rule,
           p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · the veto would skip it${p.move == null ? "" : `, line moved ${fmt.num(p.move, 1)}`}` }) : null,
           p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null),
-        D && (hasCard(D) ? p.card : ["candidate", "live"].includes(r?.status)) ? tookButton(D, p) : null),
+        can ? h("small", { class: can.gone ? "tone-down" : "", text: `${can.text}, checked ${tipTime(D.meta.generated)}` }) : null,
+        front ? tookButton(D, p) : null),
       h("div", { class: "pt-pick-num num" },
         h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
         h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),

@@ -135,6 +135,9 @@ def picks_rows(ledger: list[Pick]) -> list[dict]:
     return [{**asdict(p), "selection": p.selection, "clv": p.clv} for p in ledger]
 
 
+PREVIEW_LINE = ("home_spread", "home_price", "away_price", "total", "over_price", "under_price")
+
+
 def preview_rows(day, games, cross):
     """Tomorrow's D1 slate, read-only, for the Matchup game picker and its market line.
 
@@ -150,7 +153,7 @@ def preview_rows(day, games, cross):
         rows.append({
             "id": g.id, "date": day.isoformat(), "tipoff": g.tipoff,
             "home": cross[g.home_id], "away": cross[g.away_id], "neutral": g.neutral,
-            "first": {"home_spread": L.home_spread, "total": L.total} if lined else None,
+            "first": {k: getattr(L, k) for k in PREVIEW_LINE} if lined else None,
         })
     return rows
 

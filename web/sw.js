@@ -7,12 +7,14 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let m = {};
   try { m = e.data.json(); } catch { /* shown as a plain "something happened" below */ }
-  const age = Math.max(0, Math.round((Date.now() - Date.parse(m.at)) / 1000)); // NaN without a time
-  const old = age >= 600, n = age < 90 ? age : Math.round(age / 60), unit = age < 90 ? "second" : "minute";
-  const seen = age >= 0 ? ` Price seen ${n} ${unit}${n === 1 ? "" : "s"} ago${old ? ", so it may be gone." : ". Check it now."}` : "";
+  const since = (t) => Math.max(0, Math.round((Date.now() - Date.parse(t)) / 1000)); // NaN without a time
+  const ago = (s) => { const n = s < 90 ? s : Math.round(s / 60); return `${n} ${s < 90 ? "second" : "minute"}${n === 1 ? "" : "s"} ago`; };
+  // A bet can come long after its price was first seen (`at`). The desk checks the price again as it bets (`stood`).
+  const age = since(m.at), wait = since(m.stood ?? m.at);
+  const seen = age >= 0 ? ` Price seen ${ago(age)}${wait >= 600 ? ", so it may be gone." : age >= 600 ? `, still there ${ago(wait)}. Check it now.` : ". Check it now."}` : "";
   // The phone remembers what arrived and how long the last one took, so the page can tell when alerts stop (js/alerts.js).
   e.waitUntil(caches.open("alerts").then(async (c) => {
-    if (age >= 0) await c.put("last", new Response(JSON.stringify({ at: m.at, age })));
+    if (wait >= 0) await c.put("last", new Response(JSON.stringify({ wait })));
     const got = await c.match("got").then((r) => r?.json()).catch(() => null) || [];
     await c.put("got", new Response(JSON.stringify([...got, { tag: String(m.tag || ""), came: Date.now() }].slice(-60))));
   }).catch(() => {}));

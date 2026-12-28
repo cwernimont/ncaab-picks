@@ -63,6 +63,8 @@ export function tipTime(iso) {
   if (!iso) return "";
   return new Date(iso).toLocaleTimeString("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit" }) + " ET";
 }
+// The Eastern calendar day of a moment, as the site writes dates (2026-12-28).
+export const etDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: ET });
 export function shortDate(isoDay) {
   const [y, m, d] = isoDay.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

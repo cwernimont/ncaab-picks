@@ -19,7 +19,7 @@ register: what was going to be tested, written before the run, and what came of 
 - [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 - [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
-- [#102](https://github.com/cwernimont/ncaab-picks/issues/102) Study: are line moves in small games worth more than in big ones?
+- [#106](https://github.com/cwernimont/ncaab-picks/issues/106) Study: does a half-posted slate make opener bets the full slate wouldn't?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|

@@ -26,9 +26,16 @@ function currentLine(g, market, side) {
 
 const PRICE = { home: "home_price", away: "away_price", over: "over_price", under: "under_price" };
 
+// A bet against the line now: the number, its price, and how many points worse than ours it is.
+function against(g, p) {
+  const now = currentLine(g, p.market, p.side);
+  return { now, price: g ? lineOf(g)[PRICE[p.side]] : null, worse: now == null || p.line == null ? 0 : p.side === "over" ? now - p.line : p.line - now };
+}
+const gamesAhead = (D) => new Map([...(D.meta.preview || []), ...D.games].map((g) => [g.date + ":" + g.id, g]));
+
 // Every game-market with a bet from today on: Map "date:game id" -> { spread, total }.
 export function advice(D) {
-  const games = new Map([...(D.meta.preview || []), ...D.games].map((g) => [g.date + ":" + g.id, g]));
+  const games = gamesAhead(D);
   const front = new Set((D.shadow?.rules || []).filter((r) => FRONT.has(r.status)).map((r) => r.id));
   const by = new Map(), onCard = hasCard(D);
   for (const p of [...(D.shadow?.picks || []), ...(D.shadow?.expected || []).map((e) => ({ ...e, expected: true, result: "pending" }))]) {
@@ -44,10 +51,9 @@ export function advice(D) {
     const split = new Set(rows.map((p) => p.side)).size > 1;
     // one bet speaks for the side: a placed one before an expected one, an on-time one before a late one
     const p = [...rows].sort((a, b) => !!a.expected - !!b.expected || !!a.late - !!b.late)[0];
-    const bet = { home: g?.home, away: g?.away, tipoff: g?.tipoff, ...p }, now = currentLine(g, market, p.side);
+    const bet = { home: g?.home, away: g?.away, tipoff: g?.tipoff, ...p };
     const a = { market, side: p.side, lead, split, bet, g, rules: [...new Set(rows.map((q) => q.rule))], late: !!p.late, expected: !!p.expected,
-      edge: modelEdge(g, market, p.side, p.line) ?? p.model_edge ?? null, now, price: g ? lineOf(g)[PRICE[p.side]] : null,
-      worse: now == null || p.line == null ? 0 : p.side === "over" ? now - p.line : p.line - now };
+      edge: modelEdge(g, market, p.side, p.line) ?? p.model_edge ?? null, ...against(g, p) };
     if (!out.has(id)) out.set(id, {});
     out.get(id)[market] = a;
   }
@@ -108,6 +114,15 @@ export function numberText(a, D) {
   if (a.expected) return "Placed near tip if it holds";
   if (a.now == null) return "Placed";
   return a.worse > 0 ? `Number gone, now ${show(a, a.now)}` : a.worse < 0 ? `Better now at ${show(a, a.now)}` : `Still there${a.price == null ? "" : " at " + fmt.price(a.price)}`;
+}
+
+// For a list of bets: whether each one still to tip can be had now, or null.
+export function stillThere(D) {
+  const games = gamesAhead(D);
+  return (p) => {
+    const g = p.result === "pending" && !p.late ? games.get(p.date + ":" + p.game_id) : null, a = g && { market: p.market, side: p.side, bet: p, g, ...against(g, p) };
+    return !a || a.now == null || !["open", "moved"].includes(stageOf(a)) ? null : { gone: a.worse > 0, text: numberText(a, D) };
+  };
 }
 
 // The notes at the foot of a game card. Candidate picks are loud, watch rules share one quiet line.
