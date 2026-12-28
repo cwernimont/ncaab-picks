@@ -56,3 +56,5 @@ One file per study, named `<YYYY-MM-DD>-<study>.md`, written whether the idea wo
 - [2026-12-23 Do openers miss more on teams with a new roster?](2026-12-23-new-rosters.md): dead; the open-to-close move is no bigger for teams that turned over their roster, spreads or totals, 2026 or 2027.
 - [2026-12-23 When two teams meet again, does the opener lean on the first game?](2026-12-23-rematches.md): dead; the first meeting's line and score make the move forecast worse (-1.1 units [-2.4, -0.1]).
 - [2026-12-25 Scouting round 2](2026-12-25-scouting.md): one paper read in full (Moskowitz, no college games in it): recent form moves lines but pays nothing at the opener, and every strategy loses after the cut. No new study.
+- [2026-12-28 Are line moves in small games worth more?](2026-12-28-small-games.md): dead; moves in games without a power-conference team are worth no more than in big ones (spreads -1.9% [-5.9%, +2.0%], totals +0.9% [-2.6%, +4.4%]). Holdout not opened.
+- [2026-12-28 Scouting round 3](2026-12-28-scouting.md): four sources, abstracts only; one new idea, small games (#102), tested and dead.

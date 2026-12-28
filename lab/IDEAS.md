@@ -488,3 +488,5 @@ treats every game alike.
   also returns more than zero on 200+ bets in 2027.
 - **Shown only:** both groups apart, and the return at the opener's number against what the close says it was worth.
 - **Seen before:** both seasons, for all games together (`2026-12-22-clv-value.md`); never by who was playing. A true gap under about 4 points of win rate would probably be missed. **Expected:** fails.
+
+**Done 2026-12-28** (`findings/2026-12-28-small-games.md`): dead in both markets on explore, holdout not opened.
