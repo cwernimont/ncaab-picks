@@ -19,7 +19,6 @@ register: what was going to be tested, written before the run, and what came of 
 - [#87](https://github.com/cwernimont/ncaab-picks/issues/87) Study: do openers miss more on teams with a new roster or coach?
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 - [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
-- [#106](https://github.com/cwernimont/ncaab-picks/issues/106) Study: does a half-posted slate make opener bets the full slate wouldn't?
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
@@ -504,3 +503,5 @@ The rules read our number after it is scaled to the day's lines. The replay scal
   `handoff` issue asks Model to scale openers with the last slate. Otherwise the live code stays as it is. No rule or threshold changes here either way.
 - **Seen before:** the whole, last and unscaled returns of every opener rule (`2026-12-22-honest-opener.md`); four live bets that came late. **Not seen:** any bet the scales disagree on.
 - **Expected:** a tenth or so of bets differ, all of them right at a rule's gap, worth a little less than the rest; no action.
+
+**Done 2026-12-28** (`findings/2026-12-28-part-slate.md`): leave it. A fifth of the bets are extra, but they return +2.3% [+1.0%, +3.6%]; the last slate's scale would do worse.
