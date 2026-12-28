@@ -109,6 +109,6 @@ export async function alertSetup() {
   off.addEventListener("click", async () => { await sub.unsubscribe(); body.replaceChildren(say("Alerts are off for this phone."), ...begin("Turn on alerts")); });
   const [row, note] = begin("Make a new code");
   row.append(off);
-  const took = last && (last.age < 90 ? `${last.age} seconds` : `${Math.round(last.age / 60)} minutes`);
-  body.replaceChildren(say("This phone can receive alerts." + (took ? ` The last one arrived ${took} after the desk saw the price.` : "")), say("If they stopped coming, make a new code and paste it over the old one in both desks. The old code stops working right away."), row, note);
+  const took = last?.wait >= 0 && (last.wait < 90 ? `${last.wait} seconds` : `${Math.round(last.wait / 60)} minutes`);
+  body.replaceChildren(say("This phone can receive alerts." + (took ? ` The last one arrived ${took} after the desk checked its price.` : "")), say("If they stopped coming, make a new code and paste it over the old one in both desks. The old code stops working right away."), row, note);
 }

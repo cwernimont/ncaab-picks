@@ -20,7 +20,7 @@ def test_alert_only_for_a_fresh_candidate_opener():
     assert say(*silent) is None
 
     one = say(*silent, bet(rule="also"), bet(model_edge=4.2))  # two rules on one side are one bet, told by the stronger
-    assert one["title"] == "Road St. +4.5 (-108)" and one["at"] == "2026-12-23T01:40:00Z"
+    assert one["title"] == "Road St. +4.5 (-108)" and (one["at"], one["stood"]) == ("2026-12-23T01:40:00Z", "2026-12-23T01:40:05Z")
     assert one["body"] == "Good to +4 at -108, or +4.5 at -118.\nat Home U, Wed 8:00 PM ET, ours is +0.3\nStrong paper bet at DraftKings."
     many = say(*(bet(rule="also", game=str(i)) for i in range(5)), bet(game="9"))
     assert many["title"] == "Road St. +4.5 (-108) and 5 more" and many["body"].startswith("Road St. +4.5 (-108) at Home U, good to +4\n") and "and 2 more" in many["body"]

@@ -87,7 +87,8 @@ def message(book: list[shadow.Paper], since: str, rules: dict[str, dict], now: f
     Only prices that could still be there: a late bet or a game already under way is left out. Two
     rules on the same side of one game are one bet, told by the stronger rule. A lock screen shows
     about four lines, so the team and its number come first, then the worst price still worth taking.
-    `at` is when the desk saw the price: the phone turns it into "seen 40 seconds ago" (web/sw.js)."""
+    `at` is when the desk first saw the price and `stood` when it last found it unmoved, in the step that
+    made the bet: the phone turns them into "seen 40 seconds ago" (web/sw.js)."""
     now = time.time() if now is None else now
     worth = lambda p: rules[p.rule].get("worth") or 0.0  # noqa: E731
     fresh = [p for p in book if p.rule in rules and p.entry == "open" and p.result == "pending" and not p.late
@@ -112,7 +113,7 @@ def message(book: list[shadow.Paper], since: str, rules: dict[str, dict], now: f
         lines = [f"{_bet(p)}{',' if p.market == 'total' else ''} {_game(p)}{good(p)}" for p in ps[:SHOWN]]
         more = [f"and {len(ps) - SHOWN} more"] if len(ps) > SHOWN else []
         body = "\n".join([*lines, *more, f"Paper bets at {first.book}, strongest first. Pass on worse numbers."])
-    return {"title": title, "body": body, "url": url, "tag": f"{C.SPORT}-{first.posted_at}", "at": min(p.entry_at for p in ps)}
+    return {"title": title, "body": body, "url": url, "tag": f"{C.SPORT}-{first.posted_at}", "at": min(p.entry_at for p in ps), "stood": min(p.posted_at for p in ps)}
 
 
 def new_bets(since: str) -> dict | None:
@@ -199,9 +200,10 @@ def send(msg: dict, secret: str, push=None) -> int:
 
 def test_message() -> dict:
     """What a real one looks like, with teams that don't exist."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"title": "Test: Road St. +4.5 (-108)", "body": "Good to +4 at -108, or +4.5 at -118.\nThis is how a new "
             f"{C.SPORT.upper()} paper bet will reach you.", "url": f"#paper?sport={C.SPORT}", "tag": "test",
-            "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+            "at": now, "stood": now}
 
 
 def send_from_env() -> int:
