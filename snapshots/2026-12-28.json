@@ -1400,8 +1400,11 @@
      "team": "Central Arkansas"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 77,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T00:30Z"
   },
   "401921041": {
