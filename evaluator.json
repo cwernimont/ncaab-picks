@@ -48,10 +48,10 @@
   },
   "dk-dog-10-open": {
    "verdict": "watch",
-   "chance": 0.047,
-   "likely": -0.0175,
-   "n": 650,
-   "live_n": 20
+   "chance": 0.045,
+   "likely": -0.0176,
+   "n": 651,
+   "live_n": 21
   },
   "ats-contrarian": {
    "verdict": "drop",
@@ -132,10 +132,10 @@
   },
   "road-over-homestand": {
    "verdict": "watch",
-   "chance": 0.011,
-   "likely": -0.0245,
-   "n": 338,
-   "live_n": 13
+   "chance": 0.009,
+   "likely": -0.0249,
+   "n": 339,
+   "live_n": 14
   },
   "tpr-gap-under": {
    "verdict": "drop",
@@ -154,9 +154,9 @@
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0407,
-   "n": 420,
-   "live_n": 11
+   "likely": -0.0405,
+   "n": 421,
+   "live_n": 12
   },
   "ft-tech-under": {
    "verdict": "drop",
@@ -252,9 +252,9 @@
   "conf-totals-dk": {
    "verdict": "watch",
    "chance": 0.011,
-   "likely": -0.0351,
-   "n": 714,
-   "live_n": 90
+   "likely": -0.0354,
+   "n": 715,
+   "live_n": 91
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
