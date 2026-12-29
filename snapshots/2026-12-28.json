@@ -658,12 +658,21 @@
       "over_price": -114,
       "total": 152.5,
       "under_price": -106
+     },
+     {
+      "at": "2026-12-29T01:55:00Z",
+      "away_price": -105,
+      "home_price": -115,
+      "home_spread": -36.5,
+      "over_price": -114,
+      "total": 152.5,
+      "under_price": -106
      }
     ],
     "latest": {
-     "at": "2026-12-29T01:40:00Z",
-     "away_price": -112,
-     "home_price": -108,
+     "at": "2026-12-29T01:55:00Z",
+     "away_price": -105,
+     "home_price": -115,
      "home_spread": -36.5,
      "over_price": -114,
      "total": 152.5,
@@ -1199,8 +1208,11 @@
      "team": "Kentucky"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 60,
+    "home_score": 73
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T00:00Z"
   },
   "401917946": {
