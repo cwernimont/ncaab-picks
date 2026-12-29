@@ -37,7 +37,8 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   adds a history entry at the same address (`history.state.peek`), so Back closes it and coming back
   reopens it. The sheet is the back of the square: one half turn opens it and one closes it (`flight` in `js/motion.js`). Anything appended to `body` that must show above it uses `popover="manual"` (tooltips, terms)
 - `js/pull.js`: pulling that sheet down to close it, from anywhere on it. At the top of its content it follows the
-  finger. Scrolled down, only a hard swipe that runs to the bottom of the screen closes it (`HARD`), so a flick back up
+  finger. A sideways swipe turns to the next or previous game, except on a chart, on anything that scrolls sideways and from the
+  screen's edge. Scrolled down, only a hard swipe that runs to the bottom of the screen closes it (`HARD`), so a flick back up
   the page still scrolls
 - `js/viz/backdrop.js`: the ink sketches in a wide screen's margins (plays, equations, a brain, curves), at 30% in
   `.wing`. Decoration, never data. The equations are the desk's real ones: keep them true. It stops under an open
@@ -59,6 +60,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   then both teams' last games (`js/lately.js`, also on Teams' card). On a phone the curve, the edge rule and the tables wait behind a
   line each (`fold()` in `js/util.js`, built when opened), and Teams puts the picked team above the map. Games
   is `gameRow` by night on a phone (`nights()`), the sortable table on a wide screen
+- `js/following.js`: the star that follows a team, kept in `localStorage` (`quant.follow`) and never sent. It moves games up Today and
+  opens Teams on the team; it changes no number and no pick
+- A desk with no card (`hasCard()`) shows today's test bets on Today instead, a tile each, and says they are a test, not a list to follow
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four

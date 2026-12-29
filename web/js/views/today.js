@@ -1,20 +1,21 @@
 import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
-import { book, cardPicks, ruleTag, paperLine, tonight } from "../rules.js";
+import { book, cardPicks, hasCard, ruleName, ruleTag, paperLine, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
-import { bump, flip } from "../motion.js";
+import { bump, flip, turn } from "../motion.js";
 import { margin, outcome, phase, scoreOf, scoresAt, standing } from "../score.js";
 import { preview, previewing } from "../preview.js";
 import { gapBoard, gapOf, landed, lineOf } from "../viz/gapboard.js";
 import { recap, lastFinals, nightName } from "../viz/recap.js";
 import { selection } from "./paper.js";
 import { withOurs } from "./matchup.js";
+import { following, yours } from "../following.js";
 
 // Squares or a one-line list, remembered on this device.
 function saved() { try { return localStorage.getItem("quant.games") === "list" ? "list" : "squares"; } catch { return "squares"; } }
-const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null, look: saved() };
+const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null, look: saved(), tests: false, turned: new Set(), early: new Set() };
 // How many games of a group to show at first.
 const page = () => (innerWidth < 700 ? 12 : 24);
 
@@ -142,6 +143,8 @@ const PHASE = { live: "Tipped", waiting: "Awaiting the final", final: "Final", o
 const shownScores = new Map(); // so a number swells only when it changes
 const tidy = (v) => fmt.num(v).replace(/\.0$/, "");
 const say = (g, v) => (!Number.isFinite(v) ? "—" : fmt.line(+(lineOf(g).home_spread > 0 ? -v : v).toFixed(1))); // both spreads are said for the team DraftKings favors, so the two numbers compare at a glance
+// Under "Your teams" a game can be tomorrow's, so there it says so.
+const tipOf = (g) => (state.early.has(g.id) ? `Tomorrow ${tipTime(g.tipoff).replace(" ET", "")}` : tipTime(g.tipoff));
 // What a game shows however it is drawn: the bet between our number and the line, how it stands, and its link.
 export function reading(g, D, A, open) {
   const ph = phase(g), sc = scoreOf(g), b = betsOn(D, g, A).main, c = lineOf(g);
@@ -170,7 +173,7 @@ function gameSquare(g, D, A, open) {
     h("span", {}, h("span", { class: "long", text: "Spread " }), Number.isFinite(c.home_spread) || fin ? abbr(D, g[fav]) : h("span", { class: "short", text: "Spread" })), h("span", { text: say(g, c.home_spread) }), h("b", { text: say(g, m.home_line) }), real(fin && say(g, sc.away - sc.home)),
     h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }), real(fin && String(sc.away + sc.home)));
   return h("a", { class: `game sq tilt ${ph}` + (b?.paper ? " picked" : ""), ...attrs },
-    h("div", { class: "game-top" }, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : h("span", { text: PHASE[ph] || tipTime(g.tipoff) }), h("span", { text: sc && g.proj ? `we said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}` : g.neutral ? "Neutral" : "" })),
+    h("div", { class: "game-top" }, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : h("span", { text: PHASE[ph] || tipOf(g) }), h("span", { text: sc && g.proj ? `we said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}` : g.neutral ? "Neutral" : "" })),
     h("div", { class: "game-teams" }, !sc && g.proj ? h("small", { class: "proj-label", text: "Projected score" }) : null, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), lines,
     h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }), bet, h("small", { class: "sq-note", text: note })));
 }
@@ -180,7 +183,7 @@ export function gameRow(g, D, A, open) {
   const team = (k) => [h("span", { class: "long", text: g[k] }), h("span", { class: "short", text: abbr(D, g[k]) }), sc ? [" ", scored(g, k, sc)] : null];
   const line = [Number.isFinite(c.home_spread) ? `${abbr(D, g[fav])} ${say(g, c.home_spread)}` : null, Number.isFinite(c.total) ? tidy(c.total) : null].filter(Boolean).join(" · ");
   return h("a", { class: `gl ${ph}` + (b?.paper ? " picked" : ""), title: b?.paper ? "Paper pick" : null, ...attrs }, h("span", { class: "bet-who" }, crest(D, g.away, 28), crest(D, g.home, 28)),
-    h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipTime(g.tipoff), line ? h("span", { class: "gl-line" + (ph === "next" ? "" : " long"), text: line }) : null)),
+    h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipOf(g), line ? h("span", { class: "gl-line" + (ph === "next" ? "" : " long"), text: line }) : null)),
     h("div", { class: "sq-bet" }, bet, h("small", { class: "sq-note", text: note })));
 }
 
@@ -253,11 +256,29 @@ export default function render(root, D) {
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
   const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: "On the card" }), h("p", { class: "muted", text: "The few bets one bankroll would make, still on paper. Tap one for its game." })),
     betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), ...(paper ? [paper] : []));
-  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets ? null : paper);
+  // A sport with no card yet shows its test bets instead: every rule's, a tile each, turning over as games end.
+  const testRows = () => (hasCard(D) || !hasPaper ? [] : tonight(D).rows.filter((r) => r.p.date === day && !r.p.late));
+  const tests = testRows().length ? h("section", { class: "card today-tests" }) : null;
+  const drawTests = () => {
+    if (!tests) return;
+    const all = testRows(), n = (t) => all.filter((r) => r.o?.tone === t).length, done = all.filter((r) => r.o).length, left = all.length - done, later = tonight(D).rows.filter((r) => r.p.date > day).length, tally = `${n("W")}-${n("L")}${n("P") ? `-${n("P")}` : ""}`, place = { live: 0, waiting: 1, next: 2, done: 3 }, rows = all.sort((a, b) => place[a.at] - place[b.at] || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
+    const few = state.tests ? rows : rows.slice(0, 12);
+    tests.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: `Test bets today${done ? `: ${tally}` : ""}${left ? `${done ? "," : ":"} ${left} still out` : ""}` }), h("p", { class: "muted", text: "Every rule bets on paper while it's tested. This is the test, not a list to follow. Tap one for its game." + (later ? ` ${later} more ${later === 1 ? "is" : "are"} on later games.` : "") })),
+      h("div", { class: "tests" }, few.map(({ p, g, o, sc, at }) => {
+        const key = [p.date, p.game_id, p.rule, p.market].join(), known = slate.find((x) => String(x.id) === String(p.game_id)), tone = o ? { W: "good", L: "bad" }[o.tone] || "even" : "ahead";
+        const el = h(known ? "button" : "div", { type: known ? "button" : null, class: "test", "data-tone": tone, title: ruleName(D, p.rule), onclick: known ? () => openGame(known) : null },
+          h("b", {}, h("i", { class: "mark", "aria-hidden": "true", text: o ? { W: "✓", L: "✕" }[o.tone] || "" : "" }), known ? betText(D, known, p) : selection(p)),
+          h("small", { text: `${known ? `${abbr(D, known.away)}${sc ? ` ${sc.away}, ` : " at "}${abbr(D, known.home)}${sc ? ` ${sc.home}` : ""}` : p.matchup || ""}${o ? "" : at === "next" ? ` · ${tipTime(p.tipoff).replace(" ET", "")}` : ""}` }));
+        if (o && !state.turned.has(key)) { state.turned.add(key); turn(el, 150 + few.length * 20); }
+        return el;
+      })), ...(rows.length > few.length ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.tests = true; drawTests(); } })] : []), ...(paper ? [paper] : []));
+  };
+  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets || tests ? null : paper);
   hero.querySelector(".stage-head").append(fact);
   hero.querySelector(".stage-head h2").after(asOf);
   root.append(hero);
   if (bets) { drawBets(); root.append(bets); }
+  if (tests) { drawTests(); root.append(tests); }
 
   // ---- real picks
   const season = summarize(D.picks);
@@ -285,15 +306,20 @@ export default function render(root, D) {
       if (state.slate === "paper") rows = rows.filter((g) => isPick(g, "spread") || isPick(g, "total"));
       return rows.sort(state.slate === "gaps" ? (a, b) => worst(b) - worst(a) : (a, b) => a.tipoff.localeCompare(b.tipoff));
     };
-    const rows = sift(slate), later = sift(nextDay), at = (...ks) => rows.filter((g) => ks.includes(phase(g))), live = at("live"), next = at("next"), done = at("final", "waiting", "off");
-    shown = [...live, ...next, ...done, ...later];
+    // Teams you follow come first, whatever the filter, with tomorrow's game for one that is off today.
+    const F = following(D), all = q || state.slate === "paper" ? [...sift(slate), ...sift(nextDay)] : [...slate, ...nextDay];
+    const on = new Set(slate.filter((g) => yours(F, g)).flatMap((g) => [g.home, g.away])), byTip = (a, b) => a.tipoff.localeCompare(b.tipoff);
+    const mine = F.size ? all.filter((g) => yours(F, g) && (g.date === day || [g.home, g.away].some((t) => F.has(t) && !on.has(t)))).sort(byTip) : [], other = (gs) => gs.filter((g) => !mine.includes(g));
+    state.early = new Set(mine.filter((g) => g.date > day).map((g) => g.id));
+    const rows = other(sift(slate)), later = other(sift(nextDay)), at = (...ks) => rows.filter((g) => ks.includes(phase(g))), live = at("live"), next = at("next"), done = at("final", "waiting", "off");
+    shown = [...mine, ...live, ...next, ...done, ...later];
     const flat = state.look === "list", most = page() * (flat ? 3 : 1);
     const cards = (gs) => h("div", { class: flat ? "game-list" : "slate two" }, gs.map((g) => (flat ? gameRow : gameSquare)(g, D, of(g), openGame)));
     const some = (gs) => h("div", {}, cards(state.whole ? gs : gs.slice(0, most)),
       state.whole || gs.length <= most ? null : h("button", { type: "button", class: "btn more", onclick: () => { state.whole = true; flip(list, draw); }, text: `Show all ${gs.length} games` }));
     const group = (name, gs) => (gs.length ? h("section", {}, h("h4", {}, name, h("span", { text: gs.length })), some(gs)) : null);
     const showFinals = state.finals ?? (state.slate === "paper" || !!q || !(live.length + next.length));
-    const parts = [group(anyScore() ? "Under way" : "Tipped off", live), group(live.length || done.length ? "Up next" : "Coming up", next),
+    const parts = [mine.length ? h("section", {}, h("h4", {}, "Your teams", h("span", { text: mine.length })), cards(mine)) : null, group(anyScore() ? "Under way" : "Tipped off", live), group(live.length || done.length ? "Up next" : "Coming up", next),
       done.length ? h("details", { open: showFinals }, h("summary", { onclick: (e) => { state.finals = !e.currentTarget.parentNode.open; } }, "Finished", h("span", { text: done.length })), cards(done)) : null,
       group("Tomorrow", later)].filter(Boolean);
     const none = state.slate === "paper" ? (canPick ? "No paper pick right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there are no paper picks to show. Rules on watch still bet on paper, under Paper trades.`)
@@ -331,13 +357,15 @@ export default function render(root, D) {
     const key = document.activeElement?.closest?.("[data-key]")?.dataset.key;
     flip(list, draw); drawFacts(); drawAsOf();
     if (paper) { const now = paperLine(D); paper.replaceWith(now); paper = now; }
-    drawBets();
+    drawBets(); drawTests();
     if (lined.length && (state.mode !== "result" || finals().when === "today")) drawBoard(true);
     if (key && !previewing()) root.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };
   function tipped() { refresh(); board.querySelectorAll(".ball.on .skin").forEach((b) => b.animate && bump(b)); }
   const onScores = () => (root.contains(hero) ? refresh() : document.removeEventListener("scores", onScores));
   document.addEventListener("scores", onScores);
+  const onFollow = () => (root.contains(hero) ? flip(list, draw) : document.removeEventListener("follow", onFollow));
+  document.addEventListener("follow", onFollow);
   // Coming back to an entry that had a preview open (Back from another page, or a reload) reopens it.
   const back = history.state?.peek && shown.concat(slate).find((g) => g.id === history.state.peek);
   if (back && !previewing()) requestAnimationFrame(() => root.contains(hero) && openGame(back, null, true));

@@ -592,6 +592,11 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .story > small { font-size:13px; font-weight:600; color:var(--ink-2) } .story p { margin:0; font-size:14px; color:var(--ink-2) }
 .story-teams, .story-score { display:flex; align-items:center; gap:8px } .story-teams b { margin-left:4px; font-size:20px; font-weight:705; font-stretch:106%; letter-spacing:-.02em; line-height:1.15 } .story-teams .crest + .crest { margin-left:-5px }
 .story-score { align-items:baseline } .story-score b { font-size:32px; line-height:1.05; font-weight:712; font-stretch:112%; letter-spacing:-.03em } .story-score span { font-weight:650; color:var(--ink-2) }
+.star { min-width:44px; min-height:44px; border:0; padding:0; border-radius:50%; background:none; color:var(--ink-3); font-size:24px; line-height:1; cursor:pointer; vertical-align:middle } .star:hover { color:var(--ink) } .star[aria-pressed="true"] { color:var(--ink) }
+.side-top { display:flex; align-items:center; gap:4px; margin-bottom:12px } .side.right .side-top { flex-direction:row-reverse } .vs .side-top .crest { margin:0 }
+.mine button { display:inline-flex; align-items:center; gap:8px }
+.tests { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:8px; perspective:900px } .test { display:grid; gap:3px; min-height:58px; align-content:center; justify-items:start; padding:9px 13px; border:0; border-radius:14px; background:var(--surface-2); color:var(--ink); font:inherit; text-align:left; font-variant-numeric:tabular-nums } button.test { cursor:pointer } .test b { font-size:15px; font-weight:690 } .test .mark { margin-right:7px } .test small { font-size:12.5px; color:var(--ink-2) }
+.today-tests { margin-bottom:18px } .today-tests .paper-line { margin-top:14px }
 .waffle.mini { grid-template-columns:repeat(auto-fill, minmax(11px, 1fr)); gap:3px; margin:0 } .waffle.mini i { aspect-ratio:1; border-radius:3px } .waffle.mini .P { background:var(--axis) } .waffle.mini .L { box-shadow:inset 0 0 0 1.5px var(--bad) }
 
 /* ---- paused tabs, folds, page leaps ---- */
@@ -629,8 +634,8 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .sq-lines > * { text-align:right } .sq-lines:not(.fin) > :nth-child(3n + 1), .sq-lines.fin > :nth-child(4n + 1) { text-align:left } .sq-lines small { font-size:12px; color:var(--ink-3) } .sq-lines b { font-weight:680; color:var(--ink) }
 .sq-bet { display:flex; align-items:center; gap:2px 10px; padding:9px 12px; border-radius:13px; background:var(--pane); box-shadow:inset 0 0 0 1px var(--rim); font-variant-numeric:tabular-nums }
 .sq-bet small { font-size:12.5px; color:var(--ink-2) } .sq-bet b { display:inline-flex; align-items:center; gap:7px; font-size:15.5px; font-weight:720; letter-spacing:-.01em } .sq-note { margin-left:auto; text-align:right }
-.sq-bet .mark { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%; background:var(--ball); color:#fff; font-size:10px; font-weight:800; font-style:normal; line-height:1; transition:background .4s }
-[data-tone="good"] > .sq-bet .mark { background:var(--good) } [data-tone="bad"] > .sq-bet .mark { background:var(--bad) } [data-tone="even"] > .sq-bet .mark { background:var(--axis) }
+.sq-bet .mark, .test .mark { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%; background:var(--ball); color:#fff; font-size:10px; font-weight:800; font-style:normal; line-height:1; transition:background .4s }
+.test[data-tone="good"] .mark, [data-tone="good"] > .sq-bet .mark { background:var(--good) } .test[data-tone="bad"] .mark, [data-tone="bad"] > .sq-bet .mark { background:var(--bad) } .test[data-tone="even"] .mark, [data-tone="even"] > .sq-bet .mark { background:var(--axis) }
 [data-tone="good"]:not(.next) > .sq-bet .sq-note { color:var(--good-ink) } [data-tone="bad"]:not(.next) > .sq-bet .sq-note { color:var(--bad-ink) }
 /* the same slate as one line a game */
 .game-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap:26px }
@@ -820,7 +825,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .tiles > :last-child:nth-child(odd):not(:only-child) { grid-column:1/-1 }
   .stories { grid-template-columns:1fr 1fr; gap:8px } .story { padding:13px 13px 14px; border-radius:16px } .story-teams { flex-wrap:wrap } .story-teams b { flex-basis:100%; margin:2px 0 0; font-size:17px } .story-score b { font-size:26px } .story p { font-size:13px }
   .recap header small { display:none } .board-head .seg button { padding-inline:11px }
-  .vs .crest { width:48px; height:48px; --s:48px !important } .vs .crest + .name { font-size:20px }
+  .vs .crest { width:48px; height:48px; --s:48px !important } .vs .name { font-size:20px }
   .stamp { font-size:13px }
 }
 @media print { .topbar { display:none } .reveal, .reveal * { opacity:1 !important; transform:none !important; stroke-dashoffset:0 !important } }
@@ -847,3 +852,4 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 }
 /* the smallest phones: the name gives way so the header stays two rows */
 @media (max-width:350px) { .brand h1 { display:none } .tabs a, .more-tab { padding-inline:4px !important; font-size:12.5px } .fit table.data, .fit table.data th { font-size:12px } .fit .crest { display:none } .fit table.data td, .fit table.data th { padding-inline:3px } }
+.peek-body { touch-action:pan-y }

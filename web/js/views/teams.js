@@ -7,6 +7,7 @@ import { fit, nearest } from "../jump.js";
 import { hop, reduced } from "../motion.js";
 import { sortableTable } from "./drill.js";
 import { lately } from "../lately.js";
+import { following, star } from "../following.js";
 
 const state = { tilt: "flat", conf: {}, q: "" };
 const FACTORS = ["efg_o", "to_o", "orb_o", "ftr_o", "efg_d", "to_d", "orb_d", "ftr_d"];
@@ -19,7 +20,7 @@ export default function render(root, D, params) {
     return;
   }
   const n = D.teamNames.length, byRank = [...D.teamNames].sort((a, b) => D.teams[a].rank - D.teams[b].rank);
-  let team = D.teams[params.team] ? params.team : byRank[0];
+  let team = D.teams[params.team] ? params.team : byRank.find((t) => following(D).has(t)) || byRank[0];
   const confs = [...new Set(D.teamNames.map((t) => D.teams[t].conf))].filter(Boolean).sort();
   const conf = confs.includes(state.conf[D.sport.id]) ? state.conf[D.sport.id] : null;
   const host = h("div", { class: "map" }), profile = h("div"), seg = h("span"), list = h("div", { class: "fit" });
@@ -46,8 +47,13 @@ export default function render(root, D, params) {
     hint.textContent = state.tilt === "tilt" ? "Drag to turn it. Nearer teams play slower, farther teams faster." : "Top right is good at both ends. Select a team to see why.";
   };
   const hint = h("p", { class: "sub" });
+  // The teams you follow, one tap away.
+  const mine = h("div", { class: "leaps mine" }), drawMine = () => { const f = byRank.filter((t) => following(D).has(t)); mine.replaceChildren(...f.map((t) => h("button", { type: "button", onclick: () => pick(t) }, crest(D, t, 24), t))); mine.hidden = !f.length; };
+  drawMine();
+  const onFollow = () => (root.contains(mine) ? drawMine() : document.removeEventListener("follow", onFollow));
+  document.addEventListener("follow", onFollow);
   const top = stage("Teams", `${n} teams, rated from every box score this season and adjusted for opponent and home court.`, null,
-    h("div", { class: "filters", style: "margin:18px 0 6px" }, small ? null : [seg, select], search), found, small ? null : [hint, host]);
+    h("div", { class: "filters", style: "margin:18px 0 6px" }, small ? null : [seg, select], search), found, mine, small ? null : [hint, host]);
   top.classList.add("plain");
   root.append(top);
   view();
@@ -60,7 +66,7 @@ export default function render(root, D, params) {
   const show = () => {
     const t = D.teams[team];
     const body = h("div", { class: "team-card reveal" },
-      h("div", { class: "team-id" }, crest(D, team, 72), h("h3", { text: team }), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
+      h("div", { class: "team-id" }, crest(D, team, 72), h("h3", {}, team, " ", star(D, team)), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
       h("div", { class: "bars" }, FACTORS.filter((k) => t[k] != null).map(bar)),
       h("div", {}, h("a", { class: "btn", href: "#rubric?" + new URLSearchParams({ team }), text: "Grade this team" })));
     profile.replaceChildren(card(null, null, body, lately(D, team)));
