@@ -548,3 +548,35 @@ runs live (`REPEAT_SPREAD`, `REPEAT_TOTAL`), so nothing is known later than the 
 
 **Done 2026-12-29:** 17 rules dropped. Both markets pass: spreads +4.4% [+3.7%, +5.0%], totals +5.2% [+4.6%, +5.8%]. The luck rules' leftovers don't. Live record from 2026-12-29. `lab/findings/2026-12-29-confidence.md`
 - **Amendment to #80 (agreement test), written before any read:** rules dropped here stop posting, so from 2026-12-29 their bets in that test come from the replay (`lab/studies/agreement.py` `forward_bets`). Its bar and read date don't change.
+
+### Is the evaluator right? (#152). Registered 2026-12-29 before any run (`quant/betting/evaluator.py`, `lab/studies/evaluator.py`)
+
+The owner's direction: an evaluator that says whether our picks are good, and a check on the evaluator.
+
+**The evaluator.** For each rule, the card and the higher-confidence bets: how likely is it that the true return after the cut is above zero? Returns are read against the closing line (real results for rules that bet
+the close). Every average is first pulled toward what an idea picked at random is worth, which is the allowance for how many ideas we tried. **Keep** at 95% or more, **drop** at 5% or less, **watch** between, and no
+verdict under 30 bets (60 this season for a rule with no past seasons). Those thresholds are fixed now, as version 1.
+
+**Setting its starting point.** The mean and spread of 2,000 random rules, from the 2025-26 season only (`fit`). Nothing from 2026-27 goes in. One run, then the numbers are committed before the tests.
+
+**The tests, one run each.** The evaluator is used for verdicts only if 1 passes; 2 and 3 say how far to believe it, and the site shows all three.
+1. **Made-up rules** whose true return we set, read every 20 bets for 400 bets, as a real one is. **Passes** if a rule that is only as good as a random one (-4.5%) is ever called keep at most 5% of the time, and one that truly
+   returns +3% is ever called drop at most 5% of the time. Shown too: how often it finds the +3% rule, and how often it keeps a break-even one.
+2. **Real rules nobody picked:** the same 2,000 random rules, judged on 2025-26 and followed in 2026-27. **Passes** if the keeps return more than the drops by a range (whole days resampled) above zero, and the keeps return
+   more than zero. Fewer than 10 keeps or drops: no answer, said as that.
+3. **Does beating the close go with profit?** The slope of real return on expected return over every opener bet. **Passes**, for each market, if its 95% range is above zero. 100% would mean every expected dollar shows up.
+- If 1 fails, the thresholds get stricter until the made-up rules pass (a new version, tuned on made-up rules only), and 2 is not run again with other cuts.
+- **Seen before:** these openers and closes, by many studies; the random rules never. **What this doesn't do:** promote a rule or place a bet. The promotion bar is the owner's and doesn't change.
+- **Kept up:** test 1 runs with every full run, and what bets did after each verdict is followed from today, dropped rules included. An issue opens by itself when either goes wrong.
+- **Expected:** 1 passes, 2 passes in college and has few keeps in the NBA, 3 passes with less than 100% showing up.
+- **Added 2026-12-29 after tests 1 to 3 ran** (no random rule was ever called keep, so test 2 can't say how keeps do): **4, shown only, no pass or fail.** Our own rules, dropped ones too, judged on their 2025-26 replay alone and
+  followed in their 2026-27 replay, from the published file as it stands. It flatters us, because some of these rules were found on these seasons, and it is told that way.
+- **Version 2, written 2026-12-29 before it was run.** Test 1 had only made-up rules that bet the opener. On made-up rules that bet the close, version 1 **fails**: it drops a true +3% rule 100% of the time, because results
+  are ten times noisier than closing lines and the starting point decides everything. The change, for every rule: a **drop** also needs the rule's own bets, all of them together, to average below zero by
+  `drop_z` = 2.58 standard errors. Keep doesn't change. Test 1 now runs on both kinds of rule and both must pass; tests 2 to 4 are not run again. It was seen first that this moves verdicts on our own rules from drop to watch
+  (the ones that bet the close, and the NBA's two opener totals). A watch promotes nothing.
+- **Version 3, written 2026-12-29 before it was run.** Two mistakes in reading the evidence, found on the first dry run over the real book; no threshold changes. (a) A rule judged on wins and losses was given the closing line's
+  precision, so one live loss outweighed 199 past bets: its error is now never under 1/sqrt(bets). (b) Rules that bet within the last hour were judged on a line move they have no time to get; like the ones that bet the close, they are now
+  judged on results. Test 1 is run again on both kinds.
+
+**Done 2026-12-29:** version 3 passes test 1 on both kinds of rule. Test 2 has no answer (no random rule was ever kept); the drops kept losing. Test 3 passes in both markets. `lab/findings/2026-12-29-evaluator.md`

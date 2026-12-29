@@ -28,7 +28,7 @@ from zoneinfo import ZoneInfo
 
 from quant import config as C
 from quant import model
-from quant.betting import alerts, ledger, picker, shadow
+from quant.betting import alerts, evaluator, ledger, picker, shadow
 from quant.data import espn, gamelog, history, ratings as rt, snapshots as slate, teams, warehouse
 from quant.site import export
 
@@ -65,7 +65,7 @@ def attempt(label: str, fn, *args):
         return None
 
 
-MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "warehouse", "site"}
+MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "evaluator", "warehouse", "site"}
 
 
 def collect_results(today: date, cross: dict[str, str]) -> None:
@@ -163,6 +163,8 @@ def run(today: date) -> None:
         log(f"shadow book: {posted[0]} paper picks posted, {posted[1]} graded")
         for note in posted[2]:
             warn(f"corrected paper bet: {note}")
+    for problem in attempt("evaluator", evaluator.update, today) or []:  # Betting: keep, watch or drop, and whether that can be trusted
+        warn(f"evaluator: {problem}")
     attempt("warehouse", warehouse.build)  # Data: SQL warehouse for R&D / Model / anyone. A page that won't build must not cost the day's lines
     tomorrow = today + timedelta(days=1)
     upcoming = ahead.get(tomorrow)

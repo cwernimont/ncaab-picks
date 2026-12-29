@@ -2,7 +2,7 @@
 **Hypothesis:** the record is mediocre because most bets come from rules our own replay already says can't cover DraftKings' cut. Stop those, and keep a separate record of the bets we expect to pay.
 **Data:** the published replay for the drop rule. For higher confidence, 4,705 spreads and 5,166 totals at DraftKings' opener, 2026 and 2027 through 2026-12-23, each day predicted from earlier days only. Expected return is what the bet was worth if the closing line is fair. Registered in `lab/IDEAS.md` before any run; one run (rerun once to save the numbers for the site, same result).
 
-**What dragged the live record:** 269 different bets made on time stand at 144-125, +5.7 units, but against the closing line each was worth -3.5%. So the profit so far is luck. Most of the volume came from rules the replay puts at -2.5% to -5.5% a bet.
+**What dragged the live record:** 269 different bets made on time stand at 144-125, +5.7 units (corrected later that day to 143-126, +3.9: 12 of them had been graded on the wrong team's score, [evaluator](2026-12-29-evaluator.md)), but against the closing line each was worth -3.5%. So the profit so far is luck. Most of the volume came from rules the replay puts at -2.5% to -5.5% a bet.
 
 **1. Rules dropped (17), by the rule written beforehand**
 - Line moves that don't cover the cut over 100+ replay bets (16): `neutral-dog-open`, `ats-skid-dog`, `lopsided-open-juice`, `shade-agree-spread`, `dk-dog-10-open`, `ats-contrarian`, `nec-home-under`, `road-form-slump`, `road-over-homestand`, `tpr-gap-under`, `ppg-tpr-under`, `road-assist-under`, `ft-tech-under`, `wild-blend-open`, `edge-spread-first`, `edge-total-first`.

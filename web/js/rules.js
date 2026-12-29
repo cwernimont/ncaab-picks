@@ -70,6 +70,15 @@ export function confidenceWords(D) {
   };
 }
 
+// The evaluator's verdicts (shadow.json `evaluator`, quant/betting/evaluator.py): [label, meaning]. Worded only here.
+export const VERDICTS = {
+  keep: ["Keep", "Very likely to pay after the book's cut."],
+  watch: ["Watch", "Not enough either way."],
+  drop: ["Drop", "Its own bets say it doesn't pay. It stops betting."],
+  early: ["Too early", "Too few bets to judge."],
+};
+export const verdictChip = (v) => (v ? h("span", { class: "grade-chip v-" + v.verdict, title: VERDICTS[v.verdict]?.[1], text: VERDICTS[v.verdict]?.[0] || v.verdict }) : null);
+
 // The paper book in numbers, defined once for every tab. A bet written long after its quote
 // (`late`) counts toward nothing; an open bet is one still waiting for its result.
 const GRADED = new Set(["W", "L", "P"]);
