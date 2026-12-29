@@ -1,5 +1,6 @@
 """A new desk's first save must create the store branch (2026-12-20: a new desk, nba-picks, had no store, and
 the desk's pull-before-push meant it could never push one)."""
+import json
 import subprocess
 
 from quant import config as C
@@ -65,3 +66,22 @@ def test_a_page_that_fails_to_build_costs_no_data(sandbox, monkeypatch):
     monkeypatch.setattr(pipeline.warehouse, "build", lambda: None)
     monkeypatch.setattr(pipeline.export, "write", lambda *a: 1 / 0)
     assert pipeline.main(["run", "--date", "2026-12-18"]) == C.PARTIAL and C.SHADOW_LEDGER.exists()
+
+
+def test_an_empty_bet_record_on_the_page_is_a_failure(sandbox, monkeypatch):
+    # shadow_doc() keeps the page up when the report breaks, which would blank the record without a word.
+    import pytest
+    from quant import config as C
+    from quant.betting import shadow
+    from quant.site import export
+    monkeypatch.setattr(shadow, "report", lambda: 1 / 0)
+    (C.SITE / "data").mkdir(parents=True)
+
+    def build():
+        doc = export.shadow_doc()
+        (C.SITE / "data" / "shadow.json").write_text(json.dumps({"pick_table": export.as_table(doc["picks"])}))
+    build()
+    export.check_shadow()  # no ledger yet: an empty page is right
+    C.SHADOW_LEDGER.write_text("shadow_id\n1-rule\n")
+    with pytest.raises(RuntimeError):
+        export.check_shadow()
