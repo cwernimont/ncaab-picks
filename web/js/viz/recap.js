@@ -40,7 +40,7 @@ export function recap(D) {
   if (P?.date === date && P.graded.length) {
     const rows = [...P.graded].sort((a, b) => "WPL".indexOf(a.result) - "WPL".indexOf(b.result));
     const said = { W: "Won", L: "Lost", P: "Pushed" };
-    items.push(h("div", { class: "story record" }, h("small", { text: "Paper trades" }),
+    items.push(h("div", { class: "story record" }, h("small", { text: "Test bets" }),
       h("div", { class: "story-score" }, h("b", { text: P.record }), h("span", { text: fmt.units(P.units) })),
       reveal(h("div", { class: "waffle mini", role: "img", "aria-label": `${P.w} won, ${P.l} lost${P.p ? `, ${P.p} pushed` : ""}` }, rows.map((p, i) => h("i", { class: p.result, style: `--i:${i * 3}`,
         onpointerenter: (e) => showTip(e, [{ value: `${selection(p)} ${fmt.price(p.price)}` }, { value: p.matchup || "" }, { value: said[p.result], label: fmt.units(p.profit) }]), onpointerleave: hideTip })))),

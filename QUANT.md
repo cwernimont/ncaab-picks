@@ -64,6 +64,10 @@ holds its data shapes.
    (`SHADOW_PROMOTE`: closing-line value on 60+ bets, or ROI above 0 on 200+ bets). Closing-line
    value needs two 99% intervals above 0: the points gained, and what they are worth after the
    book's cut (`markets.value_at_close`).
+   **Sharp first.** A sharp bettor is one whose numbers beat the close by more than the cut, so every
+   rule is graded on it (`shadow.sharpness`: sharp, leaning, short, against; no grade under 20 bets), and
+   a profit doesn't make a rule a candidate while the closing line says short or against. The desk is
+   held to the same test over all its paper bets (`shadow.desk_sharp`, the Scoreboard tab).
    **History can block a rule, never promote it.** A rule replayed on 3+ seasons must be
    profitable over all of them together, and over the ones after it was found. A rule with
    fewer (every opener rule: ESPN has no openers before 2026) needs double: 120+ and 400+ bets.
@@ -119,7 +123,7 @@ Each desk deploys its site to GitHub Pages (`https://cwernimont.github.io/<repo>
 
 - The page reads its home desk from `data/meta.json` (`sport`).
 - Picking another sport loads that desk's data from the sibling path `../<repo>/data/` and
-  redraws the same tabs (Today, Paper trades, Performance, Pick history, Games, Matchup,
+  redraws the same tabs (Today, Bets, Scoreboard, Real picks, Pick history, Games, Matchup,
   Rubric, Research). On GitHub Pages every desk shares the same origin, so the browser reads
   them all from one page. Open one page and switch between sports with the toggle.
 - `#today?sport=nba` links straight to a sport; the page remembers the last sport you picked.

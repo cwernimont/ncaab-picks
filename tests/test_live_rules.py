@@ -91,6 +91,17 @@ def test_history_blocks_but_never_promotes():
     assert not [r for r in C.LIVE_RULES if shadow.history(published.get(r)) == "failed"]
 
 
+def test_a_lucky_profit_the_closing_line_disputes_earns_nothing():
+    def bar(clv, worth, n=300, entry="open"):
+        s = {"n": n, "roi": 0.05, "units": 20.0, "clv_n": n, "clv_mean": clv, "clv_lo": clv - 0.1, "worth": worth, "worth_lo": worth - 0.005}
+        return shadow.promotion(s, entry, "held")
+    assert (bar(0.8, 0.03)["sharp"], bar(0.8, 0.002)["sharp"], bar(0.2, -0.03)["sharp"], bar(-0.1, -0.05)["sharp"]) == ("sharp", "leaning", "short", "against")
+    assert bar(0.8, 0.03, n=C.SHARP_MIN - 1)["sharp"] == "few" and bar(0.0, -0.045, entry="close")["sharp"] == "na"
+    lucky = bar(0.2, -0.03)
+    assert lucky["roi"] and not shadow.earned(lucky)  # made money, but its numbers don't pay the cut
+    assert shadow.earned(bar(0.8, 0.002)) and shadow.earned(bar(0.8, 0.03)) and shadow.earned(bar(0.0, -0.045, entry="close"))
+
+
 def _paper(rule, posted, game, side="over", market="total", entry_at=None):
     return shadow.Paper(shadow_id=f"{game}-{rule}", rule=rule, date="2026-12-18", posted_at=posted, entry_at=entry_at or posted, tipoff="2026-12-19T00:00Z",
                         game_id=game, away="A", home="B", neutral=False, market=market, side=side, entry="open", line=140.5, price=-110,

@@ -150,7 +150,8 @@ OPEN_POST_MINUTES = 45
 SHADOW_VETO_MOVE = {"spread": 2.0, "total": 3.0}
 # Promotion bar, forward shadow bets only (lab/findings/2026-12-19-shadow-book.md): candidate when
 # the CLV 99% interval clears 0 on clv_n+ bets, and so does what those moves are worth after the cut
-# (lab/findings/2026-12-22-clv-value.md), or ROI > 0 on roi_n+ bets at real prices.
+# (lab/findings/2026-12-22-clv-value.md), or ROI > 0 on roi_n+ bets at real prices
+# while the closing line doesn't disagree (shadow.sharpness).
 SHADOW_PROMOTE = {"clv_n": 60, "roi_n": 200}
 # 99%, not 95%: read after every slate, a break-even rule got past the 95% range 9.4% of the time and gets
 # past this 3.4%; a true +3% rule passes as often, 94% (NCAAB replay, lab/findings/2026-12-22-bar-race.md).
@@ -164,6 +165,8 @@ SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}
 # standard errors: passes 13% of coin flips instead of 49%, and 95% of 55% winners
 # (python -m lab.studies.promotion_bar; lab/findings/2026-12-22-ft-weight.md).
 SHADOW_CLOSE_SE = 1.0
+# Fewer bets with a close than this and nobody can be called sharp or not (shadow.sharpness).
+SHARP_MIN = 20
 # Spread of results around the closing line before 2026, in points: turns closing-line value into the
 # profit it is worth (markets.value_at_close). The closing-line half of the bar
 # asks that this clears zero too: a small move is real and still does not pay the cut.

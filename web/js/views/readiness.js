@@ -1,4 +1,4 @@
-// "Road to live picks": the top of Paper trades, rendered from shadow.json `readiness`
+// "Road to live picks": part of the Scoreboard, rendered from shadow.json `readiness`
 // (quant/betting/shadow.py `readiness`). What the owner checks daily before any rule bets
 // real money: the go-live checklist from lab/findings/2026-12-19-edge-rules.md, the opener
 // share (#28), and each candidate rule's distance from the promotion bar.

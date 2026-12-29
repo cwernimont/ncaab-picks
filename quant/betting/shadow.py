@@ -999,7 +999,7 @@ def card(book: list[Paper]) -> list[Paper]:
 
 def stats(bets: list[dict]) -> dict:
     """n/w/l/p, units and ROI at the real prices, then CLV and what it was worth (`Paper.worth`), each
-    a mean and 95% interval. Each bet: {result: W|L|P, profit, clv, worth}."""
+    a mean and 95% interval, and how many bets beat, tied or lost to the close. Each bet: {result: W|L|P, profit, clv, worth}."""
     g = [b for b in bets if b["result"] in ("W", "L", "P")]
     w = sum(b["result"] == "W" for b in g)
     l = sum(b["result"] == "L" for b in g)
@@ -1016,6 +1016,7 @@ def stats(bets: list[dict]) -> dict:
             "roi": r(units / risked) if risked else None, "win": r(w / (w + l)) if w + l else None,
             "clv_n": len(c), "clv_mean": r(m, 2), "clv_lo": r(m - half, 2) if half is not None else None,
             "clv_hi": r(m + half, 2) if half is not None else None,
+            "beat": sum(x > 0 for x in c), "tied": sum(x == 0 for x in c), "behind": sum(x < 0 for x in c),
             "worth": r(vm, 4), "worth_lo": r(vm - vh, 4) if vh is not None else None,
             "worth_hi": r(vm + vh, 4) if vh is not None else None}
 
@@ -1040,6 +1041,21 @@ def _surely_up(mean: float | None, lo: float | None) -> bool:
     return lo is not None and mean - (mean - lo) * C.SHADOW_PROMOTE_Z / 1.96 > 0
 
 
+def sharpness(s: dict, entry: str, clv_ok: bool) -> str:
+    """How a rule stands against the closing line, the test a sharp bettor is held to. Forward bets only.
+      sharp:    passed the closing-line half of the bar (`promotion`): the moves surely pay the cut
+      leaning:  worth more than the cut on average, not yet surely
+      short:    the line moves its way, by less than the cut
+      against:  the line doesn't move its way
+      few:      under SHARP_MIN bets with a close, whatever they show
+      na:       bets the close itself, so there is no later number to beat"""
+    if entry == "close":
+        return "na"
+    if s["clv_n"] < C.SHARP_MIN:
+        return "few"
+    return "sharp" if clv_ok else "leaning" if (s["worth"] or 0) > 0 else "short" if s["clv_mean"] > 0 else "against"
+
+
 def promotion(s: dict, entry: str, past: str) -> dict:
     """The objective bar (lab/findings/2026-12-19-shadow-book.md), judged on forward shadow bets only
     (the replay's holdout has been looked at, so it can't promote anything).
@@ -1051,15 +1067,35 @@ def promotion(s: dict, entry: str, past: str) -> dict:
       ready: roi, and clv too unless the rule bets the close (where CLV is 0 by construction),
              and `past` (see history) isn't "failed"
     clv_n and roi_n are SHADOW_PROMOTE's, or SHADOW_PROMOTE_SHORT's for a rule with a short history.
-    watch -> candidate on clv or roi unless history failed; candidate -> live only by a PR that cites `ready`."""
+      sharp: `sharpness`
+    watch -> candidate on clv, or on roi unless the closing line says those wins were luck (`sharp` short or against),
+    and never when history failed; candidate -> live only by a PR that cites `ready`."""
     need = C.SHADOW_PROMOTE_SHORT if past == "short" else C.SHADOW_PROMOTE
     clv_ok = s["clv_n"] >= need["clv_n"] and _surely_up(s["clv_mean"], s["clv_lo"]) and _surely_up(s["worth"], s["worth_lo"])
     units_min = None
     if entry == "close":
         units_min = round(C.SHADOW_CLOSE_SE * math.sqrt(100 / 110 * max(s["n"], need["roi_n"])), 1)
     roi_ok = s["n"] >= need["roi_n"] and (s["roi"] or 0) > 0 and (units_min is None or s["units"] > units_min)
-    return {"clv": clv_ok, "roi": roi_ok, "history": past, **need, "units_min": units_min,
+    return {"clv": clv_ok, "roi": roi_ok, "sharp": sharpness(s, entry, clv_ok), "history": past, **need, "units_min": units_min,
             "ready": roi_ok and (clv_ok or entry == "close") and past != "failed"}
+
+
+def earned(bar: dict) -> bool:
+    """May this forward record move a rule from watch to candidate? A profit the closing line disagrees with doesn't."""
+    return (bar["clv"] or (bar["roi"] and bar["sharp"] not in ("short", "against"))) and bar["history"] != "failed"
+
+
+def desk_sharp(book: list[Paper]) -> dict:
+    """The whole desk against the closing line: every bet once however many rules made it (the first posted speaks
+    for them all, as `distinct` in web/js/rules.js), leaving out late bets and rules that bet the close itself."""
+    seen, bets = set(), []
+    for p in sorted(book, key=lambda p: p.posted_at):
+        k = (p.date, p.game_id, p.market, p.side)
+        if p.late or p.result not in ("W", "L", "P") or p.entry == "close" or k in seen:
+            continue
+        seen.add(k)
+        bets.append((p.market, {"result": p.result, "profit": p.profit, "clv": p.clv, "worth": p.worth}))
+    return {"min": C.SHARP_MIN, "all": stats([b for _, b in bets]), **{m: stats([b for x, b in bets if x == m]) for m in ("spread", "total")}}
 
 
 def opener_share(today: date, days: int = 7) -> dict:
@@ -1145,7 +1181,7 @@ def report() -> dict:
         past = (replay.get("rules") or {}).get(r.id)
         bar = promotion(live, r.entry, history(past))
         status = (r.status if r.status in ("live", "retired") else
-                  "candidate" if r.status == "candidate" or ((bar["clv"] or bar["roi"]) and bar["history"] != "failed") else "watch")
+                  "candidate" if r.status == "candidate" or earned(bar) else "watch")
         rules.append({"id": r.id, "name": r.name, "exact": r.exact, "market": r.market, "entry": r.entry, "source": r.source,
                       "explore": r.explore, "evidence": r.evidence, "open_only": r.open_only, "status": status, "bar": bar, "live": live,
                       "live_late": stats(late[r.id]),
@@ -1157,7 +1193,8 @@ def report() -> dict:
               "entry_at": p.entry_at, "late": p.late,
               "tipoff": p.tipoff, "open_line": p.open_line, "move": p.move, "vetoed": p.vetoed,
               "close_line": p.close_line, "close_price": p.close_price, "model_edge": p.model_edge,
-              "clv": None if p.clv is None else round(p.clv, 2), "result": p.result, "profit": p.profit}
+              "clv": None if p.clv is None else round(p.clv, 2), "worth": None if p.worth is None else round(p.worth, 4),
+              "result": p.result, "profit": p.profit}
              for p in sorted(book, key=lambda p: (p.date, p.tipoff, p.shadow_id), reverse=True)]
     updated = slate.now()
     today = datetime.fromisoformat(updated.replace("Z", "+00:00")).astimezone(ZoneInfo(C.TIMEZONE)).date()
@@ -1168,6 +1205,6 @@ def report() -> dict:
         ahead = []
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "worth_fair": list(C.WORTH_FAIR), "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
-            "replay_made": replay.get("made"), "rules": rules, "readiness": readiness(rules, book, today),
+            "replay_made": replay.get("made"), "sharp": desk_sharp(book), "rules": rules, "readiness": readiness(rules, book, today),
             "card": {"rules": list(C.CARD_RULES), "per_day": C.MAX_PLAYS_PER_DAY},
             "expected": ahead, "picks": picks}

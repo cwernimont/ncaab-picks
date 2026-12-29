@@ -116,7 +116,7 @@ const phone = () => innerWidth < 700;
 const state = { view: null };
 
 export default function render(root, D, params) {
-  viewHead(root, "Rubric", "What makes a team good? Drag the weights and watch the ladder argue back.");
+  viewHead(root, "Team rubric", "What makes a team good? Drag the weights and watch the ladder argue back.");
   if (!D.teamNames.length) return root.append(empty("Team ratings haven't been published yet."));
 
   let rubric = loadRubric(), team = D.teams[params.team] ? params.team : D.teamNames.find((n) => D.teams[n].rank === 1) || D.teamNames[0];
