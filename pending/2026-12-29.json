@@ -452,15 +452,24 @@
       "over_price": -109,
       "total": 141.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-29T11:20:41Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -30.5,
+      "over_price": -109,
+      "total": 140.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-29T08:50:41Z",
-     "away_price": -108,
-     "home_price": -112,
+     "at": "2026-12-29T11:20:41Z",
+     "away_price": -112,
+     "home_price": -108,
      "home_spread": -30.5,
      "over_price": -109,
-     "total": 141.5,
+     "total": 140.5,
      "under_price": -111
     },
     "open": {
@@ -5564,12 +5573,21 @@
       "over_price": -112,
       "total": 138.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-29T11:20:41Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": -6.5,
+      "over_price": -112,
+      "total": 138.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-29T04:34:00Z",
-     "away_price": -102,
-     "home_price": -119,
+     "at": "2026-12-29T11:20:41Z",
+     "away_price": -106,
+     "home_price": -114,
      "home_spread": -6.5,
      "over_price": -112,
      "total": 138.5,
