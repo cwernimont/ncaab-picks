@@ -1,9 +1,10 @@
 // Bets: the card, what you took, today's test bets and the latest results (site/data/shadow.json). How good
 // any of it is belongs to the Scoreboard (sharp.js).
-import { book, cardPicks, hasCard, ruleHref, tonight } from "../rules.js";
+import { book, cardPicks, distinct, hasCard, ruleHref, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { myBets } from "../mine.js";
 import { h, fmt, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
+import { info } from "../terms.js";
 import { showTip, hideTip } from "../charts.js";
 import { reveal, turn } from "../motion.js";
 
@@ -55,16 +56,15 @@ function todayCard(D, picks, rulesById, few) {
   const draw = () => {
     const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, done: 3 };
     const rank = (p) => STATUS_ORDER[rulesById[p.rule]?.status] ?? 9;
-    const rows = T.rows.filter((r) => !r.graded).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
+    const once = new Set(distinct(T.rows.map((r) => r.p))), rows = T.rows.filter((r) => !r.graded && once.has(r.p)).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
     const place = (r) => (r.o ? "WLP".indexOf(r.o.tone) : 3), tiles = [...T.rows].sort((a, b) => place(a) - place(b)).map((r) => {
       const el = h("i", { class: r.o?.tone || "wait", title: `${selection(r.p)}, ${r.p.matchup || ""}` }), key = [r.p.date, r.p.game_id, r.p.rule, r.p.market].join();
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
     });
-    box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}` }),
-      h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." + LIVE_KEY })),
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}`, info("Today's test bets", "A square a bet. Each turns over when its game ends, from the live score at first. The record above moves when the desk grades them at its next update." + LIVE_KEY))),
     ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
-    rows.length ? betList(D, (whole ? rows : rows.slice(0, few)).map((r) => r.p), { rules: rulesById, dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    rows.length ? betList(D, (whole ? rows : rows.slice(0, few)).map((r) => r.p), { dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
     ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();
@@ -82,12 +82,10 @@ function theCard(D, rules, few) {
   let whole = false;
   const draw = () => {
     const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, B.open.length);
-    box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: "The card" }),
-      h("p", { class: "muted", text: `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. Prices checked ${tipTime(D.meta.generated)}.` })),
-    rows.length ? betList(D, whole ? rows : rows.slice(0, n), { rules, took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
-    ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
-    ...(B.graded.length ? [h("dl", { class: "facts card-facts" }, [["record", B.record], ["units, one a bet", fmt.units(B.units), tone(B.units)], ["closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", tone(B.clv)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v }))))] : []),
-    h("p", { class: "small muted card-note", text: `${B.graded.length ? "" : "Nothing graded yet. "}One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%.${B.graded.length ? " " + BAR_KEY : ""}` }));
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "The card", info("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%. ${BAR_KEY}`)),
+      B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null, h("p", { class: "muted", text: `Our strongest bets, on paper. Prices checked ${tipTime(D.meta.generated)}.` })),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
+    ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();
   const onScores = () => (box.isConnected ? draw() : document.removeEventListener("scores", onScores));
@@ -101,10 +99,10 @@ export default function render(root, D, params = {}) {
   const box = h("div");
   const draw = () => {
     const picks = (S.picks || []).filter((p) => state.market === "all" || p.market === state.market), B = book(picks, D.meta.today);
-    const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
+    const recent = [...distinct(picks.filter((p) => !p.late && GRADED.has(p.result)))].sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
     const facts = () => [["test record", B.record], ["paper units", B.graded.length ? fmt.units(B.units) : "—", B.graded.length ? "tone-" + tone(B.units) : ""], outFact(D, picks)];
-    const top = stage("Test bets", "Every rule bets pretend units at real DraftKings prices until one earns real money. This is the test, not a list to follow. A bet several rules made counts once.", facts(),
-      h("div", { class: "filters", style: "margin:16px 0 0" }, segmented([["all", "All markets"], ["spread", "Spreads"], ["total", "Totals"]], state.market, (v) => { state.market = v; draw(); }), h("a", { class: "btn", href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "How good are they? Scoreboard" })));
+    const top = stage("Test bets", ["A test of every rule, not a list to follow.", "Every rule bets pretend units at real DraftKings prices until one earns real money. A bet several rules made counts once."], facts(),
+      h("div", { class: "filters", style: "margin:16px 0 0" }, segmented([["all", "All markets"], ["spread", "Spreads"], ["total", "Totals"]], state.market, (v) => { state.market = v; draw(); }), h("a", { class: "btn", href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "See the Scoreboard" })));
     top.classList.add("plain", "second");
     const last = top.querySelector(".facts > :last-child"), recount = () => {
       if (!top.isConnected) return document.removeEventListener("scores", recount);
@@ -114,7 +112,7 @@ export default function render(root, D, params = {}) {
     document.addEventListener("scores", recount);
     box.replaceChildren(top, h("div", { class: "grid", id: "results", style: "grid-template-columns:minmax(0,1fr)" },
       todayCard(D, picks, rules, few), lastSlate(B.graded, rules, D.meta.today),
-      h("div", { id: "graded" }, card("Recently graded", recent.length ? "Newest first. " + BAR_KEY : null, recent.length ? longList(D, recent, rules, few) : empty("Nothing graded yet. Results land in the hours after each game.")))));
+      h("div", { id: "graded" }, card("Recently graded", recent.length ? [null, "Newest first. " + BAR_KEY] : null, recent.length ? longList(D, recent, few) : empty("Nothing graded yet. Results land in the hours after each game.")))));
   };
   const head = stage("Bets", null, null);
   head.classList.add("bare");
@@ -127,8 +125,8 @@ const BAR_KEY = "The bar is the final score and the tick is the number we bet. G
 const LIVE_KEY = " While a game is on, its bar follows the live score.";
 
 // A few at first, the rest on request.
-function longList(D, picks, rules, n) {
-  const box = h("div", {}, betList(D, picks.slice(0, n), { rules }));
-  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(betList(D, picks, { rules })) }));
+function longList(D, picks, n) {
+  const box = h("div", {}, betList(D, picks.slice(0, n))) ;
+  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(betList(D, picks))  }));
   return box;
 }

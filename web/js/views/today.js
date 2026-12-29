@@ -1,6 +1,7 @@
 import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
-import { book, cardPicks, hasCard, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
+import { info } from "../terms.js";
+import { book, cardPicks, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
@@ -163,6 +164,7 @@ function scored(g, k, sc, cls = "") {
   shownScores.set(id, v);
   return num;
 }
+const lineText = (D, g, c, fav) => [Number.isFinite(c.home_spread) ? `${abbr(D, g[fav])} ${say(g, c.home_spread)}` : null, Number.isFinite(c.total) ? tidy(c.total) : null].filter(Boolean).join(" · ");
 function gameSquare(g, D, A, open) {
   const { ph, sc, b, c, fav, note, bet, attrs } = reading(g, D, A, open), m = g.model || {};
   const row = (team, r, k) => h("div", { class: "game-team" }, crest(D, team), h("b", { title: team }, h("span", { class: "long", text: team }), h("span", { class: "short", text: abbr(D, team) }), r?.rank ? h("small", { text: "#" + r.rank }) : null),
@@ -174,14 +176,14 @@ function gameSquare(g, D, A, open) {
     h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }), real(fin && String(sc.away + sc.home)));
   return h("a", { class: `game sq tilt ${ph}` + (b?.paper ? " picked" : ""), ...attrs },
     h("div", { class: "game-top" }, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : h("span", { text: PHASE[ph] || tipOf(g) }), h("span", { text: sc && g.proj ? `we said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}` : g.neutral ? "Neutral" : "" })),
-    h("div", { class: "game-teams" }, !sc && g.proj ? h("small", { class: "proj-label", text: "Projected score" }) : null, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), lines,
+    h("div", { class: "game-teams" }, !sc && g.proj ? h("small", { class: "proj-label", text: "Projected score" }) : null, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), ph === "next" && lineText(D, g, c, fav) ? h("small", { class: "sq-line", text: lineText(D, g, c, fav) }) : null, lines,
     h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }), bet, h("small", { class: "sq-note", text: note })));
 }
 // The same game in one line, for a long slate.
 export function gameRow(g, D, A, open) {
   const { ph, sc, b, c, fav, note, bet, attrs } = reading(g, D, A, open);
   const team = (k) => [h("span", { class: "long", text: g[k] }), h("span", { class: "short", text: abbr(D, g[k]) }), sc ? [" ", scored(g, k, sc)] : null];
-  const line = [Number.isFinite(c.home_spread) ? `${abbr(D, g[fav])} ${say(g, c.home_spread)}` : null, Number.isFinite(c.total) ? tidy(c.total) : null].filter(Boolean).join(" · ");
+  const line = lineText(D, g, c, fav);
   return h("a", { class: `gl ${ph}` + (b?.paper ? " picked" : ""), title: b?.paper ? "Paper pick" : null, ...attrs }, h("span", { class: "bet-who" }, crest(D, g.away, 28), crest(D, g.home, 28)),
     h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipOf(g), line ? h("span", { class: "gl-line" + (ph === "next" ? "" : " long"), text: line }) : null)),
     h("div", { class: "sq-bet" }, bet, h("small", { class: "sq-note", text: note })));
@@ -229,10 +231,9 @@ export default function render(root, D) {
     const F = finals(), result = state.mode === "result" && F.games.length > 0;
     pickMarket.replaceChildren(...(F.games.length ? [segmented([["gap", "Where we differ"], ["result", "What happened"]], result ? "result" : "gap", (v) => { state.mode = v; drawBoard(); })] : []),
       segmented([["spread", "Spreads"], ["total", "Totals"]], state.board, (v) => { state.board = v; drawBoard(); }));
-    head.textContent = result ? `What happened${F.when === "today" ? " so far today" : " on " + F.when}` : "Where the model and DraftKings disagree";
+    head.replaceChildren(result ? `What happened${F.when === "today" ? " so far today" : " on " + F.when}` : "Where the model and DraftKings disagree", info("This chart", result ? "Each ball rolled from our gap to the final score, measured against the same line. Green means our lean was right, red means it was wrong. A coin gets 50%." : "Each ball is a game, landing on the gap in points between our number and the line. Orange hasn't finished, faded is under way, and finals turn green if our lean was right or red if it wasn't." + (todayT.length ? " A ring marks a paper pick." : "")));
     const called = F.games.map((g) => gapOf(g, state.board) * landed(g, state.board)).filter(Boolean), right = called.filter((v) => v > 0).length;
-    said.textContent = result ? `Each ball rolled from our gap to the final score, measured against the same line. Green means our lean was right, red means it was wrong: ${right} right of ${called.length}, about ${Math.round((100 * right) / (called.length || 1))}%. A coin gets 50%.`
-      : "Each ball is a game, landing on the gap in points between our number and the line. Orange hasn't finished, faded is under way, and finals turn green if our lean was right or red if it wasn't." + (todayT.length ? " A ring marks a paper pick." : "");
+    said.textContent = result ? `Our lean was right on ${right} of ${called.length}, about ${Math.round((100 * right) / (called.length || 1))}%.` : "Farther from the middle, bigger gap.";
     gapBoard(board, result ? F.games : slate, state.board, { D, open: (g) => openGame(g), result, still, pick: (g, m) => (g.date === day && isPick(g, m) ? selection(of(g)[m].bet) : null) });
   };
   const fact = h("dl", { class: "facts" }), anyScore = () => slate.some((g) => phase(g) === "live" && scoreOf(g));
@@ -242,20 +243,20 @@ export default function render(root, D) {
     const one = (k, v, c) => h("div", {}, h("dt", { text: k }), h("dd", { class: c }, v));
     fact.replaceChildren(...[one(slate.length === 1 ? "game today" : "games today", String(slate.length)), live ? one(anyScore() ? "under way" : "tipped off", String(live)) : null,
       next ? one(live ? "to the next tip" : "to tip-off", countdown(next, tipped), "clock") : null,
-      hasPaper && todayT.length ? one(`of ${todayT.length} paper pick${todayT.length === 1 ? "" : "s"} still there`, String(count("open"))) : null].filter(Boolean));
+      hasPaper && todayT.length && !bets ? one(`of ${todayT.length} paper pick${todayT.length === 1 ? "" : "s"} still there`, String(count("open"))) : null].filter(Boolean));
   };
   const asOf = h("p", { class: "as-of" });
   const drawAsOf = () => {
     asOf.textContent = `Lines as of ${tipTime(D.meta.generated)}` + (scoresAt() ? ` · scores as of ${tipTime(new Date(scoresAt()).toISOString())}`
-      : slate.some((g) => phase(g) !== "next") ? " · no live scores right now, so finals arrive with our next update" : "")
-      + (slate.some((g) => g.first_look) ? " · a first look, using last night's ratings until this morning's full update" : "");
+      : slate.some((g) => phase(g) !== "next") ? " · finals arrive with our next update" : "")
+      + (slate.some((g) => g.first_look) ? " · a first look, until this morning's full update" : "");
   };
   // The card's bets, each with where it stands. Without a card, or a bet on it, one line says how the paper book is doing.
   const cardRows = () => { const mine = cardPicks(D); return mine ? [...tonight(D, mine).rows.map((r) => r.p).filter((p) => p.date === day), ...book(mine, day).open.filter((p) => p.date > day)].sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")) : []; };
   const bets = cardRows().length ? h("section", { class: "card today-card" }) : null;
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
-  const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: "On the card" }), h("p", { class: "muted", text: "The few bets one bankroll would make, still on paper. Tap one for its game." })),
-    betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), ...(paper ? [paper] : []));
+  const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "On the card", info("On the card", "The few bets one bankroll would make, still on paper. Tap one for its game.")), cardTally(D)),
+    betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
   // A sport with no card yet shows its test bets instead: every rule's, a tile each, turning over as games end.
   const testRows = () => (hasCard(D) || !hasPaper ? [] : tonight(D).rows.filter((r) => r.p.date === day && !r.p.late));
   const tests = testRows().length ? h("section", { class: "card today-tests" }) : null;
@@ -263,7 +264,7 @@ export default function render(root, D) {
     if (!tests) return;
     const all = testRows(), n = (t) => all.filter((r) => r.o?.tone === t).length, done = all.filter((r) => r.o).length, left = all.length - done, later = tonight(D).rows.filter((r) => r.p.date > day).length, tally = `${n("W")}-${n("L")}${n("P") ? `-${n("P")}` : ""}`, place = { live: 0, waiting: 1, next: 2, done: 3 }, rows = all.sort((a, b) => place[a.at] - place[b.at] || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
     const few = state.tests ? rows : rows.slice(0, 12);
-    tests.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: `Test bets today${done ? `: ${tally}` : ""}${left ? `${done ? "," : ":"} ${left} still out` : ""}` }), h("p", { class: "muted", text: "Every rule bets on paper while it's tested. This is the test, not a list to follow. Tap one for its game." + (later ? ` ${later} more ${later === 1 ? "is" : "are"} on later games.` : "") })),
+    tests.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: `Test bets today${done ? `: ${tally}` : ""}${left ? `${done ? "," : ":"} ${left} still out` : ""}` }), h("p", { class: "muted", text: "A test of every rule, not a list to follow." + (later ? ` ${later} more on later games.` : "") })),
       h("div", { class: "tests" }, few.map(({ p, g, o, sc, at }) => {
         const key = [p.date, p.game_id, p.rule, p.market].join(), known = slate.find((x) => String(x.id) === String(p.game_id)), tone = o ? { W: "good", L: "bad" }[o.tone] || "even" : "ahead";
         const el = h(known ? "button" : "div", { type: known ? "button" : null, class: "test", "data-tone": tone, title: ruleName(D, p.rule), onclick: known ? () => openGame(known) : null },
@@ -271,7 +272,7 @@ export default function render(root, D) {
           h("small", { text: `${known ? `${abbr(D, known.away)}${sc ? ` ${sc.away}, ` : " at "}${abbr(D, known.home)}${sc ? ` ${sc.home}` : ""}` : p.matchup || ""}${o ? "" : at === "next" ? ` · ${tipTime(p.tipoff).replace(" ET", "")}` : ""}` }));
         if (o && !state.turned.has(key)) { state.turned.add(key); turn(el, 150 + few.length * 20); }
         return el;
-      })), ...(rows.length > few.length ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.tests = true; drawTests(); } })] : []), ...(paper ? [paper] : []));
+      })), ...(rows.length > few.length ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.tests = true; drawTests(); } })] : []), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
   };
   const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets || tests ? null : paper);
   hero.classList.add("bare");
@@ -337,7 +338,7 @@ export default function render(root, D) {
   const lookWrap = h("span");
   const drawLook = () => lookWrap.replaceChildren(segmented([["squares", "Squares"], ["list", "List"]], state.look, (v) => { state.look = v; try { localStorage.setItem("quant.games", v); } catch { /* it still holds until the page closes */ } drawLook(); flip(list, draw); }));
   drawLook();
-  const sheet = card("Games", "Tap a game for its preview. A lean is the side our number favors, not a bet." + (hasPaper ? " Outlined games have a paper pick." : ""),
+  const sheet = card("Games", [null, "Tap a game for its preview. A lean is the side our number favors, not a bet." + (hasPaper ? " Outlined games have a paper pick." : "")],
     h("div", { class: "filters games-bar" }, segWrap, search, lookWrap), list);
   // Until the day's first tip the news is last night; after that it goes below the games.
   const story = recap(D), fresh = nightName(D, lastFinals(D).date) === "Last night";

@@ -23,12 +23,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop) { c
 window.addEventListener("hashchange", close);
 window.addEventListener("scroll", () => { if (pop && Math.abs(scrollY - pop._y) > 60) close(); }, { passive: true });
 
-function open(btn, id) {
+function open(btn, title, text) {
   const again = from === btn;
   close();
   if (again) return;
   from = btn;
-  pop = h("div", { class: "term-pop", role: "status" }, h("b", { text: TERMS[id][1] }), h("p", { text: TERMS[id][2] }));
+  pop = h("div", { class: "term-pop", role: "status" }, h("b", { text: title }), h("p", { text }));
   pop._y = scrollY;
   document.body.append(pop);
   if (pop.showPopover) { pop.popover = "manual"; pop.showPopover(); }
@@ -39,6 +39,9 @@ function open(btn, id) {
 }
 export function term(id, text) {
   return h("button", { type: "button", class: "term", "aria-expanded": "false", text: text || TERMS[id][0],
-    onclick: (e) => { e.preventDefault(); e.stopPropagation(); open(e.currentTarget, id); } });
+    onclick: (e) => { e.preventDefault(); e.stopPropagation(); open(e.currentTarget, TERMS[id][1], TERMS[id][2]); } });
 }
+// The small "i" beside a title: how to read what is under it, out of the way until asked for.
+export const info = (title, text) => h("button", { type: "button", class: "info", "aria-expanded": "false", "aria-label": `About ${title}`, text: "i",
+  onclick: (e) => { e.preventDefault(); e.stopPropagation(); open(e.currentTarget, title, text); } });
 export const words = (...ids) => h("p", { class: "words" }, "New here? Tap a word: ", ids.map((id) => term(id)));

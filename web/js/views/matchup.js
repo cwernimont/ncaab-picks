@@ -319,8 +319,8 @@ export default function render(root, D, params, { peek = false, redraw = () => d
     const box = root.querySelector(".match-notes"); if (box) box.replaceChildren(...pickNotes(D, g));
   };
   document.addEventListener("scores", onScores);
-  if (final) root.append(card("How it finished", `${away} ${final.result.away_score}, ${home} ${final.result.home_score}`,
-    comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt), "Absolute errors in points")));
+  const errors = () => comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt), "Absolute errors in points");
+  if (final && !small) root.append(card("How it finished", `${away} ${final.result.away_score}, ${home} ${final.result.home_score}`, errors()));
 
   if (g) {
     const spot = h("div");
@@ -346,6 +346,6 @@ export default function render(root, D, params, { peek = false, redraw = () => d
       reveal(h("div", { class: "fly" }, sec.rows.map(([k]) => row(D, away, home, k))))));
   }
   if (small) root.append(h("div", { class: "folds" }, fold(dragged, () => { requestAnimationFrame(drawBell); return [lineWords, curve]; }, { open: Boolean(live?.final) }),
-    rule ? fold("What our edge rule says", () => rule) : null, fold("Every number, side by side", () => [grid, rest])));
+    rule ? fold("What our edge rule says", () => rule) : null, final ? fold("How close our number and DraftKings' came", errors) : null, fold("Every number, side by side", () => [grid, rest])));
   else { grid.append(...rest.children); root.append(grid); }
 }
