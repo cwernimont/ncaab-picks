@@ -262,7 +262,7 @@ export default function render(root, D) {
   const tests = testRows().length ? h("section", { class: "card today-tests" }) : null;
   const drawTests = () => {
     if (!tests) return;
-    const all = testRows(), n = (t) => all.filter((r) => r.o?.tone === t).length, done = all.filter((r) => r.o).length, left = all.length - done, later = tonight(D).rows.filter((r) => r.p.date > day).length, tally = `${n("W")}-${n("L")}${n("P") ? `-${n("P")}` : ""}`, place = { live: 0, waiting: 1, next: 2, done: 3 }, rows = all.sort((a, b) => place[a.at] - place[b.at] || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
+    const all = testRows(), n = (t) => all.filter((r) => r.o?.tone === t).length, done = all.filter((r) => r.o).length, left = all.length - done, later = tonight(D).rows.filter((r) => r.p.date > day).length, tally = `${n("W")}-${n("L")}${n("P") ? `-${n("P")}` : ""}`, place = { live: 0, waiting: 1, next: 2, done: 3 }, rows = all.sort((a, b) => place[a.at] - place[b.at] || Boolean(b.p.confident) - Boolean(a.p.confident) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
     const few = state.tests ? rows : rows.slice(0, 12);
     tests.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: `Test bets today${done ? `: ${tally}` : ""}${left ? `${done ? "," : ":"} ${left} still out` : ""}` }), h("p", { class: "muted", text: "A test of every rule, not a list to follow." + (later ? ` ${later} more on later games.` : "") })),
       h("div", { class: "tests" }, few.map(({ p, g, o, sc, at }) => {

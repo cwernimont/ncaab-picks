@@ -554,6 +554,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .bet-rule { overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .bet-rule a { color:inherit }
 .bet .live-bar.mini { margin-top:9px }
 .today-card { margin-bottom:18px } .today-card .paper-line { margin-top:8px } .card-facts { margin:16px 0 0 } .card-note { margin:12px 0 0 }
+.sure-tag { color:var(--ink); font-weight:680 } #confident > .btn { margin-top:4px }
 .veto-tag, .late-tag { color:var(--ink-2); font-weight:650 }
 .more { margin-top:12px }
 .pt-mini, .pt-watch-toggle { display:none }

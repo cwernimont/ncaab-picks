@@ -1,9 +1,10 @@
 """Which bets deserve more confidence, and which rules should stop betting? Pre-registered in lab/IDEAS.md. The same file in both desks.
 
-    python -m lab.studies.confidence      # needs lab/out/market_memory/settings.pkl at the NCAAB desk (python -m lab.studies.market_memory)
+    python -m lab.studies.confidence [--publish]      # needs lab/out/market_memory/settings.pkl at the NCAAB desk (python -m lab.studies.market_memory)
 """
 import json
 import pickle
+import sys
 
 from lab import lines
 from lab.studies import market_memory as MM, predicted_move as PM, repeat_moves as RM
@@ -49,7 +50,7 @@ def dropped() -> None:
                 why = "its line moves don't cover the cut"
         elif shadow.history(q) == "failed" or (n >= 100 and ((q["roi"] or 0) <= 0 or ((since.get("n") or 0) >= 100 and since["roi"] <= 0))):
             why = "no profit in past seasons"
-        w = "" if q.get("worth") is None else f"  expected {q['worth']:+.1%} [{q['worth_lo']:+.1%}, {q['worth_hi']:+.1%}]"
+        w = "" if q.get("worth_lo") is None else f"  expected {q['worth']:+.1%} [{q['worth_lo']:+.1%}, {q['worth_hi']:+.1%}]"
         print(f"  {'DROP' if why else 'keep':<5}{r.id:<34}{r.entry:<8}{n:>6} bets, profit {(q.get('roi') or 0):+.1%}, since found {(since.get('roi') or 0):+.1%} ({since.get('n') or 0}){w}  {why}")
 
 
@@ -72,7 +73,7 @@ def main() -> None:
         gap = boot_gap(hi, mid)
         real = boot(hi, lambda r: r["real"])[0]
         print(f"    pays in both seasons {pays}; better than 0 to {CUT:.0%} by {pct(gap)}; real above zero {real > 0}: {'PASSES' if pays and gap[1] > 0 and real > 0 else 'FAILS'}")
-        H.append((m, hi))
+        H += [{**p, "market": m} for p in hi]
         luck = [{**value(by[b["game_id"]], m, b["side"], b["line"], b["price"]), "side": b["side"], "game_id": b["game_id"]}
                 for r in LUCK for b in today.get(r, []) if b["market"] == m and b["game_id"] in by and b["clv"] is not None]
         if luck:
@@ -80,6 +81,14 @@ def main() -> None:
             PM.line(f"{m}: luck rule", luck)
             PM.line(f"{m}: luck rule, not above {CUT:.0%}", [b for b in luck if side.get(b["game_id"]) != b["side"]])
             PM.line(f"{m}: the two together", PM.union(hi + luck))
+    if "--publish" in sys.argv:
+        r = lambda x: None if x is None else round(x, 4)  # noqa: E731
+        doc = {"made": max(b["date"] for b in H), "seasons": [2026, 2027]}
+        for k, v in {"all": H, **{m: [b for b in H if b["market"] == m] for m in PM.SIDES}}.items():
+            e = boot(v, lambda b: b["exp"])
+            won, lost = (sum(1 for b in v if b["real"] > 0), sum(1 for b in v if b["real"] < 0))
+            doc[k] = {"n": len(v), "w": won, "l": lost, "roi": r(boot(v, lambda b: b["real"])[0]), "worth": r(e[0]), "worth_lo": r(e[1]), "worth_hi": r(e[2])}
+        C.CONFIDENT_PAST.write_text(json.dumps(doc, indent=1) + "\n")
 
 
 def boot_gap(a: list[dict], b: list[dict]) -> tuple[float, float, float]:

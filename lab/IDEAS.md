@@ -544,3 +544,6 @@ runs live (`REPEAT_SPREAD`, `REPEAT_TOTAL`), so nothing is known later than the 
 - **Seen before:** these openers, by many studies. On spreads an older version of this prediction was printed at the same cut and cleared both seasons (`2026-12-22-predicted-move.md`); this version was seen only at a cut of 0. So a pass is a look
   back, and the site says so. The live record starts at 0-0 the day it ships and is the real test.
 - **Read** the live record at 60 and 120 bets, with #78. **Expected:** both markets pass, spreads by less in 2027.
+
+**Done 2026-12-29:** 17 rules dropped. Both markets pass: spreads +4.4% [+3.7%, +5.0%], totals +5.2% [+4.6%, +5.8%]. The luck rules' leftovers don't. Live record from 2026-12-29. `lab/findings/2026-12-29-confidence.md`
+- **Amendment to #80 (agreement test), written before any read:** rules dropped here stop posting, so from 2026-12-29 their bets in that test come from the replay (`lab/studies/agreement.py` `forward_bets`). Its bar and read date don't change.
