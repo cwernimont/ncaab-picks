@@ -65,19 +65,38 @@ def attempt(label: str, fn, *args):
         return None
 
 
-MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "evaluator", "warehouse", "site"}
+MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "late games", "evaluator", "warehouse", "site"}
 
 
-def collect_results(today: date, cross: dict[str, str]) -> None:
-    for k in range(1, C.VOID_AFTER_DAYS + 2):
+def collect_results(today: date, cross: dict[str, str], days: int = C.VOID_AFTER_DAYS + 1) -> None:
+    for k in range(1, days + 1):
         d = today - timedelta(days=k)
         snap = slate.load(d)
         if not snap or all(g.get("result") for g in snap["games"].values()):
             continue
-        snap, _ = slate.update(snap, d, None, espn.fetch_scoreboard(d), cross)
+        games = attempt(f"scoreboard {d}", espn.fetch_scoreboard, d)  # one day that won't load must not cost the others
+        if games is None:
+            continue
+        snap, _ = slate.update(snap, d, None, games, cross)
         slate.save(snap)
         done = sum(1 for g in snap["games"].values() if g.get("result"))
         log(f"results {d}: {done}/{len(snap['games'])} final")
+
+
+def finish_night(today: date, cross: dict[str, str]) -> None:
+    """Grade the bets of games that end after the last full run (11:07 PM ET). Until 2026-12-29 West Coast games waited
+    for 10:07 the next morning, so last night's record was short at breakfast. Asks ESPN only while a bet is waiting."""
+    if slate.load(today):
+        return  # the morning's full run has been, and grades from here on
+    night, book = (today - timedelta(days=1)).isoformat(), ledger.load(C.LEDGER)
+    if not any(p.result == "pending" and p.date == night for p in [*book, *shadow.load()]):
+        return
+    collect_results(today, cross, days=1)
+    if picker.settle(book, {night: slate.load(date.fromisoformat(night))}, today):
+        ledger.save(book, C.LEDGER)
+    n = shadow.update(None, today)[1]
+    if n:
+        log(f"{night}: {n} late paper bets graded")
 
 
 def team_profiles(today: date, cross: dict[str, str]) -> dict[str, dict]:
@@ -250,6 +269,7 @@ def lines_only(today: date, days: int) -> None:
     new = attempt("openers", post_openers, today, book)
     if new:
         ledger.save(book + new, C.LEDGER)
+    attempt("late games", finish_night, today, cross)
     if not fetched:  # every scoreboard failed: a failed step, so the desk's alarm can count it
         raise SystemExit("no scoreboard answered; no quotes recorded")
 

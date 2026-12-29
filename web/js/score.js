@@ -66,13 +66,13 @@ export function pace(sc, minutes) {
   return played < minutes * 0.2 ? null : ((sc.away + sc.home) * minutes) / played;
 }
 
-let timer = 0, watching = null, asOf = 0, fails = 0;
-const GIVE_UP = 3; // refusals in a row before we stop asking until the page is reloaded
+let timer = 0, watching = null, asOf = 0, fails = 0, failed = 0;
+const GIVE_UP = 3; // failures in a row before we stop asking, until the page is opened or looked at again: a phone in a dead spot fails too
 export const scoresAt = () => asOf;
 
 async function read(D) {
   const day = D.meta.today.replace(/-/g, "");
-  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/${D.sport.espn}/scoreboard?dates=${day}${D.sport.espnQuery || ""}`);
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/${D.sport.espn}/scoreboard?dates=${day}${D.sport.espnQuery || ""}`, { signal: AbortSignal.timeout(15000) }); // a phone waking up can leave a request hanging
   if (!r.ok) throw new Error(r.status);
   let changed = false;
   const ours = new Map(D.games.map((g) => [String(g.id), g])), abbr = (t) => D.looks?.[t]?.[0];
@@ -82,9 +82,10 @@ async function read(D) {
     const swapped = g && abbr(g.away) && abbr(g.away) !== abbr(g.home) && teams.find((c) => c.homeAway === "home")?.team?.abbreviation === abbr(g.away);
     const side = (k) => Number(teams.find((c) => c.homeAway === (swapped ? { home: "away", away: "home" }[k] : k))?.score);
     const now = { state: st.type?.state, off: OFF.has(st.type?.name), home: side("home"), away: side("away"), period: st.period, clock: st.clock, text: st.type?.state === "in" ? st.type.shortDetail : "Final" };
+    if (now.off) now.home = now.away = 0; // a game called off may come without scores, and must still read as off
     if (!["pre", "in", "post"].includes(now.state) || !Number.isInteger(now.home) || !Number.isInteger(now.away)) continue;
     const was = feed.get(e.id);
-    if (JSON.stringify(was) !== JSON.stringify(now)) { feed.set(e.id, now); changed ||= now.state !== "pre" || (was && was.state !== "pre"); }
+    if (JSON.stringify(was) !== JSON.stringify(now)) { feed.set(e.id, now); changed ||= now.off || now.state !== "pre" || (was && was.state !== "pre"); }
   }
   asOf = Date.now();
   return changed;
@@ -92,7 +93,7 @@ async function read(D) {
 
 // Keep one sport's scores fresh while its games are on and the page is in view; each change is
 // announced as a "scores" event. If ESPN can't be reached or refuses (it turns automated browsers
-// away) the page keeps our saved scores and tip times, and stops asking.
+// away) the page keeps our saved scores and tip times, and stops asking for now.
 export function follow(D) {
   watching = D;
   clearTimeout(timer);
@@ -102,10 +103,10 @@ export function follow(D) {
     const slate = D.games.filter((g) => g.date === D.meta.today), now = Date.now();
     const on = slate.some((g) => ["live", "waiting"].includes(phase(g)) || (phase(g) === "next" && Date.parse(g.tipoff) - now < 120000));
     if (on && !document.hidden) {
-      try { if (await read(D) && watching === D) document.dispatchEvent(new CustomEvent("scores")); fails = 0; } catch { fails++; /* saved scores and tip times still hold */ }
+      try { if (await read(D) && watching === D) document.dispatchEvent(new CustomEvent("scores")); fails = 0; } catch { fails++; failed = Date.now(); /* saved scores and tip times still hold */ }
     }
     if (watching === D && fails < GIVE_UP) { clearTimeout(timer); timer = setTimeout(loop, 45000); }
   };
   loop();
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && watching && Date.now() - asOf > 45000) follow(watching); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && watching && Date.now() - asOf > 45000) { if (Date.now() - failed > 60000) fails = 0; follow(watching); } });

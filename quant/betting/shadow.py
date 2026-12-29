@@ -683,7 +683,7 @@ def fire(rule: Rule, g: dict) -> str | None:
 
 @dataclass
 class Paper:
-    shadow_id: str      # "<game id>-<rule id>"
+    shadow_id: str      # "<game id>-<rule id>", plus "-<date>" when a postponed game is bet again on its new day
     rule: str
     date: str
     posted_at: str
@@ -908,7 +908,7 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
     """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game. `control`: what the
     dropped rules would have bet instead, kept apart in EVALUATOR_CONTROL to check that dropping them was right."""
     at = at or slate.now()
-    taken = {p.shadow_id for p in book}
+    taken, ids = already(snap, book), {p.shadow_id for p in book}
     new = []
     for rec, rule, g, side, opened in fires(snap, [r for r in RULES if (r.status == "retired") == control], lambda rec, rule: f"{rec['id']}-{rule.id}" in taken,
                                             teams, at, profiles):
@@ -916,7 +916,7 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
         mv = move_against(g, rule.market, side)
         taken.add(sid)
         new.append(Paper(
-            shadow_id=sid, rule=rule.id, date=snap["date"], posted_at=at,
+            shadow_id=f"{sid}-{snap['date']}" if sid in ids else sid, rule=rule.id, date=snap["date"], posted_at=at,
             entry_at=rec["lines"]["first"]["at"] if rule.entry == "open" else at, tipoff=rec["tipoff"],
             game_id=rec["id"], away=rec["away"], home=rec["home"], neutral=bool(rec["neutral"]),
             market=rule.market, side=side, entry=rule.entry, line=side_line(g["line"], rule.market, side),
@@ -927,12 +927,18 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
     return new
 
 
+def already(snap: dict, book: list[Paper]) -> set[str]:
+    """What the rules have bet on this day's games. A postponed game keeps its ESPN id when it moves to a new day; the
+    bet on the old day ends void and must not keep the rules off the game that is played."""
+    return {f"{p.game_id}-{p.rule}" for p in book if p.date == snap["date"]}
+
+
 def expected(snap: dict | None, book: list[Paper]) -> list[dict]:
     """The bets still to come today: what the pregame and close rules would bet if their game kept its
     current line. Display only, never written to the ledger; the line can move and the bet with it."""
     if not snap or not snap.get("games"):
         return []
-    taken = {p.shadow_id for p in book}
+    taken = already(snap, book)
     waiting = [r for r in RULES if r.entry in ("pregame", "close") and r.status != "retired"]
     return [{"date": snap["date"], "game_id": rec["id"], "rule": rule.id, "market": rule.market, "side": side, "entry": rule.entry,
              "line": side_line(g["line"], rule.market, side), "price": side_price(g["line"], side) or C.DEFAULT_PRICE}

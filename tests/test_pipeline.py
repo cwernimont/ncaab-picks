@@ -1,5 +1,6 @@
 """One full day end to end against captured ESPN responses."""
 import json
+from dataclasses import replace
 from datetime import date
 
 from quant import pipeline as cli, research
@@ -141,3 +142,45 @@ def test_opener_is_bet_when_it_posts_or_not_at_all(sandbox, monkeypatch):
     assert L["latest"]["home_spread"] == -3.5 and len(L["history"]) == 2
     assert snapshots.load_pending(day) is None  # merged, then dropped
     assert [p.shadow_id for p in shadow.load()] == [p.shadow_id for p in others]  # the opener is gone: no bet
+
+
+def test_late_games_are_graded_before_morning(sandbox, monkeypatch):
+    # Two of the NBA's four games on 2026-12-28 ended after the 11:07 PM run and stood ungraded at breakfast.
+    from quant.betting import shadow
+    from quant.data import espn
+    monkeypatch.setattr(C, "LINES_AHEAD_DAYS", 0)
+    probe = shadow.Rule("probe-away-open", "probe", "spread", "open", lambda g: "away", "tests", "2026")
+    monkeypatch.setattr(shadow, "RULES", [probe])
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T10:00:00Z")
+    cli.run(date(2026, 12, 18))
+    assert {p.result for p in shadow.load()} == {"pending"}
+
+    # Next pass, after midnight: the games are over. Once they are graded, ESPN isn't asked about last night again.
+    asked, fetch = [], espn.fetch_scoreboard
+
+    def over(d):
+        asked.append(d)
+        return [replace(g, state="post", status="STATUS_FINAL", home_score=80, away_score=70) for g in fetch(d)] if d == date(2026, 12, 18) else []
+    monkeypatch.setattr(espn, "fetch_scoreboard", over)
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-19T06:00:00Z")
+    cli.lines_only(date(2026, 12, 19), 0)
+    assert {p.result for p in shadow.load()} <= {"W", "L", "P"} and asked == [date(2026, 12, 19), date(2026, 12, 18)]
+    cli.lines_only(date(2026, 12, 19), 0)
+    assert asked[2:] == [date(2026, 12, 19)]
+
+
+def test_one_day_that_fails_to_load_costs_no_other(sandbox, monkeypatch):
+    from quant.data import espn
+    day = {"date": "", "league": {}, "games": {"1": {"result": None}}}
+    seen = []
+    monkeypatch.setattr(cli.slate, "load", lambda d: day)
+    monkeypatch.setattr(cli.slate, "save", lambda s: None)
+    monkeypatch.setattr(cli.slate, "update", lambda s, d, *a: (seen.append(d) or s, []))
+
+    def fetch(d):
+        if d == date(2026, 12, 18):
+            raise RuntimeError("ESPN timed out")
+        return []
+    monkeypatch.setattr(espn, "fetch_scoreboard", fetch)
+    cli.collect_results(date(2026, 12, 19), {})
+    assert seen == [date(2026, 12, 17), date(2026, 12, 16), date(2026, 12, 15)]

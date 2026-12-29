@@ -126,7 +126,7 @@ export function gapBoard(el, games, market, { D, open, pick = () => null, result
   const reading = (b) => {
     const c = lineOf(b.g), f = scoreOf(b.g), ph = phase(b.g), p = pick(b.g, market);
     return [{ value: `${b.g.away} at ${b.g.home}` },
-      { value: f ? `${f.away}-${f.home}` : ph === "next" ? tipTime(b.g.tipoff) : ph === "waiting" ? "Awaiting the final" : "Under way", label: f ? (f.final ? "final" : f.text) : "" },
+      { value: f ? `${f.away}-${f.home}` : ph === "next" ? tipTime(b.g.tipoff) : ph === "waiting" ? "Awaiting the final" : ph === "off" ? "Called off" : "Under way", label: f ? (f.final ? "final" : f.text) : "" },
       { value: total ? fmt.num(b.g.model.total) : fmt.line(+b.g.model.home_line.toFixed(1)), label: total ? "model total" : `model line, ${b.g.home}` },
       { value: total ? String(c.total) : fmt.line(c.home_spread), label: "DraftKings" }, { value: lean(b.g, market, b.gap), label: result ? "was our lean" : "" },
       ...(b.end == null ? [] : [{ value: b.end === 0 ? "Right on the line" : `${fmt.num(Math.abs(b.end))} pts toward ${total ? (b.end > 0 ? "the over" : "the under") : b.end > 0 ? b.g.home : b.g.away}`, label: "is where it landed" }]),

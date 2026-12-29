@@ -99,10 +99,10 @@ export function lastNight(D) {
   return date ? { date, ...book((D.shadow.picks || []).filter((p) => p.date === date), D.meta.today) } : null;
 }
 
-// Where one bet stands: `at` is next, live, waiting (no score yet) or done, `o` its result, ours or the early one.
+// Where one bet stands: `at` is next, live, waiting (no score yet), off (called off, nothing at stake) or done, `o` its result, ours or the early one.
 export function stand(p, g) {
   const sc = scoreOf(g), ph = phase(g), graded = GRADED.has(p.result), o = graded || p.result === "void" ? { tone: p.result } : sc?.final ? outcome(p, sc) : null;
-  return { p, g, sc, ph, o, graded, at: o ? "done" : ph === "final" || ph === "waiting" ? "waiting" : ph === "live" ? "live" : "next" };
+  return { p, g, sc, ph, o, graded, at: o ? "done" : ph === "off" ? "off" : ph === "final" || ph === "waiting" ? "waiting" : ph === "live" ? "live" : "next" };
 }
 
 // Today's paper bets as they stand: `rows` with an early answer (`o`) where the game is over but
