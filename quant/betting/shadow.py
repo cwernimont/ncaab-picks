@@ -904,12 +904,13 @@ def predicted(rule: Rule, g: dict, side: str) -> float | None:
 
 
 def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
-         profiles: dict | None = None) -> list[Paper]:
-    """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game."""
+         profiles: dict | None = None, control: bool = False) -> list[Paper]:
+    """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game. `control`: what the
+    dropped rules would have bet instead, kept apart in EVALUATOR_CONTROL to check that dropping them was right."""
     at = at or slate.now()
     taken = {p.shadow_id for p in book}
     new = []
-    for rec, rule, g, side, opened in fires(snap, [r for r in RULES if r.status != "retired"], lambda rec, rule: f"{rec['id']}-{rule.id}" in taken,
+    for rec, rule, g, side, opened in fires(snap, [r for r in RULES if (r.status == "retired") == control], lambda rec, rule: f"{rec['id']}-{rule.id}" in taken,
                                             teams, at, profiles):
         sid = f"{rec['id']}-{rule.id}"
         mv = move_against(g, rule.market, side)
@@ -967,16 +968,25 @@ def settle(book: list[Paper], snapshots: dict[str, dict], today: date) -> int:
 def update(snap: dict | None, today: date, log: dict[str, dict] | None = None) -> tuple[int, int, list[str]]:
     """The pipeline's one call: post today's paper picks, grade pending ones, check every grade against the game log
     (`ledger.recheck`), save. Runs even while PICKS_PAUSED is set. Returns (posted, settled, grades corrected)."""
-    book = load()
-    new = post(snap, book) if snap and snap.get("games") else []
-    book += new
+    book, control = load(), load(C.EVALUATOR_CONTROL)
+    live = bool(snap and snap.get("games"))
+    new = post(snap, book) if live else []
+    unseen = post(snap, book + control, control=True) if live else []
+    out = len(new), *_close(book + new, snap, today, log, C.SHADOW_LEDGER)
+    if control or unseen:
+        _close(control + unseen, snap, today, log, C.EVALUATOR_CONTROL)
+    return out
+
+
+def _close(book: list[Paper], snap: dict | None, today: date, log: dict | None, path) -> tuple[int, list[str]]:
+    """Grade, check and save one ledger."""
     pending = {p.date for p in book if p.result == "pending"}
     snaps = {d: (snap if snap and snap["date"] == d else slate.load(date.fromisoformat(d))) for d in pending}
     n = settle(book, snaps, today)
     fill_entry_at(book)
     fixed = ledger.recheck(book, log or {})
-    save(book)
-    return len(new), n, fixed
+    save(book, path)
+    return n, fixed
 
 
 def fill_entry_at(book: list[Paper]) -> None:
@@ -999,6 +1009,10 @@ def post_openers(snap: dict) -> int:
     new = post(snap, book)
     if new:
         save(book + new)
+    control = load(C.EVALUATOR_CONTROL)
+    unseen = post(snap, book + control, control=True)
+    if unseen:
+        save(control + unseen, C.EVALUATOR_CONTROL)
     return len(new)
 
 
@@ -1241,4 +1255,4 @@ def report() -> dict:
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "sharp": desk_sharp(book), "confidence": confidence(book), "rules": rules, "readiness": readiness(rules, book, today),
             "card": {"rules": list(C.CARD_RULES), "per_day": C.MAX_PLAYS_PER_DAY},
-            "expected": ahead, "picks": picks}
+            "expected": ahead, "picks": picks, "evaluator": json.loads(C.EVALUATOR_REPORT.read_text()) if C.EVALUATOR_REPORT.exists() else None}

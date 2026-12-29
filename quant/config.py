@@ -172,9 +172,10 @@ CONFIDENT_RULES, CONFIDENT_CUT, CONFIDENT_SINCE = ["repeat-move-spread-open", "r
 CONFIDENT_PAST = ROOT / "quant" / "betting" / "confidence_past.json"  # python -m lab.studies.confidence --publish
 # The evaluator (quant/betting/evaluator.py): keep, watch or drop for every rule. Written before it was tested (lab/IDEAS.md, 2026-12-29).
 # Change a number here only with a new version and its reason on the line below, never to flatter the bets it then grades.
-# version 1, 2026-12-29: first thresholds.
+# version 1, 2026-12-29: first thresholds. Never went live: it dropped good rules that bet the close, on its starting point alone.
+# version 2, 2026-12-29: a drop also needs the rule's own bets to average below zero by drop_z standard errors.
 EVALUATOR = {
-    "version": 1, "keep": .95, "drop": .05,   # chance that the rule's true return after the cut is above zero
+    "version": 2, "keep": .95, "drop": .05, "drop_z": 2.58,  # chance that the rule's true return after the cut is above zero
     "min": 30, "alone": 60,                   # bets needed at all; bets needed this season without past seasons
     "noise": .104,                             # SD of one bet's return against the close (lab.studies.evaluator fit)
     "prior": {"open": {"mean": -.0456, "spread": .0148, "drift": .0079}, "close": {"mean": -.0452, "spread": .0159, "drift": .005}},  # random rules, 2025-26 only

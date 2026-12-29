@@ -571,3 +571,7 @@ verdict under 30 bets (60 this season for a rule with no past seasons). Those th
 - **Expected:** 1 passes, 2 passes in college and has few keeps in the NBA, 3 passes with less than 100% showing up.
 - **Added 2026-12-29 after tests 1 to 3 ran** (no random rule was ever called keep, so test 2 can't say how keeps do): **4, shown only, no pass or fail.** Our own rules, dropped ones too, judged on their 2025-26 replay alone and
   followed in their 2026-27 replay, from the published file as it stands. It flatters us, because some of these rules were found on these seasons, and it is told that way.
+- **Version 2, written 2026-12-29 before it was run.** Test 1 had only made-up rules that bet the opener. On made-up rules that bet the close, version 1 **fails**: it drops a true +3% rule 100% of the time, because results
+  are ten times noisier than closing lines and the starting point decides everything. The change, for every rule: a **drop** also needs the rule's own bets, all of them together, to average below zero by
+  `drop_z` = 2.58 standard errors. Keep doesn't change. Test 1 now runs on both kinds of rule and both must pass; tests 2 to 4 are not run again. It was seen first that this moves verdicts on our own rules from drop to watch
+  (the ones that bet the close, and the NBA's two opener totals). A watch promotes nothing.

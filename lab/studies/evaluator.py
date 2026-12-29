@@ -2,6 +2,7 @@
 
     python -m lab.studies.evaluator fit            # its prior, from random rules on the first DraftKings season only
     python -m lab.studies.evaluator [--publish]    # the tests, on the season after
+    python -m lab.studies.evaluator fakes          # test 1 alone, for a new version; saved with the rest
 
 Random rules stand in for our ideas: a side, and one or two conditions on what is known when the line opens (the number, the price, the
 day, how far our model sits from the line). Nobody picked them, so nothing about them flatters the evaluator.
@@ -111,7 +112,23 @@ def fit(tables: dict, rules: list[dict]) -> dict:
     return out
 
 
+def fakes() -> dict:
+    print(f"\n1. Made-up rules with a known return, version {C.EVALUATOR['version']}")
+    out = {}
+    for entry in ("open", "close"):
+        for past in (0, 500):
+            k = EV.check(sims=4000, past=past, entry=entry)
+            print(f"  bets the {entry}, {past} past bets: no edge ({C.EVALUATOR['no_edge']:+.1%}) ever called keep {k['fooled']:.1%}, break-even ever called keep {k['even']:.1%}, "
+                  f"real edge ({C.EVALUATOR['real_edge']:+.1%}) ever called drop {k['missed']:.1%}, called keep {k['found']:.1%} (typically after {k['needs']} bets)  {'PASSES' if k['ok'] else 'FAILS'}")
+            out[f"{entry}-{past}"] = k
+    return out
+
+
 def main() -> None:
+    if "fakes" in sys.argv:
+        doc = json.loads(C.EVALUATOR_TESTS.read_text()) | {"fakes": fakes(), "fakes_version": C.EVALUATOR["version"]}
+        C.EVALUATOR_TESTS.write_text(json.dumps(doc, indent=1) + "\n")
+        return
     gs = sorted(games(), key=lambda g: (g["date"], g["game_id"]))
     tables = {m: table(gs, m) for m in ("spread", "total")}
     rules = draw(tables)
@@ -119,14 +136,7 @@ def main() -> None:
     if "fit" in sys.argv:
         fit(tables, rules)
         return
-    doc = {"made": gs[-1]["date"], "rules": len(rules)}
-
-    print("\n1. Made-up rules with a known return")
-    for past in (0, 500):
-        k = EV.check(sims=4000, past=past)
-        print(f"  {past} past bets: no edge ({C.EVALUATOR['no_edge']:+.1%}) ever called keep {k['fooled']:.1%}, break-even ever called keep {k['even']:.1%}, "
-              f"real edge ({C.EVALUATOR['real_edge']:+.1%}) ever called drop {k['missed']:.1%}, called keep {k['found']:.1%} (typically after {k['needs']} bets)  {'PASSES' if k['ok'] else 'FAILS'}")
-        doc.setdefault("fakes", {})[str(past)] = k
+    doc = {"made": gs[-1]["date"], "rules": len(rules), "version": C.EVALUATOR["version"], "fakes": fakes(), "fakes_version": C.EVALUATOR["version"]}
 
     print(f"\n2. Random real rules: judged on {FIT}, followed in {TEST}")
     groups, right = defaultdict(list), defaultdict(list)

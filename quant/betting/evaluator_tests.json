@@ -52,5 +52,26 @@
    "hi": 1.48,
    "ok": true
   }
- }
+ },
+ "own": {
+  "drop": {
+   "rules": 22,
+   "n": 5094,
+   "worth": -0.0238,
+   "paid": 5
+  },
+  "watch": {
+   "rules": 5,
+   "n": 990,
+   "worth": 0.0042,
+   "paid": 4
+  },
+  "keep": {
+   "rules": 1,
+   "n": 113,
+   "worth": 0.0166,
+   "paid": 1
+  }
+ },
+ "version": 1
 }

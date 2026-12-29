@@ -8,7 +8,9 @@ the bets, the harder the pull. That is the allowance for how many ideas we tried
 change from one season to the next (`drift`), so this season's own bets come to outweigh them.
 
     chance = how likely it is that the rule's true return is above zero
-    keep:  chance >= EVALUATOR["keep"]      drop:  chance <= EVALUATOR["drop"]      watch: in between
+    keep:  chance >= EVALUATOR["keep"]
+    drop:  chance <= EVALUATOR["drop"], and its own bets average below zero by "drop_z" standard errors
+    watch: anything else
     early: under EVALUATOR["min"] bets, or under "alone" this season for a rule with no past seasons
 
 Nothing here places a bet or promotes a rule. `check` tests the evaluator every day on made-up rules whose true return
@@ -60,8 +62,11 @@ def verdict(past, live, entry: str = "open") -> dict:
     E = C.EVALUATOR
     n, now = (past[0] if past else 0) + (live[0] if live else 0), live[0] if live else 0
     m, p = chance(past, live, E["prior"]["close" if entry == "close" else "open"])
+    seen = [e for e in (past, live) if e]
+    w = sum(e[2] ** -2 for e in seen)
+    own = sum(e[1] * e[2] ** -2 for e in seen) / math.sqrt(w) if seen else 0.0  # the bets alone, in standard errors from zero
     early = n < E["min"] or (not past and now < E["alone"])
-    return {"verdict": "early" if early else "keep" if p >= E["keep"] else "drop" if p <= E["drop"] else "watch",
+    return {"verdict": "early" if early else "keep" if p >= E["keep"] else "drop" if p <= E["drop"] and own <= -E["drop_z"] else "watch",
             "chance": round(p, 3), "likely": round(m, 4), "n": n, "live_n": now}
 
 
@@ -92,11 +97,12 @@ def returns(papers: list) -> list[tuple[str, float]]:
 
 # --- checking the evaluator --------------------------------------------------------------------
 
-def check(sims: int = 1500, bets: int = 400, step: int = 20, past: int = 0, seed: int = 1222) -> dict:
+def check(sims: int = 1500, bets: int = 400, step: int = 20, past: int = 0, entry: str = "open", seed: int = 1222) -> dict:
     """Made-up rules with a known true return, read every `step` bets as a real one is. How often is one with no edge ever
-    called keep (`fooled`), and how often is a real one ever called drop (`missed`)? `past`: earlier bets it brings along."""
+    called keep (`fooled`), and how often is a real one ever called drop (`missed`)? `past`: earlier bets it brings along.
+    `entry`: a rule that bets the close is judged on real results, ten times noisier than the closing line."""
     E, rng = C.EVALUATOR, random.Random(seed)
-    sd = E["noise"]
+    sd = 1.0 if entry == "close" else E["noise"]
 
     def ever(true: float, what: str) -> tuple[float, float | None]:
         hits, first = 0, []
@@ -105,7 +111,7 @@ def check(sims: int = 1500, bets: int = 400, step: int = 20, past: int = 0, seed
             total = 0.0
             for n in range(step, bets + 1, step):
                 total += rng.gauss(true * step, sd * math.sqrt(step))
-                if verdict(before, (n, total / n, sd / math.sqrt(n)))["verdict"] == what:
+                if verdict(before, (n, total / n, sd / math.sqrt(n)), entry)["verdict"] == what:
                     hits += 1
                     first.append(n)
                     break
@@ -144,8 +150,9 @@ def slipping(checked: dict, seen: dict) -> list[str]:
     """Reasons to stop trusting the verdicts, in words. Empty when all is well."""
     enough = lambda v: seen[v]["n"] >= C.EVALUATOR["alone"]  # noqa: E731
     out = []
-    if not checked["ok"]:
-        out.append(f"On made-up rules it calls {checked['fooled']:.1%} of the worthless ones good and drops {checked['missed']:.1%} of the good ones.")
+    for kind, k in checked.items():
+        if not k["ok"]:
+            out.append(f"On made-up rules that bet the {kind} it calls {k['fooled']:.1%} of the worthless ones good and drops {k['missed']:.1%} of the good ones.")
     if enough("keep") and seen["keep"]["hi"] < 0:
         out.append(f"Rules it said to keep have lost since: {seen['keep']['worth']:+.1%} a bet over {seen['keep']['n']}.")
     if enough("drop") and seen["drop"]["lo"] > 0:
@@ -199,8 +206,23 @@ def judge(rules: list, book: list, control: list, replay: dict) -> dict[str, dic
 
 def report(rules: list, book: list, control: list, replay: dict, log: list[dict]) -> dict:
     """What the Scoreboard shows, and the desk's alarm reads (`slipping`)."""
-    verdicts, checked, seen = judge(rules, book, control, replay), check(), outcomes(log, [*book, *control])
+    verdicts, seen = judge(rules, book, control, replay), outcomes(log, [*book, *control])
+    checked = {"open": check(), "close": check(sims=600, entry="close")}
     tests = json.loads(C.EVALUATOR_TESTS.read_text()) if C.EVALUATOR_TESTS.exists() else None
     return {"version": C.EVALUATOR["version"], "keep": C.EVALUATOR["keep"], "drop": C.EVALUATOR["drop"], "verdicts": verdicts, "check": checked,
             "outcomes": seen, "tests": tests, "slipping": slipping(checked, seen),
             "since": min((r["date"] for r in log), default=None)}
+
+
+def update(today) -> list[str]:
+    """The pipeline's one call, after the paper bets are graded: judge every rule, log what changed, check the verdicts. Returns what is wrong with them."""
+    from quant.betting import shadow
+    book, control = shadow.load(), shadow.load(C.EVALUATOR_CONTROL)
+    replay = json.loads(C.SHADOW_REPLAY.read_text()).get("rules") or {} if C.SHADOW_REPLAY.exists() else {}
+    before = load_log()
+    log = add_to_log(before, today.isoformat(), judge(shadow.RULES, book, control, replay))
+    if len(log) > len(before):
+        save_log(log)
+    doc = {"date": today.isoformat(), **report(shadow.RULES, book, control, replay, log)}
+    C.EVALUATOR_REPORT.write_text(json.dumps(doc, indent=1) + "\n")
+    return doc["slipping"]

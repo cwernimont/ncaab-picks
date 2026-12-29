@@ -223,6 +223,18 @@ class Alarm:
         return github("GET", f"issues?state=open&labels={ALARM_LABEL}")
 
 
+def evaluator_issue() -> None:
+    """One open issue while the evaluator says its own verdicts can't be trusted (quant/betting/evaluator.py `slipping`). A person closes it."""
+    try:
+        wrong = json.loads(C.EVALUATOR_REPORT.read_text())["slipping"] if C.EVALUATOR_REPORT.exists() else []
+    except Exception as e:
+        return warn(f"desk: evaluator report unreadable: {e}")
+    if wrong and github("GET", "issues?state=open&labels=evaluator") == []:
+        github("POST", "issues", {"title": "The evaluator is slipping: check it before trusting its verdicts", "labels": ["evaluator", "div:betting"],
+                                  "body": "\n".join(f"- {w}" for w in wrong) + "\n\nHow it is checked: `lab/findings/2026-12-29-evaluator.md`. A new threshold is a new version, with its "
+                                          "reason, tested on made-up rules, not on the bets it then grades."})
+
+
 def alert(since: datetime) -> None:
     """Hand the bets this step made to the alerts workflow. They are saved by now, and nothing here can stop the desk."""
     try:
@@ -261,6 +273,8 @@ def real_step(store: Store, pull: bool):
                 store.save("")  # still push anything an earlier step left unpushed
             if ok:
                 alert(began)
+            if ok and cmd == "run":
+                evaluator_issue()
             et = began.astimezone(ET)  # the page moves on to the new day early that morning (pipeline.site_today)
             new_day = C.SITE_DAY_STARTS <= et.hour < C.DESK_FULL_HOURS[0] and turned != et.date()
             if ok and (cmd == "run" or bets or new_day) and dispatch("deploy.yml") and new_day:
