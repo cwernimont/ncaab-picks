@@ -205,8 +205,8 @@ async function main() {
   tabs.append(more);
   tabs.after(menu);
   const seek = () => { const D = cache.get(currentSport(parseHash().params)); if (D) jump(D, VIEWS); };
-  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); seek(); }, text: "Find a team or game" }));
   menu.append(h("button", { type: "button", onclick: () => { openMenu(false); alertSetup(); }, text: "Phone alerts" }));
+  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); $("#theme").click(); }, text: "Light or dark" }));
   $("#find").addEventListener("click", seek);
   document.addEventListener("keydown", (e) => {
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest?.("input, select, textarea, dialog"))) { e.preventDefault(); seek(); }

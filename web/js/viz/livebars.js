@@ -5,7 +5,7 @@
 import { h, fmt } from "../util.js";
 import { abbr } from "../crest.js";
 import { betText } from "../advice.js";
-import { margin, outcome, pace, phase, scoreOf } from "../score.js";
+import { margin, outcome, pace, phase, scoreOf, standing } from "../score.js";
 
 const pts = (x) => (Math.abs(x) % 1 ? Math.abs(x).toFixed(1) : String(Math.abs(x)));
 const TONE = { 1: "good", 0: "even", [-1]: "bad" };
@@ -32,23 +32,25 @@ const reach = (lead, need) => [10, 15, 20, 30, 40, 60, 90].find((v) => v >= Math
 const ceiling = (line, now) => Math.max(line * 1.22, now * 1.08);
 const leader = (D, g, lead) => `${abbr(D, lead > 0 ? g.home : g.away)} by ${Math.abs(lead)}`;
 
-// The same bar, small, for one finished bet: the final score, the number it bet as a tick, and how far
-// apart they ended. `grade` (W, L or P) sets the color: the desk's own, or the early answer a list
-// already shows. Null when the game has no final score.
-export function finalBar(D, g, p, grade = p.result) {
+// The same bar, small, for one bet in a list: the score, the number it bet as a tick, and how far apart
+// they are. `grade` (W, L or P) sets a finished bet's color: the desk's own, or the early answer a list
+// already shows. While the game is on, a spread is green or red by who is covering, and a total stays
+// orange until it is decided, with a dotted tick where the pace ends up. Null when there is no score.
+export function betBar(D, g, p, grade = p.result) {
   const sc = g?.home && scoreOf(g), m = margin(p, sc);
-  if (!sc?.final || m == null) return null;
-  const total = p.market === "total", tone = { W: "good", L: "bad" }[grade] || "even";
+  if (!sc || m == null) return null;
+  const total = p.market === "total", over = p.side === "over", settled = total && (over ? m > 0 : m < 0), on = total && !sc.final ? pace(sc, D.sport.minutes) : null;
+  const tone = sc.final ? { W: "good", L: "bad" }[grade] || "even" : !total ? TONE[Math.sign(m)] : settled ? (over ? "good" : "bad") : "ahead";
   const lead = sc.home - sc.away, need = p.side === "home" ? -p.line : p.line, points = sc.home + sc.away;
-  const span = reach(lead, need), top = ceiling(p.line, points), at = total ? (v) => (v / top) * 100 : (v) => 50 + (v / span) * 50;
+  const span = reach(lead, need), top = Math.max(ceiling(p.line, points), Math.min(on || 0, p.line * 1.6) * 1.05), at = total ? (v) => (v / top) * 100 : (v) => 50 + (v / span) * 50;
   const end = at(total ? points : lead), from = total ? 0 : Math.min(50, end);
-  const said = total ? `${points} points` : leader(D, g, lead), how = total ? totalText(p, m, true) : outcome(p, sc).text;
-  const hash = h("span", { class: "hash" }), tip = h("span", { class: "end", text: said });
-  put(hash, at(total ? p.line : need)); put(tip, end);
+  const said = total ? `${points} points` : lead ? leader(D, g, lead) : "Tied", how = sc.final ? (total ? totalText(p, m, true) : outcome(p, sc).text) : total ? (settled || on == null ? totalText(p, m, false) : `On pace for ${Math.round(on)}`) : standing(p, sc, D.sport.minutes);
+  const hash = h("span", { class: "hash" }), tip = h("span", { class: "end", text: said }), going = on == null ? null : h("span", { class: "pace" });
+  put(hash, at(total ? p.line : need)); put(tip, end); if (going) put(going, at(on));
   return h("div", { class: `live-bar mini ${total ? "total" : "spread"}`, "data-tone": tone },
-    h("div", { class: "bar-head" }, h("span", { class: "bar-name", text: "Final" }), h("b", { text: `${abbr(D, g.away)} ${sc.away}, ${abbr(D, g.home)} ${sc.home}` }), h("span", { class: "state", text: how })),
-    h("div", { class: "track-live", role: "img", "aria-label": `${said}. The bet was ${betText(D, g, p)}. ${how}` },
-      total ? null : h("span", { class: "zero" }), h("i", { class: "fill", style: `left:${from}%;width:${total ? end : Math.abs(end - 50)}%` }), hash, tip));
+    h("div", { class: "bar-head" }, h("span", { class: "bar-name", text: sc.text }), h("b", { text: `${abbr(D, g.away)} ${sc.away}, ${abbr(D, g.home)} ${sc.home}` }), h("span", { class: "state", text: how })),
+    h("div", { class: "track-live", role: "img", "aria-label": `${said}. The bet ${sc.final ? "was" : "is"} ${betText(D, g, p)}. ${how}` },
+      total ? null : h("span", { class: "zero" }), h("i", { class: "fill", style: `left:${from}%;width:${total ? end : Math.abs(end - 50)}%` }), going, hash, tip));
 }
 
 // bets: advice.js betsOn(). Returns { el, update }, or null when the game has no line.

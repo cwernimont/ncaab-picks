@@ -1,6 +1,7 @@
 import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
-import { ruleTag, paperLine } from "../rules.js";
+import { book, cardPicks, ruleTag, paperLine, tonight } from "../rules.js";
+import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
 import { bump, flip } from "../motion.js";
@@ -228,11 +229,17 @@ export default function render(root, D) {
       : slate.some((g) => phase(g) !== "next") ? " · no live scores right now, so finals arrive with our next update" : "")
       + (slate.some((g) => g.first_look) ? " · a first look, using last night's ratings until this morning's full update" : "");
   };
+  // The card's bets, each with where it stands. Without a card, or a bet on it, one line says how the paper book is doing.
+  const cardRows = () => { const mine = cardPicks(D); return mine ? [...tonight(D, mine).rows.map((r) => r.p).filter((p) => p.date === day), ...book(mine, day).open.filter((p) => p.date > day)].sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")) : []; };
+  const bets = cardRows().length ? h("section", { class: "card today-card" }) : null;
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
-  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, paper);
+  const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: "On the card" }), h("p", { class: "muted", text: "The few bets one bankroll would make, still on paper. Tap one for its game." })),
+    betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), ...(paper ? [paper] : []));
+  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets ? null : paper);
   hero.querySelector(".stage-head").append(fact);
   hero.querySelector(".stage-head h2").after(asOf);
   root.append(hero);
+  if (bets) { drawBets(); root.append(bets); }
 
   // ---- real picks
   const season = summarize(D.picks);
@@ -299,6 +306,7 @@ export default function render(root, D) {
     const key = document.activeElement?.closest?.("[data-key]")?.dataset.key;
     flip(list, draw); drawFacts(); drawAsOf();
     if (paper) { const now = paperLine(D); paper.replaceWith(now); paper = now; }
+    drawBets();
     if (lined.length && (state.mode !== "result" || finals().when === "today")) drawBoard(true);
     if (key && !previewing()) root.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };
