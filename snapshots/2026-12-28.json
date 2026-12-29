@@ -2612,8 +2612,11 @@
      "team": "Washington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T03:00Z"
   }
  },
