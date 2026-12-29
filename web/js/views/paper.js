@@ -11,7 +11,7 @@ import { reduced, reveal, turn } from "../motion.js";
 import { forest } from "../viz/forest.js";
 import { readinessPanel } from "./readiness.js";
 
-const state = { market: "all", status: "all", watchOpen: true };
+const state = { market: "all", status: "all", watchOpen: true, open: new Set() };
 const css = (n) => `var(${n})`;
 const STATUS = {
   live: ["Live", "Promoted: real picks follow this rule"],
@@ -369,6 +369,17 @@ function theCard(D, rules, few) {
   return box;
 }
 
+// The long studies under the results: open on a wide screen, one line each on a phone and drawn when opened,
+// since a chart needs its width. What was opened stays open when a filter redraws the page.
+function tuck(id, title, build) {
+  if (innerWidth >= 700) return h("div", { class: "tucked", id }, build());
+  const el = h("details", { class: "card fold-card tuck", id }, h("summary", { text: title }));
+  const fill = () => { state.open[el.open ? "add" : "delete"](id); if (el.open && el.children.length === 1) el.append(...build()); };
+  el.addEventListener("toggle", fill);
+  if (state.open.has(id)) el.open = true;
+  return el;
+}
+
 // Open a rule's row in the table and bring it into view.
 function openRule(id) {
   const row = document.getElementById("rule-" + id);
@@ -404,16 +415,18 @@ export default function render(root, D, params = {}) {
     const B = book(picks, D.meta.today), graded = B.graded;
     const statuses = ["live", "candidate", "watch", "retired"].filter((s) => allRules.some((r) => r.status === s));
 
-    const go = (id) => () => { const el = document.getElementById(id); for (const d of el?.querySelectorAll(":scope > details") || []) d.open = true; el?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }); };
+    const go = (id) => () => {
+      const el = document.getElementById(id), shut = [el, ...(el?.querySelectorAll(":scope > details") || [])].filter((d) => d?.tagName === "DETAILS" && !d.open);
+      for (const d of shut) d.open = true;
+      setTimeout(() => el?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }), shut.length ? 80 : 0); // a study fills in once it's open, and the page needs that room to scroll
+    };
     const R = S.readiness, P = S.promote || { clv_n: 60, roi_n: 200 };
-    const court = h("div", { class: "road-host" }), names = Object.fromEntries(allRules.map((r) => [r.id, r.name || r.id]));
+    const names = Object.fromEntries(allRules.map((r) => [r.id, r.name || r.id]));
     const onFloor = (R?.rules || []).filter((r) => state.market === "all" || r.market === state.market);
+    const moved = rules.some((r) => r.entry === "open" && r.replay?.worth_lo != null);
     const top = stage("Paper trades", "Every rule bets pretend units at real DraftKings prices, until one earns real money. This is the test of all of them, not a list to follow. A bet several rules made counts once.",
       [["test record", B.record], ["paper units", graded.length ? fmt.units(B.units) : "—"], outFact(D, picks)],
-      h("nav", { class: "leaps", "aria-label": "On this page" }, [...(cardPicks(D) ? [["card", "The card"]] : []), ["results", "Results"], ["riding", "Today's bets"], ["road", "Road to live"], ["worth", "What moves are worth"], ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))),
-      h("h3", { text: "The road to live" }),
-      h("p", { class: "sub", text: "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A ring marks a test already passed." }),
-      court);
+      h("nav", { class: "leaps", "aria-label": "On this page" }, [...(cardPicks(D) ? [["card", "The card"]] : []), ["riding", "Today's bets"], ["graded", "Results"], ["road", "Road to live"], ...(moved ? [["worth", "What moves are worth"]] : []), ["replay", "Past seasons"], ["all-rules", `All ${rules.length} rules`]].map(([id, text]) => h("button", { type: "button", onclick: go(id), text }))));
     top.classList.add("plain");
     const few = innerWidth < 700 ? 4 : 6, followed = theCard(D, rulesById, few);
     root.append(...(followed ? [followed] : []), myBets(D), top);
@@ -423,47 +436,51 @@ export default function render(root, D, params = {}) {
       last.replaceChildren(h("dt", { text: label }), h("dd", { text: value }));
     };
     document.addEventListener("scores", recount);
-    requestAnimationFrame(() => road(court, onFloor.sort((a, b) => b.n / (b.bar?.roi_n || 200) - a.n / (a.bar?.roi_n || 200)), { P, name: (r) => names[r.id] || r.id, open: (r) => openRule(r.id) }));
 
     root.append(h("div", { class: "filters" },
       segmented([["all", "All markets"], ["spread", "Spread"], ["total", "Total"]], state.market, set("market")),
       segmented([["all", "All rules"], ...statuses.map((s) => [s, STATUS[s][0]])], state.status, set("status"))));
+    const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
+    root.append(h("div", { class: "grid", id: "results", style: "margin-bottom:16px;grid-template-columns:minmax(0,1fr)" },
+      todayCard(D, picks, rulesById, few),
+      lastSlate(graded, rulesById, D.meta.today),
+      h("div", { id: "graded" }, card("Recently graded", recent.length ? "Newest first. " + BAR_KEY : null,
+        recent.length ? longList(D, recent, rulesById, few) : empty("Nothing graded yet. Results land in the hours after each game.")))));
     root.append(h("div", { class: "tiles" },
       tile("Win rate", B.risked ? fmt.pct(B.w / B.risked) : "—", "52.4% breaks even"),
       tile("Return", B.risked ? pctSigned(B.units / B.risked) : "—", "per unit staked, flat 1u bets", tone(B.risked ? B.units : null)),
       tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv)),
       B.late ? tile("Set aside as late", String(B.late), "written after the quote had gone") : null));
     root.append(words("clv", "worth", "roi", "replay", "holdout", "forward", "veto", "opener", "interval", "unit", "edge", "bar"));
+    root.append(tuck("running", "Running units by rule", () => [card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks.filter((p) => !p.late && GRADED.has(p.result))))]));
 
-    const recent = picks.filter((p) => GRADED.has(p.result)).sort((a, b) => b.date.localeCompare(a.date) || (b.posted_at || "").localeCompare(a.posted_at || "")).slice(0, 24);
-    root.append(h("div", { class: "grid", id: "results", style: "margin-bottom:16px;grid-template-columns:minmax(0,1fr)" },
-      todayCard(D, picks, rulesById, few),
-      lastSlate(graded, rulesById, D.meta.today),
-      card("Recently graded", recent.length ? "Newest first. " + BAR_KEY : null,
-        recent.length ? longList(D, recent, rulesById, few) : empty("Nothing graded yet. Results land in the hours after each game.")),
-      card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks.filter((p) => !p.late && GRADED.has(p.result))))));
+    root.append(tuck("road", "The road to live", () => {
+      const court = h("div", { class: "road-host" }), ready = S.readiness || allRules.length ? readinessPanel(S, D) : null;
+      const floor = stage("The road to live", "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A ring marks a test already passed.", null, court);
+      floor.classList.add("plain", "second");
+      ready?.removeAttribute("id");
+      requestAnimationFrame(() => road(court, onFloor.sort((a, b) => b.n / (b.bar?.roi_n || 200) - a.n / (a.bar?.roi_n || 200)), { P, name: (r) => names[r.id] || r.id, open: (r) => openRule(r.id) }));
+      return [floor, ready].filter(Boolean);
+    }));
 
-    if (S.readiness || allRules.length) root.append(readinessPanel(S, D));
-
-    const past = stage("How the rules did in past seasons", "Return per unit over every season that has the line a rule bets, with its 95% range. Bright rules clear break-even with the whole range. Many rules were tried, so a few would do that by luck. The forward record decides.", null,
-      forest(rules, (r) => openRule(r.id)),
-      h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--good)" }), "Made money"), h("span", {}, h("i", { class: "box", style: "background:var(--bad)" }), "Lost money"),
-        h("span", {}, h("i", { class: "box hollow" }), "Short history, or only the seasons it was found on")));
-    past.classList.add("plain", "second");
-    past.id = "replay";
-    root.append(past);
-
-    const worth = forest(rules, (r) => openRule(r.id), { kind: "worth", fair: S.worth_fair });
-    if (worth.querySelector(".forest")) {
-      const both = (r) => Object.values(r.replay?.by_season || {}).every((x) => x.worth_lo > 0);
+    // Line moves are judged only where some rule has them.
+    const both = (r) => Object.values(r.replay?.by_season || {}).every((x) => x.worth_lo > 0);
+    if (moved) root.append(tuck("worth", "Does the line move enough to pay?", () => {
       const pays = rules.filter((r) => r.entry === "open" && (S.worth_fair || []).includes(r.market) && r.replay?.worth_lo > 0 && both(r)).length;
-      const moves = stage("Does the line move enough to pay?", "Our opener rules bet a number that tends to move their way. This is what those moves were worth in past seasons after DraftKings' cut, if the final number is fair. It settles far faster than wins and losses.", null, worth,
+      const moves = stage("Does the line move enough to pay?", "Our opener rules bet a number that tends to move their way. This is what those moves were worth in past seasons after DraftKings' cut, if the final number is fair. It settles far faster than wins and losses.", null, forest(rules, (r) => openRule(r.id), { kind: "worth", fair: S.worth_fair }),
         h("p", { class: "sub", style: "margin-top:14px", text: `${pays ? `${pays} rule${pays === 1 ? "" : "s"} in a market where the final number passed our fairness test ${pays === 1 ? "clears" : "clear"} the cut in every season.` : "No rule clears the cut every season in a market where the final number passed our fairness test."}` }),
         h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--good)" }), "Worth more than the cut"), h("span", {}, h("i", { class: "box", style: "background:var(--bad)" }), "Worth less"), h("span", {}, h("i", { class: "box hollow" }), "Rough guide: the final number isn't fair enough in this market")));
       moves.classList.add("plain", "second");
-      moves.id = "worth";
-      past.before(moves);
-    }
+      return [moves];
+    }));
+    root.append(tuck("replay", "How the rules did in past seasons", () => {
+      const past = stage("How the rules did in past seasons", "Return per unit over every season that has the line a rule bets, with its 95% range. Bright rules clear break-even with the whole range. Many rules were tried, so a few would do that by luck. The forward record decides.", null,
+        forest(rules, (r) => openRule(r.id)),
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "box", style: "background:var(--good)" }), "Made money"), h("span", {}, h("i", { class: "box", style: "background:var(--bad)" }), "Lost money"),
+          h("span", {}, h("i", { class: "box hollow" }), "Short history, or only the seasons it was found on")));
+      past.classList.add("plain", "second");
+      return [past];
+    }));
 
     root.append(h("section", { class: "card", id: "all-rules" },
       h("header", { class: "card-head" }, h("h3", { text: "Every rule, line by line" }), h("p", { class: "muted", text: "Open a rule for its exact test and its record season by season." })),
