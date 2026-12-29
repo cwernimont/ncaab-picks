@@ -55,7 +55,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   graded and Your bets in Paper trades). A row opens its game. `rules.js` `stand()` says where a bet stands
 - Today's games are squares or a one-line list (`gameSquare`, `gameRow` in `js/views/today.js`, both fed by `reading()`); the
   choice is kept in `localStorage` (`quant.games`). Last night's recap leads until the day's first tip, then goes below the games
-- Higher confidence leads Paper trades and the Scoreboard: bets with `confident` set, counted live from `confidence.since`. All its words come from
+- Higher confidence leads Today, Paper trades and the Scoreboard: bets with `confident` set, counted live from `confidence.since`. All its words come from
   `confidenceWords()` in `js/rules.js`: past seasons are always called a look back, and a desk with no `past` says nothing is proven yet
 - Paper trades (`views/paper.js`) is what was bet and how it ended. Whether any of it is good is the Scoreboard's job (`views/sharp.js`, `viz/sharp.js`): are we
   sharp, in words from `verdict()`, never worded anywhere else; four charts of every bet against the closing number; rules ranked by what their

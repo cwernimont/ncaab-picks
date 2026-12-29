@@ -1,7 +1,7 @@
 import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
 import { info } from "../terms.js";
-import { book, cardPicks, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
+import { book, cardPicks, confidenceWords, confident, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
@@ -16,7 +16,7 @@ import { following, yours } from "../following.js";
 
 // Squares or a one-line list, remembered on this device.
 function saved() { try { return localStorage.getItem("quant.games") === "list" ? "list" : "squares"; } catch { return "squares"; } }
-const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null, look: saved(), tests: false, turned: new Set(), early: new Set() };
+const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null, look: saved(), tests: false, sure: false, turned: new Set(), early: new Set() };
 // How many games of a group to show at first.
 const page = () => (innerWidth < 700 ? 12 : 24);
 
@@ -257,6 +257,17 @@ export default function render(root, D) {
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
   const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "On the card", info("On the card", "The few bets one bankroll would make, still on paper. Tap one for its game.")), cardTally(D)),
     betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
+  // The bets we trust most lead the page, the best expected return first; finished ones go last.
+  const sureRows = () => { const mine = confident(D) || []; return [...tonight(D, mine).rows.filter((r) => r.p.date === day || (r.p.date > day && r.at === "next")).map((r) => ({ p: r.p, done: Boolean(r.o) }))].sort((a, b) => a.done - b.done || b.p.predicted - a.p.predicted).map((r) => r.p); };
+  const sure = sureRows().length ? h("section", { class: "card today-card" }) : null;
+  const drawSure = () => {
+    if (!sure) return;
+    const rows = sureRows(), n = state.sure ? rows.length : innerWidth < 700 ? 4 : 6, X = confidenceWords(D), B = book(confident(D), D.meta.today);
+    sure.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", X.how + " " + X.look)), h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), ...(B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : [])),
+      h("p", { class: "muted", text: `${rows.length} bet${rows.length === 1 ? "" : "s"}, on paper, the best expected return first.${X.past ? "" : " Nothing is proven in this league yet."}` })),
+    betList(D, rows.slice(0, n), { open: (g, row) => openGame(g, row), took: () => Boolean(X.past), brief: true }),
+    ...(rows.length > n ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.sure = true; drawSure(); } })] : []));
+  };
   // A sport with no card yet shows its test bets instead: every rule's, a tile each, turning over as games end.
   const testRows = () => (hasCard(D) || !hasPaper ? [] : tonight(D).rows.filter((r) => r.p.date === day && !r.p.late));
   const tests = testRows().length ? h("section", { class: "card today-tests" }) : null;
@@ -274,11 +285,12 @@ export default function render(root, D) {
         return el;
       })), ...(rows.length > few.length ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.tests = true; drawTests(); } })] : []), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
   };
-  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets || tests ? null : paper);
+  const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, sure || bets || tests ? null : paper);
   hero.classList.add("bare");
   hero.querySelector(".stage-head").append(fact);
   hero.querySelector(".stage-head h2").after(asOf);
   root.append(hero);
+  if (sure) { drawSure(); root.append(sure); }
   if (bets) { drawBets(); root.append(bets); }
   if (tests) { drawTests(); root.append(tests); }
 
@@ -362,7 +374,7 @@ export default function render(root, D) {
     const key = document.activeElement?.closest?.("[data-key]")?.dataset.key;
     flip(list, draw); drawFacts(); drawAsOf();
     if (paper) { const now = paperLine(D); paper.replaceWith(now); paper = now; }
-    drawBets(); drawTests();
+    drawSure(); drawBets(); drawTests();
     if (lined.length && (state.mode !== "result" || finals().when === "today")) drawBoard(true);
     if (key && !previewing()) root.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };

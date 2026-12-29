@@ -149,8 +149,10 @@ export function pulse(D) {
   const points = [...days].map(([d, y]) => ({ x: Date.parse(d + "T12:00:00Z"), y })), ys = [0, ...points.map((p) => p.y)];
   requestAnimationFrame(() => sparkline(line, { points, color: `var(--${run >= 0 ? "good" : "bad"})`, domain: [Math.min(...ys) - 1, Math.max(...ys) + 1], name: "test units", yFormat: (v) => fmt.units(v), xFormat: (v) => shortDate(new Date(v).toISOString().slice(0, 10)), height: 56 }));
   const V = verdict(X, D.shadow?.sharp?.min);
-  return h("section", { class: "card pulse" },
-    h("div", {}, h("small", { text: "All test bets this season" }), h("b", { class: "big tone-" + (tone(run) || "even"), text: fmt.units(run) }), h("span", { class: "num", text: `${all.record}, ${fmt.pct(all.risked ? all.w / all.risked : null)} wins` }), line),
+  const mine = confident(D), C = mine && book(mine, D.meta.today);
+  return h("section", { class: "card pulse" + (mine ? " three" : "") },
+    mine ? h("div", {}, h("small", { text: "Higher confidence" }), h("b", { class: "big" + (C.graded.length ? " tone-" + (tone(C.units) || "even") : ""), text: C.graded.length ? fmt.units(C.units) : "0-0" }), h("span", { class: "num", text: C.graded.length ? `${C.record} since ${shortDate(D.shadow.confidence.since)}` : `counting from ${shortDate(D.shadow.confidence.since)}${C.open.length ? `, ${C.open.length} still out` : ""}` })) : null,
+    h("div", { class: "run" }, h("small", { text: "All test bets this season" }), h("b", { class: "big tone-" + (tone(run) || "even"), text: fmt.units(run) }), h("span", { class: "num", text: `${all.record}, ${fmt.pct(all.risked ? all.w / all.risked : null)} wins` }), line),
     X?.clv_n ? h("div", {}, h("small", { text: "Are we sharp?" }), h("b", { class: "big", text: V.answer }), h("span", { class: "num", text: `${fmt.signed(X.clv_mean, 2)} points a bet against the close` }), splitBar([X.beat, X.tied, X.behind], true)) : null,
     h("a", { class: "more-link", href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "Scoreboard" }));
 }
