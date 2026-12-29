@@ -523,3 +523,5 @@ The owner wants us betting against the public. Past bet and money percentages ar
 - **Shown only:** games not on TV, and each season.
 - **Seen before:** these closes by many studies, favorites and unders among them; never by TV. How many games each channel showed was counted before this was written, no results.
 - **What a fail means:** this stand-in doesn't pay. It can't say what real bet percentages would do. **Expected:** fails.
+
+**Done 2026-12-29** (`findings/2026-12-29-tv-fade.md`): dead in both markets on explore, holdout not opened. Real bet percentages wait for a source, #135.
