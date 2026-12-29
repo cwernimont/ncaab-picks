@@ -56,7 +56,8 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - Paper trades puts bets and results first. The studies under them go through `tuck()`: open on a wide screen, folded on a
   phone and drawn when opened, since a chart needs its width
 - Matchup names the biggest mismatches in words (`mismatches()`: an offense and the defense it faces a third of the league apart),
-  then the tables, behind one line on a phone. Teams' card lists a team's next game and its last five (`lately()`), and Games
+  then both teams' last games (`js/lately.js`, also on Teams' card). On a phone the curve, the edge rule and the tables wait behind a
+  line each (`fold()` in `js/util.js`, built when opened), and Teams puts the picked team above the map. Games
   is `gameRow` by night on a phone (`nights()`), the sortable table on a wide screen
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),

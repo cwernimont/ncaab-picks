@@ -6,7 +6,8 @@ import { phase, scoreOf } from "../score.js";
 import { advice, betsOn, pickNotes } from "../advice.js";
 import { liveBars } from "../viz/livebars.js";
 import { fit, nearest } from "../jump.js";
-import { h, court, fmt, card, empty, segmented, tipTime, shortDate, daysBetween } from "../util.js";
+import { bothLately } from "../lately.js";
+import { h, court, fmt, card, empty, fold, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, edgeProject, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
 
@@ -287,6 +288,10 @@ export default function render(root, D, params, { peek = false, redraw = () => d
     said.textContent = `${sc ? `We said ${ours.join("-")}: ` : ""}${fav} by ${fmt.num(Math.abs(p.margin))} · total ${fmt.num(p.total)} · ${fmt.num(p.poss)} possessions`;
   };
   drawNow();
+  // A phone opens on the game, its bars and the mismatches; the curve and the rule wait behind a line each.
+  const small = innerWidth < 700, dragged = live?.final ? "Where it landed" : "Drag the line", rule = paperRule(D, edgeP, g && g.first, home, away, g && g.book);
+  const lineWords = h("p", { class: "sub", text: `${live?.final ? "The ball marks the real final margin on the model's spread of outcomes. " : ""}The curve is every final margin the model thinks possible, and the split is who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` });
+  const drawBell = () => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null, actual: live?.final ? live.home - live.away : null });
   const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") }, crest(D, team, 64),
     h("div", { class: "name" }, h("span", { class: "t", text: team })), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
   root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), peek ? null : controls, help,
@@ -300,11 +305,8 @@ export default function render(root, D, params, { peek = false, redraw = () => d
     h("div", { class: "proj-source", text: [picked ? `${dayLabel(picked.date, D.meta.today)} · ${ph === "live" ? "under way" : ph === "final" ? "final" : tipTime(picked.tipoff)}${picked.neutral ? " · neutral site" : ""}` : null, source].filter(Boolean).join(" · ") }),
     bars?.el,
     notes.length ? h("div", { class: "match-notes" }, notes) : null,
-    h("h3", { text: live?.final ? "Where it landed" : "Drag the line" }),
-    h("p", { class: "sub", text: `${live?.final ? "The ball marks the real final margin on the model's spread of outcomes. " : ""}The curve is every final margin the model thinks possible, and the split is who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` }),
-    curve,
-    paperRule(D, edgeP, g && g.first, home, away, g && g.book)));
-  requestAnimationFrame(() => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null, actual: live?.final ? live.home - live.away : null }));
+    small ? null : [h("h3", { text: dragged }), lineWords, curve, rule]));
+  if (!small) requestAnimationFrame(drawBell);
   root.querySelectorAll(".vs .pts span").forEach(countUp);
   if (params.surprise) setTimeout(() => surprise(), 350);
   const onScores = () => {
@@ -323,8 +325,8 @@ export default function render(root, D, params, { peek = false, redraw = () => d
 
   const tilt = mismatches(D, away, home), words = card("The biggest mismatches", tilt.length ? "One team's offense against the other's defense, from this season's box scores. They describe the game. They aren't a bet." : "No offense here is far better or worse than the defense it faces.",
     tilt.length ? h("div", { class: "game-list" }, tilt.map((m) => h("div", { class: "gl flat" }, crest(D, m.team, 36), h("div", { class: "gl-main" }, h("b", { text: m.head }), h("small", { text: m.why }))))) : null);
-  words.style.marginTop = "16px";
-  root.append(words);
+  const both = bothLately(D, [away, home], g);
+  for (const el of [words, both]) if (el) { el.style.marginTop = "16px"; root.append(el); }
 
   const grid = h("div", { class: "grid g2", style: "margin-top:16px" }), rest = h("div", { class: "grid g2" });
   grid.append(card(`When ${away} has the ball`, `${away} offense vs ${home} defense`,
@@ -335,7 +337,7 @@ export default function render(root, D, params, { peek = false, redraw = () => d
     rest.append(card(sec.title, sec.sub, sec === SECTIONS[0] ? legend : null,
       reveal(h("div", { class: "fly" }, sec.rows.map(([k]) => row(D, away, home, k))))));
   }
-  // A phone gets the words above, and every table behind one line.
-  if (innerWidth < 700) root.append(h("details", { class: "card fold-card tuck", style: "margin-top:16px" }, h("summary", { text: "Every number, side by side" }), grid, rest));
+  if (small) root.append(h("div", { class: "folds" }, fold(dragged, () => { requestAnimationFrame(drawBell); return [lineWords, curve]; }, { open: Boolean(live?.final) }),
+    rule ? fold("What our edge rule says", () => rule) : null, fold("Every number, side by side", () => [grid, rest])));
   else { grid.append(...rest.children); root.append(grid); }
 }
