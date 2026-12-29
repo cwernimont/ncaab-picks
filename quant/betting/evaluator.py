@@ -222,13 +222,22 @@ def report(rules: list, book: list, control: list, replay: dict, log: list[dict]
 
 def update(today) -> list[str]:
     """The pipeline's one call, after the paper bets are graded: judge every rule, log what changed, check the verdicts. Returns what is wrong with them."""
+    log, new, doc = build(today)
+    if new:
+        save_log(log)
+    C.EVALUATOR_REPORT.write_text(json.dumps(doc, indent=1) + "\n")
+    return doc["slipping"]
+
+
+def current(today) -> dict:
+    """The last full run's report; before there is one, the same worked out here and saved nowhere."""
+    return json.loads(C.EVALUATOR_REPORT.read_text()) if C.EVALUATOR_REPORT.exists() else build(today)[2]
+
+
+def build(today) -> tuple[list[dict], bool, dict]:
     from quant.betting import shadow
     book, control = shadow.load(), shadow.load(C.EVALUATOR_CONTROL)
     replay = json.loads(C.SHADOW_REPLAY.read_text()).get("rules") or {} if C.SHADOW_REPLAY.exists() else {}
     before = load_log()
     log = add_to_log(before, today.isoformat(), judge(shadow.RULES, book, control, replay))
-    if len(log) > len(before):
-        save_log(log)
-    doc = {"date": today.isoformat(), **report(shadow.RULES, book, control, replay, log)}
-    C.EVALUATOR_REPORT.write_text(json.dumps(doc, indent=1) + "\n")
-    return doc["slipping"]
+    return log, len(log) > len(before), {"date": today.isoformat(), **report(shadow.RULES, book, control, replay, log)}

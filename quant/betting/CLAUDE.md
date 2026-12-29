@@ -17,6 +17,8 @@ staking: `KELLY_FRACTION`, `MIN/MAX_UNITS`, `BANKROLL_UNITS`, `VOID_AFTER_DAYS`)
   The rest of the book is a test. Adding a rule to the card needs worth above zero in both seasons (lab/findings/2026-12-23-card.md).
 - Higher confidence (`Paper.confident`: `CONFIDENT_RULES`, `CONFIDENT_CUT`) is a record, not the card. Its definition is frozen: a new cut or fit starts
   a new record at 0-0. A rule that hundreds of replay bets say can't cover the cut is `retired` (lab/findings/2026-12-29-confidence.md).
+- The evaluator (`evaluator.py`) says keep, watch or drop for every rule, and tests itself every full run (lab/findings/2026-12-29-evaluator.md). A rule it drops is set to `retired` by PR, unless a registered test still needs its bets.
+  Never change `EVALUATOR` to flatter a rule: a new number is a new `version` with its reason, tuned on made-up rules only. A verdict promotes nothing.
 - Guardrails exist because big gaps usually mean we're missing news; loosen them only with R&D evidence.
 - Judge yourself on closing-line value first and win-loss second; the record is noise for hundreds of bets.
 - Adding a market (moneyline, first half, props): add the grading rule in `markets.grade`,

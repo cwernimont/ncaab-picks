@@ -2,6 +2,7 @@
 // what a rule must show before real money (site/data/shadow.json, quant/betting/shadow.py `sharpness`).
 import { book, confidenceWords, confident, GRADES, gradeChip, HISTORY, historyChip, seasonsRun } from "../rules.js";
 import { info, term, words } from "../terms.js";
+import { verdictPanel } from "../viz/verdicts.js";
 import { road } from "../viz/road.js";
 import { earlyBets, ladder, moneyChart, ranges, splitBar, splitChart, verdict, winsChart } from "../viz/sharp.js";
 import { h, fmt, tone, card, empty, segmented, shortDate, stage } from "../util.js";
@@ -318,6 +319,8 @@ export default function render(root, D, params = {}) {
         h("dl", { class: "facts" }, [["live record", B.graded.length ? B.record : "0-0"], ["paper units", B.graded.length ? fmt.units(B.units) : "0.0u", B.graded.length ? tone(B.units) : ""], ["bets still out", String(B.open.length)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v }))))),
       ranges([...(past || []), ["Live", Y.all]], Y.min), h("p", { class: "small muted", text: T.look })));
   }
+  const judged = verdictPanel(S);
+  if (judged) root.append(judged);
   const V = verdict(S.sharp?.all, S.sharp?.min), X = S.sharp?.all;
   const pct = (x) => (x == null ? "—" : fmt.signed(x * 100, 1) + "%");
   root.append(h("section", { class: "stage sharp-top" },

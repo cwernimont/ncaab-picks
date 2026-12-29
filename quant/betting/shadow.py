@@ -1251,8 +1251,14 @@ def report() -> dict:
     except Exception as e:  # noqa: BLE001 - a preview must not take the record down with it
         print(f"::warning::expected paper bets failed: {e}", flush=True)
         ahead = []
+    try:
+        from quant.betting import evaluator
+        verdicts = evaluator.current(today)
+    except Exception as e:  # noqa: BLE001 - the same
+        print(f"::warning::evaluator report failed: {e}", flush=True)
+        verdicts = None
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "worth_fair": list(C.WORTH_FAIR), "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
             "replay_made": replay.get("made"), "sharp": desk_sharp(book), "confidence": confidence(book), "rules": rules, "readiness": readiness(rules, book, today),
             "card": {"rules": list(C.CARD_RULES), "per_day": C.MAX_PLAYS_PER_DAY},
-            "expected": ahead, "picks": picks, "evaluator": json.loads(C.EVALUATOR_REPORT.read_text()) if C.EVALUATOR_REPORT.exists() else None}
+            "expected": ahead, "picks": picks, "evaluator": verdicts}

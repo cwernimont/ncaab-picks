@@ -578,3 +578,5 @@ verdict under 30 bets (60 this season for a rule with no past seasons). Those th
 - **Version 3, written 2026-12-29 before it was run.** Two mistakes in reading the evidence, found on the first dry run over the real book; no threshold changes. (a) A rule judged on wins and losses was given the closing line's
   precision, so one live loss outweighed 199 past bets: its error is now never under 1/sqrt(bets). (b) Rules that bet within the last hour were judged on a line move they have no time to get; like the ones that bet the close, they are now
   judged on results. Test 1 is run again on both kinds.
+
+**Done 2026-12-29:** version 3 passes test 1 on both kinds of rule. Test 2 has no answer (no random rule was ever kept); the drops kept losing. Test 3 passes in both markets. `lab/findings/2026-12-29-evaluator.md`
