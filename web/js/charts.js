@@ -86,10 +86,16 @@ export function niceTicks(lo, hi, count = 5) {
   return ticks;
 }
 
-function frame(el, { height = 260, left = 48, right = 16, top = 14, bottom = 32 } = {}) {
+// A few half- or whole-point steps with room above and below, never a scale so tight that half a point looks huge.
+function lineTicks(ys) {
+  const lo = Math.min(...ys), hi = Math.max(...ys), step = [1, 2, 5, 10].find((v) => (hi - lo) / v <= 4) || 20, ticks = [];
+  for (let v = Math.floor(lo / step - 0.5) * step; ; v += step) { ticks.push(v); if (v >= hi + step / 2) return ticks; }
+}
+
+function frame(el, { height = 260, left = 48, right = 16, top = 14, bottom = 32, fixed = false } = {}) {
   clear(el);
   const width = el.clientWidth || 600;
-  height = Math.max(height, Math.min(460, Math.max(320, Math.round(window.innerHeight * .46))));
+  if (!fixed) height = Math.max(height, Math.min(460, Math.max(320, Math.round(window.innerHeight * .46))));
   left += 14;
   right += 8;
   bottom += 10;
@@ -109,23 +115,24 @@ function yAxis(f, ticks, y, format) {
 }
 
 // ---- line chart ---------------------------------------------------------------
-// series: [{name, color, points: [{x: Date|number, y, label?}]}]
-export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, height = 260 }) {
+// series: [{name, color, points: [{x: Date|number, y, label?}]}]. `fit`: a number that holds until it changes (a
+// betting line), so steps, and an axis around the data instead of from zero. marks: [{x, y, label}], ringed.
+export function lineChart(el, { series, yFormat = (v) => v, tickFormat = yFormat, xFormat = (v) => v, height = 260, fit = false, marks = [] }) {
   const all = series.flatMap((se) => se.points);
   if (!all.length) return;
-  const f = frame(el, { height });
+  const f = frame(el, { height, fixed: fit });
   const xs = all.map((p) => +p.x), ys = all.map((p) => p.y);
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  const ticks = niceTicks(Math.min(0, ...ys), Math.max(0, ...ys));
+  const ticks = fit ? lineTicks([...ys, ...marks.map((m) => m.y)]) : niceTicks(Math.min(0, ...ys), Math.max(0, ...ys));
   const ylo = ticks[0], yhi = ticks[ticks.length - 1];
   const x = (v) => f.x0 + ((+v - xmin) / (xmax - xmin || 1)) * (f.x1 - f.x0);
   const y = (v) => f.y0 - ((v - ylo) / (yhi - ylo || 1)) * (f.y0 - f.y1);
-  yAxis(f, ticks, y, yFormat);
+  yAxis(f, ticks, y, tickFormat);
 
   // x labels: first, middle, last
   const xl = s("g", { class: "axis" });
   const xsU = [...new Set(xs)].sort((a, b) => a - b);
-  const picks = xsU.length > 2 ? [xsU[0], xsU[Math.floor(xsU.length / 2)], xsU[xsU.length - 1]] : xsU;
+  const picks = fit ? [xmin, xmax] : xsU.length > 2 ? [xsU[0], xsU[Math.floor(xsU.length / 2)], xsU[xsU.length - 1]] : xsU;
   picks.forEach((v, i) => xl.append(s("text", {
     x: x(v), y: f.y0 + 20, "text-anchor": picks.length === 1 ? "middle" : i === 0 ? "start" : i === picks.length - 1 ? "end" : "middle",
     text: xFormat(v),
@@ -134,12 +141,14 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
 
   for (const se of series) {
     if (!se.points.length) continue;
-    const d = se.points.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
-    if (series.length === 1) f.svg.append(s("path", { class: "area", fill: se.color, d: `${d}L${x(se.points.at(-1).x).toFixed(1)},${y(0)}L${x(se.points[0].x).toFixed(1)},${y(0)}Z` }));
+    const d = se.points.map((p, i) => `${i ? (fit ? `H${x(p.x).toFixed(1)}L` : "L") : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
+    if (series.length === 1 && !fit) f.svg.append(s("path", { class: "area", fill: se.color, d: `${d}L${x(se.points.at(-1).x).toFixed(1)},${y(0)}L${x(se.points[0].x).toFixed(1)},${y(0)}Z` }));
     f.svg.append(s("path", { class: "draw", pathLength: 1, d, fill: "none", stroke: se.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
     const last = se.points[se.points.length - 1];
     f.svg.append(s("circle", { class: "pop late", cx: x(last.x), cy: y(last.y), r: 4, fill: se.color, stroke: css("--surface"), "stroke-width": 2 }));
   }
+
+  for (const m of marks) f.svg.append(s("circle", { class: "pop late", cx: x(m.x), cy: y(m.y), r: 7, fill: css("--surface"), stroke: css("--ink"), "stroke-width": 2.5 }));
 
   // crosshair
   const cross = s("line", { y1: f.y1, y2: f.y0, class: "crosshair", visibility: "hidden" });
@@ -160,6 +169,7 @@ export function lineChart(el, { series, yFormat = (v) => v, xFormat = (v) => v, 
       const pts = se.points.filter((p) => +p.x <= near);
       if (pts.length) rows.push({ color: se.color, value: yFormat(pts[pts.length - 1].y), label: se.name });
     }
+    for (const m of marks) if (Math.abs(x(m.x) - x(near)) < 14) rows.push({ value: m.label, label: xFormat(m.x) });
     showTip(evt, rows);
   };
   inspect(f, xsU.length, (i, evt) => show(xsU[i], evt));

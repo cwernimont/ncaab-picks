@@ -64,6 +64,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   then both teams' last games (`js/lately.js`, also on Teams' card). On a phone the curve, the edge rule and the tables wait behind a
   line each (`fold()` in `js/util.js`, built when opened), and Teams puts the picked team above the map. Games
   is `gameRow` by night on a phone (`nights()`), the sortable table on a wide screen
+- `js/viz/moves.js`: how the line moved on one game, from `moves.json` (fetched when a game opens), a ring where a paper bet got in
 - `js/following.js`: the star that follows a team, kept in `localStorage` (`quant.follow`) and never sent. It moves games up Today and
   opens Teams on the team; it changes no number and no pick
 - A desk with no card (`hasCard()`) shows today's test bets on Today instead, a tile each, and says they are a test, not a list to follow

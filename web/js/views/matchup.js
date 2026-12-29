@@ -1,5 +1,6 @@
 import { comparison, finalScore, gameRows } from "../comparison.js";
 import { bell } from "../viz/bell.js";
+import { lineMoves } from "../viz/moves.js";
 import { bump, countUp, reveal, riffle } from "../motion.js";
 import { crest } from "../crest.js";
 import { phase, scoreOf } from "../score.js";
@@ -320,6 +321,12 @@ export default function render(root, D, params, { peek = false, redraw = () => d
   document.addEventListener("scores", onScores);
   if (final) root.append(card("How it finished", `${away} ${final.result.away_score}, ${home} ${final.result.home_score}`,
     comparison(gameRows({ ...g, model: { home_line: -p.margin, total: p.total } }, mkt), "Absolute errors in points")));
+
+  if (g) {
+    const spot = h("div");
+    root.append(spot);
+    lineMoves(D, g).then((el) => { if (el) { el.style.marginTop = "16px"; spot.replaceWith(el); } });
+  }
 
   const legend = h("p", { class: "small muted", style: "margin:0 0 8px" },
     `Bars show ${D.sport.league} percentile (longer = better). The stronger value in each row is darker.`);

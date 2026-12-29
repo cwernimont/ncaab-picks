@@ -129,8 +129,9 @@ async function loadSport(id) {
   if (modelData && modelData.teams) {
     modelData.teams = Object.fromEntries(Object.entries(modelData.teams).map(([key, f]) => [label(key), f]));
   }
+  let moves = null; // only the game pages need every line change, so it loads when one opens
   const D = {
-    sport, names, label,
+    sport, names, label, moves: () => (moves ||= load(base, "moves", {})),
     meta, model: modelData, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
