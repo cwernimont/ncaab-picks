@@ -1,18 +1,18 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0306,
+  "eff_spread_scale": 1.0244,
   "eff_total_scale": 0.9924,
   "n_spread": 11,
   "n_total": 11,
   "rules": {
-   "eff_spread_scale": 1.0599,
+   "eff_spread_scale": 1.0532,
    "eff_total_scale": 0.9936,
    "n_spread": 11,
    "n_total": 11,
-   "spread_scale": 1.0489,
+   "spread_scale": 1.0427,
    "total_scale": 0.9901
   },
-  "spread_scale": 1.016,
+  "spread_scale": 1.0102,
   "total_scale": 0.9889
  },
  "created": "2026-12-28T15:07:00Z",
