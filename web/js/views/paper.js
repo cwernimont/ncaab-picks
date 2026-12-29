@@ -55,16 +55,18 @@ function todayCard(D, picks, rulesById, few) {
   let whole = false;
   const draw = () => {
     const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, off: 3, done: 4 };
-    const rank = (p) => STATUS_ORDER[rulesById[p.rule]?.status] ?? 9;
+    const bet = (p) => [p.date, p.game_id, p.market, p.side].join(), kept = new Set(picks.filter((p) => rulesById[p.rule]?.status !== "retired").map(bet));
+    const rank = (p) => (kept.has(bet(p)) ? 0 : 10) + (STATUS_ORDER[rulesById[p.rule]?.status] ?? 9);
     const once = new Set(distinct(T.rows.map((r) => r.p))), rows = T.rows.filter((r) => !r.graded && once.has(r.p)).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
     const place = (r) => (r.o ? "WLP".indexOf(r.o.tone) : 3), tiles = [...T.rows].sort((a, b) => place(a) - place(b)).map((r) => {
       const el = h("i", { class: r.o?.tone || "wait", title: `${selection(r.p)}, ${r.p.matchup || ""}` }), key = [r.p.date, r.p.game_id, r.p.rule, r.p.market].join();
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
     });
-    const n = atFirst(rows.length, few);
-    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}`, info("Today's test bets", "A square a bet. Each turns over when its game ends, from the live score at first. The record above moves when the desk grades them at its next update." + LIVE_KEY))),
-    ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
+    const n = atFirst(rows.length, few), gone = rows.filter((r) => !kept.has(bet(r.p))).length;
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}`, info("Today's test bets", "A square a bet. Each turns over when its game ends, from the live score at first. The record above moves when the desk grades them at its next update." + LIVE_KEY)),
+      gone ? h("p", { class: "muted", text: `${gone === rows.length ? "All" : gone} of them ${gone === 1 ? "comes" : "come"} from rules we have since dropped. No more will follow.` }) : null),
+    ...(T.done.length || (T.rows.length && T.rows.length <= 14) ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
     rows.length ? betList(D, (whole ? rows : rows.slice(0, n)).map((r) => r.p), { dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
