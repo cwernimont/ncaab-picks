@@ -124,12 +124,19 @@ def show(name: str, bs: list[dict]) -> None:
     print(f"  {name:<34} agrees {cell(yes)}   disagrees {cell(no)}   gap {d:+.1%} ±{h:.1%} p {p:.3f}")
 
 
-def forward() -> None:
-    """The paper book's own bets, by the model's view recorded when each was posted (on time, from 2026-12-23)."""
+def forward_bets() -> list[dict]:
+    """The paper book's own bets, by the model's view recorded when each was posted (on time, from 2026-12-23). Rules retired on
+    2026-12-29 stopped posting that day, so from then on their bets come from the replay (lab/IDEAS.md, written before any read)."""
     free = {r.id for r in RULES}
     bets = [{"rule": p.rule, "market": p.market, "side": p.side, "game_id": p.game_id, "date": p.date, "result": p.result,
              "price": p.price, "profit": p.profit, "edge": p.model_edge}
             for p in shadow.load() if p.rule in free and p.model_edge is not None and not p.late and p.result in ("W", "L", "P")]
+    have, gone = {(b["game_id"], b["rule"]) for b in bets}, {r.id for r in RULES if r.status == "retired"}
+    return bets + [b for b in confirm_bets() if b["rule"] in gone and b["date"] >= "2026-12-29" and (b["game_id"], b["rule"]) not in have]
+
+
+def forward() -> None:
+    bets = forward_bets()
     print(f"FORWARD: {len(bets)} graded bets with the model's view recorded")
     for m in ("spread", "total"):
         show(f"all model-free {m}s", once([b for b in bets if b["market"] == m]))

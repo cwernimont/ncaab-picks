@@ -361,12 +361,18 @@ def _predicted_move_spread(g):
 
 def _worth_side(market, line, move, cut):
     """The side worth more than `cut` a unit at `line`'s number and price if it moves `move` points toward home / the over."""
+    side, worth = _best_side(market, line, move)
+    return side if worth > cut else None
+
+
+def _best_side(market, line, move):
+    """(better side, what it is worth a unit after the cut) if the line moves `move` points toward home / the over."""
     n = line["home_spread" if market == "spread" else "total"]
     # each side's number now, and at the close we expect (a home spread falls as the line moves toward home)
     sides = {"home": (n, n - move), "away": (-n, -n + move)} if market == "spread" else {"over": (n, n + move), "under": (n, n + move)}
     worth = {s: markets.value_at_close(market, s, now, side_price(line, s) or C.DEFAULT_PRICE, close, C.DEFAULT_PRICE) for s, (now, close) in sides.items()}
     best = max(worth, key=worth.get)
-    return best if worth[best] > cut else None
+    return best, worth[best]
 
 
 # The same prediction with what the market's own past says (quant/model/memory.py): `mkt`, how far the opener sits from
@@ -387,7 +393,7 @@ def _market_move(market, fit):
     key, a, b, model, base, sign = (("home_spread", "home", "away", "m", "m_eff", 1) if market == "spread" else
                                     ("total", "over", "under", "t", "t_eff", -1))
 
-    def pick(g):
+    def best(g):
         n, pa, pb = (g["line"].get(k) for k in (key, f"{a}_price", f"{b}_price"))
         if g["date"] <= FIT_THROUGH or None in (n, g[model], g[base], g["mkt"]) or ("recent" in fit and g["recent"] is None):
             return None
@@ -397,7 +403,12 @@ def _market_move(market, fit):
         late = g["month"] <= 6
         move = fit["const"] + n * fit["line"] + ((markets.implied(pa) - markets.implied(pb)) * fit["lean"] if pa and pb else 0.0)
         move += sum(v * (fit[k][0] + late * fit[k][1]) for k, v in x.items() if k in fit)
-        return _worth_side(market, g["line"], move, 0.0)
+        return _best_side(market, g["line"], move)
+
+    def pick(g):
+        found = best(g)
+        return found[0] if found and found[1] > 0 else None
+    pick.best = best  # what the bet is worth goes in the ledger (`predicted`)
     return pick
 
 
@@ -507,7 +518,7 @@ class Rule:
     # watch | candidate | live. Declared candidate = met the replay bar on a clean holdout
     # (lab/findings/2026-12-19-shadow-book.md); live only by a PR. Forward results can raise
     # watch to candidate in report(), never to live.
-    # retired = lost on hundreds of replay bets: posts nothing new, its record stays on the board.
+    # retired = hundreds of replay bets say it doesn't pay: posts nothing new, its record stays on the board (lab/findings/2026-12-29-confidence.md).
     status: str = "watch"
     # What backs it: "replay" (a replay holdout), "walk-forward" (R&D's walk-forward grade), or
     # "forward-only" (every replay number is its own fit season or the season that picked it, so
@@ -537,26 +548,26 @@ REPEAT = "lab/findings/2026-12-23-repeat-moves.md"
 RULES = [
     # issue #25 and its comments
     Rule("neutral-dog-open", "Nov-Dec neutral-site underdog at the DraftKings opener (skip if already 1.5+ toward the dog)",
-         "spread", "open", _neutral_dog, SIT, "2026"),  # was a candidate until VALUE: its move is worth -2.4%, 50.1% of 1,186 older closes
+         "spread", "open", _neutral_dog, SIT, "2026", status="retired"),  # was a candidate until VALUE: its move is worth -2.4%, 50.1% of 1,186 older closes
     Rule("ats-skid-dog", "Underdog on 4+ straight non-covers", "spread", "pregame", _ats_skid_dog, SIT, "2015-2022",
-         evidence="forward-only"),  # out of sample 51.6% (589), PORT
+         evidence="forward-only", status="retired"),  # out of sample 51.6% (589), PORT
     Rule("lopsided-open-juice", "Opening price leans hard one way: take the expensive side",
          "spread", "open", _lopsided, SIT, "2026",
-         exact="Opening juice -120 or worse vs -105 or better: back the dear side"),
+         exact="Opening juice -120 or worse vs -105 or better: back the dear side", status="retired"),
     Rule("model-under-open-3", "Model under at the opener, gap 3+", "total", "open", _model("total", 3, "under"), STRAT, "2026",
          "candidate"),
     Rule("shade-agree-spread", "Model and DraftKings' price lean the same way on the spread",
          "spread", "close", _model("spread", 2, price_at_most=-115), STRAT, "2026",
-         exact="Model spread side, gap 2+, DraftKings already charging -115 or more for it"),
+         exact="Model spread side, gap 2+, DraftKings already charging -115 or more for it", status="retired"),
     Rule("shade-agree-total-open", "Model and the opening price lean the same way on the total",
          "total", "open", _model("total", 3, price_at_most=-112), STRAT, "2026", "candidate",
          exact="Model total side at the opener, gap 3+, priced -112 or worse"),
     # walk-forward 649-529 (55.1%), +5.1%, p 0.033, 3/3 blocks, CLV +0.31 (PORT)
     Rule("dk-dog-10-open", "Underdog of 10+ at the DraftKings opener", "spread", "open",
          lambda g: dog(g) if abs(g["line"].get("home_spread") or 0) >= 10 else None, PORT, "2026",
-         evidence="walk-forward"),  # was a candidate until VALUE: its move is worth -3.3%, 51.9% of 9,105 older closes
+         evidence="walk-forward", status="retired"),  # was a candidate until VALUE: its move is worth -3.3%, 51.9% of 9,105 older closes
     Rule("ats-contrarian", "Fade covering teams: road team covering 38% or less, back it at the opener",
-         "spread", "open", _when(lambda g: g["a"]["ats_rate"] <= 0.381, "away"), SCAN, "2026", evidence="forward-only"),
+         "spread", "open", _when(lambda g: g["a"]["ats_rate"] <= 0.381, "away"), SCAN, "2026", evidence="forward-only", status="retired"),
     # the rest of the outlier board (quant/research/outliers.json, HOLDS / THIN rows)
     Rule("home-dog-12", "Home underdog of 12+", "spread", "close",
          _when(lambda g: g["line"]["home_spread"] >= 12, "home"), SCAN, "2015-2023"),
@@ -569,7 +580,7 @@ RULES = [
     Rule("nec-road-under", "NEC road team: under", "total", "close",
          _when(lambda g: _total_known(g) and g["a_conf"] == "NEC", "under"), SCAN, "2015-2023"),
     Rule("nec-home-under", "NEC home team: under", "total", "close",
-         _when(lambda g: _total_known(g) and g["h_conf"] == "NEC", "under"), SCAN, "2015-2023"),
+         _when(lambda g: _total_known(g) and g["h_conf"] == "NEC", "under"), SCAN, "2015-2023", status="retired"),
     Rule("summit-home-over", "Summit League home team: over", "total", "close",
          _when(lambda g: _total_known(g) and g["h_conf"] == "Sum", "over"), SCAN, "2015-2023"),
     Rule("bigsouth-home-over", "Big South home team: over", "total", "close",
@@ -578,30 +589,30 @@ RULES = [
          _when(lambda g: g["line"].get("home_spread") is not None and g["a_conf"] == "Ivy", "away"), SCAN, "2015-2023"),
     Rule("road-form-slump", "Road team playing well below its season form: back it",
          "spread", "open", _when(lambda g: g["a"]["form5_em"] <= -6.43, "away"), SCAN, "2026", evidence="forward-only",
-         exact="Road team's last-5 efficiency margin 6.4+ below its season: back it at the opener"),
+         exact="Road team's last-5 efficiency margin 6.4+ below its season: back it at the opener", status="retired"),
     Rule("road-over-homestand", "Road team's totals and the home team's homestand pull opposite ways: back the road team",
          "spread", "open", _when(lambda g: _zprod(_z(g["a"]["over_avg"], Z_OPEN_SPREAD["a_over_avg"]),
                                                   _z(_d(g, "home_stand"), Z_OPEN_SPREAD["d_home_stand"])) <= -0.345,
                                  "away"), SCAN, "2026", evidence="forward-only",
-         exact="Road team's points past the total x homestand gap (z) <= -0.345: back it at the opener"),
+         exact="Road team's points past the total x homestand gap (z) <= -0.345: back it at the opener", status="retired"),
     Rule("tpr-gap-under", "Road team shoots far more threes than the home team: under", "total", "open",
          _when(lambda g: _total_known(g) and _d(g, "tpr_o") <= -6.73, "under"), SCAN, "2026", evidence="forward-only",
-         exact="3-point attempt rate gap (home - road) <= -6.73: under at the opener"),
+         exact="3-point attempt rate gap (home - road) <= -6.73: under at the opener", status="retired"),
     Rule("ppg-tpr-under", "Scoring and the gap in threes taken both run high, or both low: under", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ppg"), Z_OPEN_TOTAL["s_ppg"]),
                                                     _z(_d(g, "tpr_o"), Z_OPEN_TOTAL["d_tpr_o"])) >= 0.512,
                "under"), SCAN, "2026", evidence="forward-only",
-         exact="Combined ppg x 3PA-rate gap (z) >= 0.512: under at the opener"),
+         exact="Combined ppg x 3PA-rate gap (z) >= 0.512: under at the opener", status="retired"),
     Rule("road-assist-under", "Road team's assist rate 57.5+: under at the opener", "total", "open",
-         _when(lambda g: _total_known(g) and g["a"]["ast_o"] >= 57.5, "under"), SCAN, "2026", evidence="forward-only"),
+         _when(lambda g: _total_known(g) and g["a"]["ast_o"] >= 57.5, "under"), SCAN, "2026", evidence="forward-only", status="retired"),
     Rule("ft-tech-under", "Free-throw shooting and technicals pull opposite ways: under", "total", "open",
          _when(lambda g: _total_known(g) and _zprod(_z(_s(g, "ft_o"), Z_OPEN_TOTAL["s_ft_o"]),
                                                     _z(_d(g, "opp_tech"), Z_OPEN_TOTAL["d_opp_tech"])) <= -0.459,
                "under"), SCAN, "2026", evidence="forward-only",
-         exact="Combined FT% x opponents' technicals gap (z) <= -0.459: under at the opener"),
+         exact="Combined FT% x opponents' technicals gap (z) <= -0.459: under at the opener", status="retired"),
     Rule("wild-blend-open", "Kitchen sink: nine odd stats that favor the road team",
          "spread", "open", _when(lambda g: _wild_open(g) <= WILD_OPEN_CUT, "away"), SCAN, "2026", evidence="forward-only",
-         exact="Outrageous-weight blend of 9 ATS/shooting features, bottom 20%: back the road team at the opener"),
+         exact="Outrageous-weight blend of 9 ATS/shooting features, bottom 20%: back the road team at the opener", status="retired"),
     # the edge projection at our first line (EDGE section 2; lab/findings/2026-12-19-edge-rules.md).
     # "open" posts only at DraftKings' opener, when it appears; "first" bets the morning (10:07 ET) line.
     # Candidates: coefficients fit walk-forward (never on the graded season) and every pre-set gap
@@ -634,9 +645,9 @@ RULES = [
          _market_move("total", REPEAT_TOTAL), REPEAT, "2026-2027", evidence="forward-only", open_only=True, market_memory=True,
          exact="Predicted move, market number and both teams' last 5 opener moves included, makes the opener worth more than 0 a unit (fit frozen 2026-12-23)"),
     Rule("edge-spread-first", "Edge model's spread side at the morning line, gap 3+", "spread", "first",
-         _edge("spread", 3), EDGE, "2026-2027"),
+         _edge("spread", 3), EDGE, "2026-2027", status="retired"),
     Rule("edge-total-first", "Edge model's total side at the morning line, gap 4+", "total", "first",
-         _edge("total", 4), EDGE, "2026-2027"),
+         _edge("total", 4), EDGE, "2026-2027", status="retired"),
     # R&D 2026-12-19 watch rules
     Rule("pace-spike-over", "Both teams' last game 6+ possessions above their own average pace: over", "total",
          "pregame", _pace_spike_over, PORT, "2018-2027"),
@@ -645,7 +656,7 @@ RULES = [
          exact="Conference totals table (R&D's walk-forward set for 2027): net vote over / under"),
     Rule("rubric-no-shoot-disagree", "Turnovers, rebounds and free throws rate a team above its power rank: back it",
          "spread", "close", _rubric_disagree, RUBRIC_WF, "2015-2023",
-         exact="No-eFG rubric (O40/D60; TO/ORB/FTR) ranks a team above where our power rank does: back it"),
+         exact="No-eFG rubric (O40/D60; TO/ORB/FTR) ranks a team above where our power rank does: back it", status="retired"),
     Rule("conf-tourney-under-both-b2b", "March conference game, both teams played yesterday (conference tournament): under",
          "total", "close", _tired_conf_tourney_under, MARCH, "2015-2023"),
 ]
@@ -699,6 +710,7 @@ class Paper:
     close_line: float | None = None
     close_price: int | None = None
     model_edge: float | None = None  # points the calibrated model sat toward `side` when posted; blank before 2026-12-23
+    predicted: float | None = None  # return after the cut we expected when posted, for rules that predict the move; blank before 2026-12-29
 
     @property
     def clv(self) -> float | None:
@@ -726,6 +738,11 @@ class Paper:
         record that promotes a rule."""
         return bool(self.entry_at) and _ts(self.posted_at) - _ts(self.entry_at) > C.OPEN_POST_MINUTES * 60
 
+    @property
+    def confident(self) -> bool:
+        """Higher confidence: an opener bet we expected to return more than CONFIDENT_CUT, written while its quote stood."""
+        return self.rule in C.CONFIDENT_RULES and self.predicted is not None and self.predicted > C.CONFIDENT_CUT and not self.late
+
     def settle(self, result: str, home_score=None, away_score=None) -> None:
         self.result = result
         self.home_score, self.away_score = home_score, away_score
@@ -735,7 +752,7 @@ class Paper:
 FIELDS = [f.name for f in fields(Paper)]
 _CAST = {"neutral": lambda s: s == "True", "vetoed": lambda s: s == "True", "line": float, "price": int,
          "open_line": float, "move": float, "units": float, "away_score": int, "home_score": int,
-         "profit": float, "close_line": float, "close_price": int, "model_edge": float}
+         "profit": float, "close_line": float, "close_price": int, "model_edge": float, "predicted": float}
 
 
 def load(path=None) -> list[Paper]:
@@ -880,6 +897,12 @@ def model_edge(snap: dict, rec: dict, market: str, side: str, line: float) -> fl
     return round({"home": line + p.margin, "away": line - p.margin, "over": p.total - line, "under": line - p.total}[side], 2)
 
 
+def predicted(rule: Rule, g: dict, side: str) -> float | None:
+    """The return after the cut `rule` expects from this bet, if it is one that predicts the line move."""
+    best = getattr(rule.pick, "best", lambda _: None)(g)
+    return round(best[1], 4) if best and best[0] == side else None
+
+
 def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | None = None,
          profiles: dict | None = None) -> list[Paper]:
     """New paper picks for today's slate: every rule in RULES that fires (`fires`), once per game."""
@@ -898,7 +921,8 @@ def post(snap: dict, book: list[Paper], teams: Teams | None = None, at: str | No
             market=rule.market, side=side, entry=rule.entry, line=side_line(g["line"], rule.market, side),
             price=side_price(g["line"], side) or C.DEFAULT_PRICE, book=(rec.get("lines") or {}).get("book", ""),
             open_line=side_line(opened, rule.market, side), move=mv, vetoed=vetoed(mv, rule.market),
-            model_edge=model_edge(snap, rec, rule.market, side, side_line(g["line"], rule.market, side))))
+            model_edge=model_edge(snap, rec, rule.market, side, side_line(g["line"], rule.market, side)),
+            predicted=predicted(rule, g, side)))
     return new
 
 
@@ -1098,6 +1122,15 @@ def desk_sharp(book: list[Paper]) -> dict:
     return {"min": C.SHARP_MIN, "all": stats([b for _, b in bets]), **{m: stats([b for x, b in bets if x == m]) for m in ("spread", "total")}}
 
 
+def confidence(book: list[Paper]) -> dict:
+    """The record of the bets we trust most (`Paper.confident`), and what the same definition did in past seasons
+    (`python -m lab.studies.confidence --publish`; null where nothing has been shown to work yet)."""
+    bets = [(p.market, {"result": p.result, "profit": p.profit, "clv": p.clv, "worth": p.worth}) for p in book if p.confident]
+    past = json.loads(C.CONFIDENT_PAST.read_text()) if C.CONFIDENT_PAST.exists() else None
+    return {"cut": C.CONFIDENT_CUT, "rules": list(C.CONFIDENT_RULES), "since": C.CONFIDENT_SINCE, "min": C.SHARP_MIN, "past": past,
+            "all": stats([b for _, b in bets]), **{m: stats([b for x, b in bets if x == m]) for m in ("spread", "total")}}
+
+
 def opener_share(today: date, days: int = 7) -> dict:
     """How often our first look was still DraftKings' opener over the last `days` slates: the
     open_only rules can only fire on those games, so this is what opener capture (#28) moves."""
@@ -1192,7 +1225,7 @@ def report() -> dict:
               "side": p.side, "entry": p.entry, "line": p.line, "price": p.price, "posted_at": p.posted_at,
               "entry_at": p.entry_at, "late": p.late,
               "tipoff": p.tipoff, "open_line": p.open_line, "move": p.move, "vetoed": p.vetoed,
-              "close_line": p.close_line, "close_price": p.close_price, "model_edge": p.model_edge,
+              "close_line": p.close_line, "close_price": p.close_price, "model_edge": p.model_edge, "predicted": p.predicted, "confident": p.confident,
               "clv": None if p.clv is None else round(p.clv, 2), "worth": None if p.worth is None else round(p.worth, 4),
               "result": p.result, "profit": p.profit}
              for p in sorted(book, key=lambda p: (p.date, p.tipoff, p.shadow_id), reverse=True)]
@@ -1205,6 +1238,6 @@ def report() -> dict:
         ahead = []
     return {"updated": updated, "veto_move": C.SHADOW_VETO_MOVE, "worth_fair": list(C.WORTH_FAIR), "promote": C.SHADOW_PROMOTE,
             "promote_short": C.SHADOW_PROMOTE_SHORT, "history_seasons": C.SHADOW_HISTORY_SEASONS,
-            "replay_made": replay.get("made"), "sharp": desk_sharp(book), "rules": rules, "readiness": readiness(rules, book, today),
+            "replay_made": replay.get("made"), "sharp": desk_sharp(book), "confidence": confidence(book), "rules": rules, "readiness": readiness(rules, book, today),
             "card": {"rules": list(C.CARD_RULES), "per_day": C.MAX_PLAYS_PER_DAY},
             "expected": ahead, "picks": picks}

@@ -1,6 +1,6 @@
 // Scoreboard: are we sharp? Every paper bet against the last number before tip, the rules ranked by it, and
 // what a rule must show before real money (site/data/shadow.json, quant/betting/shadow.py `sharpness`).
-import { book, GRADES, gradeChip, HISTORY, historyChip, seasonsRun } from "../rules.js";
+import { book, confidenceWords, confident, GRADES, gradeChip, HISTORY, historyChip, seasonsRun } from "../rules.js";
 import { info, term, words } from "../terms.js";
 import { road } from "../viz/road.js";
 import { earlyBets, ladder, moneyChart, ranges, splitBar, splitChart, verdict, winsChart } from "../viz/sharp.js";
@@ -16,7 +16,7 @@ const STATUS = {
   live: ["Live", "Promoted: real picks follow this rule"],
   candidate: ["Candidate", "Held up so far; one step from promotion"],
   watch: ["Watch", "Tracked on paper; not yet evidence of an edge"],
-  retired: ["Retired", "Lost over a large replay; posts no new bets"],
+  retired: ["Retired", "Hundreds of past bets say it doesn't pay; posts no new bets"],
 };
 const STATUS_ORDER = { live: 0, candidate: 1, watch: 2, retired: 3 };
 // What each rule's evidence flag means; the chip shows the label, the tooltip the rest.
@@ -310,10 +310,18 @@ export default function render(root, D, params = {}) {
   const focus = params.rule || null;
   if (focus) Object.assign(state, { market: "all", status: "all", watchOpen: true });
   if (!all.length) return root.append(stage("Scoreboard", "Nothing to score yet. Once the rules start betting on paper, every bet is measured here against the last number before tip."));
+  // The bets we trust most come first; everything below is the full record.
+  if (S.confidence) {
+    const T = confidenceWords(D), { X: Y } = T, B = book(confident(D), D.meta.today), A = verdict(Y.all, Y.min), past = Y.past && ["spread", "total"].filter((m) => Y.past[m]).map((m) => [m === "spread" ? "Spreads, past" : "Totals, past", { ...Y.past[m], clv_n: Y.past[m].n }]);
+    root.append(h("section", { class: "stage sharp-top", id: "confident" },
+      h("div", { class: "stage-head" }, h("div", {}, h("h2", {}, "Higher confidence", info("Higher confidence", T.how)), h("p", { class: "answer", "data-tone": A.tone, text: A.answer }), h("p", { text: T.rule })),
+        h("dl", { class: "facts" }, [["live record", B.graded.length ? B.record : "0-0"], ["paper units", B.graded.length ? fmt.units(B.units) : "0.0u", B.graded.length ? tone(B.units) : ""], ["bets still out", String(B.open.length)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v }))))),
+      ranges([...(past || []), ["Live", Y.all]], Y.min), h("p", { class: "small muted", text: T.look })));
+  }
   const V = verdict(S.sharp?.all, S.sharp?.min), X = S.sharp?.all;
   const pct = (x) => (x == null ? "—" : fmt.signed(x * 100, 1) + "%");
   root.append(h("section", { class: "stage sharp-top" },
-    h("div", { class: "stage-head" }, h("div", {}, h("h2", {}, "Are we sharp?", info("Are we sharp?", "A sharp bettor gets a better number than the last one before tip, by enough to pay the book's cut. We measure every paper bet that way. A bet several rules made counts once, and rules that bet the last number itself are left out.")), h("p", { class: "answer", "data-tone": V.tone, text: V.answer }), h("p", { text: V.why })),
+    h("div", { class: "stage-head" }, h("div", {}, h("h2", {}, S.confidence ? "Every test bet: are we sharp?" : "Are we sharp?", info("Are we sharp?", "A sharp bettor gets a better number than the last one before tip, by enough to pay the book's cut. We measure every paper bet that way. A bet several rules made counts once, and rules that bet the last number itself are left out.")), h("p", { class: "answer", "data-tone": V.tone, text: V.answer }), h("p", { text: V.why })),
       X?.clv_n ? h("dl", { class: "facts" }, [["paper bets", String(X.clv_n)], ["points better than the close", fmt.signed(X.clv_mean, 2), tone(X.clv_mean)], ["a bet, after the cut", pct(X.worth), tone(X.worth)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v })))) : null),
     X?.clv_n ? splitBar([X.beat, X.tied, X.behind]) : null,
     X?.clv_n ? h("details", { class: "fold-more" }, h("summary", { text: "Spreads and totals apart" }), h("p", { class: "small muted", text: "What a bet was worth after the cut, with its 95% range." }), ranges([["Every bet", X], ["Spreads", S.sharp.spread], ["Totals", S.sharp.total]], S.sharp.min)) : null));

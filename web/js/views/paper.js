@@ -1,12 +1,12 @@
 // Paper trades: the card, what you took, today's test bets and the latest results (site/data/shadow.json). How good
 // any of it is belongs to the Scoreboard (sharp.js).
-import { book, cardPicks, distinct, hasCard, ruleHref, tonight } from "../rules.js";
+import { book, cardPicks, confidenceWords, confident, distinct, hasCard, ruleHref, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { myBets } from "../mine.js";
 import { h, fmt, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
 import { info } from "../terms.js";
 import { showTip, hideTip } from "../charts.js";
-import { reveal, turn } from "../motion.js";
+import { reduced, reveal, turn } from "../motion.js";
 
 const state = { market: "all" };
 const STATUS_ORDER = { live: 0, candidate: 1, watch: 2, retired: 3 };
@@ -73,6 +73,27 @@ function todayCard(D, picks, rulesById, few) {
   return box;
 }
 
+// The bets we trust most, first on the page: open ones, then how the rest ended. The full record is one tap below.
+function topBets(D, few) {
+  const mine = confident(D);
+  if (!mine) return null;
+  const S = confidenceWords(D), box = h("section", { class: "card", id: "confident", style: "margin-bottom:16px" });
+  let whole = false;
+  const draw = () => {
+    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, Math.min(B.open.length, 2 * few));
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", S.how)),
+      h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : null), h("p", { class: "muted", text: S.rule })),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), {}) : empty("The first ones come when DraftKings posts its next opening lines."),
+    ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
+    h("p", { class: "small muted", text: S.look }),
+    h("button", { type: "button", class: "btn", text: "Full test record", onclick: () => document.getElementById("full")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }) }));
+  };
+  draw();
+  const onScores = () => (box.isConnected ? draw() : document.removeEventListener("scores", onScores));
+  document.addEventListener("scores", onScores);
+  return box;
+}
+
 // The card: the few bets one bankroll would follow, apart from the book that tests every rule. The bets
 // come first, then how they have done.
 function theCard(D, rules, few) {
@@ -83,7 +104,7 @@ function theCard(D, rules, few) {
   const draw = () => {
     const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, B.open.length);
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "The card", info("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%. ${BAR_KEY}`)),
-      B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null, h("p", { class: "muted", text: `Our strongest bets, on paper. Prices checked ${tipTime(D.meta.generated)}.` })),
+      B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null, h("p", { class: "muted", text: `The few bets one bankroll would follow, on paper. Prices checked ${tipTime(D.meta.generated)}.` })),
     rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
@@ -104,6 +125,7 @@ export default function render(root, D, params = {}) {
     const top = stage("Test bets", ["A test of every rule, not a list to follow.", "Every rule bets pretend units at real DraftKings prices until one earns real money. A bet several rules made counts once."], facts(),
       h("div", { class: "filters", style: "margin:16px 0 0" }, segmented([["all", "All markets"], ["spread", "Spreads"], ["total", "Totals"]], state.market, (v) => { state.market = v; draw(); }), h("a", { class: "btn", href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "See the Scoreboard" })));
     top.classList.add("plain", "second");
+    top.id = "full";
     const last = top.querySelector(".facts > :last-child"), recount = () => {
       if (!top.isConnected) return document.removeEventListener("scores", recount);
       const [label, value] = outFact(D, picks);
@@ -116,7 +138,7 @@ export default function render(root, D, params = {}) {
   };
   const head = stage("Paper trades", null, null);
   head.classList.add("bare");
-  root.append(head, ...[theCard(D, rules, few), myBets(D)].filter(Boolean), box);
+  root.append(head, ...[topBets(D, few), theCard(D, rules, few), myBets(D)].filter(Boolean), box);
   draw();
   if (params.see) setTimeout(() => document.getElementById(params.see)?.scrollIntoView({ block: "start" }), 60);
 }

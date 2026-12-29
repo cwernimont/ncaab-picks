@@ -15,6 +15,8 @@ staking: `KELLY_FRACTION`, `MIN/MAX_UNITS`, `BANKROLL_UNITS`, `VOID_AFTER_DAYS`)
 - One pick per game per market. Re-running the pipeline must never duplicate or move a pick.
 - The card (`shadow.card`, `CARD_RULES`, at most `MAX_PLAYS_PER_DAY`) is what one bankroll would follow: the page's headline, Today's picks and phone alerts.
   The rest of the book is a test. Adding a rule to the card needs worth above zero in both seasons (lab/findings/2026-12-23-card.md).
+- Higher confidence (`Paper.confident`: `CONFIDENT_RULES`, `CONFIDENT_CUT`) is a record, not the card. Its definition is frozen: a new cut or fit starts
+  a new record at 0-0. A rule that hundreds of replay bets say can't cover the cut is `retired` (lab/findings/2026-12-29-confidence.md).
 - Guardrails exist because big gaps usually mean we're missing news; loosen them only with R&D evidence.
 - Judge yourself on closing-line value first and win-loss second; the record is noise for hundreds of bets.
 - Adding a market (moneyline, first half, props): add the grading rule in `markets.grade`,

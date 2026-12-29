@@ -57,6 +57,19 @@ export function distinct(picks) {
 export const hasCard = (D) => (D.shadow?.card?.rules || []).length > 0;
 export const cardPicks = (D) => (hasCard(D) ? (D.shadow.picks || []).filter((p) => p.card) : null);
 
+// Higher confidence: the opener bets we expect to beat the cut by a margin (shadow.json `confidence`), a record of their own
+// from the day it started. Null until the desk publishes one.
+export const confident = (D) => (D.shadow?.confidence ? (D.shadow.picks || []).filter((p) => p.confident) : null);
+export function confidenceWords(D) {
+  const X = D.shadow.confidence, past = X.past?.all, both = X.past ? X.past.spread && X.past.total : false, cut = `${Math.round(X.cut * 100)}%`;
+  return {
+    X, past, rule: `${both ? "Bets" : "Totals"} we expect to return more than ${cut} after DraftKings' cut.`,
+    how: `When DraftKings posts its first number, we predict where it will close. If that makes the bet worth more than ${cut} after the cut, it counts here, on paper. This record started at 0-0 on ${shortDate(X.since)}.${both ? "" : " Nothing has shown yet that it works in this league, so this is a test."}`,
+    look: past ? `Looking back at this season and last, ${(past.w + past.l).toLocaleString("en-US")} bets like these went ${past.w}-${past.l} and returned ${fmt.signed(past.roi * 100, 1)}% each. That is a look back at games we had studied before. The live record is the real test.`
+      : "Nothing is proven here yet. There is no past record to show, only what comes next.",
+  };
+}
+
 // The paper book in numbers, defined once for every tab. A bet written long after its quote
 // (`late`) counts toward nothing; an open bet is one still waiting for its result.
 const GRADED = new Set(["W", "L", "P"]);

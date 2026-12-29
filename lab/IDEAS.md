@@ -525,3 +525,25 @@ The owner wants us betting against the public. Past bet and money percentages ar
 - **What a fail means:** this stand-in doesn't pay. It can't say what real bet percentages would do. **Expected:** fails.
 
 **Done 2026-12-29** (`findings/2026-12-29-tv-fade.md`): dead in both markets on explore, holdout not opened. Real bet percentages wait for a source, #135.
+
+### Drop the weak rules, and a record for the bets we trust most (#145). Registered 2026-12-29 before any run (`lab/studies/confidence.py`)
+
+The owner's direction: drop weak picks, and keep a record of the higher-confidence ones.
+
+**1. Which rules stop betting.** Read off the published replay, never off a rule's live record:
+- a rule that bets the opener or the morning line stops if, over 100+ replay bets, its expected return after the cut has its whole 95% range below zero;
+- a rule that bets near the close (no later line to judge it by) stops if past seasons show no profit: its history already bars it from promotion, or 100+ bets lost money overall or in the seasons after it was found.
+- Dropped means `retired`: no new bets, and its past bets stay in the full record. Rules in a registered forward test have no replay by design, so they keep betting until their read date.
+
+**2. Higher confidence.** A bet at DraftKings' opener that we expect to return **more than 2% after the cut**, at the number and price on the board. The expectation is the frozen predicted-move fit that already
+runs live (`REPEAT_SPREAD`, `REPEAT_TOTAL`), so nothing is known later than the bet. 2% is the cut the predicted-move rule was registered with, not one picked now.
+- **Test** on 2026 and 2027 openers, refit every day on earlier days only, each market on its own. **Passes** if the expected return's whole 95% range (days resampled) is above zero in both seasons, it beats the 0 to 2% bets by a range above
+  zero, and the real return is above zero. A market that fails stays out.
+- **The card's two luck rules** count as higher confidence as well, if their bets that the 2% cut misses still have an expected return whose whole range is above zero.
+- **Shown only:** the bets under 2% and under zero, and how many of each.
+- **Seen before:** these openers, by many studies. On spreads an older version of this prediction was printed at the same cut and cleared both seasons (`2026-12-22-predicted-move.md`); this version was seen only at a cut of 0. So a pass is a look
+  back, and the site says so. The live record starts at 0-0 the day it ships and is the real test.
+- **Read** the live record at 60 and 120 bets, with #78. **Expected:** both markets pass, spreads by less in 2027.
+
+**Done 2026-12-29:** 17 rules dropped. Both markets pass: spreads +4.4% [+3.7%, +5.0%], totals +5.2% [+4.6%, +5.8%]. The luck rules' leftovers don't. Live record from 2026-12-29. `lab/findings/2026-12-29-confidence.md`
+- **Amendment to #80 (agreement test), written before any read:** rules dropped here stop posting, so from 2026-12-29 their bets in that test come from the replay (`lab/studies/agreement.py` `forward_bets`). Its bar and read date don't change.

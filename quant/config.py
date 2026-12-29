@@ -165,6 +165,10 @@ SHADOW_PROMOTE_SHORT = {"clv_n": 120, "roi_n": 400}
 # standard errors: passes 13% of coin flips instead of 49%, and 95% of 55% winners
 # (python -m lab.studies.promotion_bar; lab/findings/2026-12-22-ft-weight.md).
 SHADOW_CLOSE_SE = 1.0
+# Higher confidence: a bet from these rules that we expected to return more than this after the cut when it was made. Its record
+# starts at 0-0 on CONFIDENT_SINCE (lab/findings/2026-12-29-confidence.md). It is a record, not the card.
+CONFIDENT_RULES, CONFIDENT_CUT, CONFIDENT_SINCE = ["repeat-move-spread-open", "repeat-move-total-open"], .02, "2026-12-29"
+CONFIDENT_PAST = ROOT / "quant" / "betting" / "confidence_past.json"  # python -m lab.studies.confidence --publish
 # Fewer bets with a close than this and nobody can be called sharp or not (shadow.sharpness).
 SHARP_MIN = 20
 # Spread of results around the closing line before 2026, in points: turns closing-line value into the

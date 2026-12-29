@@ -71,6 +71,23 @@ def test_expected_bets_are_the_ones_posted_near_tip(sandbox, monkeypatch):
     assert shadow.expected(snap, [p]) == []  # once placed, it's no longer expected
 
 
+def test_higher_confidence_is_set_when_the_bet_is_made(sandbox, monkeypatch):
+    def pick(g):
+        return "away"
+    pick.best = lambda g: ("away", .031)
+    sure = shadow.Rule("probe-sure", "probe", "spread", "open", pick, "tests", "2026")
+    gone = shadow.Rule("probe-gone", "probe", "spread", "open", pick, "tests", "2026", status="retired")
+    monkeypatch.setattr(shadow, "RULES", [sure, gone])
+    monkeypatch.setattr(C, "CONFIDENT_RULES", ["probe-sure"])
+    monkeypatch.setattr("quant.data.snapshots.now", lambda: "2026-12-18T15:00:00Z")
+    [p] = shadow.post(_snap(), [])  # a retired rule posts nothing
+    assert (p.rule, p.predicted, p.confident) == ("probe-sure", .031, True)
+    p.predicted = C.CONFIDENT_CUT
+    assert not p.confident  # above the cut, not at it
+    p.predicted = None
+    assert not p.confident  # bets from before the record began never join it
+
+
 def test_history_blocks_but_never_promotes():
     past = lambda *rois: {"roi": sum(rois) / len(rois), "by_season": {str(i): {"n": 50} for i, _ in enumerate(rois)}}  # noqa: E731
     fwd = lambda n: {"n": n, "roi": 0.05, "clv_n": n, "clv_mean": 0.5, "clv_lo": 0.2, "worth": 0.03, "worth_lo": 0.01}  # noqa: E731
