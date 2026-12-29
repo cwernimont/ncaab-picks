@@ -140,7 +140,7 @@ price on every rule in `shadow.RULES` (R&D's leads), posted every run even while
 `PICKS_PAUSED` is set. Append-only like `picks.csv`: once posted, only `result`, scores,
 `profit`, `close_line` and `close_price` change. One row per (game, rule). Columns, in order:
 
-`shadow_id` (`<game id>-<rule id>`), `rule`, `date`, `posted_at` (UTC), `entry_at` (UTC: when the entry quote was seen), `tipoff`, `game_id`, `away`,
+`shadow_id` (`<game id>-<rule id>`, plus `-<date>` when a postponed game is bet again on its new day), `rule`, `date`, `posted_at` (UTC), `entry_at` (UTC: when the entry quote was seen), `tipoff`, `game_id`, `away`,
 `home`, `neutral`, `market` (spread|total), `side`, `entry` (open|first|pregame|close), `line` (bettor's
 side), `price`, `book`, `open_line` (the book's opener, bettor's side), `move` (points the line moved
 against `side` from the open to entry; + = against us), `vetoed` (True when `move` ≥

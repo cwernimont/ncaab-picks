@@ -1,5 +1,6 @@
 """Real money from shadow rules: a rule posts a real pick only when it is in LIVE_RULES and picks aren't paused."""
 import json
+from datetime import date
 
 from quant import config as C
 from quant.betting import picker, shadow
@@ -139,3 +140,18 @@ def test_card_is_the_first_few_bets_and_counts_each_once(monkeypatch):
 
 def test_card_rules_exist_and_are_candidates():
     assert all(shadow.BY_ID[r].status in ("candidate", "live") for r in C.CARD_RULES)  # a typo'd id would empty the card, silently
+
+
+def test_a_postponed_game_can_be_bet_on_its_new_day(monkeypatch):
+    # ESPN keeps a game's id when it moves. The first bet ends void; it must not keep the rule off the game that is played.
+    monkeypatch.setattr(shadow, "RULES", [shadow.Rule("probe-away", "probe", "spread", "pregame", lambda g: "away", "tests", "2026")])
+    first, moved = _snap(), _snap()
+    moved["date"] = "2026-12-26"
+    moved["games"]["1"]["tipoff"] = "2026-12-27T00:00Z"
+    book = shadow.post(first, [], at="2026-12-18T23:40:00Z")
+    assert len(book) == 1 and not shadow.post(first, book, at="2026-12-18T23:45:00Z")
+    shadow.settle(book, {"2026-12-18": first}, date(2026, 12, 23))
+    assert book[0].result == "void"
+    again = shadow.post(moved, book, at="2026-12-26T23:40:00Z")
+    assert [p.date for p in again] == ["2026-12-26"] and again[0].shadow_id != book[0].shadow_id
+    assert not shadow.post(moved, book + again, at="2026-12-26T23:45:00Z")

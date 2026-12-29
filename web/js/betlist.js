@@ -27,9 +27,9 @@ export function betList(D, picks, { open = null, took = () => false, dated = tru
   return h("div", { class: "bets" }, picks.map((p) => {
     const g = G.get(p.date + ":" + p.game_id), t = stand(p, g || { id: p.game_id, tipoff: p.tipoff });
     const can = took(p) && there(p), mine = took(p) && !(brief && can?.gone), bar = g && betBar(D, g, p, t.o?.tone);
-    const when = { live: "Under way", waiting: "Awaiting score", next: (p.date > D.meta.today ? day(p.date) + " " : "") + tipTime(p.tipoff || g?.tipoff).replace(/ ET$/, "") }[t.at];
+    const when = { live: "Under way", waiting: "Awaiting score", off: "Called off", next: (p.date > D.meta.today ? day(p.date) + " " : "") + tipTime(p.tipoff || g?.tipoff).replace(/ ET$/, "") }[t.at];
     // Against the closing number, in words, once the game is on.
-    const beat = p.clv == null || t.at === "next" || p.entry === "close" ? null : h("small", { class: "bet-close" + (p.clv > 0 ? " tone-up" : p.clv < 0 ? " tone-down" : ""), title: `Closed ${line(p, p.close_line)}`,
+    const beat = p.clv == null || t.at === "next" || t.at === "off" || p.entry === "close" ? null : h("small", { class: "bet-close" + (p.clv > 0 ? " tone-up" : p.clv < 0 ? " tone-down" : ""), title: `Closed ${line(p, p.close_line)}`,
       text: p.clv ? `${p.clv > 0 ? "Beat" : "Lost to"} the closing number by ${String(+Math.abs(p.clv).toFixed(1))}` : "Same as the closing number" });
     const notes = [p.confident ? h("small", { class: "sure-tag", title: `We expect it to return ${fmt.signed(p.predicted * 100, 1)}% after the cut`, text: `Expected ${fmt.signed(p.predicted * 100, 1)}% after the cut` }) : null, p.vetoed ? h("small", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: `The veto would skip it${p.move == null ? "" : `, line moved ${fmt.num(p.move, 1)}`}` }) : null,
       p.late ? h("small", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: "Late, not counted" }) : null,

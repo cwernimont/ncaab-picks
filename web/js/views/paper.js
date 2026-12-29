@@ -54,7 +54,7 @@ function todayCard(D, picks, rulesById, few) {
   const box = h("section", { class: "card", id: "riding" });
   let whole = false;
   const draw = () => {
-    const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, done: 3 };
+    const T = tonight(D, picks), left = T.riding.length + T.waiting.length, order = { live: 0, waiting: 1, next: 2, off: 3, done: 4 };
     const rank = (p) => STATUS_ORDER[rulesById[p.rule]?.status] ?? 9;
     const once = new Set(distinct(T.rows.map((r) => r.p))), rows = T.rows.filter((r) => !r.graded && once.has(r.p)).sort((a, b) => order[a.at] - order[b.at] || rank(a.p) - rank(b.p) || (a.p.tipoff || "").localeCompare(b.p.tipoff || ""));
     const place = (r) => (r.o ? "WLP".indexOf(r.o.tone) : 3), tiles = [...T.rows].sort((a, b) => place(a) - place(b)).map((r) => {
