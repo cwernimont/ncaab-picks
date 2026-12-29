@@ -8,11 +8,13 @@ import { bump, flip } from "../motion.js";
 import { margin, outcome, phase, scoreOf, scoresAt, standing } from "../score.js";
 import { preview, previewing } from "../preview.js";
 import { gapBoard, gapOf, landed, lineOf } from "../viz/gapboard.js";
-import { recap, lastFinals } from "../viz/recap.js";
+import { recap, lastFinals, nightName } from "../viz/recap.js";
 import { selection } from "./paper.js";
 import { withOurs } from "./matchup.js";
 
-const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null };
+// Squares or a one-line list, remembered on this device.
+function saved() { try { return localStorage.getItem("quant.games") === "list" ? "list" : "squares"; } catch { return "squares"; } }
+const state = { slate: "lined", q: "", board: null, mode: "gap", whole: false, finals: null, sport: null, look: saved() };
 // How many games of a group to show at first.
 const page = () => (innerWidth < 700 ? 12 : 24);
 
@@ -139,31 +141,47 @@ function notebook(stories) {
 const PHASE = { live: "Tipped", waiting: "Awaiting the final", final: "Final", off: "Called off" };
 const shownScores = new Map(); // so a number swells only when it changes
 const tidy = (v) => fmt.num(v).replace(/\.0$/, "");
-function gameSquare(g, D, A, open) {
-  const ph = phase(g), sc = scoreOf(g), B = betsOn(D, g, A), b = B.main, c = lineOf(g), m = g.model || {};
-  const row = (team, r, k) => {
-    const v = sc ? sc[k] : g.proj?.[k + "_pts"], num = h("span", { class: sc ? (sc.final && v < sc[k === "home" ? "away" : "home"] ? "lose" : "") : "proj", text: sc ? v : fmt.num(v, 0) });
-    if (sc) { const id = `${g.id}:${k}`; if (shownScores.has(id) && shownScores.get(id) !== v) requestAnimationFrame(() => bump(num)); shownScores.set(id, v); }
-    return h("div", { class: "game-team" }, crest(D, team), h("b", { title: team }, h("span", { class: "long", text: team }), h("span", { class: "short", text: abbr(D, team) }), r?.rank ? h("small", { text: "#" + r.rank }) : null), num);
-  };
-  // Both spreads are said for the team DraftKings favors, so the two numbers compare at a glance.
-  const fav = c.home_spread > 0 ? "away" : "home", say = (v) => (!Number.isFinite(v) ? "—" : fmt.line(+(fav === "away" ? -v : v).toFixed(1)));
-  // A final adds a third column: the same two numbers as they really landed.
-  const fin = sc?.final, real = (v) => (fin ? h("b", { text: v }) : null);
-  const lines = h("div", { class: "sq-lines" + (fin ? " fin" : "") }, h("span"), h("small", { text: "Line" }), h("small", { text: "Ours" }), fin ? h("small", { text: "Final" }) : null,
-    h("span", {}, h("span", { class: "long", text: "Spread " }), Number.isFinite(c.home_spread) || fin ? abbr(D, g[fav]) : h("span", { class: "short", text: "Spread" })), h("span", { text: say(c.home_spread) }), h("b", { text: say(m.home_line) }), real(fin && say(sc.away - sc.home)),
-    h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }), real(fin && String(sc.away + sc.home)));
+const say = (g, v) => (!Number.isFinite(v) ? "—" : fmt.line(+(lineOf(g).home_spread > 0 ? -v : v).toFixed(1))); // both spreads are said for the team DraftKings favors, so the two numbers compare at a glance
+// What a game shows however it is drawn: the bet between our number and the line, how it stands, and its link.
+function reading(g, D, A, open) {
+  const ph = phase(g), sc = scoreOf(g), b = betsOn(D, g, A).main, c = lineOf(g);
   const how = b && sc ? Math.sign(margin(b, sc)) : null, done = ph === "final" && how != null, mine = b?.market === "total" && !done && !(b.side === "over" ? how > 0 : how < 0);
   // A total isn't winning or losing until it is decided, so its square stays orange and says the pace.
   const tone = how == null || mine ? "ahead" : ["bad", "even", "good"][how + 1];
   const note = !b ? "" : done ? outcome(b, sc).text : sc ? (b.market === "total" && !mine ? (b.side === "over" ? "Over is in" : "Under is beaten") : standing(b, sc, D.sport.minutes) || "Under way") : b.paper ? numberText(b.paper, D) : ph === "next" ? `${fmt.num(Math.abs(b.gap))} apart` : PHASE[ph];
-  return h("a", { class: `game sq tilt ${ph}` + (b?.paper ? " picked" : ""), "data-key": g.id, "data-tone": tone, href: "#matchup?" + new URLSearchParams({ ...(D.home ? {} : { sport: D.sport.id }), game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }),
-    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); open(g, e.currentTarget); } },
+  const bet = b ? h("b", {}, h("i", { class: "mark", "aria-hidden": "true", text: done ? (how > 0 ? "✓" : how < 0 ? "✕" : "") : "" }), betText(D, g, b)) : h("b", { text: Number.isFinite(c.home_spread) || Number.isFinite(c.total) ? "We match the line" : "No line yet" });
+  return { ph, sc, b, c, fav: c.home_spread > 0 ? "away" : "home", note, bet, attrs: { "data-key": g.id, "data-tone": tone, href: "#matchup?" + new URLSearchParams({ ...(D.home ? {} : { sport: D.sport.id }), game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }),
+    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); open(g, e.currentTarget); } } };
+}
+// A score that swells when it changes.
+function scored(g, k, sc, cls = "") {
+  const v = sc[k], id = `${g.id}:${k}`, num = h("span", { class: cls, text: v });
+  if (shownScores.has(id) && shownScores.get(id) !== v) requestAnimationFrame(() => bump(num));
+  shownScores.set(id, v);
+  return num;
+}
+function gameSquare(g, D, A, open) {
+  const { ph, sc, b, c, fav, note, bet, attrs } = reading(g, D, A, open), m = g.model || {};
+  const row = (team, r, k) => h("div", { class: "game-team" }, crest(D, team), h("b", { title: team }, h("span", { class: "long", text: team }), h("span", { class: "short", text: abbr(D, team) }), r?.rank ? h("small", { text: "#" + r.rank }) : null),
+    sc ? scored(g, k, sc, sc.final && sc[k] < sc[k === "home" ? "away" : "home"] ? "lose" : "") : h("span", { class: "proj", text: fmt.num(g.proj?.[k + "_pts"], 0) }));
+  // A final adds a third column: the same two numbers as they really landed.
+  const fin = sc?.final, real = (v) => (fin ? h("b", { text: v }) : null);
+  const lines = h("div", { class: "sq-lines" + (fin ? " fin" : "") }, h("span"), h("small", { text: "Line" }), h("small", { text: "Ours" }), fin ? h("small", { text: "Final" }) : null,
+    h("span", {}, h("span", { class: "long", text: "Spread " }), Number.isFinite(c.home_spread) || fin ? abbr(D, g[fav]) : h("span", { class: "short", text: "Spread" })), h("span", { text: say(g, c.home_spread) }), h("b", { text: say(g, m.home_line) }), real(fin && say(g, sc.away - sc.home)),
+    h("span", { text: "Total" }), h("span", { text: Number.isFinite(c.total) ? tidy(c.total) : "—" }), h("b", { text: Number.isFinite(m.total) ? tidy(m.total) : "—" }), real(fin && String(sc.away + sc.home)));
+  return h("a", { class: `game sq tilt ${ph}` + (b?.paper ? " picked" : ""), ...attrs },
     h("div", { class: "game-top" }, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : h("span", { text: PHASE[ph] || tipTime(g.tipoff) }), h("span", { text: sc && g.proj ? `we said ${Math.round(g.proj.away_pts)}-${Math.round(g.proj.home_pts)}` : g.neutral ? "Neutral" : "" })),
     h("div", { class: "game-teams" }, !sc && g.proj ? h("small", { class: "proj-label", text: "Projected score" }) : null, row(g.away, g.ar, "away"), row(g.home, g.hr, "home")), lines,
-    h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }),
-      b ? h("b", {}, h("i", { class: "mark", "aria-hidden": "true", text: done ? (how > 0 ? "✓" : how < 0 ? "✕" : "") : "" }), betText(D, g, b)) : h("b", { text: Number.isFinite(c.home_spread) || Number.isFinite(c.total) ? "We match the line" : "No line yet" }),
-      h("small", { class: "sq-note", text: note })));
+    h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }), bet, h("small", { class: "sq-note", text: note })));
+}
+// The same game in one line, for a long slate.
+function gameRow(g, D, A, open) {
+  const { ph, sc, b, c, fav, note, bet, attrs } = reading(g, D, A, open);
+  const team = (k) => [h("span", { class: "long", text: g[k] }), h("span", { class: "short", text: abbr(D, g[k]) }), sc ? [" ", scored(g, k, sc)] : null];
+  const line = [Number.isFinite(c.home_spread) ? `${abbr(D, g[fav])} ${say(g, c.home_spread)}` : null, Number.isFinite(c.total) ? tidy(c.total) : null].filter(Boolean).join(" · ");
+  return h("a", { class: `gl ${ph}` + (b?.paper ? " picked" : ""), title: b?.paper ? "Paper pick" : null, ...attrs }, h("span", { class: "bet-who" }, crest(D, g.away, 28), crest(D, g.home, 28)),
+    h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipTime(g.tipoff), line ? h("span", { class: sc ? "long" : "", text: "· " + line }) : null)),
+    h("div", { class: "sq-bet" }, bet, h("small", { class: "sq-note", text: note })));
 }
 
 // "2h 14m" until the next tip; ticks while the view is on screen.
@@ -269,9 +287,10 @@ export default function render(root, D) {
     };
     const rows = sift(slate), later = sift(nextDay), at = (...ks) => rows.filter((g) => ks.includes(phase(g))), live = at("live"), next = at("next"), done = at("final", "waiting", "off");
     shown = [...live, ...next, ...done, ...later];
-    const cards = (gs) => h("div", { class: "slate two" }, gs.map((g) => gameSquare(g, D, of(g), openGame)));
-    const some = (gs) => h("div", {}, cards(state.whole ? gs : gs.slice(0, page())),
-      state.whole || gs.length <= page() ? null : h("button", { type: "button", class: "btn more", onclick: () => { state.whole = true; flip(list, draw); }, text: `Show all ${gs.length} games` }));
+    const flat = state.look === "list", most = page() * (flat ? 3 : 1);
+    const cards = (gs) => h("div", { class: flat ? "game-list" : "slate two" }, gs.map((g) => (flat ? gameRow : gameSquare)(g, D, of(g), openGame)));
+    const some = (gs) => h("div", {}, cards(state.whole ? gs : gs.slice(0, most)),
+      state.whole || gs.length <= most ? null : h("button", { type: "button", class: "btn more", onclick: () => { state.whole = true; flip(list, draw); }, text: `Show all ${gs.length} games` }));
     const group = (name, gs) => (gs.length ? h("section", {}, h("h4", {}, name, h("span", { text: gs.length })), some(gs)) : null);
     const showFinals = state.finals ?? (state.slate === "paper" || !!q || !(live.length + next.length));
     const parts = [group(anyScore() ? "Under way" : "Tipped off", live), group(live.length || done.length ? "Up next" : "Coming up", next),
@@ -285,8 +304,14 @@ export default function render(root, D) {
   search.addEventListener("input", () => { state.q = search.value; flip(list, draw); });
   const drawSeg = () => segWrap.replaceChildren(segmented([["lined", "Has line"], ...(hasPaper ? [["paper", "Paper picks"]] : []), ["gaps", "Biggest gaps"], ["all", "All"]], state.slate, (v) => { state.slate = v; state.finals = null; drawSeg(); flip(list, draw); }));
   drawSeg();
+  const lookWrap = h("span");
+  const drawLook = () => lookWrap.replaceChildren(segmented([["squares", "Squares"], ["list", "List"]], state.look, (v) => { state.look = v; try { localStorage.setItem("quant.games", v); } catch { /* it still holds until the page closes */ } drawLook(); flip(list, draw); }));
+  drawLook();
   const sheet = card("Games", "Tap a game for its preview. A lean is the side our number favors, not a bet." + (hasPaper ? " Outlined games have a paper pick." : ""),
-    h("div", { class: "filters" }, segWrap, search), list);
+    h("div", { class: "filters games-bar" }, segWrap, search, lookWrap), list);
+  // Until the day's first tip the news is last night; after that it goes below the games.
+  const story = recap(D), fresh = nightName(D, lastFinals(D).date) === "Last night";
+  if (story && fresh && slate.every((g) => phase(g) === "next")) { story.classList.add("first"); root.append(story); }
   root.append(sheet);
   draw();
   drawFacts();
@@ -297,8 +322,8 @@ export default function render(root, D) {
     root.append(h("section", { class: "stage second" }, court(), h("div", { class: "board-head" }, h("div", {}, head, said), pickMarket), board));
     requestAnimationFrame(() => drawBoard());
   }
-  const story = recap(D), stories = trends(D.games, day);
-  if (story) root.append(story);
+  const stories = trends(D.games, day);
+  if (story && !root.contains(story)) root.append(story);
   if (stories.length || (hasPaper && todayT.length)) root.append(h("div", { class: "foot-notes" }, stories.length ? notebook(stories) : null, todayT.length ? h("p", { class: "sub agree-note", text: AGREEMENT[D.sport.id] }) : null));
 
   // ---- the page keeps up with the games

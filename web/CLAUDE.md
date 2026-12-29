@@ -51,6 +51,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   answer until then, and for Your bets the line you got
 - `js/betlist.js`: the one row every bet list is made of (On the card on Today, and The card, today's bets, Recently
   graded and Your bets in Paper trades). A row opens its game. `rules.js` `stand()` says where a bet stands
+- Today's games are squares or a one-line list (`gameSquare`, `gameRow` in `js/views/today.js`, both fed by `reading()`); the
+  choice is kept in `localStorage` (`quant.games`). Last night's recap leads until the day's first tip, then goes below the games
+- Paper trades puts bets and results first. The studies under them go through `tuck()`: open on a wide screen, folded on a
+  phone and drawn when opened, since a chart needs its width
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four

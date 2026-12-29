@@ -507,7 +507,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .pt-head, .pt-row > summary { display:grid; grid-template-columns:minmax(0, 1.5fr) 96px 76px 66px 66px 100px minmax(150px, 1fr) 96px; gap:12px; align-items:center }
 .pt-head { padding:6px 10px 10px }
 .pt-list, .pt-watch { grid-template-columns:minmax(0, 1fr) } .pt-list > *, .pt-watch > * { min-width:0 }
-.pt-row { scroll-margin-top:110px }
+.pt-row { scroll-margin-top:38px }
 .pt-n, .pt-u, .pt-roi, .pt-rep, .pt-kept { text-align:right; font-weight:680; white-space:nowrap } .pt-head > * { font-weight:600 }
 .pt-rep small, .pt-n small, .pt-kept small { display:block; font-weight:400; font-size:12px; white-space:normal }
 .pt-row.focus { box-shadow:inset 0 0 0 2px var(--series-1) }
@@ -599,7 +599,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .fold-more > summary { display:flex; align-items:center; min-height:48px; padding:0 16px !important; border-radius:14px; background:var(--surface-2); list-style:none } .fold-more > summary::-webkit-details-marker { display:none }
 .fold-more > summary::after { content:"▾"; margin-left:auto; color:var(--ink-3); transition:transform .25s var(--ease) } .fold-more[open] > summary::after { transform:rotate(180deg) } .fold-more[open] > summary { margin-bottom:18px }
 .leaps { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px } .leaps button { border:0; min-height:40px; padding:0 15px; border-radius:99px; background:var(--pane); box-shadow:var(--shine), 0 0 0 1px var(--hair); color:var(--ink); font-size:14px; font-weight:650; cursor:pointer; transition:background .2s, transform .3s var(--spring) } .leaps button:hover { background:var(--pill); transform:translateY(-2px) } .leaps button:active { transform:scale(.96) }
-#results, #riding, #road, #replay, #all-rules { scroll-margin-top:104px }
+#card, #riding, #graded, #running, #road, #worth, #replay, #all-rules { scroll-margin-top:38px }
 .stage.second .board-head h3 { margin-top:0 } .stage.second h2 { font-size:clamp(23px, 2.7vw, 32px) } .stage.second { margin-top:16px }
 
 /* ---- the road to live ---- */
@@ -629,9 +629,18 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .sq-lines > * { text-align:right } .sq-lines:not(.fin) > :nth-child(3n + 1), .sq-lines.fin > :nth-child(4n + 1) { text-align:left } .sq-lines small { font-size:12px; color:var(--ink-3) } .sq-lines b { font-weight:680; color:var(--ink) }
 .sq-bet { display:flex; align-items:center; gap:2px 10px; padding:9px 12px; border-radius:13px; background:var(--pane); box-shadow:inset 0 0 0 1px var(--rim); font-variant-numeric:tabular-nums }
 .sq-bet small { font-size:12.5px; color:var(--ink-2) } .sq-bet b { display:inline-flex; align-items:center; gap:7px; font-size:15.5px; font-weight:720; letter-spacing:-.01em } .sq-note { margin-left:auto; text-align:right }
-.sq .mark { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%; background:var(--ball); color:#fff; font-size:10px; font-weight:800; font-style:normal; line-height:1; transition:background .4s }
-.sq[data-tone="good"] .mark { background:var(--good) } .sq[data-tone="bad"] .mark { background:var(--bad) } .sq[data-tone="even"] .mark { background:var(--axis) }
-.sq[data-tone="good"]:not(.next) .sq-note { color:var(--good-ink) } .sq[data-tone="bad"]:not(.next) .sq-note { color:var(--bad-ink) }
+.sq-bet .mark { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%; background:var(--ball); color:#fff; font-size:10px; font-weight:800; font-style:normal; line-height:1; transition:background .4s }
+[data-tone="good"] > .sq-bet .mark { background:var(--good) } [data-tone="bad"] > .sq-bet .mark { background:var(--bad) } [data-tone="even"] > .sq-bet .mark { background:var(--axis) }
+[data-tone="good"]:not(.next) > .sq-bet .sq-note { color:var(--good-ink) } [data-tone="bad"]:not(.next) > .sq-bet .sq-note { color:var(--bad-ink) }
+/* the same slate as one line a game */
+.game-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap:26px }
+.gl { display:grid; grid-template-columns:50px minmax(0, 1fr) auto; align-items:center; column-gap:11px; min-height:58px; padding:8px 6px; border-top:1px solid var(--hair); color:var(--ink) !important; font-variant-numeric:tabular-nums; transition:background .15s } .gl:hover { text-decoration:none; background:var(--surface-2) }
+.gl.picked { border-radius:14px; box-shadow:inset 0 0 0 2px var(--ink) }
+.gl-main { min-width:0 } .gl-main b { display:block; font-size:15px; font-weight:690 } .gl-main > small { display:flex; flex-wrap:wrap; column-gap:4px; font-size:12.5px; color:var(--ink-2) } .gl .short { display:none }
+.gl .sq-bet { display:grid; justify-items:end; gap:1px; padding:0; background:none; box-shadow:none } .gl .sq-bet b { font-size:14.5px } .gl .sq-note { margin:0; font-size:12px }
+.games-bar > span:last-child { margin-left:auto } .recap.first { margin:0 0 18px }
+/* studies folded on a phone: the title is on the fold, so the panel inside drops its frame */
+.tuck { margin-bottom:10px } .tuck > .stage, .tuck > .card { margin:0; padding:0; border:0; background:none; box-shadow:none; border-radius:0; overflow:visible } .tuck > .stage > .stage-head h2, .tuck > .card:first-of-type > .card-head h3 { display:none } .tuck > * + .card { margin-top:22px }
 @container (max-width:300px) {
   .sq .long, .sq .game-team small { display:none } .sq .short { display:inline } .sq-lines { gap:3px 8px; font-size:12.5px; grid-template-columns:minmax(0, 1fr) auto minmax(34px, auto) }
   .sq-lines.fin { gap:3px 5px; font-size:11.5px; grid-template-columns:minmax(0, 1fr) repeat(3, auto) } .sq-lines.fin small { font-size:11px } .sq .game-top span + span { display:none }
@@ -774,7 +783,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .fr > b { white-space:normal; font-size:13.5px; line-height:1.3 }
   .ol-head { display:none } .ol-row > summary { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:9px 10px } .ol-rule, .ol-dot { grid-column:1/-1 } .ol-n, .ol-roi, .ol-label { text-align:left } .ol-label { align-self:end } .ol-row .k { display:block; font-size:12px; font-weight:600; color:var(--ink-2) }
   .ol-more dl { grid-template-columns:minmax(0, 1fr); gap:2px } .ol-more dd { margin-bottom:8px }
-  .bet .long { display:none } .bet .short { display:inline }
+  .bet .long, .gl .long { display:none } .bet .short, .gl .short { display:inline } .games-bar > span:last-child { margin-left:0 } .games-bar > .input { flex:1 1 0; width:0 }
   .pt-base-table td small { white-space:normal }
   /* Watch rules fold to one line each on a phone: name, market, holdout record, ROI. */
   .pt-watch-toggle { display:flex; align-items:baseline; gap:10px; width:100%; margin:6px 0 0; padding:12px 14px; border:0; border-radius:14px; background:var(--surface-2); font-weight:700; text-align:left; cursor:pointer }
