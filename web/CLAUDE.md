@@ -58,7 +58,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - Bets (`views/paper.js`) is what was bet and how it ended. Whether any of it is good is the Scoreboard's job (`views/sharp.js`, `viz/sharp.js`): are we
   sharp, in words from `verdict()`, never worded anywhere else; four charts of every bet against the closing number; rules ranked by what their
   bets were worth after the cut (`ladder`, grades from `bar.sharp` in `js/rules.js` `GRADES`; too few bets stay folded); then the bar and the studies.
-  The studies go through `tuck()`: open on a wide screen, folded on a phone and drawn when opened. `pulse()` on Today is the same story in one card.
+  The studies go through `tuck()`: a line each, drawn when opened. On a phone the charts after the first do too. `pulse()` on Today is the same story in one card.
   Anything drawn from under 100 bets says so beside it
 - Matchup names the biggest mismatches in words (`mismatches()`: an offense and the defense it faces a third of the league apart),
   then both teams' last games (`js/lately.js`, also on Teams' card). On a phone the curve, the edge rule and the tables wait behind a
@@ -97,6 +97,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 - `fonts/archivo.woff2`: Archivo (OFL), self-hosted; width and weight axes
 
 ## Rules
+- Easy to take in: the answer first, then a few numbers, then one chart. One short line under a title at most; how to read it goes behind the "i"
+  (`info()` in `js/terms.js`, or a `[short, long]` subtitle for `card` and `stage`). A study waits behind `tuck()`. A bet row says the bet, its game and
+  how it stands; the rule and the line moves are on the game's page (`viz/moves.js`). On a phone a square drops its table of lines
 - Data text goes through `textContent` (the `h()` helper), never `innerHTML`.
 - Color says one thing first: **green won, red lost, an orange basketball hasn't happened yet** (`--good`, `--bad`,
   `--ball`; `verdict()` and `outcomeColor()` in `viz/gapboard.js`). A result also carries a ✓, a ✕, a sign or a word, because the

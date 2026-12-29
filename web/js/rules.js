@@ -109,6 +109,12 @@ export function paperLine(D) {
     h("b", { "aria-hidden": "true", text: "→" }));
 }
 
+// The card's record, beside its title.
+export function cardTally(D) {
+  const B = book(cardPicks(D) || [], D.meta.today);
+  return B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null;
+}
+
 // Today's line where the desk has a card: its bets and record first, the test book as the small print.
 function cardLine(D, mine) {
   const B = book(mine, D.meta.today), T = tonight(D, mine), n = T.riding.length + T.waiting.length, max = D.shadow.card.per_day;
@@ -132,8 +138,8 @@ export function pulse(D) {
   const V = verdict(X, D.shadow?.sharp?.min);
   return h("section", { class: "card pulse" },
     h("div", {}, h("small", { text: "All test bets this season" }), h("b", { class: "big tone-" + (tone(run) || "even"), text: fmt.units(run) }), h("span", { class: "num", text: `${all.record}, ${fmt.pct(all.risked ? all.w / all.risked : null)} wins` }), line),
-    X?.clv_n ? h("div", {}, h("small", { text: "Are we sharp?" }), h("b", { class: "big", text: V.answer }), h("span", { class: "num", text: `${fmt.signed(X.clv_mean, 2)} points a bet against the closing number` }), splitBar([X.beat, X.tied, X.behind], true)) : null,
-    h("a", { href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "Open the Scoreboard" }));
+    X?.clv_n ? h("div", {}, h("small", { text: "Are we sharp?" }), h("b", { class: "big", text: V.answer }), h("span", { class: "num", text: `${fmt.signed(X.clv_mean, 2)} points a bet against the close` }), splitBar([X.beat, X.tied, X.behind], true)) : null,
+    h("a", { class: "more-link", href: "#sharp" + (D.home ? "" : "?sport=" + D.sport.id), text: "Scoreboard" }));
 }
 
 // Real-money tabs while picks are paused: say so, and show the record that does exist.

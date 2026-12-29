@@ -3,7 +3,7 @@
 import { h, card, fmt, tipTime } from "../util.js";
 import { lineChart } from "../charts.js";
 import { abbr } from "../crest.js";
-import { distinct } from "../rules.js";
+import { distinct, ruleHref, ruleName } from "../rules.js";
 
 const MIN = 60000;
 const when = (t) => new Date(+t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" }) + " " + tipTime(new Date(+t).toISOString()).replace(" ET", "");
@@ -25,13 +25,13 @@ export async function lineMoves(D, g) {
       // Better for us when the number we hold beats the one on the board.
       const got = market === "total" ? (p.side === "over" ? last - y : y - last) : away ? last - y : y - last;
       const bet = market === "total" ? `${p.side === "over" ? "Over" : "Under"} ${half(y)}` : `${abbr(D, p[p.side])} ${fmt.line(p.line)}`;
-      return { x: Math.max(pts[0].x, Math.min(end, Date.parse(p.entry_at || p.posted_at))), y, bet, got, close: p.entry === "close" };
+      return { rule: p.rule, x: Math.max(pts[0].x, Math.min(end, Date.parse(p.entry_at || p.posted_at))), y, bet, got, close: p.entry === "close" };
     });
     const plot = h("div", { class: "plot" });
     requestAnimationFrame(() => { if (plot.isConnected) lineChart(plot, { series: [{ name, color: "var(--series-1)", points: pts }], fit: true, height: 190, marks: mine.map((m) => ({ ...m, label: `Our paper bet: ${m.bet}` })), yFormat: say, tickFormat: tick, xFormat: when }); });
     return h("div", {}, h("h4", {}, name + " ", h("span", { text: `${say(first)}${moved ? ` → ${say(last)}` : path.some((q) => q[k] != null && q[k] !== first) ? ", moved and came back" : waiting ? ", hasn't moved" : ", never moved"}` })), plot,
-      mine.map((m) => h("p", { class: "small" }, h("i", { class: "bet-ring", "aria-hidden": "true" }), h("b", { text: m.bet }), ` ${m.close ? "bet the last number." : m.got ? `${m.got > 0 ? (waiting ? "beats" : "beat") : waiting ? "is behind" : "lost to"} the ${waiting ? "current" : "closing"} number by ${half(Math.abs(m.got))} point${Math.abs(m.got) === 1 ? "" : "s"}.` : `${waiting ? "is still" : "was also"} the ${waiting ? "current" : "closing"} number.`}`)));
+      mine.map((m) => h("p", { class: "small" }, h("i", { class: "bet-ring", "aria-hidden": "true" }), h("b", { text: m.bet }), ` ${m.close ? "bet the last number." : m.got ? `${m.got > 0 ? (waiting ? "beats" : "beat") : waiting ? "is behind" : "lost to"} the ${waiting ? "current" : "closing"} number by ${half(Math.abs(m.got))} point${Math.abs(m.got) === 1 ? "" : "s"}.` : `${waiting ? "is still" : "was also"} the ${waiting ? "current" : "closing"} number.`} `, h("a", { href: ruleHref(m.rule) + (D.home ? "" : "&sport=" + D.sport.id), text: ruleName(D, m.rule) }))));
   };
   const parts = [one("spread", 1, "Spread", (v) => `${abbr(D, g.home)} ${fmt.line(+v.toFixed(1))}`, (v) => fmt.line(+v.toFixed(1))), one("total", 2, "Total", (v) => String(+v.toFixed(1)), (v) => String(+v.toFixed(1)))].filter(Boolean);
-  return card("How the line moved", `DraftKings' number from when we first saw it${waiting ? "" : " to tip-off"}. ${bets.length ? "A ring marks where our paper bet got in." : "We have no paper bet on this game."}`, h("div", { class: "grid g2 moves" }, parts));
+  return card("How the line moved", [bets.length ? "A ring marks where our paper bet got in." : "We have no paper bet on this game.", `DraftKings' number from when we first saw it${waiting ? "" : " to tip-off"}. Under each chart: the bet, how it did against the ${waiting ? "current" : "closing"} number, and the rule that made it.`], h("div", { class: "grid g2 moves" }, parts));
 }

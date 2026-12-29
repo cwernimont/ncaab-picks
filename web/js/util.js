@@ -1,5 +1,7 @@
 // DOM + formatting helpers. All data text goes through textContent (never innerHTML).
 
+import { info } from "./terms.js";
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   setAttrs(el, attrs);
@@ -135,12 +137,19 @@ export function court() {
     s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 4, "stroke-linejoin": "round" }));
 }
 
-// The large glass panel that opens a view: title, facts, then that view's signature graphic.
+// A title and its line of text. A subtitle can be [short, long]: the short part shows (or nothing), the long
+// part waits behind the "i".
+export function titled(tag, title, subtitle, cls = "") {
+  const [say, more] = Array.isArray(subtitle) ? subtitle : [subtitle];
+  return [h(tag, {}, title, more ? info(title, more) : null), say ? h("p", { class: cls, text: say }) : null];
+}
+
+// The panel that opens a view: title, facts, then that view's signature graphic.
 // facts: [[label, value, class?]]
 export function stage(title, subtitle, facts, ...body) {
   return h("section", { class: "stage" }, court(),
     h("div", { class: "stage-head" },
-      h("div", {}, h("h2", { text: title }), subtitle ? h("p", { text: subtitle }) : null),
+      h("div", {}, titled("h2", title, subtitle)),
       facts?.length ? h("dl", { class: "facts" }, facts.map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c || "", text: v })))) : null),
     ...body);
 }
@@ -148,7 +157,7 @@ export function stage(title, subtitle, facts, ...body) {
 export function card(title, subtitle, ...body) {
   return h("section", { class: "card" },
     title ? h("header", { class: "card-head" },
-      h("h3", { text: title }), subtitle ? h("p", { class: "muted", text: subtitle }) : null) : null,
+      titled("h3", title, subtitle, "muted")) : null,
     ...body);
 }
 

@@ -49,8 +49,9 @@ const ORDER = { sharp: 0, leaning: 1, short: 2, against: 3 };
 export function ladder(rules, open) {
   const has = rules.filter((r) => r.live?.worth != null && r.bar?.sharp), low = (r) => r.live.worth_lo ?? -1;
   const graded = has.filter((r) => r.bar.sharp in ORDER).sort((a, b) => ORDER[a.bar.sharp] - ORDER[b.bar.sharp] || low(b) - low(a)), few = has.filter((r) => r.bar.sharp === "few").sort((a, b) => b.live.clv_n - a.live.clv_n);
-  const row = (r) => ({ name: r.name || r.id, x: r.live, open: () => open(r), chip: r.bar.sharp === "few" ? null : gradeChip(r) }), reach = reachOf(graded.map((r) => r.live), 0.08);
-  const box = h("div", {}, graded.length ? reveal(rangeRows(graded.map(row), reach)) : h("p", { class: "empty", text: "No rule has enough bets to be graded yet." }));
+  const row = (r) => ({ name: r.name || r.id, x: r.live, open: () => open(r), chip: ["few", "short"].includes(r.bar.sharp) ? null : gradeChip(r) }), reach = reachOf(graded.map((r) => r.live), 0.08);
+  const paying = graded.filter((r) => r.live.worth > 0).length;
+  const box = h("div", {}, graded.length ? h("p", { class: "ladder-say" }, h("b", { text: paying ? `${paying} of ${graded.length} pay for the cut so far` : `None of the ${graded.length} graded rules pays for the cut yet` })) : null, graded.length ? reveal(rangeRows(graded.map(row), reach)) : h("p", { class: "empty", text: "No rule has enough bets to be graded yet." }));
   if (few.length) box.append(h("details", { class: "fold-more" }, h("summary", { text: `${few.length} rule${few.length === 1 ? "" : "s"} with too few bets to grade` }), h("p", { class: "small muted", text: "Whatever these show, it could be luck." }), rangeRows(few.map(row), reach)));
   return box;
 }

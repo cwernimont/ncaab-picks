@@ -1,9 +1,9 @@
 // Scoreboard: are we sharp? Every paper bet against the last number before tip, the rules ranked by it, and
 // what a rule must show before real money (site/data/shadow.json, quant/betting/shadow.py `sharpness`).
 import { book, GRADES, gradeChip, HISTORY, historyChip, seasonsRun } from "../rules.js";
-import { term, words } from "../terms.js";
+import { info, term, words } from "../terms.js";
 import { road } from "../viz/road.js";
-import { earlyBets, ladder, moneyChart, ranges, splitChart, verdict, winsChart } from "../viz/sharp.js";
+import { earlyBets, ladder, moneyChart, ranges, splitBar, splitChart, verdict, winsChart } from "../viz/sharp.js";
 import { h, fmt, tone, card, empty, segmented, shortDate, stage } from "../util.js";
 import { sparkline } from "../charts.js";
 import { reduced } from "../motion.js";
@@ -283,10 +283,9 @@ function multiples(rules, picks) {
     grid);
 }
 
-// The long studies under the results: open on a wide screen, one line each on a phone and drawn when opened,
+// The long studies under the results: one line each, drawn when opened,
 // since a chart needs its width. What was opened stays open when a filter redraws the page.
 function tuck(id, title, build) {
-  if (innerWidth >= 700) return h("div", { class: "tucked", id }, build());
   const el = h("details", { class: "card fold-card tuck", id }, h("summary", { text: title }));
   const fill = () => { state.open[el.open ? "add" : "delete"](id); if (el.open && el.children.length === 1) el.append(...build()); };
   el.addEventListener("toggle", fill);
@@ -312,30 +311,31 @@ export default function render(root, D, params = {}) {
   if (focus) Object.assign(state, { market: "all", status: "all", watchOpen: true });
   if (!all.length) return root.append(stage("Scoreboard", "Nothing to score yet. Once the rules start betting on paper, every bet is measured here against the last number before tip."));
   const V = verdict(S.sharp?.all, S.sharp?.min), X = S.sharp?.all;
-  const go = (id) => () => {
-    const el = document.getElementById(id), shut = [el, ...(el?.querySelectorAll(":scope > details") || [])].filter((d) => d?.tagName === "DETAILS" && !d.open);
-    for (const d of shut) d.open = true;
-    setTimeout(() => el?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }), shut.length ? 80 : 0); // a study fills in once it's open, and the page needs that room to scroll
-  };
-  const leaps = [["charts", "Charts"], ["ranking", "Rules ranked"], ["bar", "How we score"], ["road", "Road to live"], ["replay", "Past seasons"], ["all-rules", `All ${all.length} rules`]];
+  const pct = (x) => (x == null ? "—" : fmt.signed(x * 100, 1) + "%");
   root.append(h("section", { class: "stage sharp-top" },
-    h("div", { class: "stage-head" }, h("div", {}, h("h2", { text: "Are we sharp?" }), h("p", { class: "answer", "data-tone": V.tone, text: V.answer }), h("p", { text: V.why }))),
-    X?.clv_n ? ranges([["Every bet", X], ["Spreads", S.sharp.spread], ["Totals", S.sharp.total]], S.sharp.min) : null,
-    h("p", { class: "small muted", text: "A sharp bettor gets a better number than the last one before tip, by enough to pay the book's cut. This is what each paper bet was worth measured that way, with its 95% range. A bet several rules made counts once. Rules that bet the last number itself are left out." }),
-    h("nav", { class: "leaps", "aria-label": "On this page" }, leaps.map(([id, text]) => h("button", { type: "button", onclick: go(id), text })))));
+    h("div", { class: "stage-head" }, h("div", {}, h("h2", {}, "Are we sharp?", info("Are we sharp?", "A sharp bettor gets a better number than the last one before tip, by enough to pay the book's cut. We measure every paper bet that way. A bet several rules made counts once, and rules that bet the last number itself are left out.")), h("p", { class: "answer", "data-tone": V.tone, text: V.answer }), h("p", { text: V.why })),
+      X?.clv_n ? h("dl", { class: "facts" }, [["paper bets", String(X.clv_n)], ["points better than the close", fmt.signed(X.clv_mean, 2), tone(X.clv_mean)], ["a bet, after the cut", pct(X.worth), tone(X.worth)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v })))) : null),
+    X?.clv_n ? splitBar([X.beat, X.tied, X.behind]) : null,
+    X?.clv_n ? h("details", { class: "fold-more" }, h("summary", { text: "Spreads and totals apart" }), h("p", { class: "small muted", text: "What a bet was worth after the cut, with its 95% range." }), ranges([["Every bet", X], ["Spreads", S.sharp.spread], ["Totals", S.sharp.total]], S.sharp.min)) : null));
 
   const charts = h("div", { id: "charts" }), rest = h("div");
   root.append(charts, rest);
+  // One chart leads. On a phone the others wait behind a line each.
+  const draws = (bets, plot, whole) => {
+    const lead = card("Paper units over time", ["What we made, next to what the closing line says we should have.", `The ${bets.length} bets made before the closing line. The gap between the two lines is luck, good or bad.${whole ? ` Bets that waited for the closing line aren't here; with them the test stands at ${fmt.units(whole.units)}.` : ""}`],
+      h("div", { class: "legend key" }, h("span", {}, h("i", { style: "background:var(--series-1)" }), "Really made"), h("span", {}, h("i", { style: "background:var(--ink-3)" }), "Expected")), plot(moneyChart));
+    const more = [["Our number against the closing number", "Points better or worse than the last line before tip.", () => plot(splitChart)],
+      ["Do we win when we beat it?", ["Win rate by how the bet did against the closing number.", "The dashed line is break-even at 52.4%. The thin lines are 95% ranges."], () => plot(winsChart)],
+      ["Units by rule", "The rules with the longest records.", () => multiples(all.filter((r) => state.market === "all" || r.market === state.market), (S.picks || []).filter((p) => !p.late && GRADED.has(p.result)))]];
+    if (innerWidth < 700) return h("div", { class: "charts" }, lead, ...more.map(([t, sub, build], i) => tuck("chart" + i, t, () => [h("p", { class: "muted small", text: [sub].flat()[0] }), build()])));
+    return h("div", { class: "grid g2 charts" }, lead, ...more.map(([t, sub, build]) => card(t, sub, build())));
+  };
   const drawCharts = () => {
     const bets = earlyBets(S.picks || [], state.market), plot = (fn) => { const el = h("div", { class: "plot" }); requestAnimationFrame(() => fn(el, bets)); return el; };
     const whole = book((S.picks || []).filter((p) => state.market === "all" || p.market === state.market), D.meta.today), rest0 = whole.graded.length > bets.length ? whole : null;
     const few = bets.length && bets.length < 100 ? `Only ${bets.length} bets so far, so any of these can still be luck.` : null;
     charts.replaceChildren(h("div", { class: "filters" }, segmented([["all", "All bets"], ["spread", "Spreads"], ["total", "Totals"]], state.market, (v) => { state.market = v; drawCharts(); drawRest(); }), few ? h("span", { class: "sample", text: few }) : null),
-      ...(bets.length ? [h("div", { class: "grid g2 charts" },
-        card("Paper units over time", `${bets.length} bets made before the closing line: what they really made, next to what they should have if that line is fair. The gap between the two is luck, good or bad.${rest0 ? ` Bets that waited for the closing line aren't here; with them the test stands at ${fmt.units(rest0.units)}.` : ""}`, h("div", { class: "legend key" }, h("span", {}, h("i", { style: "background:var(--series-1)" }), "Really made"), h("span", {}, h("i", { style: "background:var(--ink-3)" }), "Expected from the closing line")), plot(moneyChart)),
-        card("Our number against the closing number", "Points better or worse than the last line before tip, one bet at a time.", plot(splitChart)),
-        card("Do we win when we beat it?", "Win rate by how the bet did against the closing number. The dashed line is break-even at 52.4%, and the thin lines are 95% ranges.", plot(winsChart)),
-        card("Units by rule", "One unit a bet, a point per day. The rules with the longest records.", multiples(all.filter((r) => state.market === "all" || r.market === state.market), (S.picks || []).filter((p) => !p.late && GRADED.has(p.result))))) ] : [empty("Charts start with the first graded bet that has a closing number.")]));
+      ...(bets.length ? [draws(bets, plot, rest0)] : [empty("Charts start with the first graded bet that has a closing number.")]));
   };
   const drawRest = () => {
     const rules = all.filter((r) => (state.market === "all" || r.market === state.market) && (state.status === "all" || r.status === state.status))
@@ -343,12 +343,12 @@ export default function render(root, D, params = {}) {
     const P = S.promote || { clv_n: 60, roi_n: 200 }, Q = S.promote_short, inMarket = all.filter((r) => state.market === "all" || r.market === state.market);
     const onFloor = (S.readiness?.rules || []).filter((r) => state.market === "all" || r.market === state.market);
     const moved = inMarket.some((r) => r.entry === "open" && r.replay?.worth_lo != null);
-    const parts = [h("section", { class: "card", id: "ranking" }, h("header", { class: "card-head" }, h("h3", { text: "Rules, sharpest first" }), h("p", { class: "muted", text: `Ranked by what each rule's bets were worth against the closing line after the cut, judged by the low end of the range so a short streak can't lead. Under ${S.sharp?.min ?? 20} bets a rule isn't graded.` })), ladder(inMarket, (r) => openRule(r.id))),
-      h("section", { class: "card", id: "bar" }, h("header", { class: "card-head" }, h("h3", { text: "How a rule is scored" }), h("p", { class: "muted", text: "All three, on bets made before the games were played. Then a person decides." })),
+    const parts = [h("section", { class: "card", id: "ranking" }, h("header", { class: "card-head" }, h("h3", {}, "Rules, sharpest first", info("Rules, sharpest first", `Ranked by what each rule's bets were worth against the closing line after the cut, judged by the low end of the range so a short streak can't lead. Under ${S.sharp?.min ?? 20} bets a rule isn't graded.`)), h("p", { class: "muted", text: "Right of the line pays. Tap a rule for its record." })), ladder(inMarket, (r) => openRule(r.id))),
+      tuck("bar", "How a rule earns real money", () => [h("p", { class: "muted", text: "All three, on bets made before the games were played. Then a person decides." }),
         h("ol", { class: "score-steps" }, [["Beat the closing line", `Its numbers must be better than the closing ones, by enough to pay the cut, on ${P.clv_n} or more bets. This is the sharp test, and it comes first.`],
           ["Make money", `A profit at real prices on ${P.roi_n} or more bets. Profit alone doesn't move a rule up when the closing line says it was luck.`],
           ["Survive the past", `A rule that lost over past seasons can't pass. One with under ${S.history_seasons ?? 3} seasons of history needs ${Q?.clv_n ?? 120} and ${Q?.roi_n ?? 400} bets instead.`]].map(([t, x]) => h("li", {}, h("b", { text: t }), h("p", { text: x })))),
-        h("p", { class: "small muted", text: "A rule that bets the closing number itself has nothing later to beat, so its profit must also pass a standard error above zero." })),
+        h("p", { class: "small muted", text: "A rule that bets the closing number itself has nothing later to beat, so its profit must also pass a standard error above zero." })]),
       tuck("road", "The road to live", () => {
         const court = h("div", { class: "road-host" }), ready = S.readiness || all.length ? readinessPanel(S, D) : null;
         const floor = stage("The road to live", "Each ball is a candidate rule, rolling toward the rim as its graded paper bets add up. Reaching it only means there's enough evidence to judge. A ring marks a test already passed.", null, court);
