@@ -504,7 +504,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T01:00Z"
   },
   "401909749": {
@@ -1989,7 +1989,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T01:00Z"
   },
   "401922258": {
@@ -2274,7 +2274,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T01:00Z"
   },
   "401924726": {
