@@ -164,10 +164,30 @@ def main() -> None:
         hi = x > .02
         print(f"  {m:<7} {pct_plain(s)} of each expected dollar shows up ({len(x)} bets); expected above 2%: {hi.sum()} bets, expected {x[hi].mean():+.1%}, real {y[hi].mean():+.1%}  {'PASSES' if s[1] > 0 else 'FAILS'}")
         doc.setdefault("profit", {})[m] = {"slope": round(s[0], 2), "lo": round(s[1], 2), "hi": round(s[2], 2), "ok": s[1] > 0}
+    doc["own"] = own_rules()
     if "--publish" in sys.argv:
         C.EVALUATOR_TESTS.write_text(json.dumps(doc, indent=1) + "\n")
         if C.SPORT == "ncaab":
             publish_past(gs)
+
+
+def own_rules() -> dict:
+    """Our own rules, judged on 2025-26 and followed in 2026-27, from the published replay. Shown only: some were found on these seasons."""
+    print("\n4. Our own rules, the same way (shown only: some were found on these seasons)")
+    doc, groups = json.loads(C.SHADOW_REPLAY.read_text())["rules"], defaultdict(list)
+    for r in shadow.RULES:
+        q = (doc.get(r.id) or {}).get("by_season") or {}
+        then, later = (EV.from_replay(q.get(str(y)), r.entry) for y in (FIT, TEST))
+        if then and later and later[0] >= 20:
+            v = EV.verdict(then, None, r.entry)["verdict"]
+            groups[v].append(later)
+            print(f"  {v:<6}{r.id:<34}{r.entry:<8} {then[1]:+.1%} on {then[0]}, then {later[1]:+.1%} on {later[0]}")
+    out = {}
+    for v, xs in groups.items():
+        n = sum(x[0] for x in xs)
+        out[v] = {"rules": len(xs), "n": n, "worth": round(sum(x[0] * x[1] for x in xs) / n, 4), "paid": sum(x[1] > 0 for x in xs)}
+        print(f"  {v:<6}{len(xs)} rules: {out[v]['worth']:+.1%} a bet on {n} afterwards, {out[v]['paid']} of them above zero")
+    return out
 
 
 def by_day(rs: list[dict], tables: dict, sims: int = 1000) -> list[float]:

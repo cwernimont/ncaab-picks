@@ -569,3 +569,5 @@ verdict under 30 bets (60 this season for a rule with no past seasons). Those th
 - **Seen before:** these openers and closes, by many studies; the random rules never. **What this doesn't do:** promote a rule or place a bet. The promotion bar is the owner's and doesn't change.
 - **Kept up:** test 1 runs with every full run, and what bets did after each verdict is followed from today, dropped rules included. An issue opens by itself when either goes wrong.
 - **Expected:** 1 passes, 2 passes in college and has few keeps in the NBA, 3 passes with less than 100% showing up.
+- **Added 2026-12-29 after tests 1 to 3 ran** (no random rule was ever called keep, so test 2 can't say how keeps do): **4, shown only, no pass or fail.** Our own rules, dropped ones too, judged on their 2025-26 replay alone and
+  followed in their 2026-27 replay, from the published file as it stands. It flatters us, because some of these rules were found on these seasons, and it is told that way.
