@@ -65,7 +65,7 @@ function ask(D, p, key) {
 export function tookButton(D, p) {
   const key = keyOf(D, p), el = h("div", { class: "took" });
   const draw = () => {
-    const mine = load()[key], over = ["W", "L", "P", "void"].includes(p.result) || phase(gameOf(D, p)) === "final";
+    const mine = load()[key], over = ["W", "L", "P", "void"].includes(p.result) || ["final", "off"].includes(phase(gameOf(D, p)));
     el.hidden = !mine && over;
     el.replaceChildren(h("button", { type: "button", class: "btn", onclick: (e) => { e.preventDefault(); e.stopPropagation(); ask(D, p, key); }, text: mine ? `You got ${lineOf(mine, mine.line)} at ${fmt.price(mine.price)}` : "I took it" }));
   };
@@ -108,7 +108,7 @@ export function myBets(D) {
         tile("Your price", way(c, "cents"), "than the desk's, on average")),
       h("div", { class: "bets" }, rows.slice(0, 30).map(({ b, mine }) => { const bar = betBar(D, gameOf(D, b), b, mine?.t); return h("div", { class: "bet" + (bar ? " scored" : "") }, badges(D, b),
         h("div", { class: "bet-main" }, h("a", { href: gameHref(D, b, gameOf(D, b)) }, h("b", { text: nameOf(b, b.line) }), " ", h("span", { class: "num", text: fmt.price(b.price) })), h("small", {}, versus(D, b), ` · ${shortDate(b.date)}`)),
-        h("div", { class: "bet-res" }, resultBadge(mine?.t || "pending"), mine ? h("span", { class: "num", text: fmt.units(mine.u) }) : null),
+        h("div", { class: "bet-res" }, resultBadge(mine?.t || (phase(gameOf(D, b)) === "off" ? "void" : "pending")), mine ? h("span", { class: "num", text: fmt.units(mine.u) }) : null),
         h("div", { class: "bet-more" }, h("small", { class: "num", text: `The desk had ${lineOf(b, b.paper.line)} at ${fmt.price(b.paper.price)}` }),
         h("div", { class: "took" }, h("button", { type: "button", class: "btn", "aria-label": `Change ${nameOf(b, b.line)}`, text: "Change", onclick: () => ask(D, { ...b, ...b.paper }, keyOf(D, b)) }))), bar); })),
       h("div", { class: "setup-row", style: "margin:12px 0 0" }, copy));

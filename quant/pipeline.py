@@ -65,7 +65,7 @@ def attempt(label: str, fn, *args):
         return None
 
 
-MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "late games", "evaluator", "warehouse", "site"}
+MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "late games", "evaluator", "warehouse", "site", "the bets on the page"}
 
 
 def collect_results(today: date, cross: dict[str, str], days: int = C.VOID_AFTER_DAYS + 1) -> None:
@@ -190,6 +190,7 @@ def run(today: date) -> None:
     if upcoming is None:
         upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
     attempt("site", lambda: export.write(book, today, export.preview_rows(tomorrow, upcoming, cross)))
+    attempt("the bets on the page", export.check_shadow)
     s = ledger.summarize(book)
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
 

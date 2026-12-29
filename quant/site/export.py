@@ -180,8 +180,8 @@ EMPTY_SHADOW = {"updated": None, "rules": [], "picks": []}
 def shadow_doc() -> dict:
     """The Betting desk's paper-trade board, or an empty one when it isn't there yet.
 
-    Paper trades never stake money; a broken report must not stop the real deploy, so
-    any failure is a warning on the run page and the tab shows its empty state.
+    Paper trades never stake money; a broken report must not stop the real deploy, so the tab shows its
+    empty state. The full run checks for that (`check_shadow`), so an empty record can't go unnoticed.
     """
     try:
         from quant.betting import shadow
@@ -195,6 +195,13 @@ def shadow_doc() -> dict:
     if not isinstance(doc, dict):
         return dict(EMPTY_SHADOW)
     return {**EMPTY_SHADOW, "replay_projection": replay_projection(), **doc}
+
+
+def check_shadow() -> None:
+    """Raise when the page just built shows no bet though the ledger holds some."""
+    if C.SHADOW_LEDGER.exists() and len(C.SHADOW_LEDGER.read_text().splitlines()) > 1:
+        if not json.loads((C.SITE / "data" / "shadow.json").read_text())["pick_table"]["rows"]:
+            raise RuntimeError("the page has no paper bets, but the ledger does")
 
 
 def replay_projection() -> str | None:
