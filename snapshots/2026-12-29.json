@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0299,
-  "eff_total_scale": 0.9986,
+  "eff_spread_scale": 1.0316,
+  "eff_total_scale": 0.9979,
   "n_spread": 55,
   "n_total": 55,
   "rules": {
-   "eff_spread_scale": 1.0884,
-   "eff_total_scale": 1.0002,
+   "eff_spread_scale": 1.0903,
+   "eff_total_scale": 0.9995,
    "n_spread": 55,
    "n_total": 55,
-   "spread_scale": 1.0809,
-   "total_scale": 0.9981
+   "spread_scale": 1.0828,
+   "total_scale": 0.9974
   },
-  "spread_scale": 1.0219,
-  "total_scale": 0.9964
+  "spread_scale": 1.0237,
+  "total_scale": 0.9957
  },
  "created": "2026-12-29T15:07:01Z",
  "date": "2026-12-29",
@@ -5224,16 +5224,25 @@
       "over_price": -112,
       "total": 137.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-29T18:46:48Z",
+      "away_price": -119,
+      "home_price": -102,
+      "home_spread": -7.5,
+      "over_price": -114,
+      "total": 136.5,
+      "under_price": -106
      }
     ],
     "latest": {
-     "at": "2026-12-29T18:37:00Z",
+     "at": "2026-12-29T18:46:48Z",
      "away_price": -119,
      "home_price": -102,
      "home_spread": -7.5,
-     "over_price": -112,
-     "total": 137.5,
-     "under_price": -108
+     "over_price": -114,
+     "total": 136.5,
+     "under_price": -106
     },
     "open": {
      "home_spread": -7.5,
