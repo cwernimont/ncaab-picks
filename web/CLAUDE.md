@@ -106,9 +106,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   green and red alone are close for color-blind readers. Away team is blue and home is orange on Matchup, where both are
   projections. Spread and total are told apart by words, not color; two lines on one chart are blue and gray. A paper pick is ringed
   in ink. Use `var(--x)`, never a hex, and re-run the color checks when a step changes.
-- The look is a scoreboard: solid cards with a hairline edge on a plain ground, titles and big numbers in heavy condensed Archivo (`--wide`), small corners.
-  Only what floats over content (header, tab bar, menus, tips) is see-through (`--glass`, `--blur`; the bar has its own clearer set on `.topbar`), and the blur sits on `.topbar-inner::before`, because a
-  blurred parent would trap the tab bar and the menu. No gradients or shine behind data.
+- The look is Liquid Glass, and the owner wants it kept: panes (`--pane`) over a soft tinted backdrop (`body::before`), and floating glass that blurs
+  what scrolls under it (`--glass`, `--blur`: menu bar, menus, tips, the game sheet). Titles and big numbers are heavy condensed Archivo (`--wide`).
+  Reduced transparency and higher contrast settings turn every layer solid. The blur sits on `.topbar-inner::before`, because a blurred parent would
+  trap the tab bar and the menu. Text that covers other text (tips, menus) uses `--glass-thick`. No glass effects on the data marks themselves.
   Team colors appear only on crests and the Teams map.
 - Live scores from ESPN are for show. Nothing is graded, saved or counted from them; results come
   only from our own export. The page must read well without them: ESPN refuses automated browsers
