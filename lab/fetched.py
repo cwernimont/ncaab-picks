@@ -19,7 +19,9 @@ from quant import config as C
 
 OUT, KEPT = Path(__file__).parent / "out", C.DATA / "lab"
 SETS = {"parlay_lines": ("parlay_data", "fetch"),     # {game_id: {book: [home open, away open, home close, away close]}}, moneylines, 2016 on
-        "ranks": ("new_ranked", "ranks")}             # {day: {game_id: {"home": AP rank, "away": rank}}}, 99 = unranked, 2016 on
+        "ranks": ("new_ranked", "ranks"),             # {day: {game_id: {"home": AP rank, "away": rank}}}, 99 = unranked, 2016 on
+        # {game_id: {"home": [[athlete id, name, starter, minutes], ...], "away": ...}}, a season to a file: a finished one is saved once
+        **{f"players_{s}": ("availability", "fetch") for s in (2026, 2027)}}
 
 
 def load(name: str) -> dict:

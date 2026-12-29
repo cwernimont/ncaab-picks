@@ -2,13 +2,13 @@
 
 Our ratings are built from team box scores and don't know who is playing. ESPN's summary
 (`summary?event=<id>`, the call the game log already makes) keeps per-player minutes for
-finished games in `boxscore.players`. This study fetches them for 2026 and 2027 (cached
-under lab/out/players/, 8 workers), builds availability per team-game from earlier games
+finished games in `boxscore.players`. This study reads them for 2026 and 2027 (kept
+a season to a file, lab/fetched.py; only newer games are fetched), builds availability per team-game from earlier games
 only, and asks whether an absence in a team's PREVIOUS game (known before the open)
 explains model-vs-opener gaps that the market then closes against us.
 
-    python -m lab.studies.availability fetch      # fetch / top up the player boxes
-    python -m lab.studies.availability            # the study (fetches first if needed)
+    python -m lab.studies.availability fetch      # only top up the player boxes
+    python -m lab.studies.availability            # top up, then the study; games of the January test (#81) are left out until 2027-04-15
 
 Definitions (pre-set in lab/IDEAS.md, not tuned):
 - usual minutes: a player's mean minutes over the team's earlier games this season (0 when
@@ -22,13 +22,14 @@ import json
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from datetime import date
 
+from lab import fetched
 from quant import config as C
 from quant.data import espn, gamelog, net
 
-OUT = Path(__file__).resolve().parents[1] / "out" / "players"
 SEASONS = [2026, 2027]
+FORWARD, READY = "2027-01-01", date(2027, 4, 15)  # #81: games from here on get one look, on or after this day
 MISS_BIG = 0.25   # "big" missing-minutes share
 MIN_GAMES = 3     # team games before a player can be "key"
 
@@ -68,43 +69,29 @@ def parse_players(payload: dict) -> dict | None:
 
 def _fetch(gid: str):
     try:
-        return gid, parse_players(json.loads(net.get(espn.SUMMARY.format(id=gid))))
-    except Exception as e:  # a failed fetch is logged and retried next time
-        return gid, {"error": str(e)[:200]}
+        return gid, parse_players(json.loads(net.get(espn.SUMMARY.format(id=gid)))), True
+    except Exception as e:  # not saved, so it is tried again next time
+        print(f"  no player box for {gid}: {type(e).__name__}")
+        return gid, None, False
 
 
 def fetch(seasons=SEASONS, workers: int = 8) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
     for s in seasons:
-        f = OUT / f"{s}.jsonl"
-        have = {}
-        if f.exists():
-            for line in f.read_text().splitlines():
-                r = json.loads(line)
-                have[r["game_id"]] = r
-        todo = [r["game_id"] for r in gamelog.load(s)
-                if r["game_id"] not in have or (have[r["game_id"]].get("players") or {}).get("error")]
-        print(f"{s}: {len(have)} cached, fetching {len(todo)}")
+        have = fetched.load(f"players_{s}")
+        todo = [r["game_id"] for r in gamelog.load(s) if r["game_id"] not in have]
+        print(f"{s}: {len(have)} kept, fetching {len(todo)}")
         with ThreadPoolExecutor(workers) as ex:
-            for i, (gid, p) in enumerate(ex.map(_fetch, todo), 1):
-                have[gid] = {"game_id": gid, "players": p}
-                if i % 500 == 0:
+            for i, (gid, p, ok) in enumerate(ex.map(_fetch, todo), 1):
+                if ok:
+                    have[gid] = p
+                if i % 500 == 0 or i == len(todo):
+                    fetched.save(f"players_{s}", have)
                     print(f"  {i}/{len(todo)}", flush=True)
-        f.write_text("".join(json.dumps(r) + "\n" for r in have.values()))
-        bad = sum(1 for r in have.values() if not r["players"] or "error" in r["players"])
-        print(f"{s}: {len(have)} games, {bad} without a usable player box")
+        print(f"{s}: {len(have)} games, {sum(not p for p in have.values())} without a usable player box")
 
 
 def load_players(season: int) -> dict[str, dict]:
-    f = OUT / f"{season}.jsonl"
-    if not f.exists():
-        return {}
-    out = {}
-    for line in f.read_text().splitlines():
-        r = json.loads(line)
-        if r["players"] and "error" not in r["players"]:
-            out[r["game_id"]] = r["players"]
-    return out
+    return {g: p for g, p in fetched.load(f"players_{season}").items() if p}
 
 
 # --- availability per team-game ---------------------------------------------------------------
@@ -364,10 +351,9 @@ def persistence(av: dict) -> None:
 
 def main() -> None:
     args = sys.argv[1:]
-    if "fetch" in args or not all((OUT / f"{s}.jsonl").exists() for s in SEASONS):
-        fetch()
-        if "fetch" in args:
-            return
+    fetch()
+    if "fetch" in args:
+        return
     from lab.studies import shadow_replay
     from quant.betting import shadow
 
@@ -379,14 +365,15 @@ def main() -> None:
         persistence(a)
         miss = [r["miss"] for r in a.values() if r["miss"] is not None]
         print(f"  missing minutes: mean {sum(miss) / len(miss):.1%}, 25%+ in {sum(m >= MISS_BIG for m in miss) / len(miss):.1%}")
-    rows = shadow_replay.rows()
+    seen = lambda g: g["date"] < FORWARD or date.today() >= READY  # noqa: E731
+    rows = [g for g in shadow_replay.rows() if seen(g)]
     rowsby = {g["game_id"]: g for g in rows}
     moves(av, rows)
     market(av, rows)
     fade(av, rows)
     ids = ["edge-spread-open", "edge-total-open", "edge-spread-first", "edge-total-first"]
     bets = shadow_replay.replay(rules=[shadow.BY_ID[i] for i in ids])
-    rules(av, bets, rowsby)
+    rules(av, [b for b in bets if seen(b)], rowsby)
 
 
 if __name__ == "__main__":

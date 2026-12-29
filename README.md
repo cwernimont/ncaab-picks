@@ -101,7 +101,7 @@ and `store` doubles as the audit trail.
   Pages after each full run, each new bet and every merge to main.
 - `.github/workflows/history.yml` (manual): backfills or re-checks past seasons, one
   season at a time, each pushed as it finishes.
-- `.github/workflows/lab-data.yml` (manual): fetches the moneylines and poll ranks the lab studies need,
+- `.github/workflows/lab-data.yml` (manual): fetches the moneylines, poll ranks and player minutes the lab studies need,
   only what isn't kept yet, and saves them to `data/lab/` on the store branch.
 
 ## Run it locally
