@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0301,
-  "eff_total_scale": 0.9907,
+  "eff_spread_scale": 1.0244,
+  "eff_total_scale": 0.99,
   "n_spread": 11,
   "n_total": 11,
   "rules": {
-   "eff_spread_scale": 1.059,
-   "eff_total_scale": 0.9919,
+   "eff_spread_scale": 1.0532,
+   "eff_total_scale": 0.9912,
    "n_spread": 11,
    "n_total": 11,
-   "spread_scale": 1.0484,
-   "total_scale": 0.9883
+   "spread_scale": 1.0427,
+   "total_scale": 0.9877
   },
-  "spread_scale": 1.0158,
-  "total_scale": 0.9871
+  "spread_scale": 1.0102,
+  "total_scale": 0.9865
  },
  "created": "2026-12-28T15:07:00Z",
  "date": "2026-12-28",
@@ -504,7 +504,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T01:00Z"
   },
   "401909749": {
@@ -2298,7 +2298,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T01:00Z"
   },
   "401924726": {
