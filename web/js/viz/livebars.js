@@ -100,7 +100,7 @@ export function liveBars(D, g, bets) {
     const sc = scoreOf(g), ph = phase(g);
     if (S) spread(sc);
     if (T) total(sc);
-    key.textContent = sc?.final ? "Green won, red lost." : sc ? "Green is winning right now, red isn't, so an over stays red until the total passes its line." : ph === "next" ? "Orange is the number we compare with the line: our projection, adjusted once a day to fit all of the day's lines, so it can sit a little off the score above. Once the game tips, the bars follow the real score." : ph === "off" ? "This game was called off." : "No live score right now, so orange still shows what we expect.";
+    key.textContent = sc?.final ? "Green won, red lost." : sc ? "Green is winning right now, red isn't, so an over stays red until the total passes its line." : ph === "next" ? (innerWidth < 700 ? "Orange is our number, refitted once a day to the day's lines, so it can sit a little off the score above." : "Orange is the number we compare with the line: our projection, adjusted once a day to fit all of the day's lines, so it can sit a little off the score above. Once the game tips, the bars follow the real score.") : ph === "off" ? "This game was called off." : "No live score right now, so orange still shows what we expect.";
   };
   update();
   return { el: h("div", { class: "live-bars" }, S?.root, T?.root, key), update };

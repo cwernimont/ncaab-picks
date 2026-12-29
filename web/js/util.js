@@ -152,6 +152,14 @@ export function card(title, subtitle, ...body) {
     ...body);
 }
 
+// A section behind one line, built the first time it opens, because a chart needs its width.
+export function fold(title, build, { open = false, id = null } = {}) {
+  const el = h("details", { class: "card fold-card tuck", id }, h("summary", { text: title }));
+  el.addEventListener("toggle", () => { if (el.open && el.children.length < 2) el.append(...[build()].flat().filter(Boolean)); });
+  el.open = open;
+  return el;
+}
+
 export function empty(msg) {
   return h("div", { class: "empty" }, h("p", { text: msg }));
 }
