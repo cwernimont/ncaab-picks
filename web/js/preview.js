@@ -63,7 +63,7 @@ export function preview(D, g, { games = [g], from = null, restore = false, home,
   el.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
   el.addEventListener("click", (e) => { if (e.target === el) leave(); });
   el.addEventListener("keydown", (e) => { if (e.target.closest("input, select, .chart, [role='slider']")) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
-  pullDown(el, bar, fling);
+  pullDown(el, bar, fling, { page: body, can: (by) => !!games[games.findIndex((x) => x.id === g.id) + by] && games.some((x) => x.id === g.id), go: step });
 
   if (!restore) history.pushState({ ...history.state, peek: g.id }, "");
   document.body.append(el);

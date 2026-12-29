@@ -7,6 +7,7 @@ import { advice, betsOn, pickNotes } from "../advice.js";
 import { liveBars } from "../viz/livebars.js";
 import { fit, nearest } from "../jump.js";
 import { bothLately } from "../lately.js";
+import { star } from "../following.js";
 import { h, court, fmt, card, empty, fold, segmented, tipTime, shortDate, daysBetween } from "../util.js";
 import { STATS, project, edgeProject, rankOf } from "../stats.js";
 import { viewHead } from "../app.js";
@@ -292,7 +293,7 @@ export default function render(root, D, params, { peek = false, redraw = () => d
   const small = innerWidth < 700, dragged = live?.final ? "Where it landed" : "Drag the line", rule = paperRule(D, edgeP, g && g.first, home, away, g && g.book);
   const lineWords = h("p", { class: "sub", text: `${live?.final ? "The ball marks the real final margin on the model's spread of outcomes. " : ""}The curve is every final margin the model thinks possible, and the split is who covers at any number you pick. This is the model alone. The desk trusts only ${Math.round((D.meta.params.model_weight ?? 0.05) * 100)}% of a gap with the market, because the market is usually the one that's right.` });
   const drawBell = () => bell(curve, { margin: p.margin, sigma, home, away, market: mkt?.home_spread ?? null, actual: live?.final ? live.home - live.away : null });
-  const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") }, crest(D, team, 64),
+  const side = (team, r, right, note) => h("div", { class: "side" + (right ? " right" : "") }, h("div", { class: "side-top" }, crest(D, team, 64), star(D, team)),
     h("div", { class: "name" }, h("span", { class: "t", text: team })), h("div", { class: "sub", text: `#${r.rank} · ${r.record} · ${r.conf}${note}` }));
   root.append(h("section", { class: "stage" }, court(), h("h2", { class: "sr", text: `${away} at ${home}` }), peek ? null : controls, help,
     h("div", { class: "vs" },
