@@ -4,7 +4,7 @@ This is ESPN's public-but-undocumented site API. Parsing is defensive: any game
 whose shape we don't recognise is skipped, never guessed at.
 """
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from quant.data import net
@@ -57,6 +57,15 @@ class Lines:
     def open_side_suspect(self) -> bool:
         return side_conflict(self.home_spread_open, self.home_ml_open, self.away_ml_open)
 
+    def swapped(self) -> "Lines":
+        """The same quote with the teams the other way round."""
+        neg = lambda x: None if x is None else 0.0 - x  # noqa: E731
+        return replace(self, home_spread=neg(self.home_spread), home_spread_open=neg(self.home_spread_open),
+                       home_price=self.away_price, away_price=self.home_price,
+                       home_price_open=self.away_price_open, away_price_open=self.home_price_open,
+                       home_ml=self.away_ml, away_ml=self.home_ml, home_ml_open=self.away_ml_open, away_ml_open=self.home_ml_open,
+                       alt_spreads=tuple(-x for x in self.alt_spreads))
+
 
 # A spread under this many points can legitimately disagree with the moneyline on who is
 # favoured (juice on a near pick'em), so only bigger ones are checked.
@@ -100,6 +109,13 @@ class Game:
     @property
     def final(self) -> bool:
         return self.status == "STATUS_FINAL"
+
+    def swapped(self) -> "Game":
+        """The same game with home and away the other way round. At a neutral site ESPN sometimes changes its mind about
+        which team is home between the evening before and tip-off; our record keeps the order it first saw."""
+        return replace(self, home_id=self.away_id, home_name=self.away_name, home_score=self.away_score, home_conf=self.away_conf,
+                       away_id=self.home_id, away_name=self.home_name, away_score=self.home_score, away_conf=self.home_conf,
+                       lines=self.lines and self.lines.swapped())
 
 
 def parse_price(s) -> int | None:

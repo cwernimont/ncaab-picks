@@ -137,15 +137,23 @@ def run(today: date) -> None:
         book += attempt("openers", post_openers, today, book) or []
     attempt("early lines", record_early, today, cross)
 
+    # Every score and closing line is checked against the game log, a second reading of ESPN a day later.
+    logged = {r["game_id"]: r for r in attempt("the game log", gamelog.load, gamelog.season_for(today)) or []}
+    for note in attempt("checking results", slate.recheck, today, logged) or []:
+        warn(f"corrected: {note}")
     pending_dates = {p.date for p in book if p.result == "pending"}
     snaps = {d: slate.load(date.fromisoformat(d)) for d in pending_dates}
     n = picker.settle(book, snaps, today)
     if n:
         log(f"settled {n} picks")
+    for note in ledger.recheck(book, logged):
+        warn(f"corrected pick: {note}")
     ledger.save(book, C.LEDGER)
-    posted = attempt("shadow book", shadow.update, snap, today)  # Betting: paper trades, even while paused
+    posted = attempt("shadow book", shadow.update, snap, today, logged)  # Betting: paper trades, even while paused
     if posted and any(posted):
         log(f"shadow book: {posted[0]} paper picks posted, {posted[1]} graded")
+        for note in posted[2]:
+            warn(f"corrected paper bet: {note}")
     warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
     tomorrow = today + timedelta(days=1)
     upcoming = ahead.get(tomorrow)

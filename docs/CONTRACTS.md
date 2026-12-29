@@ -46,7 +46,7 @@ Written by **Data** each run, annotated by **Model**, read by Betting, R&D, Site
         "flag": "quote_side;open_side",                  // only when a spread was rejected (below)
         "rejected": [{"home_spread", "at", "why"}]       // the rejected spreads, for audit
       },
-      "result": {"home_score", "away_score"} | null      // Data, once final
+      "result": {"home_score", "away_score"} | null      // Data, once final; `home`/`away` keep the order first seen even if ESPN swaps them (snapshots.facing)
     }
   }
 }
@@ -108,7 +108,8 @@ not by last-second moves.
 ## `data/picks.csv` (store branch): the ledger
 
 Owned by **Betting**. Append-only; once locked, only `result`, scores, `profit`
-and `close_line` change. Columns, in order:
+and `close_line` change. A bet is first graded from the day's snapshot; from the next morning every grade, score and closing line in both ledgers is held against the
+game log by team name and corrected if it differs (`ledger.recheck`), so `close_line` ends as the book's close in ESPN's after-game record. Columns, in order:
 
 `pick_id` (`<game id>-<market>`), `date`, `made_at`, `tipoff`, `game_id`, `away`, `home`,
 `neutral`, `market` (spread|total), `side` (home|away|over|under), `line`, `price`, `book`,

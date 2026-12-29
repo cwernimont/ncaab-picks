@@ -36,7 +36,7 @@ from typing import Callable
 from zoneinfo import ZoneInfo
 
 from quant import config as C
-from quant.betting import markets
+from quant.betting import ledger, markets
 from quant.data import espn, gamelog
 from quant.data import snapshots as slate
 
@@ -964,9 +964,9 @@ def settle(book: list[Paper], snapshots: dict[str, dict], today: date) -> int:
     return n
 
 
-def update(snap: dict | None, today: date) -> tuple[int, int]:
-    """The pipeline's one call: post today's paper picks, grade pending ones, save. Runs even
-    while PICKS_PAUSED is set. Returns (posted, settled)."""
+def update(snap: dict | None, today: date, log: dict[str, dict] | None = None) -> tuple[int, int, list[str]]:
+    """The pipeline's one call: post today's paper picks, grade pending ones, check every grade against the game log
+    (`ledger.recheck`), save. Runs even while PICKS_PAUSED is set. Returns (posted, settled, grades corrected)."""
     book = load()
     new = post(snap, book) if snap and snap.get("games") else []
     book += new
@@ -974,8 +974,9 @@ def update(snap: dict | None, today: date) -> tuple[int, int]:
     snaps = {d: (snap if snap and snap["date"] == d else slate.load(date.fromisoformat(d))) for d in pending}
     n = settle(book, snaps, today)
     fill_entry_at(book)
+    fixed = ledger.recheck(book, log or {})
     save(book)
-    return len(new), n
+    return len(new), n, fixed
 
 
 def fill_entry_at(book: list[Paper]) -> None:

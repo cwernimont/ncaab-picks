@@ -95,6 +95,8 @@ def update(
                 warnings.append(f"no rating for {hn if hn not in ratings else an}")
                 continue
             early = pending.get(g.id)
+            if early and early["home"] == an:  # ESPN swapped the teams overnight: keep the order the lines were stored in
+                hn, an = an, hn
             rec = snap["games"][g.id] = {
                 "id": g.id, "tipoff": g.tipoff, "neutral": g.neutral,
                 "home": hn, "away": an,
@@ -102,8 +104,14 @@ def update(
                 "lines": copy.deepcopy(early["lines"]) if early and early.get("lines") else {},
                 "result": None,
             }
-        warnings += merge(rec, g, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
+        warnings += merge(rec, facing(rec, g, crosswalk), rough_margin(rec, snap["league"]), f"{rec['away']} @ {rec['home']}")
     return snap, sorted(set(warnings))
+
+
+def facing(rec: dict, g: espn.Game, crosswalk: dict[str, str]) -> espn.Game:
+    """`g` with home and away the way `rec` stored them (espn.Game.swapped). Every merge goes through here: without it a
+    neutral-site game took the other team's score and spread (19 wrong grades, 2026-12-19 to 12-21)."""
+    return g.swapped() if rec["home"] == crosswalk.get(g.away_id) != rec["away"] else g
 
 
 def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
@@ -139,6 +147,38 @@ def merge(rec: dict, g: espn.Game, proj: float | None, label: str) -> list[str]:
     if g.final and g.home_score is not None:
         rec["result"] = {"home_score": g.home_score, "away_score": g.away_score}
     return warnings
+
+
+def recheck(today: date, log: dict[str, dict], days: int = 21) -> list[str]:
+    """Hold the last `days` snapshots against the game log ({game id: row}), which gets each score with its box score a day
+    later. Corrects a score that differs and, where the teams are stored the other way round, a spread that was too.
+    Returns what changed."""
+    notes = []
+    for k in range(1, days + 1):
+        snap, dirty = load(today - timedelta(days=k)), False
+        for i, rec in ((snap or {}).get("games") or {}).items():
+            row = log.get(i)
+            if not row or {row["home"], row["away"]} != {rec["home"], rec["away"]}:
+                continue
+            same = row["home"] == rec["home"]
+            right = {"home_score": row["h_pts" if same else "a_pts"], "away_score": row["a_pts" if same else "h_pts"]}
+            if rec.get("result") and rec["result"] != right:
+                notes.append(f"{snap['date']} {rec['away']} @ {rec['home']}: score was {rec['result']['away_score']}-{rec['result']['home_score']}, "
+                             f"is {right['away_score']}-{right['home_score']}")
+                rec["result"], dirty = right, True
+            if same or row.get("close_spread") is None:
+                continue
+            L, close = rec.get("lines") or {}, -row["close_spread"]
+            for s in filter(None, (L.get("open"), L.get("first"), L.get("latest"), *(L.get("history") or ()))):
+                x = s.get("home_spread")
+                if x is not None and x * close < 0 and min(abs(x), abs(close)) >= MIRROR_MIN:
+                    s["home_spread"], dirty = -x, True
+                    if "home_price" in s:
+                        s["home_price"], s["away_price"] = s["away_price"], s["home_price"]
+                    notes.append(f"{snap['date']} {rec['away']} @ {rec['home']}: home spread {x:+g} was the other team's")
+        if dirty:
+            save(snap)
+    return notes
 
 
 # --- Lines before the snapshot: the opener ------------------------------------
@@ -183,7 +223,7 @@ def record_lines(d: date, games: list[espn.Game], crosswalk: dict[str, str],
             continue  # non-D1 opponent
         rec = (snap or {}).get("games", {}).get(g.id)
         if rec is not None:
-            warnings += merge(rec, g, rough_margin(rec, snap["league"]), f"{an} @ {hn}")
+            warnings += merge(rec, facing(rec, g, crosswalk), rough_margin(rec, snap["league"]), f"{rec['away']} @ {rec['home']}")
             touched_snap = True
             continue
         rec = pend["games"].get(g.id)
@@ -192,10 +232,11 @@ def record_lines(d: date, games: list[espn.Game], crosswalk: dict[str, str],
                 continue  # nothing to record yet
             rec = {"id": g.id, "tipoff": g.tipoff, "neutral": g.neutral, "home": hn, "away": an,
                    "lines": {}, "result": None}
+        hn, an = rec["home"], rec["away"]
         proj = None
         if lg and hn in ratings and an in ratings:
             proj = linecheck.margin(ratings[hn].to_dict(), ratings[an].to_dict(), lg.eff, lg.tempo, g.neutral)
-        warnings += merge(rec, g, proj, f"{an} @ {hn}")
+        warnings += merge(rec, facing(rec, g, crosswalk), proj, f"{an} @ {hn}")
         if rec["lines"]:
             pend["games"][g.id] = rec
     if touched_snap:
@@ -218,7 +259,7 @@ def record_early(d: date, games: list[espn.Game], crosswalk: dict[str, str]) -> 
         if not hn or not an:
             continue
         rec = doc["games"].get(g.id) or {"id": g.id, "tipoff": g.tipoff, "neutral": g.neutral, "home": hn, "away": an, "lines": {}}
-        merge(rec, g, None, f"{an} @ {hn}")
+        merge(rec, facing(rec, g, crosswalk), None, f"{an} @ {hn}")
         if rec["lines"]:
             doc["games"][g.id] = rec
     if doc["games"]:

@@ -76,3 +76,35 @@ def test_consensus_flip_is_flagged_in_the_game_log():
 def test_the_book_has_one_name():
     """ESPN wrote "Draft Kings" on some days from 2026-12-18; studies that ask for DraftKings skipped those games."""
     assert espn.parse_lines([{"provider": {"name": "Draft Kings"}}]).book == "DraftKings"
+
+
+def test_teams_swapped_by_espn_keep_our_order(sandbox, monkeypatch):
+    # Neutral site, 2026-12-19: ESPN listed Kentucky as home in the morning and North Carolina by tip-off. The final and
+    # any later line must land on the team they belong to, or a losing bet is graded a win.
+    from dataclasses import replace
+    cross = {"h": "H", "a": "A"}
+    s, _ = run(snap(), game(-3.5, -160, 140), "2026-12-19T15:00:00Z", monkeypatch)
+    later = replace(game(4.5, 170, -200), home_id="a", away_id="h", home_name="A", away_name="H")
+    s, warns = run(s, later, "2026-12-19T16:00:00Z", monkeypatch)
+    rec = s["games"]["1"]
+    assert not warns and rec["home"] == "H" and rec["lines"]["latest"]["home_spread"] == -4.5
+    final = replace(later, state="post", status="STATUS_FINAL", home_score=74, away_score=105, lines=None)
+    s, _ = run(s, final, "2026-12-20T03:00:00Z", monkeypatch)
+    assert rec["result"] == {"home_score": 105, "away_score": 74}
+
+    # A day saved before the fix is put right from the game log, and so is the bet graded on it.
+    from datetime import date
+    from quant.betting import ledger, shadow
+    rec["result"] = {"home_score": 74, "away_score": 105}
+    rec["lines"]["latest"]["home_spread"] = 4.5
+    snapshots.save(s)
+    row = {"home": "A", "away": "H", "h_pts": 74, "a_pts": 105, "book": "DraftKings", "line_flag": "", "close_spread": 5.5,
+           "close_home_price": -108, "close_away_price": -112, "close_total": 220.5, "close_over_price": -110, "close_under_price": -110}
+    assert len(snapshots.recheck(date(2026, 12, 20), {"1": row})) == 3  # the score, and the line where it is kept twice
+    good = snapshots.load(date(2026, 12, 19))["games"]["1"]
+    assert good["result"] == {"home_score": 105, "away_score": 74} and good["lines"]["latest"]["home_spread"] == -4.5
+    assert snapshots.recheck(date(2026, 12, 20), {"1": row}) == []
+    bet = shadow.Paper("1-x", "x", "2026-12-19", "", "", "", "1", "A", "H", True, "spread", "home", "open", -3.5, -110, "DraftKings", None, None, False)
+    bet.settle("L", 74, 105)
+    assert len(ledger.recheck([bet], {"1": row})) == 1
+    assert (bet.result, bet.home_score, bet.profit, bet.close_line, bet.close_price) == ("W", 105, 0.9091, -5.5, -112)
