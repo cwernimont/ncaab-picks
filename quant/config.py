@@ -174,8 +174,9 @@ CONFIDENT_PAST = ROOT / "quant" / "betting" / "confidence_past.json"  # python -
 # Change a number here only with a new version and its reason on the line below, never to flatter the bets it then grades.
 # version 1, 2026-12-29: first thresholds. Never went live: it dropped good rules that bet the close, on its starting point alone.
 # version 2, 2026-12-29: a drop also needs the rule's own bets to average below zero by drop_z standard errors.
+# version 3, 2026-12-29: rules that bet in the last hour are judged on results, and results are never read as if they were as steady as lines.
 EVALUATOR = {
-    "version": 2, "keep": .95, "drop": .05, "drop_z": 2.58,  # chance that the rule's true return after the cut is above zero
+    "version": 3, "keep": .95, "drop": .05, "drop_z": 2.58,  # chance that the rule's true return after the cut is above zero
     "min": 30, "alone": 60,                   # bets needed at all; bets needed this season without past seasons
     "noise": .104,                             # SD of one bet's return against the close (lab.studies.evaluator fit)
     "prior": {"open": {"mean": -.0456, "spread": .0148, "drift": .0079}, "close": {"mean": -.0452, "spread": .0159, "drift": .005}},  # random rules, 2025-26 only

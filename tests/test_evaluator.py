@@ -32,3 +32,9 @@ def test_log_keeps_changes_only_and_outcomes_start_the_day_after():
             self.date, self.posted_at, self.worth = day, f"{day}T20:00:00Z", worth
     seen = EV.outcomes(log, [Bet("2027-01-01", 9), Bet("2027-01-03", .1), Bet("2027-01-07", -.1)])
     assert (seen["keep"]["n"], seen["keep"]["worth"], seen["drop"]["n"], seen["drop"]["worth"]) == (1, .1, 1, -.1)
+
+
+def test_one_loss_does_not_undo_a_season():
+    past, loss = (199, .209, .071), EV.evidence([("2027-01-01", -1.0)], "close")
+    assert EV.verdict(past, loss, "close")["verdict"] == "watch"
+    assert abs(EV.verdict(past, loss, "close")["likely"] - EV.verdict(past, None, "close")["likely"]) < .001

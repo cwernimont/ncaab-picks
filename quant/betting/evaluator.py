@@ -2,7 +2,7 @@
 Owned by the Betting desk; the same file in both. Method and checks: lab/findings/2026-12-29-evaluator.md.
 
 A rule's value is what its bets return on average after the book's cut, read from the closing line (`Paper.worth`), or from
-real results for a rule that bets the close itself. An average flatters a rule that was picked because it looked good, so
+real results for a rule that bets in the last hour or at the close itself. An average flatters a rule that was picked because it looked good, so
 every one is pulled toward what an idea picked at random is worth (EVALUATOR `mean`, `spread`): the fewer and noisier
 the bets, the harder the pull. That is the allowance for how many ideas we tried. Past seasons count, but a rule can
 change from one season to the next (`drift`), so this season's own bets come to outweigh them.
@@ -27,10 +27,16 @@ from statistics import NormalDist
 from quant import config as C
 
 N = NormalDist()
+RESULTS = ("pregame", "close")  # entries judged on results: the line has no time left to move
 FIELDS = ["date", "version", "id", "n", "worth", "chance", "verdict"]
 
 
-def evidence(bets: list[tuple[str, float]]) -> tuple[int, float, float] | None:
+def noise(entry: str) -> float:
+    """SD of one bet's return: against the closing line, or in real wins and losses for a rule too late to see the line move."""
+    return 1.0 if entry in RESULTS else C.EVALUATOR["noise"]
+
+
+def evidence(bets: list[tuple[str, float]], entry: str = "open") -> tuple[int, float, float] | None:
     """(bets, mean, its standard error) of [(day, return)]. Bets of one day move together, so whole days are the unit
     whenever that makes the error bigger."""
     n = len(bets)
@@ -41,7 +47,7 @@ def evidence(bets: list[tuple[str, float]]) -> tuple[int, float, float] | None:
     for d, x in bets:
         days[d] += x - m
     alone, by_day = (math.sqrt(sum(v * v for v in xs)) / n for xs in ([x - m for _, x in bets], days.values()))
-    return n, m, max(alone, by_day, C.EVALUATOR["noise"] / math.sqrt(n))
+    return n, m, max(alone, by_day, noise(entry) / math.sqrt(n))
 
 
 def chance(past, live, prior: dict) -> tuple[float, float]:
@@ -61,7 +67,7 @@ def verdict(past, live, entry: str = "open") -> dict:
     """{verdict, chance, likely, n, live_n}. `entry`: a rule that bets the close is held to its own prior."""
     E = C.EVALUATOR
     n, now = (past[0] if past else 0) + (live[0] if live else 0), live[0] if live else 0
-    m, p = chance(past, live, E["prior"]["close" if entry == "close" else "open"])
+    m, p = chance(past, live, E["prior"]["close" if entry in RESULTS else "open"])
     seen = [e for e in (past, live) if e]
     w = sum(e[2] ** -2 for e in seen)
     own = sum(e[1] * e[2] ** -2 for e in seen) / math.sqrt(w) if seen else 0.0  # the bets alone, in standard errors from zero
@@ -76,7 +82,7 @@ def from_replay(q: dict | None, entry: str):
         return None
     since = q.get("holdout") or {}
     q = since if (since.get("n") or 0) >= 100 else q
-    if entry == "close":
+    if entry in RESULTS:
         return (q["n"], q["roi"], 1 / math.sqrt(q["n"])) if q.get("n") and q.get("roi") is not None else None
     if q.get("worth_lo") is None or not q.get("clv_n"):
         return None
@@ -89,7 +95,7 @@ def returns(papers: list) -> list[tuple[str, float]]:
     for p in papers:
         if p.late or p.result not in ("W", "L", "P") or (p.entry == "open" and p.open_line is not None and p.line != p.open_line):
             continue  # an "opener" bet at a number that had already moved says nothing about the opener
-        x = p.profit if p.entry == "close" else p.worth
+        x = p.profit if p.entry in RESULTS else p.worth
         if x is not None:
             out.append((p.date, x))
     return out
@@ -102,7 +108,7 @@ def check(sims: int = 1500, bets: int = 400, step: int = 20, past: int = 0, entr
     called keep (`fooled`), and how often is a real one ever called drop (`missed`)? `past`: earlier bets it brings along.
     `entry`: a rule that bets the close is judged on real results, ten times noisier than the closing line."""
     E, rng = C.EVALUATOR, random.Random(seed)
-    sd = 1.0 if entry == "close" else E["noise"]
+    sd = noise(entry)
 
     def ever(true: float, what: str) -> tuple[float, float | None]:
         hits, first = 0, []
@@ -133,11 +139,11 @@ def outcomes(log: list[dict], papers: list) -> dict:
     spells = defaultdict(list)
     for row in sorted(log, key=lambda r: r["date"]):
         spells[row["id"]].append((row["date"], row["verdict"]))
-    after = defaultdict(list)
+    after = defaultdict(list)  # line-judged bets only: wins and losses would drown them
     for rule, seq in spells.items():
         for i, (start, v) in enumerate(seq):
             end = seq[i + 1][0] if i + 1 < len(seq) else "9999"
-            after[v] += returns([p for p in by_rule.get(rule, []) if p.posted_at[:10] > start and p.posted_at[:10] <= end])
+            after[v] += returns([p for p in by_rule.get(rule, []) if p.entry not in RESULTS and p.posted_at[:10] > start and p.posted_at[:10] <= end])
     out = {}
     for v in ("keep", "watch", "drop"):
         e = evidence(after[v])
@@ -194,7 +200,7 @@ def judge(rules: list, book: list, control: list, replay: dict) -> dict[str, dic
         by[p.rule].append(p)
     extra = json.loads(C.EVALUATOR_PAST.read_text()) if C.EVALUATOR_PAST.exists() else {}
     past = lambda i, entry: from_replay(replay.get(i), entry) or (tuple(extra[i]) if i in extra else None)  # noqa: E731
-    out = {r.id: verdict(past(r.id, r.entry), evidence(returns(by[r.id])), r.entry) for r in rules}
+    out = {r.id: verdict(past(r.id, r.entry), evidence(returns(by[r.id]), r.entry), r.entry) for r in rules}
     if C.CARD_RULES:
         old = [e for e in (past(i, "open") for i in C.CARD_RULES) if e]
         n = sum(e[0] for e in old)

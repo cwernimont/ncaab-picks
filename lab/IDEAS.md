@@ -575,3 +575,6 @@ verdict under 30 bets (60 this season for a rule with no past seasons). Those th
   are ten times noisier than closing lines and the starting point decides everything. The change, for every rule: a **drop** also needs the rule's own bets, all of them together, to average below zero by
   `drop_z` = 2.58 standard errors. Keep doesn't change. Test 1 now runs on both kinds of rule and both must pass; tests 2 to 4 are not run again. It was seen first that this moves verdicts on our own rules from drop to watch
   (the ones that bet the close, and the NBA's two opener totals). A watch promotes nothing.
+- **Version 3, written 2026-12-29 before it was run.** Two mistakes in reading the evidence, found on the first dry run over the real book; no threshold changes. (a) A rule judged on wins and losses was given the closing line's
+  precision, so one live loss outweighed 199 past bets: its error is now never under 1/sqrt(bets). (b) Rules that bet within the last hour were judged on a line move they have no time to get; like the ones that bet the close, they are now
+  judged on results. Test 1 is run again on both kinds.
