@@ -636,11 +636,13 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .game-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap:26px }
 .gl { display:grid; grid-template-columns:50px minmax(0, 1fr) auto; align-items:center; column-gap:11px; min-height:58px; padding:8px 6px; border-top:1px solid var(--hair); color:var(--ink) !important; font-variant-numeric:tabular-nums; transition:background .15s } .gl:hover { text-decoration:none; background:var(--surface-2) }
 .gl.picked { border-radius:14px; box-shadow:inset 0 0 0 2px var(--ink) }
-.gl-main { min-width:0 } .gl-main b { display:block; font-size:15px; font-weight:690 } .gl-main > small { display:flex; flex-wrap:wrap; column-gap:4px; font-size:12.5px; color:var(--ink-2) } .gl .short { display:none }
+.gl > .crest { justify-self:center } .gl.flat:hover { background:none } .gl.flat { grid-template-columns:50px minmax(0, 1fr); padding-block:11px } .gl-main { min-width:0 } .gl-main b { display:block; font-size:15px; font-weight:690 } .gl-main > small { display:flex; flex-wrap:wrap; column-gap:4px; font-size:12.5px; color:var(--ink-2) } .gl .short { display:none } .gl-line::before { content:"· " }
 .gl .sq-bet { display:grid; justify-items:end; gap:1px; padding:0; background:none; box-shadow:none } .gl .sq-bet b { font-size:14.5px } .gl .sq-note { margin:0; font-size:12px }
 .games-bar > span:last-child { margin-left:auto } .recap.first { margin:0 0 18px }
+.lately { margin-top:22px } .lately h4 { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font-size:16px } .lately h4 span { font-size:14px; font-weight:500; color:var(--ink-2) }
+.nights h4 { display:flex; align-items:baseline; gap:8px; margin:22px 0 8px; font-size:17px } .nights section:first-child h4 { margin-top:0 } .nights h4 span { font-size:14px; font-weight:500; color:var(--ink-2) }
 /* studies folded on a phone: the title is on the fold, so the panel inside drops its frame */
-.tuck { margin-bottom:10px } .tuck > .stage, .tuck > .card { margin:0; padding:0; border:0; background:none; box-shadow:none; border-radius:0; overflow:visible } .tuck > .stage > .stage-head h2, .tuck > .card:first-of-type > .card-head h3 { display:none } .tuck > * + .card { margin-top:22px }
+.tuck { margin-bottom:10px } .tuck > .stage, .tuck > .card { margin:0; padding:0; border:0; background:none; box-shadow:none; border-radius:0; overflow:visible } .tuck > .grid { display:block } .tuck > .grid > .card { margin:0 0 20px; padding:0; border:0; background:none; box-shadow:none } .tuck > .stage > .stage-head h2, .tuck > .card:first-of-type > .card-head h3 { display:none } .tuck > * + .card { margin-top:22px }
 @container (max-width:300px) {
   .sq .long, .sq .game-team small { display:none } .sq .short { display:inline } .sq-lines { gap:3px 8px; font-size:12.5px; grid-template-columns:minmax(0, 1fr) auto minmax(34px, auto) }
   .sq-lines.fin { gap:3px 5px; font-size:11.5px; grid-template-columns:minmax(0, 1fr) repeat(3, auto) } .sq-lines.fin small { font-size:11px } .sq .game-top span + span { display:none }
@@ -719,7 +721,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .stage .tally { margin-top:8px } .pins { margin-top:18px } .stage .pins .story { color:var(--ink) } .stage .pins:empty { display:none }
 .now-riding { margin:0 0 14px } .now-riding i { aspect-ratio:1; border-radius:6px } .waffle .wait { border-radius:50%; background:var(--ball) }
 .night { padding:14px 0; border-top:1px solid var(--hair) } .night header { display:flex; justify-content:space-between; margin-bottom:8px; font-variant-numeric:tabular-nums } .night header span { color:var(--ink-2) }
-.phone-only { display:none !important } .plots-fold { margin-bottom:16px }
+.plots-fold { margin-bottom:16px }
 
 /* ---- call it: guess a finished game's margin (js/views/callit.js, js/viz/callit.js) ---- */
 .vs.callit-vs { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr) }
@@ -775,7 +777,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .chart text { font-size:12px }
   .fly-row { grid-template-columns:40px 1fr 104px 1fr 40px; gap:7px; font-size:13.5px }
   .vs { grid-template-columns:1fr 1fr; align-items:start } .vs .mid { grid-column:1/-1; grid-row:1 }
-  .bars { grid-template-columns:1fr 1fr }
+  .bars { grid-template-columns:1fr 1fr } .fit table.data td, .fit table.data th { padding-inline:4px } .fit table.data { font-size:13.5px } .fit .row td:nth-child(2) { white-space:normal } .fit .cellbar { display:none }
   .factor { grid-template-columns:1fr 60px 42px } .factor .bar-cell, .factor .weight { grid-column:1/-1 }
   .filters > .input, .filters > .game-picker, .custom-pair .input { width:100%; min-width:0 !important } .custom-pair > span:not(.muted) { flex:1 1 140px }
   .paper-rule-row { grid-template-columns:auto 1fr } .paper-rule-row span:nth-of-type(1) { grid-column:2 } .paper-rule-row .side, .paper-rule-row .why { grid-column:1/-1; text-align:left }
@@ -783,7 +785,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .fr > b { white-space:normal; font-size:13.5px; line-height:1.3 }
   .ol-head { display:none } .ol-row > summary { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:9px 10px } .ol-rule, .ol-dot { grid-column:1/-1 } .ol-n, .ol-roi, .ol-label { text-align:left } .ol-label { align-self:end } .ol-row .k { display:block; font-size:12px; font-weight:600; color:var(--ink-2) }
   .ol-more dl { grid-template-columns:minmax(0, 1fr); gap:2px } .ol-more dd { margin-bottom:8px }
-  .bet .long, .gl .long { display:none } .bet .short, .gl .short { display:inline } .games-bar > span:last-child { margin-left:0 } .games-bar > .input { flex:1 1 0; width:0 }
+  .bet .long, .gl .long { display:none } .bet .short, .gl .short { display:inline } .gl-line { flex-basis:100% } .gl-line::before { content:none } .games-bar > span:last-child { margin-left:0 } .games-bar > .input { flex:1 1 0; width:0 }
   .pt-base-table td small { white-space:normal }
   /* Watch rules fold to one line each on a phone: name, market, holdout record, ROI. */
   .pt-watch-toggle { display:flex; align-items:baseline; gap:10px; width:100%; margin:6px 0 0; padding:12px 14px; border:0; border-radius:14px; background:var(--surface-2); font-weight:700; text-align:left; cursor:pointer }
@@ -820,12 +822,6 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .recap header small { display:none } .board-head .seg button { padding-inline:11px }
   .vs .crest { width:48px; height:48px; --s:48px !important } .vs .crest + .name { font-size:20px }
   .stamp { font-size:13px }
-  /* tables that turn into cards */
-  table.stack, table.stack tbody, table.stack tr.detail, table.stack tr.detail td { display:block } .table-wrap:has(.stack) { overflow:visible }
-  table.stack thead, table.stack thead tr { display:flex; overflow-x:auto; scrollbar-width:none; gap:6px; padding:0 6px 8px } table.stack th { flex:none; min-height:40px; display:flex; align-items:center; border:0; border-radius:99px; padding:0 13px; background:var(--surface-2) } table.stack th.sorted { background:var(--pill); color:var(--pill-ink) }
-  table.stack tr.row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px 12px; padding:14px 6px; border-top:1px solid var(--hair) }
-  table.stack tr.row td { display:block; padding:0; border:0; text-align:left; white-space:normal; font-weight:650 } table.stack tr.row td::before { content:attr(data-label); display:block; font-size:12px; font-weight:500; color:var(--ink-2) }
-  table.stack td.none { display:none !important } table.stack td.wide-cell { grid-column:1/-1; order:-1; font-size:16px } table.stack td.wide-cell::before { display:none !important }
 }
 @media print { .topbar { display:none } .reveal, .reveal * { opacity:1 !important; transform:none !important; stroke-dashoffset:0 !important } }
 @media (max-width:700px) {
@@ -833,8 +829,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .rungs { margin:16px 0 2px } .ladder { min-height:236px } .grade-hero { flex-wrap:nowrap; gap:14px } .grade-who { flex:1 1 0; min-width:0; font-size:14px } .grade-name { font-size:19px } .cat { padding-top:10px; margin-top:8px } .cat-head { margin-bottom:0 }
   .words { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; white-space:nowrap }
   .ride { flex-direction:column; align-items:stretch; gap:8px }
-  .desk-only { display:none !important } table.stack tr.row td.phone-only { display:block !important; order:1 } table.stack td.phone-only.wide-cell { font-size:14px }
-  .pocket { display:grid; grid-template-columns:86px repeat(var(--n), minmax(0, 1fr)); gap:3px 10px; font-variant-numeric:tabular-nums } .pocket small { font-size:12px; font-weight:500; color:var(--ink-2) }
+  .desk-only { display:none !important }
 }
 @media (max-width:700px) {
   .facts { display:grid; grid-template-columns:repeat(4, auto); justify-content:space-between; gap:12px 14px } .facts > * { justify-content:start; align-content:start } .facts dt { max-width:11ch; line-height:1.25 }
@@ -850,3 +845,5 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .topbar-inner .more-menu:not([hidden]) { position:fixed; top:auto; right:10px; bottom:calc(76px + env(safe-area-inset-bottom)) }
   main { padding-bottom:24px } footer.site { padding-bottom:calc(96px + env(safe-area-inset-bottom)) }
 }
+/* the smallest phones: the name gives way so the header stays two rows */
+@media (max-width:350px) { .brand h1 { display:none } .tabs a, .more-tab { padding-inline:4px !important; font-size:12.5px } .fit table.data, .fit table.data th { font-size:12px } .fit .crest { display:none } .fit table.data td, .fit table.data th { padding-inline:3px } }

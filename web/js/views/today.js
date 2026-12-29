@@ -143,7 +143,7 @@ const shownScores = new Map(); // so a number swells only when it changes
 const tidy = (v) => fmt.num(v).replace(/\.0$/, "");
 const say = (g, v) => (!Number.isFinite(v) ? "—" : fmt.line(+(lineOf(g).home_spread > 0 ? -v : v).toFixed(1))); // both spreads are said for the team DraftKings favors, so the two numbers compare at a glance
 // What a game shows however it is drawn: the bet between our number and the line, how it stands, and its link.
-function reading(g, D, A, open) {
+export function reading(g, D, A, open) {
   const ph = phase(g), sc = scoreOf(g), b = betsOn(D, g, A).main, c = lineOf(g);
   const how = b && sc ? Math.sign(margin(b, sc)) : null, done = ph === "final" && how != null, mine = b?.market === "total" && !done && !(b.side === "over" ? how > 0 : how < 0);
   // A total isn't winning or losing until it is decided, so its square stays orange and says the pace.
@@ -175,12 +175,12 @@ function gameSquare(g, D, A, open) {
     h("div", { class: "sq-bet" }, h("small", { text: b ? (b.paper ? "Paper pick" : "Our lean") : "No lean" }), bet, h("small", { class: "sq-note", text: note })));
 }
 // The same game in one line, for a long slate.
-function gameRow(g, D, A, open) {
+export function gameRow(g, D, A, open) {
   const { ph, sc, b, c, fav, note, bet, attrs } = reading(g, D, A, open);
   const team = (k) => [h("span", { class: "long", text: g[k] }), h("span", { class: "short", text: abbr(D, g[k]) }), sc ? [" ", scored(g, k, sc)] : null];
   const line = [Number.isFinite(c.home_spread) ? `${abbr(D, g[fav])} ${say(g, c.home_spread)}` : null, Number.isFinite(c.total) ? tidy(c.total) : null].filter(Boolean).join(" · ");
   return h("a", { class: `gl ${ph}` + (b?.paper ? " picked" : ""), title: b?.paper ? "Paper pick" : null, ...attrs }, h("span", { class: "bet-who" }, crest(D, g.away, 28), crest(D, g.home, 28)),
-    h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipTime(g.tipoff), line ? h("span", { class: sc ? "long" : "", text: "· " + line }) : null)),
+    h("div", { class: "gl-main" }, h("b", {}, team("away"), sc ? ", " : " at ", team("home")), h("small", {}, ph === "live" ? h("span", { class: "live" }, h("i"), sc?.text || PHASE.live) : PHASE[ph] || tipTime(g.tipoff), line ? h("span", { class: "gl-line" + (ph === "next" ? "" : " long"), text: line }) : null)),
     h("div", { class: "sq-bet" }, bet, h("small", { class: "sq-note", text: note })));
 }
 
