@@ -90,7 +90,7 @@ function teamSelect(D, value, onChange, id, help) {
   const dl = h("datalist", { id }, D.teamNames.map((n) => h("option", { value: n })));
   inp.addEventListener("focus", () => inp.select());
   inp.addEventListener("change", () => {
-    const exact = D.teamNames.find((t) => fit(t, inp.value, D.looks?.[t]?.[0]) === 6);
+    const exact = D.teamNames.find((t) => fit(t, inp.value, D.looks?.[t]?.[0]) === 6 || fit(D.fullName(t), inp.value) === 6);
     if (exact) { help.replaceChildren(); if (exact !== value) onChange(exact); else inp.value = value; } else if (inp.value) help.replaceChildren(missing(D, inp.value, onChange));
   });
   return h("span", {}, inp, dl);
@@ -249,8 +249,13 @@ export default function render(root, D, params, { peek = false, redraw = () => d
     await Promise.all([riffle(at[0], names, two[0], 900), riffle(at[1], names, two[1], 1300)]);
     if (root.contains(at[0])) D.go("matchup", { custom: 1, away: two[0], home: two[1], neutral: 1 });
   };
+  // The game before and the one after, without opening the list.
+  const step = (by) => {
+    const to = picked ? upcoming[upcoming.indexOf(picked) + by] : null, name = by > 0 ? "Next game" : "Previous game";
+    return picked ? h("button", { type: "button", class: "btn step", disabled: !to, title: to ? `${to.away} at ${to.home}` : name, "aria-label": to ? `${name}: ${to.away} at ${to.home}` : `${name}: none`, onclick: () => to && pick(gameKey(to)), text: by > 0 ? "›" : "‹" }) : null;
+  };
   const controls = h("div", { class: "filters" },
-    upcoming.length ? gamePicker(D, upcoming, picked ? gameKey(picked) : "custom", pick) : null,
+    upcoming.length ? h("div", { class: "game-step" }, step(-1), gamePicker(D, upcoming, picked ? gameKey(picked) : "custom", pick), step(1)) : null,
     custom
       ? h("div", { class: "custom-pair" },
         teamSelect(D, away, (v) => { away = v; update(); }, "dl-away", help),

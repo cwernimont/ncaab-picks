@@ -43,6 +43,9 @@ export function clear(el) {
 }
 
 // ---- formatting -------------------------------------------------------------
+// How many rows a list opens with: nobody should have to press a button to see one more.
+export const atFirst = (total, few) => (total <= few + 2 ? total : few);
+
 export const fmt = {
   num: (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(d)),
   signed: (x, d = 1) => { // a value that rounds to zero carries no sign

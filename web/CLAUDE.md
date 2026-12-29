@@ -41,6 +41,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   finger. A sideways swipe turns to the next or previous game, except on a chart, on anything that scrolls sideways and from the
   screen's edge. Scrolled down, only a hard swipe that runs to the bottom of the screen closes it (`HARD`), so a flick back up
   the page still scrolls
+- `js/fresh.js`: keeping an open app current. Pulling the page down updates it, only in the Home Screen app (a browser has its own); every three minutes
+  on screen it asks whether the desk has published and offers "New numbers", never moving the page by itself. New data is swapped in only once all of
+  it has arrived. A file that couldn't be read is said so (`D.partial`, `D.offline`): an unread record must never look like an empty one
+- NBA teams go by nickname on the page (`short` in `js/sports.js`); `D.fullName(team)` is the whole name, for searches and Teams' heading
 - `js/viz/backdrop.js`: the ink sketches in a wide screen's margins (plays, equations, a brain, curves), at 30% in
   `.wing`. Decoration, never data. The equations are the desk's real ones: keep them true. It stops under an open
   dialog, isn't drawn under 1480px, and is a still picture under reduced motion

@@ -6,11 +6,11 @@ import { bump } from "./motion.js";
 const KEY = "quant.follow";
 let memory = null; // when the browser won't save, it still holds until the page closes
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || memory || {}; } catch { return memory || {}; } };
-export const following = (D) => new Set((load()[D.sport.id] || []).filter((t) => !D.teams || D.teams[t]));
+export const following = (D) => new Set((load()[D.sport.id] || []).map(D.label).filter((t) => !D.teams || D.teams[t]));
 export const yours = (set, g) => set.has(g.home) || set.has(g.away);
 
 function toggle(D, team) {
-  const all = load(), now = new Set(all[D.sport.id] || []), on = !now.has(team);
+  const all = load(), now = new Set((all[D.sport.id] || []).map(D.label)), on = !now.has(team);
   if (on) now.add(team); else now.delete(team);
   memory = { ...all, [D.sport.id]: [...now] };
   try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* kept in memory */ }

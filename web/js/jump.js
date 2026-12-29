@@ -34,7 +34,7 @@ export function jump(D, views) {
   const all = D.missing ? [] : [
     ...[...D.games.filter((g) => g.date === D.meta.today), ...(D.meta.preview || [])].map((g) => ({ kind: g.date === D.meta.today ? "Today" : "Tomorrow", name: `${g.away} at ${g.home}`, note: tipTime(g.tipoff), team: g.home, bonus: -0.1,
       run: () => D.go("matchup", { game: g.id, away: g.away, home: g.home, neutral: g.neutral ? 1 : 0 }) })),
-    ...D.teamNames.map((t) => ({ kind: "Team", name: t, note: `#${D.teams[t].rank} · ${D.teams[t].record}`, team: t, abbr: D.looks?.[t]?.[0], bonus: 0.5, run: () => D.go("teams", { team: t }) })),
+    ...D.teamNames.map((t) => ({ kind: "Team", name: D.fullName(t), note: `#${D.teams[t].rank} · ${D.teams[t].record}`, team: t, abbr: D.looks?.[t]?.[0], bonus: 0.5, run: () => D.go("teams", { team: t }) })),
   ];
   const pages = [...views.map(([id, label]) => ({ kind: "Page", name: label, bonus: 0.2, run: () => D.go(id) })),
     { kind: "Play", name: "Surprise matchup", note: "two teams, no bet attached", bonus: 0.2, run: () => D.go("matchup", { surprise: Date.now() % 1e6 }) }];
@@ -44,7 +44,7 @@ export function jump(D, views) {
   const draw = () => {
     const q = input.value.trim();
     rows = q ? [...all, ...pages].map((r) => [r, fit(r.name, q, r.abbr) ]).filter(([, v]) => v).sort((a, b) => b[1] + b[0].bonus - a[1] - a[0].bonus).slice(0, 9).map(([r]) => r) : pages;
-    if (!rows.length) rows = nearest(D.teamNames || [], q).map((t) => all.find((r) => r.kind === "Team" && r.name === t));
+    if (!rows.length) rows = nearest(D.teamNames || [], q).map((t) => all.find((r) => r.kind === "Team" && r.team === t));
     at = 0;
     list.replaceChildren(...(rows.length ? rows.map((r, i) => h("button", { type: "button", id: "jump-" + i, role: "option", tabindex: -1, onclick: () => go(r), onpointermove: () => { if (at !== i) { at = i; mark(); } } },
       r.team ? crest(D, r.team, 28) : h("span", { class: "crest page", "aria-hidden": "true", text: r.name[0] }), h("b", { text: r.name }), h("small", { text: [r.kind, r.note].filter(Boolean).join(" · ") }))) : [h("p", { text: `Nothing called "${q}" here.` })]));

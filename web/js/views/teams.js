@@ -34,7 +34,7 @@ export default function render(root, D, params) {
   let hits = null;
   const choice = (t) => h("button", { type: "button", class: "btn", onclick: () => { search.value = ""; lookFor(); pick(t); } }, crest(D, t, 22), t);
   const lookFor = () => {
-    const q = search.value.trim(), score = (t) => fit(t, q, D.looks?.[t]?.[0]);
+    const q = search.value.trim(), score = (t) => Math.max(fit(t, q, D.looks?.[t]?.[0]), fit(D.fullName(t), q));
     hits = q ? byRank.filter(score).sort((a, b) => score(b) - score(a)) : null;
     map?.find(hits && new Set(hits)); table();
     const near = q && !hits.length ? nearest(byRank, q) : [];
@@ -66,7 +66,7 @@ export default function render(root, D, params) {
   const show = () => {
     const t = D.teams[team];
     const body = h("div", { class: "team-card reveal" },
-      h("div", { class: "team-id" }, crest(D, team, 72), h("h3", {}, team, " ", star(D, team)), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
+      h("div", { class: "team-id" }, crest(D, team, 72), h("h3", {}, D.fullName(team), " ", star(D, team)), h("div", { class: "muted", text: `#${t.rank} · ${t.record} · ${t.conf}` })),
       h("div", { class: "bars" }, FACTORS.filter((k) => t[k] != null).map(bar)),
       h("div", {}, h("a", { class: "btn", href: "#rubric?" + new URLSearchParams({ team }), text: "Grade this team" })));
     profile.replaceChildren(card(null, null, body, lately(D, team)));
