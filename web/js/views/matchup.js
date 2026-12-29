@@ -24,6 +24,25 @@ const SECTIONS = [
 // Offense of one side vs the matching defensive stat of the other.
 const CLASHES = [["efg_o", "efg_d", "Shooting"], ["to_o", "to_d", "Ball security vs pressure"], ["orb_o", "orb_d", "Offensive glass"], ["ftr_o", "ftr_d", "Getting to the line"]];
 
+// The biggest gaps between one team's offense and the other's defense, said in words. Percentiles, so 1 is
+// the best in the league at that end; a gap under a third of the league isn't worth a sentence.
+const SAY = {
+  efg_o: [(o, d) => `${o} should find good shots`, (o, d) => `${d} should make shots hard`, "shooting", "defending shots"],
+  to_o: [(o, d) => `${o} should keep the ball`, (o, d) => `${d} should force turnovers`, "holding on to the ball", "forcing turnovers"],
+  orb_o: [(o, d) => `${o} should get second chances`, (o, d) => `${d} should clean the glass`, "offensive rebounding", "keeping teams off the glass"],
+  ftr_o: [(o, d) => `${o} should get to the line`, (o, d) => `${d} should keep them off the line`, "getting to the line", "avoiding fouls"],
+};
+function mismatches(D, away, home) {
+  const n = D.teamNames.length, out = [];
+  for (const [o, d] of [[away, home], [home, away]]) for (const [ok, dk] of CLASHES) {
+    const po = D.pct[o][ok], pd = D.pct[d][dk];
+    if (po == null || pd == null || Math.abs(po - pd) < 1 / 3 || Math.max(po, pd) < 0.5) continue; // and the better one has to be good at it
+    const [good, bad, what, stop] = SAY[ok], up = po > pd;
+    out.push({ size: Math.abs(po - pd), team: up ? o : d, head: (up ? good : bad)(o, d), why: `${o} ranks #${rankOf(po, n)} at ${what}. ${d} ranks #${rankOf(pd, n)} at ${stop}.` });
+  }
+  return out.sort((a, b) => b.size - a.size).slice(0, 4);
+}
+
 function halfbar(p, side, color) {
   return h("div", { class: "halfbar " + side }, h("i", { class: "wide", style: `width:${Math.round((p ?? 0) * 100)}%;background:${color}` }));
 }
@@ -302,14 +321,21 @@ export default function render(root, D, params, { peek = false, redraw = () => d
   const legend = h("p", { class: "small muted", style: "margin:0 0 8px" },
     `Bars show ${D.sport.league} percentile (longer = better). The stronger value in each row is darker.`);
 
-  const grid = h("div", { class: "grid g2", style: "margin-top:16px" });
+  const tilt = mismatches(D, away, home), words = card("The biggest mismatches", tilt.length ? "One team's offense against the other's defense, from this season's box scores. They describe the game. They aren't a bet." : "No offense here is far better or worse than the defense it faces.",
+    tilt.length ? h("div", { class: "game-list" }, tilt.map((m) => h("div", { class: "gl flat" }, crest(D, m.team, 36), h("div", { class: "gl-main" }, h("b", { text: m.head }), h("small", { text: m.why }))))) : null);
+  words.style.marginTop = "16px";
+  root.append(words);
+
+  const grid = h("div", { class: "grid g2", style: "margin-top:16px" }), rest = h("div", { class: "grid g2" });
   grid.append(card(`When ${away} has the ball`, `${away} offense vs ${home} defense`,
     reveal(h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, o, d, l))))));
   grid.append(card(`When ${home} has the ball`, `${away} defense vs ${home} offense`,
     reveal(h("div", { class: "fly" }, CLASHES.map(([o, d, l]) => clashRow(D, away, home, d, o, l))))));
   for (const sec of SECTIONS) {
-    grid.append(card(sec.title, sec.sub, sec === SECTIONS[0] ? legend : null,
+    rest.append(card(sec.title, sec.sub, sec === SECTIONS[0] ? legend : null,
       reveal(h("div", { class: "fly" }, sec.rows.map(([k]) => row(D, away, home, k))))));
   }
-  root.append(grid);
+  // A phone gets the words above, and every table behind one line.
+  if (innerWidth < 700) root.append(h("details", { class: "card fold-card tuck", style: "margin-top:16px" }, h("summary", { text: "Every number, side by side" }), grid, rest));
+  else { grid.append(...rest.children); root.append(grid); }
 }

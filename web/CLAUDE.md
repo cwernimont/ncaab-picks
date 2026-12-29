@@ -55,6 +55,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   choice is kept in `localStorage` (`quant.games`). Last night's recap leads until the day's first tip, then goes below the games
 - Paper trades puts bets and results first. The studies under them go through `tuck()`: open on a wide screen, folded on a
   phone and drawn when opened, since a chart needs its width
+- Matchup names the biggest mismatches in words (`mismatches()`: an offense and the defense it faces a third of the league apart),
+  then the tables, behind one line on a phone. Teams' card lists a team's next game and its last five (`lately()`), and Games
+  is `gameRow` by night on a phone (`nights()`), the sortable table on a wide screen
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
   line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four

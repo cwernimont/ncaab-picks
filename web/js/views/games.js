@@ -3,11 +3,13 @@ import { h, fmt, card, empty, shortDate, tipTime } from "../util.js";
 import { scatter, histogram } from "../charts.js";
 import { filterRow, inRange } from "../filters.js";
 import { crest } from "../crest.js";
-import { played, phase, scoreOf } from "../score.js";
+import { margin, played, phase, scoreOf } from "../score.js";
+import { advice, betsOn } from "../advice.js";
+import { gameRow } from "./today.js";
 import { replay } from "../viz/replay.js";
 import { gameDrill, sortableTable } from "./drill.js";
 
-const state = { range: "30", status: "all", q: "", measure: 0, charts: false };
+const state = { range: "30", status: "all", q: "", measure: 0, charts: false, shown: 30 };
 
 export default function render(root, D, params) {
   const picksByGame = new Map(D.picks.map((p) => [p.date + ":" + p.game_id, p]));
@@ -49,20 +51,20 @@ export default function render(root, D, params) {
     const order = h("select", { class: "input" }, ["Home spread", "Total"].map((text,i) =>
       h("option", { text, value: i, selected: i === state.measure })));
     order.addEventListener("change", () => { state.measure = Number(order.value); draw(); });
-    root.append(card(`${rows.length} games`, "Our number, the closing line, and what happened. Select a game for the full story.",
-      h("label", { class: "desk-only" }, "Sort comparison columns by ", order), sortableTable([
+    if (innerWidth < 700) root.append(card(`${rows.length} games`, "A lean is the side our number favors, not a bet. Tap a game for its page.", nights(D, rows, openGame)), h("div", { style: "height:16px" }), plots);
+    else root.append(card(`${rows.length} games`, "Our number, the closing line, and what happened. Select a game for the full story.",
+      h("label", {}, "Sort comparison columns by ", order), sortableTable([
       { key: "date", label: "Date", render: (g) => shortDate(g.date) },
-      { key: "game", label: "Game", wide: true, sort: (g) => g.away, render: (g) => h("span", { class: "with-crests" }, crest(D, g.away, 24), crest(D, g.home, 24), ` ${g.away} at ${g.home}${g.neutral ? " (N)" : ""}`) },
+      { key: "game", label: "Game", sort: (g) => g.away, render: (g) => h("span", { class: "with-crests" }, crest(D, g.away, 24), crest(D, g.home, 24), ` ${g.away} at ${g.home}${g.neutral ? " (N)" : ""}`) },
       ...["Measure", "Model", "Market", "Actual", "Model error", "Market error"].map((label, i) => ({
-        key: "accuracy" + i, label, right: i !== 0, only: "desk",
+        key: "accuracy" + i, label, right: i !== 0,
         sort: g => i ? Number(gameRows(g)[state.measure][i].replace("−", "-")) || 0 : g.home,
         render: g => h("div", { class: "paired" }, gameRows(g).map(row => h("span", { text: row[i] }))),
       })),
-      { key: "pocket", label: "Model, market, actual", only: "phone", wide: true, render: (g) => pocket(g) },
-      { key: "gap", only: "desk", label: "Spread gap", right: true, sort: g => gap(g) ?? -1, render: g => fmt.num(gap(g)) },
+      { key: "gap", label: "Spread gap", right: true, sort: g => gap(g) ?? -1, render: g => fmt.num(gap(g)) },
       { key: "score", label: "Final or tip", right: true, sort: (g) => (g.result ? 1 : 0), render: (g) => h("span", { "data-live": g.id }, standingText(g)) },
       { key: "pick", label: "Pick", sort: (g) => (picksByGame.has(g.date + ":" + g.id) ? 1 : 0), render: (g) => picksByGame.get(g.date + ":" + g.id)?.selection || "" },
-    ], rows, { sortKey: "date", stack: true, rowKey: (g) => g.date + g.id, detail: (g) => gameDrill(g, picksByGame.get(g.date + ":" + g.id), D) })), h("div", { style: "height:16px" }), plots);
+    ], rows, { sortKey: "date", rowKey: (g) => g.date + g.id, detail: (g) => gameDrill(g, picksByGame.get(g.date + ":" + g.id), D) })), h("div", { style: "height:16px" }), plots);
     plots.addEventListener("toggle", () => { state.charts = plots.open; if (plots.open) drawPlots(); });
 
     const drawPlots = () => {
@@ -95,6 +97,7 @@ export default function render(root, D, params) {
   draw();
   const onScores = () => {
     if (!root.contains(rest)) return document.removeEventListener("scores", onScores);
+    rest.querySelector(".nights")?.redraw();
     for (const el of rest.querySelectorAll("[data-live]")) { const g = D.games.findLast((x) => String(x.id) === el.dataset.live); if (g) el.textContent = standingText(g); }
   };
   document.addEventListener("scores", onScores);
@@ -105,10 +108,23 @@ function standingText(g) {
   const sc = scoreOf(g), ph = phase(g);
   return sc ? `${sc.away}-${sc.home}${sc.final ? "" : ", " + sc.text}` : ph === "next" ? tipTime(g.tipoff) : ph === "off" ? "Called off" : "Awaiting score";
 }
-// Both markets as a small grid, for a phone: a row each, so a number always sits by its name.
-function pocket(g) {
-  const rows = gameRows(g), cols = ["Model", "Market", ...(finalScore(g.result) ? ["Actual"] : [])];
-  return h("div", { class: "pocket", style: `--n:${cols.length}` }, h("span"), cols.map((c) => h("small", { text: c })), rows.map(([name, ...v]) => [h("small", { text: name }), cols.map((_, i) => h("b", { text: v[i] }))]));
+// A phone reads the same nights as one line a game, with how our leans did on each.
+function nights(D, rows, open) {
+  const A = advice(D), host = h("div", { class: "nights" }), of = (g) => A.get(g.date + ":" + g.id) || {};
+  const byTip = [...rows].sort((a, b) => b.date.localeCompare(a.date) || a.tipoff.localeCompare(b.tipoff));
+  const draw = () => {
+    const days = new Map(), whole = new Map(), add = (m, g) => m.set(g.date, [...(m.get(g.date) || []), g]);
+    byTip.slice(0, state.shown).forEach((g) => add(days, g));
+    byTip.filter((g) => days.has(g.date)).forEach((g) => add(whole, g));
+    host.replaceChildren(...[...days].map(([day, gs]) => {
+      const done = whole.get(day).map((g) => { const b = betsOn(D, g, of(g)).main, sc = scoreOf(g); return b && sc?.final ? Math.sign(margin(b, sc)) : 0; }), w = done.filter((x) => x > 0).length, l = done.filter((x) => x < 0).length;
+      return h("section", {}, h("h4", {}, day === D.meta.today ? "Today" : shortDate(day), h("span", { text: w + l ? `our leans ${w}-${l}` : whole.get(day).length })),
+        h("div", { class: "game-list" }, gs.map((g) => gameRow(g, D, of(g), open))));
+    }), ...(byTip.length > state.shown ? [h("button", { type: "button", class: "btn more", onclick: () => { state.shown += 60; draw(); }, text: `Show more (${state.shown} of ${byTip.length})` })] : []));
+  };
+  host.redraw = draw;
+  draw();
+  return host;
 }
 
 function gap(g) {
