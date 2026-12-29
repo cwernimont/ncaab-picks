@@ -50,13 +50,22 @@ def warn(msg: str) -> None:
     print(f"::warning::{msg}", flush=True)  # shows on the GitHub run page
 
 
+FAILED = []  # the steps of this run that broke and must not stay broken unseen
+
+
 def attempt(label: str, fn, *args):
-    """Run one fetch-dependent step; on failure warn and carry on."""
+    """Run one fetch-dependent step; on failure warn and carry on. A failure in ours, not a slow ESPN, also makes `quant`
+    exit with C.PARTIAL: what was done is still saved, and the desk's alarm counts it."""
     try:
         return fn(*args)
     except Exception as e:
-        warn(f"{label} failed: {e}")
+        warn(f"{label} failed: {type(e).__name__}: {e}")
+        if label in MUST_WORK:
+            FAILED.append(label)
         return None
+
+
+MUST_WORK = {"collecting results", "ratings", "openers", "checking results", "the game log", "shadow book", "warehouse", "site"}
 
 
 def collect_results(today: date, cross: dict[str, str]) -> None:
@@ -154,12 +163,12 @@ def run(today: date) -> None:
         log(f"shadow book: {posted[0]} paper picks posted, {posted[1]} graded")
         for note in posted[2]:
             warn(f"corrected paper bet: {note}")
-    warehouse.build()             # Data: SQL warehouse for R&D / Model / anyone
+    attempt("warehouse", warehouse.build)  # Data: SQL warehouse for R&D / Model / anyone. A page that won't build must not cost the day's lines
     tomorrow = today + timedelta(days=1)
     upcoming = ahead.get(tomorrow)
     if upcoming is None:
         upcoming = attempt("tomorrow's market preview", espn.fetch_scoreboard, tomorrow) or []
-    export.write(book, today, export.preview_rows(tomorrow, upcoming, cross))
+    attempt("site", lambda: export.write(book, today, export.preview_rows(tomorrow, upcoming, cross)))
     s = ledger.summarize(book)
     log(f"season: {s['w']}-{s['l']}-{s['p']}, {s['profit']:+.1f}u")
 
@@ -356,4 +365,4 @@ def main(argv=None) -> int:
         collect_history(int(first), int(last or first))
     else:
         build_prior(a.season or gamelog.season_for(today))
-    return 0
+    return C.PARTIAL if FAILED else 0
