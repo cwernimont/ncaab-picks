@@ -5376,7 +5376,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T19:00Z"
   },
   "401920361": {
@@ -8275,16 +8275,25 @@
       "over_price": -111,
       "total": 149.5,
       "under_price": -109
+     },
+     {
+      "at": "2026-12-29T20:16:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -11.5,
+      "over_price": -104,
+      "total": 149.5,
+      "under_price": -116
      }
     ],
     "latest": {
-     "at": "2026-12-29T12:50:41Z",
+     "at": "2026-12-29T20:16:00Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": -11.5,
-     "over_price": -111,
+     "over_price": -104,
      "total": 149.5,
-     "under_price": -109
+     "under_price": -116
     },
     "open": {
      "home_spread": -12.5,
