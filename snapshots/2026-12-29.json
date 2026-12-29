@@ -7078,16 +7078,25 @@
       "over_price": -104,
       "total": 127.5,
       "under_price": -116
+     },
+     {
+      "at": "2026-12-29T19:22:01Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -4.5,
+      "over_price": -112,
+      "total": 126.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-29T15:37:00Z",
+     "at": "2026-12-29T19:22:01Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": -4.5,
-     "over_price": -104,
-     "total": 127.5,
-     "under_price": -116
+     "over_price": -112,
+     "total": 126.5,
+     "under_price": -108
     },
     "open": {
      "home_spread": -4.5,
@@ -8290,12 +8299,21 @@
       "over_price": -115,
       "total": 144.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-29T19:22:01Z",
+      "away_price": -118,
+      "home_price": -102,
+      "home_spread": -6.5,
+      "over_price": -115,
+      "total": 144.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-29T12:05:41Z",
-     "away_price": -113,
-     "home_price": -107,
+     "at": "2026-12-29T19:22:01Z",
+     "away_price": -118,
+     "home_price": -102,
      "home_spread": -6.5,
      "over_price": -115,
      "total": 144.5,
@@ -8521,16 +8539,25 @@
       "over_price": -109,
       "total": 139.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-29T19:22:01Z",
+      "away_price": -117,
+      "home_price": -103,
+      "home_spread": 5.5,
+      "over_price": -111,
+      "total": 138.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-29T18:07:00Z",
-     "away_price": -102,
-     "home_price": -119,
-     "home_spread": 6.5,
-     "over_price": -109,
-     "total": 139.5,
-     "under_price": -111
+     "at": "2026-12-29T19:22:01Z",
+     "away_price": -117,
+     "home_price": -103,
+     "home_spread": 5.5,
+     "over_price": -111,
+     "total": 138.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": 3.5,
