@@ -504,7 +504,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401906790": {
@@ -2241,7 +2241,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401911344": {
@@ -4221,7 +4221,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401918094": {
@@ -7170,7 +7170,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401921190": {
@@ -7968,7 +7968,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401921830": {
@@ -10926,7 +10926,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401926140": {
