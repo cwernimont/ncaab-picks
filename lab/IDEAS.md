@@ -20,6 +20,7 @@ register: what was going to be tested, written before the run, and what came of 
 - [#92](https://github.com/cwernimont/ncaab-picks/issues/92) Study: do our live opener bets move less than the replay said?
 - [#97](https://github.com/cwernimont/ncaab-picks/issues/97) Study: which openers go up before we look, and are they worth betting?
 - [#108](https://github.com/cwernimont/ncaab-picks/issues/108) Study: does the market number want a 40-day memory, not 20?
+- [#149](https://github.com/cwernimont/ncaab-picks/issues/149) Study: how long does a higher-confidence number last? Waits for 60 such bets
 
 | Idea | Why the market might miss it | Market | Status |
 |---|---|---|---|
