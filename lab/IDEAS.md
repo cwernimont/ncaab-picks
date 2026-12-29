@@ -511,3 +511,15 @@ The rules read our number after it is scaled to the day's lines. The replay scal
 
 `market_memory`'s spread half-life, 20 against 40 days, on spread games from 2026-12-29 to the season's end; everything else as frozen. **Passes if** 40 has the lower error against the next close, whole 95% range (days resampled) below
 zero, and its forecast of the open-to-close move is no worse. Then a `handoff` issue for 2028; otherwise 20 stays. **Seen before:** both settings on games to 2026-12-27. The paper rules (#89) don't change either way this season.
+
+### Fade the crowd in national TV games (#134). Pre-registered 2026-12-29 before any run (`lab/studies/tv_fade.py`)
+
+The owner wants us betting against the public. Past bet and money percentages aren't free and cleared for us yet, so this is a **stand-in**: the games casual bettors can watch, and the sides they are known to like.
+
+- **National TV:** ESPN's schedule lists the game on ABC, CBS, Fox, NBC, ESPN, ESPN2, FS1, TNT, TBS or truTV. Before March 15, so no NCAA tournament. Every other game is the comparison.
+- **Two bets, no cuts:** the underdog at the closing spread, and the under at the closing total, in every national TV game. -110 where no price is saved.
+- **Explore** 2016-2021 (totals start in 2018). **Holdout** 2022, 2023, 2026 and 2027 to 2026-12-27, opened once and only for a bet that passes explore.
+- **Passes** if explore beats 52.38% with one-sided p < 0.025 against 50% (half of 0.05, for two bets), and the holdout beats 52.38% on 200+ bets and makes money. A pass is a paper rule on watch, nothing more.
+- **Shown only:** games not on TV, and each season.
+- **Seen before:** these closes by many studies, favorites and unders among them; never by TV. How many games each channel showed was counted before this was written, no results.
+- **What a fail means:** this stand-in doesn't pay. It can't say what real bet percentages would do. **Expected:** fails.
