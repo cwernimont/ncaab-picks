@@ -46,6 +46,22 @@ def games_rows(look: dict | None = None) -> list[dict]:
     return out
 
 
+def moves_doc() -> dict:
+    """How each game's line moved: {game id: [[minutes since 1970, home spread, total], ...]}, one row where either
+    number changed. Prices are left out. Waiting games come from the pending files; a saved day's record wins."""
+    out = {}
+    for f in [*sorted(C.PENDING.glob("*.json")), *sorted(C.SNAPSHOTS.glob("*.json"))]:
+        for i, g in slate.read(f)["games"].items():
+            path = []
+            for q in (g.get("lines") or {}).get("history") or []:
+                now = [q.get("home_spread"), q.get("total")]
+                if now != [None, None] and (not path or path[-1][1:] != now):
+                    path.append([int(datetime.fromisoformat(q["at"].replace("Z", "+00:00")).timestamp() // 60), *now])
+            if path:
+                out[i] = path
+    return out
+
+
 def first_look(today: date, listed: list[dict] | None = None) -> dict | None:
     """Today before its first full run: the games whose lines the desk already holds, plus the rest of the
     schedule (`listed`, as `preview_rows`), projected with the ratings we have. None once the day is saved.
@@ -232,6 +248,7 @@ def write(ledger: list[Pick], today: date, preview=None, todays=None) -> None:
     if C.WAREHOUSE.exists():
         shutil.copy(C.WAREHOUSE, data / "quant.db")  # downloadable SQL warehouse
     dump("games_table.json", as_table(games_rows(first_look(today, todays))))
+    dump("moves.json", moves_doc())
     dump("picks.json", picks_rows(ledger))
     dump("research.json", research.report())
     dump("outliers.json", outliers_doc())
