@@ -95,6 +95,8 @@ divisions are written down in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). That fil
 4. **Close by pull request** (`Closes #N`), so the finding and the issue stay tied. Standing issues say so and stay open.
 5. **Still the owner's call:** `LIVE_RULES`, `PICKS_PAUSED`, the promotion bar, and what goes on the card.
 6. **End with a list:** closed, opened, still waiting and until when.
+7. **Don't wait for what you can do now** (the owner, 2026-12-29). When the data a check needs already exists, run it now, on a copy if the live
+   run comes later, and call it a preview. Wait only for games or bets that haven't happened, or for a study's registered date or count.
 
 ## Tools for the statistical divisions (R&D, Model)
 
