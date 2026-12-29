@@ -731,8 +731,11 @@
      "team": "Arizona"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 61,
+    "home_score": 91
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T02:00Z"
   },
   "401911388": {
