@@ -74,6 +74,9 @@ def games(book: str | None = None) -> list[dict]:
             out.append({**r, "season": s, "book_ml": want, "won": "home" if r["h_pts"] > r["a_pts"] else "away",
                         "open": {"home": v[0], "away": v[1]} if v[0] and v[1] else None,
                         "close": {"home": v[2], "away": v[3]}})
+    todo = sum(r["game_id"] not in ml and r["close_spread"] is not None and r["date"] > max((g["date"] for g in out), default="") for r in gamelog.load(max(SEASONS)))
+    if todo:
+        print(f"{todo} newer games have no moneylines yet: python -m lab.studies.parlay_data fetch", file=sys.stderr)
     return sorted(out, key=lambda g: (g["date"], g["game_id"]))
 
 

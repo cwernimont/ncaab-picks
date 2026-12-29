@@ -1,6 +1,6 @@
 """Do openers miss more on teams with a new roster? Pre-registered in lab/IDEAS.md (#87).
 
-    python -m lab.studies.new_rosters     # needs player minutes: availability.fetch([2025, 2026, 2027]), ~14,000 summaries
+    python -m lab.studies.new_rosters     # needs player minutes: availability.fetch([2025, 2026, 2027]); 2025, ~5,700 summaries, is not in the kept copy
 """
 import statistics as st
 from collections import defaultdict

@@ -234,7 +234,7 @@ retries them.
 
 Written by the `lab-data` workflow only (run by hand; `python -m lab.fetched`, `lab/fetched.py`), read by the **R&D** lab only. One JSON object each, 2016 on.
 `parlay_lines`, by ESPN game id: `{book: [home open, away open, home close, away close]}`, American moneylines, null where blank. `ranks`, by day then game id: `{home, away}` AP rank as ESPN's scoreboard
-showed it, 99 = unranked. An empty answer from ESPN is left out and asked for again next time. A study run on its own fetches only what's newer than the copy and keeps that in `lab/out/`.
+showed it, 99 = unranked. `players_2026`, `players_2027`, by game id: `{home, away}`, each a list of `[athlete id, name, starter, minutes]`, 0 minutes = did not play; one file a season, so a finished season is saved once. An empty answer from ESPN is left out and asked for again next time. A study run on its own fetches only what's newer than the copy and keeps that in `lab/out/`.
 
 ## `quant/data/priors/<season>.csv` and `quant/data/priors/history/<season>.csv` (main)
 

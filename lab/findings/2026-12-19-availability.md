@@ -145,3 +145,6 @@ above 52.4%), same window, same bar.
   `key_out` field, and Betting gets a shadow rule.
 
 **Hand-off:** none yet; revisit after the January 2027 forward test.
+
+**Rerun 2026-12-28** (#112), games through 2026-12-27: January to March 2026 is identical (59.1% of 298, then 61.3% of 62), 2027's November and December are now 51.6% of 126, and nothing above changes. Who played in each game is now kept on the
+store branch. Until 2027-04-15 the study leaves out games from 2027-01-01 on, so the forward test (#81) gets its one look.
