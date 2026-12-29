@@ -1,4 +1,4 @@
-// Bets: the card, what you took, today's test bets and the latest results (site/data/shadow.json). How good
+// Paper trades: the card, what you took, today's test bets and the latest results (site/data/shadow.json). How good
 // any of it is belongs to the Scoreboard (sharp.js).
 import { book, cardPicks, distinct, hasCard, ruleHref, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
@@ -95,7 +95,7 @@ function theCard(D, rules, few) {
 
 export default function render(root, D, params = {}) {
   const S = D.shadow || {}, rules = Object.fromEntries((S.rules || []).map((r) => [r.id, r])), few = innerWidth < 700 ? 4 : 6;
-  if (!(S.rules || []).length && !(S.picks || []).length) return root.append(stage("Bets", "No paper bets yet. They show up here once the rules start betting."));
+  if (!(S.rules || []).length && !(S.picks || []).length) return root.append(stage("Paper trades", "No paper bets yet. They show up here once the rules start betting."));
   const box = h("div");
   const draw = () => {
     const picks = (S.picks || []).filter((p) => state.market === "all" || p.market === state.market), B = book(picks, D.meta.today);
@@ -114,7 +114,7 @@ export default function render(root, D, params = {}) {
       todayCard(D, picks, rules, few), lastSlate(B.graded, rules, D.meta.today),
       h("div", { id: "graded" }, card("Recently graded", recent.length ? [null, "Newest first. " + BAR_KEY] : null, recent.length ? longList(D, recent, few) : empty("Nothing graded yet. Results land in the hours after each game.")))));
   };
-  const head = stage("Bets", null, null);
+  const head = stage("Paper trades", null, null);
   head.classList.add("bare");
   root.append(head, ...[theCard(D, rules, few), myBets(D)].filter(Boolean), box);
   draw();

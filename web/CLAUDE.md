@@ -24,12 +24,12 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 
 ## Layout
 - `js/app.js`: loads each sport's JSON, hash router (`#tab?key=value&sport=id`, so any view is linkable), sport toggle
-- Tabs: Today, Bets (`paper`), Scoreboard (`sharp`), Matchup, Teams, then More. On a phone the first four and More sit in a bar at the
-  bottom, an icon each (`PHONE`, `WIDE`, `ICONS` in `js/app.js`). Old `#paper?rule=` links open the Scoreboard
+- The menu bar is the owner's pick: a floating glass bar with every tab in a row, and on a phone the first four (Today, Paper trades, Matchup, Teams)
+  and More in a floating bar at the bottom, words only. Scoreboard (`sharp`) is fifth, so it is first under More. Don't restyle it unasked. Old `#paper?rule=` links open the Scoreboard
 - `app.webmanifest`, `icons/`: make the site installable on a phone's Home Screen, where the page redraws when it wakes to newer data (end of `main()` in `js/app.js`)
 - `js/alerts.js`, `sw.js`: phone alerts. The first makes the owner's setup code (More, Phone alerts), the second shows an alert and opens its page.
   `sw.js` keeps no copy of the site: keep it that way, or a merge stops reaching phones at once. It does note which alerts arrived, and
-  `missedAlerts()` compares that with the bets that should have sent one: two missed in a row put a notice on Today and Bets
+  `missedAlerts()` compares that with the bets that should have sent one: two missed in a row put a notice on Today and Paper trades
 - `js/mine.js`: "I took it", the line and price the owner really got on a followed bet, against the desk's. Saved in `localStorage`
   (`quant.mine`) for both sports, never sent anywhere; "Copy for the lab" puts it on the clipboard as CSV
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
@@ -52,10 +52,10 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   small one under each bet with a score, live or final: the desk's own grade once there is one, the early
   answer until then, and for Your bets the line you got
 - `js/betlist.js`: the one row every bet list is made of (On the card on Today, and The card, today's bets, Recently
-  graded and Your bets in Bets). A row opens its game. `rules.js` `stand()` says where a bet stands
+  graded and Your bets in Paper trades). A row opens its game. `rules.js` `stand()` says where a bet stands
 - Today's games are squares or a one-line list (`gameSquare`, `gameRow` in `js/views/today.js`, both fed by `reading()`); the
   choice is kept in `localStorage` (`quant.games`). Last night's recap leads until the day's first tip, then goes below the games
-- Bets (`views/paper.js`) is what was bet and how it ended. Whether any of it is good is the Scoreboard's job (`views/sharp.js`, `viz/sharp.js`): are we
+- Paper trades (`views/paper.js`) is what was bet and how it ended. Whether any of it is good is the Scoreboard's job (`views/sharp.js`, `viz/sharp.js`): are we
   sharp, in words from `verdict()`, never worded anywhere else; four charts of every bet against the closing number; rules ranked by what their
   bets were worth after the cut (`ladder`, grades from `bar.sharp` in `js/rules.js` `GRADES`; too few bets stay folded); then the bar and the studies.
   The studies go through `tuck()`: a line each, drawn when opened. On a phone the charts after the first do too. `pulse()` on Today is the same story in one card.
@@ -107,7 +107,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   projections. Spread and total are told apart by words, not color; two lines on one chart are blue and gray. A paper pick is ringed
   in ink. Use `var(--x)`, never a hex, and re-run the color checks when a step changes.
 - The look is a scoreboard: solid cards with a hairline edge on a plain ground, titles and big numbers in heavy condensed Archivo (`--wide`), small corners.
-  Only what floats over content (header, tab bar, menus, tips) is see-through (`--glass`, `--blur`), and the blur sits on `.topbar::before`, because a
+  Only what floats over content (header, tab bar, menus, tips) is see-through (`--glass`, `--blur`; the bar has its own clearer set on `.topbar`), and the blur sits on `.topbar-inner::before`, because a
   blurred parent would trap the tab bar and the menu. No gradients or shine behind data.
   Team colors appear only on crests and the Teams map.
 - Live scores from ESPN are for show. Nothing is graded, saved or counted from them; results come

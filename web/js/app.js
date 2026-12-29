@@ -1,8 +1,8 @@
 // Loads the exported JSON, then routes between tabs via the URL hash (#tab?key=value) so any
 // view - e.g. a specific matchup - can be linked. `sport=` picks the desk (js/sports.js).
-import { untable, h, s, $, clear, longDate } from "./util.js";
+import { untable, h, $, clear, longDate } from "./util.js";
 import { percentiles, league } from "./stats.js";
-import { countUp, drop, hop, reduced, reveal, swap, tilt } from "./motion.js";
+import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.js";
 import { follow } from "./score.js";
 import { jump } from "./jump.js";
 import { backdrop } from "./viz/backdrop.js";
@@ -22,24 +22,17 @@ import callit from "./views/callit.js";
 
 const VIEWS = [
   ["today", "Today", today],
-  ["paper", "Bets", paper],
-  ["sharp", "Scoreboard", sharp],
+  ["paper", "Paper trades", paper],
   ["matchup", "Matchup", matchup],
   ["teams", "Teams", teams],
+  ["sharp", "Scoreboard", sharp],
   ["games", "Games", games],
   ["callit", "Call it", callit],
-  ["research", "Research", research],
-  ["rubric", "Team rubric", rubric],
-  ["performance", "Real picks", performance],
+  ["performance", "Performance", performance],
   ["picks", "Pick history", picks],
+  ["rubric", "Rubric", rubric],
+  ["research", "Research", research],
 ];
-// How many tabs show; the rest sit under More. A phone's bar is at the bottom, an icon each.
-const PHONE = 4, WIDE = 5, small = () => innerWidth <= 700;
-const ICONS = {
-  today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", paper: "M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.500a1.500 1.500 0 0 0 0-3zM14 7v10", sharp: "M4 20h16M7 16v-5M12 16V5M17 16V9",
-  matchup: "M4 9h14l-4-4M20 15H6l4 4", more: "M5 12h.01M12 12h.01M19 12h.01",
-};
-const icon = (id) => ICONS[id] ? s("svg", { class: "tab-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": id === "more" ? 3.4 : 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, s("path", { d: ICONS[id] })) : null;
 
 // One page, every sport (js/sports.js): the toggle in the header swaps which desk's data the
 // views render. Each sport's JSON is loaded once, on first use, and kept.
@@ -190,6 +183,7 @@ async function main() {
 
   const tabs = $("#tabs"), toggle = $("#sports");
   tilt();
+  lens($(".topbar-inner"));
   backdrop();
   // The team map is a canvas, so a new theme needs a redraw.
   themeToggle(() => render(true));
@@ -200,21 +194,22 @@ async function main() {
   $("#brand").addEventListener("click", () => drop(logo, { height: 46, keep: 0.4, bounces: 4 }));
   tabs.append(h("span", { class: "glide", "aria-hidden": "true" }));
   toggle.append(h("span", { class: "glide", "aria-hidden": "true" }));
+  // On a phone the first four tabs show and the rest sit under "More" (css/app.css).
   const menu = h("div", { class: "more-menu", id: "more-menu", hidden: true });
-  const more = h("button", { type: "button", class: "more-tab", "aria-expanded": "false", "aria-controls": "more-menu" }, icon("more"), "More");
+  const more = h("button", { type: "button", class: "more-tab", "aria-expanded": "false", "aria-controls": "more-menu", text: "More" });
   const openMenu = (on) => { menu.hidden = !on; more.setAttribute("aria-expanded", String(on)); };
   more.addEventListener("click", () => openMenu(menu.hidden));
-  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) openMenu(false); }, true);
+  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== more) openMenu(false); }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { openMenu(false); more.focus(); } });
   VIEWS.forEach(([id, label], i) => {
-    if (i < WIDE) tabs.append(h("a", { href: "#" + id, "data-tab": id, class: i < PHONE ? "" : "extra" }, icon(id), label));
-    if (i >= PHONE) menu.append(h("a", { href: "#" + id, "data-tab": id, class: i < WIDE ? "in-bar" : "", text: label }));
+    tabs.append(h("a", { href: "#" + id, "data-tab": id, class: i > 3 ? "extra" : "", text: label }));
+    if (i > 3) menu.append(h("a", { href: "#" + id, "data-tab": id, text: label }));
   });
   tabs.append(more);
   tabs.after(menu);
   const seek = () => { const D = cache.get(currentSport(parseHash().params)); if (D) jump(D, VIEWS); };
   menu.append(h("button", { type: "button", onclick: () => { openMenu(false); alertSetup(); }, text: "Phone alerts" }));
-  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); $("#theme").click(); }, class: "in-bar", text: "Light or dark" }));
+  menu.append(h("button", { type: "button", onclick: () => { openMenu(false); $("#theme").click(); }, text: "Light or dark" }));
   $("#find").addEventListener("click", seek);
   document.addEventListener("keydown", (e) => {
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest?.("input, select, textarea, dialog"))) { e.preventDefault(); seek(); }
@@ -253,7 +248,7 @@ async function main() {
     const D = await loadSport(id);
     if (mine !== seq) return;  // a newer click won
     const entry = VIEWS.find((v) => v[0] === tab) || VIEWS[0];
-    const extra = VIEWS.indexOf(entry) >= (small() ? PHONE : WIDE);
+    const extra = VIEWS.indexOf(entry) > 3;
     more.setAttribute("aria-label", extra ? `More, on ${entry[1]}` : "More");
     more.classList.toggle("on", extra);
     for (const a of document.querySelectorAll("#tabs a, .more-menu a")) {
