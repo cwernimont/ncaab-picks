@@ -6,7 +6,7 @@ import csv
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
-from quant.betting.markets import payout
+from quant.betting.markets import grade, payout
 
 
 @dataclass
@@ -93,6 +93,37 @@ def save(picks: list[Pick], path: Path) -> None:
             for k in ("model_line", "raw_edge"):
                 row[k] = round(row[k], 2)
             w.writerow({k: ("" if v is None else v) for k, v in row.items()})
+
+
+def recheck(bets: list, log: dict[str, dict]) -> list[str]:
+    """Hold every graded bet, real or paper, against the game log ({game id: row}): the score by team name, and the book's
+    closing line as ESPN keeps it after the game. The line a bet is first graded with is the last one we happened to see,
+    which can be hours old when our runs were late. Only result fields change. Returns the grades that did."""
+    notes = []
+    for p in bets:
+        row = log.get(p.game_id)
+        if p.result not in ("W", "L", "P") or not row or {row["home"], row["away"]} != {p.home, p.away}:
+            continue
+        same = row["home"] == p.home
+        h, a = (row["h_pts"], row["a_pts"]) if same else (row["a_pts"], row["h_pts"])
+        right = grade(p.market, p.side, p.line, h, a)
+        if (right, h, a) != (p.result, p.home_score, p.away_score):
+            if right != p.result:
+                notes.append(f"{p.date} {p.away} @ {p.home}, {p.side} {p.line:g}{f' ({p.rule})' if p.rule else ''}: {p.result} is really {right}")
+            p.settle(right, h, a)
+        if row["book"] != p.book or "close" in (row.get("line_flag") or ""):
+            continue
+        if p.market == "total":
+            close, price = row["close_total"], row[f"close_{p.side}_price"]
+        else:
+            home = (p.side == "home") == same  # is the bet on the log's home team?
+            close, price = row["close_spread"], row["close_home_price" if home else "close_away_price"]
+            close = close if close is None or home else 0.0 - close
+        if close is not None:
+            p.close_line = close
+            if hasattr(p, "close_price"):
+                p.close_price = None if price is None else int(price)
+    return notes
 
 
 def summarize(picks: list[Pick]) -> dict:

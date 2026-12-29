@@ -75,8 +75,12 @@ async function read(D) {
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/${D.sport.espn}/scoreboard?dates=${day}${D.sport.espnQuery || ""}`);
   if (!r.ok) throw new Error(r.status);
   let changed = false;
+  const ours = new Map(D.games.map((g) => [String(g.id), g])), abbr = (t) => D.looks?.[t]?.[0];
   for (const e of (await r.json()).events || []) {
-    const st = e.status || {}, side = (k) => Number((e.competitions?.[0]?.competitors || []).find((c) => c.homeAway === k)?.score);
+    const st = e.status || {}, teams = e.competitions?.[0]?.competitors || [], g = ours.get(String(e.id));
+    // At a neutral site ESPN sometimes swaps home and away after we saved the game: read the score by team.
+    const swapped = g && abbr(g.away) && abbr(g.away) !== abbr(g.home) && teams.find((c) => c.homeAway === "home")?.team?.abbreviation === abbr(g.away);
+    const side = (k) => Number(teams.find((c) => c.homeAway === (swapped ? { home: "away", away: "home" }[k] : k))?.score);
     const now = { state: st.type?.state, off: OFF.has(st.type?.name), home: side("home"), away: side("away"), period: st.period, clock: st.clock, text: st.type?.state === "in" ? st.type.shortDetail : "Final" };
     if (!["pre", "in", "post"].includes(now.state) || !Number.isInteger(now.home) || !Number.isInteger(now.away)) continue;
     const was = feed.get(e.id);
