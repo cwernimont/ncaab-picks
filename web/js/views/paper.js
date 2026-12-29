@@ -3,7 +3,7 @@
 import { book, cardPicks, confidenceWords, confident, distinct, hasCard, ruleHref, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { myBets } from "../mine.js";
-import { h, fmt, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
+import { atFirst, h, fmt, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
 import { info } from "../terms.js";
 import { showTip, hideTip } from "../charts.js";
 import { reduced, reveal, turn } from "../motion.js";
@@ -62,10 +62,11 @@ function todayCard(D, picks, rulesById, few) {
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
     });
+    const n = atFirst(rows.length, few);
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}`, info("Today's test bets", "A square a bet. Each turns over when its game ends, from the live score at first. The record above moves when the desk grades them at its next update." + LIVE_KEY))),
     ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
-    rows.length ? betList(D, (whole ? rows : rows.slice(0, few)).map((r) => r.p), { dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
-    ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
+    rows.length ? betList(D, (whole ? rows : rows.slice(0, n)).map((r) => r.p), { dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();
   const onScores = () => (box.isConnected ? draw() : document.removeEventListener("scores", onScores));
@@ -80,10 +81,10 @@ function topBets(D, few) {
   const S = confidenceWords(D), box = h("section", { class: "card", id: "confident", style: "margin-bottom:16px" });
   let whole = false;
   const draw = () => {
-    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, Math.min(B.open.length, 2 * few));
+    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, Math.min(B.open.length, 2 * few)));
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", S.how)),
       h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : null), h("p", { class: "muted", text: S.rule })),
-    rows.length ? betList(D, whole ? rows : rows.slice(0, n), {}) : empty("The first ones come when DraftKings posts its next opening lines."),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), {}) : empty("The next ones come with DraftKings' next opening lines, usually the afternoon or evening before a game."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
     h("p", { class: "small muted", text: S.look }),
     h("button", { type: "button", class: "btn", text: "Full test record", onclick: () => document.getElementById("full")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }) }));
@@ -102,7 +103,7 @@ function theCard(D, rules, few) {
   const max = D.shadow.card.per_day, box = h("section", { class: "card", id: "card", style: "margin-bottom:16px" });
   let whole = false;
   const draw = () => {
-    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, B.open.length);
+    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, B.open.length));
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "The card", info("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%. ${BAR_KEY}`)),
       B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null, h("p", { class: "muted", text: `The few bets one bankroll would follow, on paper. Prices checked ${tipTime(D.meta.generated)}.` })),
     rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
@@ -147,8 +148,9 @@ const BAR_KEY = "The bar is the final score and the tick is the number we bet. G
 const LIVE_KEY = " While a game is on, its bar follows the live score.";
 
 // A few at first, the rest on request.
-function longList(D, picks, n) {
-  const box = h("div", {}, betList(D, picks.slice(0, n))) ;
-  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(betList(D, picks))  }));
+function longList(D, picks, few) {
+  const n = atFirst(picks.length, few);
+  const box = h("div", {}, betList(D, picks.slice(0, n)));
+  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(betList(D, picks)) }));
   return box;
 }

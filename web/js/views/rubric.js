@@ -3,6 +3,7 @@ import { STATS, letter, rankOf } from "../stats.js";
 import { scatter } from "../charts.js";
 import { viewHead } from "../app.js";
 import { crest } from "../crest.js";
+import { fit, nearest } from "../jump.js";
 import { flip, hop, reduced } from "../motion.js";
 
 const KEY = "quant.rubric.v1";
@@ -161,7 +162,11 @@ export default function render(root, D, params) {
 
     const pick = h("input", { class: "input", list: "dl-rubric", value: team, placeholder: "Pick a team…", "aria-label": "Team to grade" });
     pick.addEventListener("focus", () => pick.select());
-    pick.addEventListener("change", () => { if (D.teams[pick.value]) { team = pick.value; build(); } });
+    pick.addEventListener("change", () => {
+      const how = (t) => Math.max(fit(t, pick.value, D.looks?.[t]?.[0]), fit(D.fullName(t), pick.value)), t = D.teams[pick.value] ? pick.value : [...D.teamNames].filter(how).sort((a, b) => how(b) - how(a) || D.teams[a].rank - D.teams[b].rank)[0] || nearest(D.teamNames, pick.value, 1)[0];
+      if (t && t !== team) { team = t; build(); } else pick.value = team;
+    });
+    pick.addEventListener("focus", () => pick.select());
     const presets = Object.entries(PRESETS).filter(([key]) => key !== "march" || D.sport.id === "ncaab");
     const load = (cats) => { rubric = { cats: clone(cats) }; saveRubric(rubric); build(); };
     const shake = () => load(rubric.cats.map((c) => ({ ...c, weight: 5 * Math.floor(Math.random() * 21) })));

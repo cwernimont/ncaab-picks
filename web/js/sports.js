@@ -8,10 +8,11 @@
 // the others show how to reach them.
 //
 // `league`: what a team's percentile is "among" in labels; `minutes`: regulation length (pace).
+// `short`: how a team is written on the page when its full name is long (`D.fullName` gives it back).
 // `espn`: its league on ESPN's public scoreboard, for live scores (js/score.js).
 export const SPORTS = [
   { id: "ncaab", label: "NCAAB", name: "College basketball", repo: "ncaab-picks", league: "D1", minutes: 40, espn: "mens-college-basketball", espnQuery: "&groups=50&limit=500" },
-  { id: "nba", label: "NBA", name: "NBA", repo: "nba-picks", league: "NBA", minutes: 48, espn: "nba" },
+  { id: "nba", label: "NBA", name: "NBA", repo: "nba-picks", league: "NBA", minutes: 48, espn: "nba", short: (team) => (/Trail Blazers$/.test(team) ? "Trail Blazers" : team.split(" ").at(-1)) },
 ];
 
 export const byId = (id) => SPORTS.find((s) => s.id === id) || null;

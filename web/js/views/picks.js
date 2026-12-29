@@ -49,7 +49,7 @@ export default function render(root, D) {
     const rows = D.picks.filter((p) => inRange(p.date, state.range, D.meta.today)
       && (state.market === "all" || p.market === state.market)
       && (state.result === "all" || p.result === state.result)
-      && (!q || p.home.toLowerCase().includes(q) || p.away.toLowerCase().includes(q)));
+      && (!q || [p.home, p.away].some((t) => `${t} ${D.fullName(t)}`.toLowerCase().includes(q))));
     viewHead(root, "Pick history", `${rows.length} picks. Click any row to dig in.`,
       h("button", { class: "btn", onclick: () => downloadCsv("picks.csv", rows), text: "Export CSV" }));
     root.append(filterRow(state, draw, { results: true, search: true }));

@@ -351,6 +351,12 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 
 /* ---- matchup ---- */
 .game-picker { min-width:min(100%, 420px); max-width:100%; font-variant-numeric:tabular-nums }
+.game-step { display:flex; align-items:center; gap:8px; max-width:100% } .game-step .game-picker { flex:1 1 auto; min-width:0; text-overflow:ellipsis } .step { flex:none; width:44px; min-height:44px; padding:0 0 3px; justify-content:center; font-size:24px; line-height:1 } .step:disabled { opacity:.35; cursor:default }
+/* what the page says about being up to date: a drop of glass under the bar */
+.fresh { position:fixed; z-index:40; left:50%; top:calc(74px + env(safe-area-inset-top)); display:flex; align-items:center; gap:9px; min-height:40px; padding:6px 16px 6px 8px; border-radius:999px; background:var(--glass-thick); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:1px solid var(--rim); box-shadow:var(--shadow-up); color:var(--ink); font:inherit; font-size:14px; font-weight:620; white-space:nowrap; translate:-50% -30px; opacity:0; visibility:hidden; transition:translate .4s var(--spring), opacity .2s, visibility .2s }
+.fresh .logo { width:26px; height:26px; display:block } .fresh.on, .fresh.offer:not([hidden]) { translate:-50% 0; opacity:1; visibility:visible } .fresh.spin .logo { animation:fresh-spin .8s linear infinite } @keyframes fresh-spin { to { rotate:360deg } }
+.fresh.offer { min-height:44px; padding:6px 18px; cursor:pointer } .fresh.offer[hidden] { display:none } .fresh.offer b { color:var(--link) }
+@media (prefers-reduced-motion:reduce) { .fresh { transition:none } .fresh.spin .logo { animation:none } }
 .custom-pair { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
 .vs { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:10px 28px; align-items:center }
 .stage > .vs { margin-top:18px } .vs .side { min-width:0 } .vs .side.right { text-align:right }
@@ -615,7 +621,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .slate-groups details > summary::before { content:"▸"; margin-right:9px; color:var(--ink-3); transition:transform .25s var(--ease) } .slate-groups details[open] > summary::before { transform:rotate(90deg) }
 .recap { margin:0 0 18px } .sheet + .recap, .card + .recap { margin-top:16px }
 .recap header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 16px; margin:0 6px 10px } .recap h3 { margin:0; font-size:19px; font-weight:780; letter-spacing:-.015em }
-.stories { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:12px }
+.stories { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap:12px } @media (max-width:1060px) { .stories { grid-template-columns:1fr 1fr } }
 .story { display:grid; align-content:start; gap:9px; padding:16px 18px; border-radius:var(--radius); background:var(--pane); border:1px solid var(--rim); box-shadow:var(--shadow); color:var(--ink); transition:transform .3s var(--ease), box-shadow .3s }
 a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var(--shadow-up) }
 .story > small { font-size:13px; font-weight:600; color:var(--ink-2) } .story p { margin:0; font-size:14px; color:var(--ink-2) }

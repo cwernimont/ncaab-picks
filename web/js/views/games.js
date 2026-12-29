@@ -28,7 +28,7 @@ export default function render(root, D, params) {
     root.append(filterRow(state, draw, { markets: false, statuses: true, search: true }));
     const q = state.q.toLowerCase();
     const rows = all.filter((g) => inRange(g.date, state.range, D.meta.today)
-      && (!q || g.home.toLowerCase().includes(q) || g.away.toLowerCase().includes(q))
+      && (!q || [g.home, g.away].some((t) => `${t} ${D.fullName(t)}`.toLowerCase().includes(q)))
       && (state.status === "all" || (state.status === "final" ? g.result : state.status === "upcoming" ? !g.result : (g.close || {}).home_spread != null)));
     if (!rows.length) return root.append(empty("No games match these filters."));
 

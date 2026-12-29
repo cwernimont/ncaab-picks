@@ -1,5 +1,5 @@
 import { comparison, pickRows } from "../comparison.js";
-import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
+import { atFirst, h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
 import { info } from "../terms.js";
 import { book, cardPicks, confidenceWords, confident, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
@@ -262,7 +262,7 @@ export default function render(root, D) {
   const sure = sureRows().length ? h("section", { class: "card today-card" }) : null;
   const drawSure = () => {
     if (!sure) return;
-    const rows = sureRows(), n = state.sure ? rows.length : innerWidth < 700 ? 4 : 6, X = confidenceWords(D), B = book(confident(D), D.meta.today);
+    const rows = sureRows(), n = state.sure ? rows.length : atFirst(rows.length, innerWidth < 700 ? 4 : 6), X = confidenceWords(D), B = book(confident(D), D.meta.today);
     sure.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", X.how + " " + X.look)), h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), ...(B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : [])),
       h("p", { class: "muted", text: `${rows.length} bet${rows.length === 1 ? "" : "s"}, on paper, the best expected return first.${X.past ? "" : " Nothing is proven in this league yet."}` })),
     betList(D, rows.slice(0, n), { open: (g, row) => openGame(g, row), took: () => Boolean(X.past), brief: true }),
@@ -318,7 +318,7 @@ export default function render(root, D) {
   const draw = () => {
     const q = state.q.toLowerCase(), worst = (g) => betsOn(D, g).main?.size ?? -1;
     const sift = (gs) => {
-      let rows = gs.filter((g) => !q || [g.home, g.away, abbr(D, g.home), abbr(D, g.away)].some((t) => t.toLowerCase().includes(q)));
+      let rows = gs.filter((g) => !q || [g.home, g.away, D.fullName(g.home), D.fullName(g.away), abbr(D, g.home), abbr(D, g.away)].some((t) => t.toLowerCase().includes(q)));
       if (state.slate === "lined") rows = rows.filter((g) => lineOf(g).home_spread != null || lineOf(g).total != null);
       if (state.slate === "paper") rows = rows.filter((g) => isPick(g, "spread") || isPick(g, "total"));
       return rows.sort(state.slate === "gaps" ? (a, b) => worst(b) - worst(a) : (a, b) => a.tipoff.localeCompare(b.tipoff));

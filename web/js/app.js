@@ -4,6 +4,7 @@ import { untable, h, $, clear, longDate } from "./util.js";
 import { percentiles, league } from "./stats.js";
 import { countUp, drop, hop, lens, reduced, reveal, swap, tilt } from "./motion.js";
 import { follow } from "./score.js";
+import { keepFresh } from "./fresh.js";
 import { jump } from "./jump.js";
 import { backdrop } from "./viz/backdrop.js";
 import { alertNotice, alertSetup, onAlert } from "./alerts.js";
@@ -39,12 +40,20 @@ const VIEWS = [
 const cache = new Map();
 let HOME = "ncaab";
 
-async function load(base, name, fallback) {
+// `onLost`: called when the file could not be read at all, so an empty page is never mistaken for an empty record.
+async function load(base, name, fallback, onLost) {
   try {
-    const r = await fetch(`${base}${name}.json`, { cache: "no-cache" });
-    if (!r.ok) throw new Error(r.status);
+    let r;
+    for (const wait of [700, 0]) { // a phone between two signals usually answers the second time
+      r = await fetch(`${base}${name}.json`, { cache: "no-cache" }).catch(() => null);
+      if (r && r.status < 500) break;
+      if (wait) await new Promise((done) => setTimeout(done, wait));
+    }
+    if (!r || r.status >= 500) throw new Error("unreachable");
+    if (!r.ok) return fallback; // not published, which is an answer
     return await r.json();
   } catch {
+    onLost?.();
     return fallback;
   }
 }
@@ -70,27 +79,34 @@ export function go(tab, params = {}) {
 }
 
 // Everything the views need for one sport: its JSON, team labels and league numbers.
-async function loadSport(id) {
-  if (cache.has(id)) return cache.get(id);
+async function loadSport(id, again = false) {
+  const had = cache.get(id);
+  if (had && !had.partial && !again) return had;
   const sport = byId(id), base = dataBase(sport, HOME);
-  const metaRaw = await load(base, "meta", null);
+  let lost = 0;
+  const read = (name, fallback) => load(base, name, fallback, () => { lost++; });
+  const metaRaw = await read("meta", null);
   if (!metaRaw) {
-    const missing = { missing: true, sport };
-    cache.set(id, missing);
+    const missing = { missing: true, offline: lost > 0, partial: lost > 0, sport };
+    if (!(again && had)) cache.set(id, missing);
     return missing;
   }
   const [gamesTable, picksData, teamsData, researchData, outliersData, shadowData, modelData] = await Promise.all([
-    load(base, "games_table", null), load(base, "picks", []), load(base, "teams", { teams: {} }), load(base, "research", null),
-    load(base, "outliers", null), load(base, "shadow", { updated: null, rules: [], picks: [] }), load(base, "model", null),
+    read("games_table", null), read("picks", []), read("teams", { teams: {} }), read("research", null),
+    read("outliers", null), read("shadow", { updated: null, rules: [], picks: [] }), read("model", null),
   ]);
-  const gamesData = gamesTable ? untable(gamesTable) : await load(base, "games", []);
+  const gamesData = gamesTable ? untable(gamesTable) : lost ? [] : await read("games", []);
   // The paper book ships as a table, column names once. Older files, and the other desk's while it is
   // still to deploy, carry the plain list.
   const T = shadowData.pick_table;
   if (T) shadowData.picks = untable(T);
   const meta = { today: new Date().toISOString().slice(0, 10), params: {}, ...metaRaw };
   // Keep stable keys in the JSON and accept links made before ESPN labels.
-  const names = meta.display_names || {};
+  const names = { ...meta.display_names }, full = {};
+  if (sport.short) for (const key of new Set([...Object.keys(teamsData.teams || {}), ...Object.keys(meta.looks || {})])) { // "Golden State Warriors" doesn't fit a phone
+    const long = names[key] || key;
+    full[names[key] = sport.short(long)] = long;
+  }
   const label = (team) => names[team] || team;
   const teams = Object.fromEntries(Object.entries(teamsData.teams || {}).map(([key, team]) =>
     [label(key), { ...team, team: label(key) }]));
@@ -122,20 +138,22 @@ async function loadSport(id) {
   if (modelData && modelData.teams) {
     modelData.teams = Object.fromEntries(Object.entries(modelData.teams).map(([key, f]) => [label(key), f]));
   }
+  if (modelData?.old?.teams) modelData.old.teams = Object.fromEntries(Object.entries(modelData.old.teams).map(([key, f]) => [label(key), f]));
   let moves = null; // only the game pages need every line change, so it loads when one opens
   const D = {
-    sport, names, label, moves: () => (moves ||= load(base, "moves", {})),
+    sport, names, label, fullName: (team) => full[team] || team, partial: lost > 0, moves: () => (moves ||= load(base, "moves", {})),
     meta, model: modelData, shadow: shadowData, games: gamesData, picks: picksData, teams, research: researchData, outliers: outliersData,
     pct: percentiles(teams), lg: Object.keys(teams).length ? league(teams) : null,
     teamNames: Object.keys(teams).sort(),
     looks: Object.fromEntries(Object.entries(meta.looks || {}).map(([key, v]) => [label(key), v])),
     go, home: id === HOME,
   };
-  cache.set(id, D);
+  if (!(again && had && lost)) cache.set(id, D);
   return D;
 }
 
-function missingView(root, sport) {
+function missingView(root, sport, offline, retry) {
+  if (offline) return root.append(h("div", { class: "empty" }, h("h3", { text: "No connection" }), h("p", { text: "The numbers couldn't be loaded. Check your signal, then try again." }), h("button", { type: "button", class: "btn", onclick: retry, text: "Try again" })));
   const home = byId(HOME);
   root.append(h("div", { class: "empty" },
     h("h3", { text: `${sport.label} isn't published next to this page` }),
@@ -207,6 +225,8 @@ async function main() {
   });
   tabs.append(more);
   tabs.after(menu);
+  // Tapping the tab you are on goes back to the top, as phone apps do.
+  tabs.addEventListener("click", (e) => { const a = e.target.closest("a.on"); if (a && a.hash === (location.hash || "#today")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); } });
   const seek = () => { const D = cache.get(currentSport(parseHash().params)); if (D) jump(D, VIEWS); };
   menu.append(h("button", { type: "button", onclick: () => { openMenu(false); alertSetup(); }, text: "Phone alerts" }));
   menu.append(h("button", { type: "button", onclick: () => { openMenu(false); $("#theme").click(); }, text: "Light or dark" }));
@@ -259,6 +279,7 @@ async function main() {
     $("#brand").href = tabs.querySelector("a").href;
     glide(tabs);
     follow(D);
+    fresh.taken();
     const draw = () => paint(D, sport, entry, params, still, back, VIEWS.some((v) => v[0] === tab) ? null : tab);
     if (still) draw(); else swap(draw);
   };
@@ -267,8 +288,8 @@ async function main() {
     const root = clear($("#view"));
     settled = true;
     if (D.missing) {
-      $("#updated").textContent = "Not published here";
-      missingView(root, sport);
+      $("#updated").textContent = D.offline ? "No connection" : "Not published here";
+      missingView(root, sport, D.offline, () => render(true));
       return;
     }
     const gen = D.meta.generated ? new Date(D.meta.generated) : null;
@@ -278,6 +299,7 @@ async function main() {
     for (const k of ["home", "away", "team"]) {
       if (params[k] && Object.hasOwn(D.names, params[k])) params[k] = D.label(params[k]);
     }
+    if (D.partial) root.append(h("p", { class: "note", role: "status" }, "Some numbers didn't load, so parts of this page are empty. ", h("button", { type: "button", class: "btn", onclick: () => render(true), text: "Try again" })));
     if (lost) root.append(h("p", { class: "note", role: "status", text: `There's no page called "${lost}", so here is Today.` }));
     try {
       entry[2](root, D, params);
@@ -314,11 +336,26 @@ async function main() {
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden) { left = Date.now(); return; }
     if (Date.now() - left < 60_000) return;
-    const id = showing, fresh = await load(dataBase(byId(id), HOME), "meta", null);
-    if (!fresh || id !== showing || fresh.generated === cache.get(id)?.meta?.generated) return;
-    cache.clear();
-    render(true);
+    renew();
   });
+  const newer = async (id = showing) => {
+    const fresh = await load(dataBase(byId(id), HOME), "meta", null);
+    return Boolean(fresh && id === showing && fresh.generated !== cache.get(id)?.meta?.generated);
+  };
+  // Swap in what the desk has published since. The page keeps what it has until all of it has arrived.
+  async function renew() {
+    const id = showing, was = cache.get(id), at = (D) => (D?.meta?.generated ? new Date(D.meta.generated).toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET" : null);
+    let lost = false;
+    const meta = await load(dataBase(byId(id), HOME), "meta", null, () => { lost = true; });
+    if (lost) return at(was) ? `No connection. Still ${at(was)}` : "No connection";
+    if (!meta || (meta.generated === was?.meta?.generated && !was.partial)) { if (was) follow(was); return at(was) ? `Nothing new since ${at(was)}` : "Nothing new"; }
+    const D = await loadSport(id, true);
+    if (D.partial) return "Some of it didn't load. Try again";
+    for (const other of [...cache.keys()]) if (other !== id) cache.delete(other);
+    if (id === showing) render(true);
+    return `Updated ${at(D)}`;
+  }
+  const fresh = keepFresh({ newer, renew });
   // An alert is about something new, so it opens on fresh data.
   onAlert((hash) => { cache.clear(); if (location.hash === hash) render(true); else location.hash = hash; });
   render();

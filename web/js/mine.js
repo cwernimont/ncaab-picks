@@ -94,7 +94,7 @@ function csv(D) {
 export function myBets(D) {
   const host = h("div", { id: "mine" });
   const draw = () => {
-    const rows = Object.values(load()).filter((b) => b.sport === D.sport.id).sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at)).map((b) => graded(D, b));
+    const rows = Object.values(load()).filter((b) => b.sport === D.sport.id).sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at)).map((b) => graded(D, { ...b, away: D.label(b.away), home: D.label(b.home) }));
     if (!rows.length) return host.replaceChildren();
     const mean = (f) => rows.reduce((a, r) => a + f(r.b), 0) / rows.length, done = rows.filter((r) => r.mine), sum = (k) => done.reduce((a, r) => a + r[k].u, 0);
     const pts = mean(slip), c = mean(dearer), way = (v, unit) => (Math.abs(v) < 0.05 ? `the same ${unit === "pts" ? "line" : "price"}` : `${fmt.num(Math.abs(v))} ${unit} ${v > 0 ? "worse" : "better"}`);
