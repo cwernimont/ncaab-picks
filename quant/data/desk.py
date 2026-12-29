@@ -45,7 +45,8 @@ ALERT_TIMEOUT = 60  # seconds
 TIMEOUT = {"run": 15 * 60, "lines": 5 * 60}  # seconds; a step is not started without this much time left
 DRY_SECONDS = {"run": 150, "lines": 40}       # what a step takes on GitHub, for --dry-run
 RUN_SOON = timedelta(minutes=2)                # skip a lines pass this close before a full run
-ALARM_AFTER, ALARM_LABEL = 3, "desk-alarm"     # failed steps in a row before an issue is opened ...
+ALARM_LABEL = "desk-alarm"
+ALARM_AFTER = {"run": 2, "lines": 3}           # failed steps in a row, of one kind, before an issue is opened ...
 ALARM_MINUTES = 20                             # ... once they have been failing this long
 MIN_HANDOFF_MINUTES = 30                       # a desk that ends sooner (a crash loop) hands off nothing
 
@@ -192,27 +193,30 @@ def dispatch(workflow: str, inputs: dict | None = None) -> bool:
 
 class Alarm:
     """One open issue while the desk is failing: opener quotes can't be collected later, and a
-    warning in a job log reaches nobody. Opened after ALARM_AFTER failed steps in a row over ALARM_MINUTES, closed by
-    the next good one (also by a new desk, whose first good step closes what the last one left)."""
+    warning in a job log reaches nobody. Full runs and lines passes are counted apart: a lines pass works every few minutes
+    while the hourly run, which grades the bets, stays broken. Opened after ALARM_AFTER failed steps of one kind in a row
+    over ALARM_MINUTES; closed once both kinds have worked since (also by a new desk, for what the last one left)."""
 
     def __init__(self):
-        self.failed, self.clear, self.since = 0, False, 0.0
+        self.failed, self.good, self.clear, self.since = dict.fromkeys(ALARM_AFTER, 0), set(), False, {}
 
-    def step(self, ok: bool, what: str) -> None:
+    def step(self, ok: bool, what: str, cmd: str = "lines") -> None:
         if ok:
-            if not self.clear:
+            self.failed[cmd] = 0
+            self.good.add(cmd)
+            if not self.clear and self.good == set(ALARM_AFTER):
                 for i in self.open() or []:
                     github("PATCH", f"issues/{i['number']}", {"state": "closed"})
                 self.clear = True
-            self.failed = 0
             return
-        self.failed += 1
-        if self.failed == 1:
-            self.since = time.time()
-        if self.failed >= ALARM_AFTER and time.time() - self.since >= ALARM_MINUTES * 60 and self.open() == []:
+        self.failed[cmd] += 1
+        self.good.discard(cmd)
+        if self.failed[cmd] == 1:
+            self.since[cmd] = time.time()
+        if self.failed[cmd] >= ALARM_AFTER[cmd] and time.time() - self.since[cmd] >= ALARM_MINUTES * 60 and self.open() == []:
             github("POST", "issues", {"title": "Desk alarm: steps are failing, and quotes are being missed", "labels": [ALARM_LABEL, "div:data"],
-                                      "body": f"{self.failed} steps in a row failed or could not be saved, the last one {what} ET. The reason is in the "
-                                              "newest `pipeline` run under Actions. This issue closes itself when a step succeeds."})
+                                      "body": f"{self.failed[cmd]} steps in a row failed, in full or in part, or could not be saved, the last one {what} ET. The reason is in the "
+                                              "newest `pipeline` run under Actions. This issue closes itself when the steps work again."})
         self.clear = False
 
     def open(self):
@@ -237,13 +241,15 @@ def real_step(store: Store, pull: bool):
         began = datetime.now(timezone.utc)
         stamp = began.astimezone(ET).strftime("%Y-%m-%d %H:%M")
         print(f"::group::{stamp} ET  quant {cmd}", flush=True)
-        ok = bets = False
+        ok = bets = whole = False
         try:
             if pull:
                 refresh_code()
             try:
                 r = subprocess.run([sys.executable, "-m", "quant", cmd], cwd=C.ROOT, timeout=TIMEOUT[cmd])
-                ok = r.returncode == 0
+                ok, whole = r.returncode in (0, C.PARTIAL), r.returncode == 0  # a partial step still saves what worked
+                if ok and not whole:
+                    warn(f"desk: part of quant {cmd} at {stamp} ET failed; the rest is saved")
                 if not ok:
                     warn(f"desk: quant {cmd} at {stamp} ET exited {r.returncode}; its unsaved data is dropped")
             except subprocess.TimeoutExpired:
@@ -262,7 +268,7 @@ def real_step(store: Store, pull: bool):
         except Exception as e:  # never let one step end the desk
             warn(f"desk: {cmd} step at {stamp} ET failed: {e}")
         finally:
-            alarm.step(ok and not store.unpushed, f"`quant {cmd}` at {stamp}")
+            alarm.step(whole and not store.unpushed, f"`quant {cmd}` at {stamp}", cmd)
             print("::endgroup::", flush=True)
     return do
 
