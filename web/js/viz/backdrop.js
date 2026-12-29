@@ -5,7 +5,7 @@
 // Decoration only: no data, hidden from screen readers, nothing on phones, still for reduced motion.
 import { reduced } from "../motion.js";
 
-const TAU = Math.PI * 2, ROOM = "(min-width: 1100px) and (hover: hover) and (pointer: fine)";
+const TAU = Math.PI * 2, ROOM = "(min-width: 1480px) and (hover: hover) and (pointer: fine)";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const between = (t, a, b) => clamp((t - a) / (b - a));

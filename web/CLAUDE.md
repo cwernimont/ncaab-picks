@@ -24,11 +24,12 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
 
 ## Layout
 - `js/app.js`: loads each sport's JSON, hash router (`#tab?key=value&sport=id`, so any view is linkable), sport toggle
-- `app.webmanifest`, `icons/`: make the site installable on a phone's Home Screen. Installed, the tabs sit at the bottom (`display-mode:standalone` in
-  `css/app.css`), and the page redraws when it wakes to newer data (end of `main()` in `js/app.js`)
+- Tabs: Today, Bets (`paper`), Scoreboard (`sharp`), Matchup, Teams, then More. On a phone the first four and More sit in a bar at the
+  bottom, an icon each (`PHONE`, `WIDE`, `ICONS` in `js/app.js`). Old `#paper?rule=` links open the Scoreboard
+- `app.webmanifest`, `icons/`: make the site installable on a phone's Home Screen, where the page redraws when it wakes to newer data (end of `main()` in `js/app.js`)
 - `js/alerts.js`, `sw.js`: phone alerts. The first makes the owner's setup code (More, Phone alerts), the second shows an alert and opens its page.
   `sw.js` keeps no copy of the site: keep it that way, or a merge stops reaching phones at once. It does note which alerts arrived, and
-  `missedAlerts()` compares that with the bets that should have sent one: two missed in a row put a notice on Today and Paper trades
+  `missedAlerts()` compares that with the bets that should have sent one: two missed in a row put a notice on Today and Bets
 - `js/mine.js`: "I took it", the line and price the owner really got on a followed bet, against the desk's. Saved in `localStorage`
   (`quant.mine`) for both sports, never sent anywhere; "Copy for the lab" puts it on the clipboard as CSV
 - `js/sports.js`: the desks (id, label, league word, game minutes, repo) and where each one's data lives
@@ -42,7 +43,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   the page still scrolls
 - `js/viz/backdrop.js`: the ink sketches in a wide screen's margins (plays, equations, a brain, curves), at 30% in
   `.wing`. Decoration, never data. The equations are the desk's real ones: keep them true. It stops under an open
-  dialog, isn't drawn on phones, and is a still picture under reduced motion
+  dialog, isn't drawn under 1480px, and is a still picture under reduced motion
 - `js/advice.js` `betsOn()`: the bet a game shows per market. A candidate rule's paper pick, else our
   lean (0.5+ points off the line), and the page always says which, because a lean is not a bet
 - `js/viz/livebars.js`: the total and spread bars at the top of a game, each against its line. Orange
@@ -51,11 +52,14 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   small one under each bet with a score, live or final: the desk's own grade once there is one, the early
   answer until then, and for Your bets the line you got
 - `js/betlist.js`: the one row every bet list is made of (On the card on Today, and The card, today's bets, Recently
-  graded and Your bets in Paper trades). A row opens its game. `rules.js` `stand()` says where a bet stands
+  graded and Your bets in Bets). A row opens its game. `rules.js` `stand()` says where a bet stands
 - Today's games are squares or a one-line list (`gameSquare`, `gameRow` in `js/views/today.js`, both fed by `reading()`); the
   choice is kept in `localStorage` (`quant.games`). Last night's recap leads until the day's first tip, then goes below the games
-- Paper trades puts bets and results first. The studies under them go through `tuck()`: open on a wide screen, folded on a
-  phone and drawn when opened, since a chart needs its width
+- Bets (`views/paper.js`) is what was bet and how it ended. Whether any of it is good is the Scoreboard's job (`views/sharp.js`, `viz/sharp.js`): are we
+  sharp, in words from `verdict()`, never worded anywhere else; four charts of every bet against the closing number; rules ranked by what their
+  bets were worth after the cut (`ladder`, grades from `bar.sharp` in `js/rules.js` `GRADES`; too few bets stay folded); then the bar and the studies.
+  The studies go through `tuck()`: open on a wide screen, folded on a phone and drawn when opened. `pulse()` on Today is the same story in one card.
+  Anything drawn from under 100 bets says so beside it
 - Matchup names the biggest mismatches in words (`mismatches()`: an offense and the defense it faces a third of the league apart),
   then both teams' last games (`js/lately.js`, also on Teams' card). On a phone the curve, the edge rule and the tables wait behind a
   line each (`fold()` in `js/util.js`, built when opened), and Teams puts the picked team above the map. Games
@@ -64,9 +68,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   opens Teams on the team; it changes no number and no pick
 - A desk with no card (`hasCard()`) shows today's test bets on Today instead, a tile each, and says they are a test, not a list to follow
 - `js/viz/*.js`: each view's signature graphic. `gapboard` (Today: a ball per game at model minus
-  line), `bell` (Matchup: drag the spread), `forest` (Paper trades: rule ROI with intervals),
+  line), `bell` (Matchup: drag the spread), `forest` (Scoreboard: rule ROI with intervals),
   `teammap` (Teams: offense vs defense, tilts into tempo), `recap` (Today: last night in four
-  cards), `road` (Paper trades: candidate rules rolling toward the rim as their bets add up),
+  cards), `road` (Scoreboard: candidate rules rolling toward the rim as their bets add up),
   `replay` (Games: the season night by night, each ball rolling from our lean to the final), `luck`
   (Research: a hundred coin-flippers against break-even). Rubric's live ladder is in its view
 - `js/views/callit.js`, `js/viz/callit.js`: Call it, a finished game with the score hidden. Drag the
@@ -98,9 +102,9 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   green and red alone are close for color-blind readers. Away team is blue and home is orange on Matchup, where both are
   projections. Spread and total are told apart by words, not color; two lines on one chart are blue and gray. A paper pick is ringed
   in ink. Use `var(--x)`, never a hex, and re-run the color checks when a step changes.
-- Glass: content sits on `--pane` (no blur, so a long page stays fast); only things that float over content blur
-  (`--glass`, `--blur`: header, tab bar, menus, tips). Controls are clear, never tinted. Reduced transparency and higher
-  contrast settings turn every layer solid. The blur sits on `.topbar-inner::before`, because a blurred parent would trap the menus.
+- The look is a scoreboard: solid cards with a hairline edge on a plain ground, titles and big numbers in heavy condensed Archivo (`--wide`), small corners.
+  Only what floats over content (header, tab bar, menus, tips) is see-through (`--glass`, `--blur`), and the blur sits on `.topbar::before`, because a
+  blurred parent would trap the tab bar and the menu. No gradients or shine behind data.
   Team colors appear only on crests and the Teams map.
 - Live scores from ESPN are for show. Nothing is graded, saved or counted from them; results come
   only from our own export. The page must read well without them: ESPN refuses automated browsers

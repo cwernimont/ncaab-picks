@@ -1,6 +1,6 @@
 import { comparison, pickRows } from "../comparison.js";
 import { h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
-import { book, cardPicks, hasCard, ruleName, ruleTag, paperLine, tonight } from "../rules.js";
+import { book, cardPicks, hasCard, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
@@ -274,11 +274,15 @@ export default function render(root, D) {
       })), ...(rows.length > few.length ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.tests = true; drawTests(); } })] : []), ...(paper ? [paper] : []));
   };
   const hero = stage(longDate(day).replace(/, \d{4}$/, ""), null, null, bets || tests ? null : paper);
+  hero.classList.add("bare");
   hero.querySelector(".stage-head").append(fact);
   hero.querySelector(".stage-head h2").after(asOf);
   root.append(hero);
   if (bets) { drawBets(); root.append(bets); }
   if (tests) { drawTests(); root.append(tests); }
+
+  const beat = hasPaper ? pulse(D) : null;
+  if (beat) root.append(beat);
 
   // ---- real picks
   const season = summarize(D.picks);
@@ -322,7 +326,7 @@ export default function render(root, D) {
     const parts = [mine.length ? h("section", {}, h("h4", {}, "Your teams", h("span", { text: mine.length })), cards(mine)) : null, group(anyScore() ? "Under way" : "Tipped off", live), group(live.length || done.length ? "Up next" : "Coming up", next),
       done.length ? h("details", { open: showFinals }, h("summary", { onclick: (e) => { state.finals = !e.currentTarget.parentNode.open; } }, "Finished", h("span", { text: done.length })), cards(done)) : null,
       group("Tomorrow", later)].filter(Boolean);
-    const none = state.slate === "paper" ? (canPick ? "No paper pick right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there are no paper picks to show. Rules on watch still bet on paper, under Paper trades.`)
+    const none = state.slate === "paper" ? (canPick ? "No paper pick right now. Most openers post between 6 PM and midnight ET, and the rules bet them within minutes." : `No ${D.sport.label} rule is a candidate yet, so there are no paper picks to show. Rules on watch still bet on paper, under Bets.`)
       : slate.length ? "No games match." : "No games today. Good night to look at last night, or spin a surprise matchup.";
     list.replaceChildren(...(parts.length ? parts : [empty(none)]));
   };

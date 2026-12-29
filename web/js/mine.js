@@ -90,7 +90,7 @@ function csv(D) {
   return [cols, ...rows].map((r) => r.join(",")).join("\n") + "\n";
 }
 
-// Your bets next to the paper ones, for the Paper trades tab. Empty until one is logged.
+// Your bets next to the paper ones, for the Bets tab. Empty until one is logged.
 export function myBets(D) {
   const host = h("div", { id: "mine" });
   const draw = () => {
