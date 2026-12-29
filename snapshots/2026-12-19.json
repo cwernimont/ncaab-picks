@@ -99,8 +99,8 @@
     }
    },
    "result": {
-    "away_score": 68,
-    "home_score": 76
+    "away_score": 76,
+    "home_score": 68
    },
    "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T20:00Z"
@@ -196,8 +196,8 @@
     }
    },
    "result": {
-    "away_score": 60,
-    "home_score": 80
+    "away_score": 80,
+    "home_score": 60
    },
    "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T17:00Z"
@@ -693,7 +693,7 @@
    "home": "Akron",
    "id": "401911056",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -114,
@@ -790,7 +790,7 @@
    "home": "Ohio",
    "id": "401911057",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -108,
@@ -1600,7 +1600,7 @@
    "home": "Chattanooga",
    "id": "401911828",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -103,
@@ -2461,8 +2461,8 @@
     }
    },
    "result": {
-    "away_score": 105,
-    "home_score": 74
+    "away_score": 74,
+    "home_score": 105
    },
    "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T19:45Z"
@@ -2764,7 +2764,7 @@
    "home": "Portland",
    "id": "401917580",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -111,
@@ -2994,7 +2994,7 @@
    "home": "West Georgia",
    "id": "401917909",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -106,
@@ -3091,7 +3091,7 @@
    "home": "Oral Roberts",
    "id": "401917945",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -115,
@@ -3285,7 +3285,7 @@
    "home": "Stetson",
    "id": "401917973",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -107,
@@ -3497,7 +3497,7 @@
    "home": "Louisville",
    "id": "401918954",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -106,
@@ -3788,7 +3788,7 @@
    "home": "South Florida",
    "id": "401918999",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -107,
@@ -4243,8 +4243,8 @@
     }
    },
    "result": {
-    "away_score": 66,
-    "home_score": 56
+    "away_score": 56,
+    "home_score": 66
    },
    "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T20:30Z"
@@ -4255,7 +4255,7 @@
    "home": "Saint Joseph's",
    "id": "401920200",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -107,
@@ -4828,7 +4828,7 @@
    "home": "Creighton",
    "id": "401920572",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -110,
@@ -6037,7 +6037,7 @@
    "home": "Navy",
    "id": "401921247",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -107,
@@ -6531,7 +6531,7 @@
    "home": "UNC Wilmington",
    "id": "401922058",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -116,
@@ -6628,7 +6628,7 @@
    "home": "Florida Gulf Coast",
    "id": "401922215",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -110,
@@ -7722,7 +7722,7 @@
    "home": "Hampton",
    "id": "401925843",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -113,
@@ -7819,7 +7819,7 @@
    "home": "Temple",
    "id": "401925861",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-19T09:39:36Z",
      "away_price": -130,

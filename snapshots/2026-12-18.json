@@ -108,7 +108,7 @@
    "home": "Missouri St.",
    "id": "401909780",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -114,
@@ -210,8 +210,8 @@
     }
    },
    "result": {
-    "away_score": 55,
-    "home_score": 69
+    "away_score": 69,
+    "home_score": 55
    },
    "status": "STATUS_FINAL",
    "tipoff": "2026-12-19T02:30Z"
@@ -307,7 +307,7 @@
    "home": "Loyola Chicago",
    "id": "401911235",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -113,
@@ -601,7 +601,7 @@
    "home": "Air Force",
    "id": "401911342",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -110,
@@ -895,7 +895,7 @@
    "home": "Stanford",
    "id": "401911477",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -110,
@@ -1085,7 +1085,7 @@
    "home": "Saint Mary's",
    "id": "401917577",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -108,
@@ -2143,7 +2143,7 @@
    "home": "Montana",
    "id": "401922035",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -116,
@@ -2532,7 +2532,7 @@
    "home": "Illinois Chicago",
    "id": "401925825",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -109,
@@ -2704,7 +2704,7 @@
    "home": "UC Santa Barbara",
    "id": "401925952",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -106,
@@ -3084,7 +3084,7 @@
    "home": "UC Irvine",
    "id": "401929626",
    "lines": {
-    "book": "Draft Kings",
+    "book": "DraftKings",
     "first": {
      "at": "2026-12-18T05:42:24Z",
      "away_price": -114,
