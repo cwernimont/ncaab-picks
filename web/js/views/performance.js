@@ -25,7 +25,7 @@ function weekKey(day) {
 
 export default function render(root, D) {
   if (D.meta.picks_paused && !D.picks.length) {
-    viewHead(root, "Real picks", "How the real-money picks have done, once there are some.");
+    viewHead(root, "Performance", "How the real-money picks have done, once there are some.");
     root.append(pausedPanel(D, "Nothing staked yet, on purpose"));
     const paper = book(D.shadow?.picks || [], D.meta.today).graded.map((p) => ({ ...p, units: 1 })), lineEl = h("div"), dayEl = h("div");
     const colors = { spread: css("--series-1"), total: css("--ink-3") };
@@ -46,7 +46,7 @@ export default function render(root, D) {
   }
   const draw = () => {
     root.replaceChildren();
-    viewHead(root, "Real picks", "How the picks have actually done. Filters scope everything on this page.");
+    viewHead(root, "Performance", "How the picks have actually done. Filters scope everything on this page.");
     root.append(filterRow(state, draw));
     const picks = D.picks.filter((p) => inRange(p.date, state.range, D.meta.today) && (state.market === "all" || p.market === state.market));
     const graded = picks.filter((p) => ["W", "L", "P"].includes(p.result));

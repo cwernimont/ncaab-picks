@@ -55,7 +55,7 @@
 
 * { box-sizing:border-box }
 html, body { margin:0 }
-html { scroll-padding-top:74px }
+html { scroll-padding-top:96px }
 /* Ink sketches in the margins of a wide screen (js/viz/backdrop.js): full strength beside the page, fading out under its edge. */
 .wing { display:none; position:fixed; z-index:-1; top:0; height:100vh; --gap:max(16px, (100vw - 1320px) / 2 + 16px); width:calc(var(--gap) + 70px); color:var(--ink); fill:var(--ball); opacity:.3; filter:blur(.9px); pointer-events:none }
 .wing.left { left:0; mask:linear-gradient(to right, #000 calc(var(--gap) - 26px), rgba(0, 0, 0, .5) var(--gap), transparent) } .wing.right { right:0; mask:linear-gradient(to left, #000 calc(var(--gap) - 26px), rgba(0, 0, 0, .5) var(--gap), transparent) }
@@ -75,23 +75,36 @@ a:hover { text-decoration:underline }
 .spacer { flex:1 }
 
 /* ---- header ---- */
-.topbar { position:sticky; top:0; z-index:20 }
-.topbar::before { content:""; position:absolute; z-index:-1; inset:0; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid var(--rim) } /* its own layer: a blurred parent would trap the tab bar and menu */
-.topbar-inner { max-width:1320px; margin:0 auto; display:flex; align-items:center; gap:10px 18px; padding:0 16px; min-height:58px; position:relative }
+/* The menu bar floats: clear glass over the page, so it keeps its own set of the glass tokens. */
+.topbar {
+  --surface-2:light-dark(rgba(38, 52, 78, .055), rgba(255, 255, 255, .065));
+  --glass:light-dark(rgba(250, 251, 253, .58), rgba(38, 43, 52, .56));
+  --glass-thick:light-dark(rgba(250, 251, 253, .84), rgba(40, 45, 55, .84));
+  --blur:blur(20px) saturate(1.25);
+  --rim:light-dark(rgba(26, 33, 48, .13), rgba(255, 255, 255, .1));
+  --shine:inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, .2)), inset 0 -1px 0 light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .04)), inset 0 14px 18px -16px light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .22));
+  --hair:light-dark(rgba(26, 33, 48, .1), rgba(255, 255, 255, .1));
+  --pill:light-dark(rgba(255, 255, 255, .92), rgba(255, 255, 255, .17));
+  --lift:0 0 0 .5px light-dark(rgba(26, 33, 48, .1), rgba(255, 255, 255, .14)), 0 3px 10px -3px light-dark(rgba(26, 33, 48, .28), rgba(0, 0, 0, .6)), inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, .28));
+  --shadow-up:0 2px 5px light-dark(rgba(26, 33, 48, .05), rgba(0, 0, 0, .25)), 0 24px 48px -20px light-dark(rgba(26, 33, 48, .3), rgba(0, 0, 0, .75)), var(--shine);
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) { .topbar { --glass:var(--surface); --glass-thick:var(--surface); --blur:none } }
+@media (prefers-contrast:more) { .topbar { --rim:var(--ink-3); --hair:var(--ink-3) } }
+.topbar { position:sticky; top:0; z-index:20; padding:10px 16px 0; pointer-events:none }
+.topbar-inner { pointer-events:auto; max-width:1320px; margin:0 auto; display:flex; align-items:center; gap:10px 16px; padding:7px 10px 7px 12px; position:relative; border-radius:26px }
+.topbar-inner::before { content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--lens, var(--blur)); border:1px solid var(--rim); box-shadow:var(--shadow-up) }
 .brand { display:flex; align-items:center; gap:10px; flex:none; background:none; border:0; padding:0; cursor:pointer; color:var(--ink) }
 .brand:hover { text-decoration:none }
 .brand .logo { width:30px; height:30px; display:block }
-.brand h1 { font-size:22px; font-weight:850; font-stretch:78%; letter-spacing:0; text-transform:uppercase; margin:0; white-space:nowrap; line-height:1 }
-.tabs { position:relative; display:flex; align-self:stretch; gap:2px; flex:1; min-width:0; isolation:isolate }
-.tabs a, .more-tab { display:flex; align-items:center; padding:0 13px; border:0; background:none; color:var(--ink-2); font-weight:650; font-size:15px; white-space:nowrap; cursor:pointer; transition:color .2s }
-.tabs a:hover, .more-tab:hover { color:var(--ink); text-decoration:none }
-.tabs a.on, .more-tab.on { color:var(--ink) }
-.tab-icon { display:none; width:23px; height:23px } .more-tab::after { content:"▾"; margin-left:6px; font-size:11px }
-.tabs .glide { position:absolute; left:0; bottom:0; height:3px; width:0; border-radius:3px 3px 0 0; background:var(--ink); transition:transform .45s var(--spring), width .35s var(--ease) }
-.more-menu:not([hidden]) { display:grid; position:absolute; right:16px; top:calc(100% + 6px); z-index:30; min-width:210px; padding:6px; border-radius:12px; background:var(--glass-thick); border:1px solid var(--rim); box-shadow:var(--shadow-up) }
-.more-menu a, .more-menu button { display:flex; align-items:center; min-height:42px; padding:0 14px; border:0; border-radius:8px; background:none; color:var(--ink); font-weight:620; font-size:15px; text-align:left; cursor:pointer } .more-menu a:hover, .more-menu button:hover, .more-menu a.on { background:var(--surface-2); text-decoration:none } .more-menu .in-bar { display:none }
+.brand h1 { font-size:18px; font-weight:712; font-stretch:112%; letter-spacing:-.02em; margin:0; white-space:nowrap; line-height:1 }
+.tabs { position:relative; padding:4px; margin:-4px; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; flex:1; min-width:0; isolation:isolate; border-radius:20px }
+.tabs::-webkit-scrollbar { display:none }
+.tabs a { padding:8px 11px; border-radius:20px; color:var(--ink-2); font-weight:600; font-size:14px; white-space:nowrap; transition:color .2s }
+.tabs a:hover { color:var(--ink); text-decoration:none; background:var(--surface-2) }
+.tabs a.on { color:var(--pill-ink); background:none }
+.tabs .glide { position:absolute; z-index:-1; left:0; top:4px; height:calc(100% - 8px); width:0; border-radius:20px; background:var(--pill); box-shadow:var(--lift); transition:transform .55s var(--spring), width .35s var(--ease) }
 .sports { position:relative; display:flex; flex:none; padding:3px; border-radius:999px; background:var(--surface-2); box-shadow:inset 0 0 0 1px var(--hair); isolation:isolate }
-.sport { border:0; background:none; font-weight:700; font-size:13px; line-height:1; font-stretch:var(--wide); padding:9px 13px; border-radius:999px; cursor:pointer; color:var(--ink-2); transition:color .2s }
+.sport { border:0; background:none; font-weight:700; font-size:13px; line-height:1; font-stretch:106%; padding:9px 13px; border-radius:999px; cursor:pointer; color:var(--ink-2); transition:color .2s }
 .sport:hover { color:var(--ink) }
 .sport.on { color:var(--ink) }
 .sports .glide { position:absolute; z-index:-1; left:0; top:3px; bottom:3px; width:0; border-radius:999px; background:var(--pill); box-shadow:var(--lift); transition:transform .6s var(--spring), width .35s var(--ease) }
@@ -99,6 +112,7 @@ a:hover { text-decoration:underline }
 .theme:hover { background:var(--surface-2); color:var(--ink) }
 .theme svg { width:18px; height:18px; transition:transform .6s var(--spring) }
 .theme:hover svg { transform:rotate(40deg) }
+.more-tab, .more-menu { display:none }
 
 main { max-width:1320px; margin:0 auto; padding:18px 16px 64px; view-transition-name:view }
 footer.site { max-width:1320px; margin:0 auto; padding:0 24px 40px; color:var(--ink-3); font-size:12.5px }
@@ -774,7 +788,8 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 }
 
 /* ---- narrower ---- */
-@media (max-width:860px) { .tabs a, .more-tab { padding-inline:8px; font-size:14px } .topbar-inner { gap:10px } }
+@media (min-width:1251px) and (max-width:1349px) { .tabs a { padding-inline:5.5px } } @media (min-width:1350px) { .tabs a { padding-inline:9.5px } }
+@media (max-width:1250px) { .topbar-inner { flex-wrap:wrap } .tabs { order:9; flex-basis:100% } .brand { margin-right:auto } }
 @media (max-width:960px) {
   .sheet, .plots, .g2, .rd-top { grid-template-columns:minmax(0, 1fr) }
   .rd-top { gap:20px }
@@ -788,7 +803,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .team-card { grid-template-columns:minmax(0, 1fr) }
 }
 @media (max-width:700px) {
-  .topbar-inner { padding:0 10px; gap:8px } .brand { margin-right:auto } .brand h1 { font-size:20px } .sport { padding:9px 11px }
+  .topbar { padding:8px 8px 0 } .topbar-inner { padding:7px 9px; gap:7px 8px } .brand h1 { font-size:17px } .sport { padding:9px 11px }
   main { padding:12px 8px 48px } .stage { padding:18px 15px } .stage.bare { padding:6px 4px 2px } .card, .notebook { padding:17px 15px }
   .facts { gap:12px 24px }
   .chart text { font-size:12px }
@@ -828,12 +843,17 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .sport { min-height:44px; padding-inline:13px } .weight input[type="range"], .ride input { height:44px } .theme { width:44px; height:44px } .seg button { min-height:44px } .input, select.input, .btn, .leaps button { min-height:44px } .fr { min-height:44px } .words .term { min-height:44px } .rung, .mover { min-height:44px } .parts > summary, .fold-card > summary { min-height:44px }
 }
 @media (max-width:700px) {
-  .topbar-inner { min-height:54px } .tabs a.extra { display:none } .more-menu .in-bar { display:flex }
-  .tabs { position:fixed; z-index:30; left:0; right:0; bottom:0; gap:0; padding:0 4px env(safe-area-inset-bottom); background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-top:1px solid var(--rim) }
-  .tabs a, .more-tab { flex:1 1 0; min-width:0; min-height:56px; flex-direction:column; justify-content:center; gap:3px; padding:0 2px; font-size:11.5px; font-weight:650 } .tab-icon { display:block } .more-tab::after { content:none }
-  .tabs .glide { bottom:auto; top:-1px; border-radius:0 0 3px 3px }
-  .topbar-inner .more-menu:not([hidden]) { position:fixed; top:auto; right:8px; bottom:calc(66px + env(safe-area-inset-bottom)) } .more-menu a, .more-menu button { min-height:46px }
-  footer.site { padding-bottom:calc(84px + env(safe-area-inset-bottom)) }
+  .tabs a, .more-tab, .more-menu a, .more-menu button { min-height:44px; display:flex; align-items:center }
+  .tabs { overflow:visible } .tabs a.extra { display:none } .tabs a { flex:1 1 auto; justify-content:center; padding-inline:8px }
+  .more-tab { display:flex; flex:1 1 auto; justify-content:center; border:0; border-radius:20px; padding:0 8px; background:none; font-weight:600; font-size:14px; color:var(--ink-2); white-space:nowrap } .more-tab::after { content:"▾"; margin-left:5px; font-size:11px } .more-tab.on { color:var(--pill-ink) }
+  .topbar-inner { position:relative } .more-menu:not([hidden]) { display:grid; position:absolute; right:8px; top:calc(100% + 6px); z-index:30; min-width:210px; padding:8px; border-radius:26px; background:var(--glass-thick); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:1px solid var(--rim); box-shadow:var(--shadow-up) }
+  .more-menu a, .more-menu button { padding:0 14px; border:0; border-radius:18px; background:none; color:var(--ink); font-weight:620; font-size:15px; text-align:left } .more-menu a.on { background:var(--surface-2) }
+  #theme { display:none }
+  .topbar { padding-top:calc(8px + env(safe-area-inset-top)) }
+  .tabs { position:fixed; z-index:30; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom)); padding:5px; border-radius:24px; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:1px solid var(--rim); box-shadow:var(--shadow-up) }
+  .tabs a, .more-tab { min-height:48px; border-radius:19px } .tabs .glide { top:5px; height:calc(100% - 10px); border-radius:19px }
+  .topbar-inner .more-menu:not([hidden]) { position:fixed; top:auto; right:10px; bottom:calc(76px + env(safe-area-inset-bottom)) }
+  footer.site { padding-bottom:calc(96px + env(safe-area-inset-bottom)) }
   #theme { display:none }
   .leaps { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-inline:-16px; padding:4px 16px } .leaps button { flex:none } .leaps button:hover { transform:none }
   .tiles > :last-child:nth-child(odd):not(:only-child) { grid-column:1/-1 }
@@ -858,7 +878,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
   .grip { display:block; position:absolute; top:8px; left:50%; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:var(--axis) } .live-bars { gap:22px }
 }
 /* Installed on a phone's Home Screen (app.webmanifest): the header clears the status bar. */
-@media (display-mode:standalone) and (max-width:700px) { .topbar { padding-top:env(safe-area-inset-top) } }
 /* the smallest phones: the name gives way so the header stays two rows */
-@media (max-width:350px) { .brand h1 { display:none } .tabs a, .more-tab { font-size:10.5px } .fit table.data, .fit table.data th { font-size:12px } .fit .crest { display:none } .fit table.data td, .fit table.data th { padding-inline:3px } }
+@media (max-width:380px) { .tabs a, .more-tab { padding-inline:4px !important; font-size:12.5px } .more-tab::after { margin-left:3px } .topbar-inner { flex-wrap:nowrap } .brand { gap:7px } .brand h1 { font-size:15px } .sport { padding-inline:10px } .seg { max-width:100%; min-width:0; flex-wrap:nowrap } .seg button { padding-inline:9px; font-size:12.5px } }
+@media (max-width:350px) { .brand h1 { display:none } .fit table.data, .fit table.data th { font-size:12px } .fit .crest { display:none } .fit table.data td, .fit table.data th { padding-inline:3px } }
 .peek-body { touch-action:pan-y }

@@ -123,8 +123,8 @@ Each desk deploys its site to GitHub Pages (`https://cwernimont.github.io/<repo>
 
 - The page reads its home desk from `data/meta.json` (`sport`).
 - Picking another sport loads that desk's data from the sibling path `../<repo>/data/` and
-  redraws the same tabs (Today, Bets, Scoreboard, Real picks, Pick history, Games, Matchup,
-  Rubric, Research). On GitHub Pages every desk shares the same origin, so the browser reads
+  redraws the same tabs (Today, Paper trades, Matchup, Teams, Scoreboard, Games, Call it,
+  Performance, Pick history, Rubric, Research). On GitHub Pages every desk shares the same origin, so the browser reads
   them all from one page. Open one page and switch between sports with the toggle.
 - `#today?sport=nba` links straight to a sport; the page remembers the last sport you picked.
 - Served locally (`python -m http.server -d site`), only the home desk's data loads. Other
