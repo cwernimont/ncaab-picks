@@ -1,16 +1,14 @@
 // Paper trades: the Betting desk's shadow book (site/data/shadow.json). Rules bet on
 // paper, graded against the real close, until one earns promotion to real money.
 import { book, cardPicks, hasCard, HISTORY, historyChip, seasonsRun, tonight } from "../rules.js";
-import { stillThere } from "../advice.js";
-import { myBets, tookButton } from "../mine.js";
-import { standing } from "../score.js";
+import { betList } from "../betlist.js";
+import { myBets } from "../mine.js";
 import { term, words } from "../terms.js";
 import { road } from "../viz/road.js";
-import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, etDay, tipTime, resultBadge } from "../util.js";
+import { h, fmt, tile, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
 import { sparkline, showTip, hideTip } from "../charts.js";
 import { reduced, reveal, turn } from "../motion.js";
 import { forest } from "../viz/forest.js";
-import { finalBar } from "../viz/livebars.js";
 import { readinessPanel } from "./readiness.js";
 
 const state = { market: "all", status: "all", watchOpen: true };
@@ -55,8 +53,6 @@ export function selection(p) {
   const team = p.side === "home" ? p.home : p.side === "away" ? p.away : null;
   return (team || p.side || "—") + line;
 }
-
-const lineText = (p, v) => (v == null ? "—" : p.market === "total" ? fmt.num(v, 1) : fmt.line(v));
 
 function evidenceChip(ev) {
   if (!ev) return null;
@@ -296,42 +292,6 @@ function multiples(rules, picks) {
     grid);
 }
 
-// `D`: where to offer "I took it", on the bets worth following.
-// `finals` (a pick's bar, or null) adds the final score against the number under each bet.
-// Opener bets are made the evening before, so a clock time alone can read as after tip.
-function postedAt(p) {
-  const day = etDay(p.posted_at);
-  return (day === p.date ? "" : shortDate(day) + ", ") + tipTime(p.posted_at);
-}
-
-function pickList(picks, rulesById, { showDate, now = null, minutes = 40, D = null, finals = null }) {
-  const there = D && stillThere(D);
-  return h("div", { class: "pt-picks" }, picks.map((p) => {
-    const r = rulesById[p.rule], t = now?.get(p), bar = finals?.(p), front = D && (hasCard(D) ? p.card : ["candidate", "live"].includes(r?.status)), can = front && there(p);
-    return h("div", { class: "pt-pick" },
-      h("div", { class: "pt-pick-main" },
-        h("b", {}, selection(p), h("small", { class: "muted", text: " " + fmt.price(p.price) })),
-        h("small", { class: "muted", text: `${showDate ? shortDate(p.date) + " · " : ""}${p.matchup || `${p.away} at ${p.home}`}${p.posted_at ? " · posted " + postedAt(p) : ""}` }),
-        h("small", {},
-          h("span", { class: "chip" + (p.market === "total" ? " total" : ""), text: p.market === "total" ? "Total" : "Spread" }),
-          " ", r?.name || p.rule,
-          p.vetoed ? h("span", { class: "veto-tag", title: "The #5 guard would skip this bet: the line already moved against it", text: ` · the veto would skip it${p.move == null ? "" : `, line moved ${fmt.num(p.move, 1)}`}` }) : null,
-          p.late ? h("span", { class: "late-tag", title: "Written long after its quote, so it counts toward no record", text: " · late, not counted" }) : null),
-        can ? h("small", { class: can.gone ? "tone-down" : "", text: `${can.text}, checked ${tipTime(D.meta.generated)}` }) : null,
-        front ? tookButton(D, p) : null),
-      h("div", { class: "pt-pick-num num" },
-        h("span", { class: "k", text: "Close" }), lineText(p, p.close_line),
-        h("small", { class: "muted", text: p.close_price == null ? "" : " " + fmt.price(p.close_price) })),
-      h("div", { class: "pt-pick-num num" + (p.clv > 0 ? " tone-up" : p.clv < 0 ? " tone-down" : "") },
-        h("span", { class: "k", text: "CLV" }), p.clv == null ? "—" : fmt.signed(p.clv, 1)),
-      t ? h("div", { class: "pt-pick-res" }, t.o ? resultBadge(t.o.tone) : h("span", { class: "badge" }, h("span", { class: "dot" }), { live: "Under way", next: tipTime(p.tipoff), waiting: "Awaiting score" }[t.at]),
-        h("span", { class: "num", text: t.o ? (bar ? "" : `${t.sc.away}-${t.sc.home}`) : t.sc ? `${t.sc.away}-${t.sc.home}${standing(p, t.sc, minutes) ? ", " + standing(p, t.sc, minutes).toLowerCase() : ""}` : "" }))
-      : h("div", { class: "pt-pick-res" }, resultBadge(p.result || "pending"),
-        h("span", { class: "num" + (p.profit > 0 ? " tone-up" : p.profit < 0 ? " tone-down" : ""), text: p.profit == null ? "" : fmt.units(p.profit) })),
-      bar);
-  }));
-}
-
 // The last graded slate, one square per bet: filled won, hollow lost.
 function lastSlate(graded, rulesById, today) {
   const days = graded.map((p) => p.date).sort(), day = days.filter((d) => d < today).at(-1) || days.at(-1); // today is still coming in
@@ -375,11 +335,10 @@ function todayCard(D, picks, rulesById, few) {
       if (r.o && !turned.has(key)) { turned.add(key); turn(el, 200 + turned.size * 45); }
       return el;
     });
-    const answers = new Map(rows.filter((r) => r.o).map((r) => [r.p, r])), early = (p) => { const r = answers.get(p); return r ? finalBar(D, r.g, p, r.o.tone) : null; };
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: !T.rows.length ? "Riding now: 0" : T.done.length ? `Today: ${T.tally}${left ? `, ${left} still out` : ""}` : `Riding now: ${left}` }),
-      h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." })),
+      h("p", { class: "muted", text: T.early.length ? "Each square turns over as its game ends. These results come from the live score. The record above moves when the desk grades them at its next update." : "Each bet turns over here when its game ends." + LIVE_KEY })),
     ...(T.rows.length ? [h("div", { class: "waffle now-riding", role: "img", "aria-label": `${T.w} won, ${T.l} lost, ${left} still out` }, tiles)] : []),
-    rows.length ? pickList((whole ? rows : rows.slice(0, few)).map((r) => r.p), rulesById, { showDate: false, now: new Map(rows.map((r) => [r.p, r])), minutes: D.sport.minutes, D: hasCard(D) ? null : D, finals: early }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
+    rows.length ? betList(D, (whole ? rows : rows.slice(0, few)).map((r) => r.p), { rules: rulesById, dated: false, took: (p) => !hasCard(D) && ["candidate", "live"].includes(rulesById[p.rule]?.status) }) : empty("No paper bets riding. Rules only fire when their spot comes up."),
     ...(rows.length > few && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));
   };
   draw();
@@ -388,20 +347,25 @@ function todayCard(D, picks, rulesById, few) {
   return box;
 }
 
-// The card: the few bets one bankroll would follow, apart from the book that tests every rule.
-function theCard(D, rulesById, few) {
+// The card: the few bets one bankroll would follow, apart from the book that tests every rule. The bets
+// come first, then how they have done.
+function theCard(D, rules, few) {
   const mine = cardPicks(D);
   if (!mine) return null;
-  const B = book(mine, D.meta.today), max = D.shadow.card.per_day, rows = [...B.open, ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))];
-  const box = card("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it.${rows.some((p) => GRADED.has(p.result)) ? " " + BAR_KEY : ""}`,
-    h("div", { class: "tiles" },
-      tile("Card record", B.record, B.risked ? fmt.pct(B.w / B.risked) + " wins, 52.4% breaks even" : "nothing graded yet"),
-      tile("Card units", B.graded.length ? fmt.units(B.units) : "—", "flat one-unit stakes", tone(B.graded.length ? B.units : null)),
-      tile("Closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", "our number against the last one", tone(B.clv)),
-      tile("Most at risk in a day", `${max}u`, `${max}% of the bankroll`)),
-    rows.length ? longList(rows, rulesById, few, D, barsFor(D, rows)) : empty("No bets yet. Most days have a few games these rules like, and some have none."));
-  box.id = "card";
-  box.style.marginBottom = "16px";
+  const max = D.shadow.card.per_day, box = h("section", { class: "card", id: "card", style: "margin-bottom:16px" });
+  let whole = false;
+  const draw = () => {
+    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = Math.max(few, B.open.length);
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", { text: "The card" }),
+      h("p", { class: "muted", text: `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. Prices checked ${tipTime(D.meta.generated)}.` })),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), { rules, took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
+    ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
+    ...(B.graded.length ? [h("dl", { class: "facts card-facts" }, [["record", B.record], ["units, one a bet", fmt.units(B.units), tone(B.units)], ["closing-line value", B.clv == null ? "—" : fmt.signed(B.clv, 2) + " pts", tone(B.clv)]].map(([k, v, c]) => h("div", {}, h("dt", { text: k }), h("dd", { class: c ? "tone-" + c : "", text: v }))))] : []),
+    h("p", { class: "small muted card-note", text: `${B.graded.length ? "" : "Nothing graded yet. "}One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%.${B.graded.length ? " " + BAR_KEY : ""}` }));
+  };
+  draw();
+  const onScores = () => (box.isConnected ? draw() : document.removeEventListener("scores", onScores));
+  document.addEventListener("scores", onScores);
   return box;
 }
 
@@ -476,7 +440,7 @@ export default function render(root, D, params = {}) {
       todayCard(D, picks, rulesById, few),
       lastSlate(graded, rulesById, D.meta.today),
       card("Recently graded", recent.length ? "Newest first. " + BAR_KEY : null,
-        recent.length ? longList(recent, rulesById, few, null, barsFor(D, recent)) : empty("Nothing graded yet. Results land in the hours after each game.")),
+        recent.length ? longList(D, recent, rulesById, few) : empty("Nothing graded yet. Results land in the hours after each game.")),
       card("Running units by rule", "Paper profit at 1 unit a bet, one point per day. The six rules with the longest records.", multiples(rules, picks.filter((p) => !p.late && GRADED.has(p.result))))));
 
     if (S.readiness || allRules.length) root.append(readinessPanel(S, D));
@@ -512,17 +476,12 @@ export default function render(root, D, params = {}) {
   if (params.see) setTimeout(() => document.getElementById(params.see)?.scrollIntoView({ block: "start" }), 60);
 }
 
-// The small final-score bar for each graded bet in a list; a bet still out has none.
 const BAR_KEY = "The bar is the final score and the tick is the number we bet. Green won, red lost.";
-function barsFor(D, picks) {
-  const key = (p) => p.date + ":" + p.game_id, wanted = new Set(picks.map(key)), games = new Map();
-  for (const g of D.games) if (wanted.has(g.date + ":" + g.id)) games.set(g.date + ":" + g.id, g);
-  return (p) => (GRADED.has(p.result) ? finalBar(D, games.get(key(p)), p) : null);
-}
+const LIVE_KEY = " While a game is on, its bar follows the live score.";
 
 // A few at first, the rest on request.
-function longList(picks, rulesById, n, D = null, finals = null) {
-  const box = h("div", {}, pickList(picks.slice(0, n), rulesById, { showDate: true, D, finals }));
-  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(pickList(picks, rulesById, { showDate: true, D, finals })) }));
+function longList(D, picks, rules, n) {
+  const box = h("div", {}, betList(D, picks.slice(0, n), { rules }));
+  if (picks.length > n) box.append(h("button", { type: "button", class: "btn more", text: `Show all ${picks.length}`, onclick: () => box.replaceChildren(betList(D, picks, { rules })) }));
   return box;
 }

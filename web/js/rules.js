@@ -62,14 +62,18 @@ export function lastNight(D) {
   return date ? { date, ...book((D.shadow.picks || []).filter((p) => p.date === date), D.meta.today) } : null;
 }
 
+// Where one bet stands: `at` is next, live, waiting (no score yet) or done, `o` its result, ours or the early one.
+export function stand(p, g) {
+  const sc = scoreOf(g), ph = phase(g), graded = GRADED.has(p.result), o = graded || p.result === "void" ? { tone: p.result } : sc?.final ? outcome(p, sc) : null;
+  return { p, g, sc, ph, o, graded, at: o ? "done" : ph === "final" || ph === "waiting" ? "waiting" : ph === "live" ? "live" : "next" };
+}
+
 // Today's paper bets as they stand: `rows` with an early answer (`o`) where the game is over but
 // the desk hasn't graded it yet. The tally is for watching; the record only moves on a grade.
 export function tonight(D, picks = D.shadow?.picks || []) {
   const B = book(picks, D.meta.today), games = new Map(D.games.map((g) => [g.date + ":" + g.id, g]));
   const rows = [...B.graded.filter((p) => p.date === D.meta.today), ...B.open].map((p) => {
-    const g = games.get(p.date + ":" + p.game_id) || { id: p.game_id, tipoff: p.tipoff }, sc = scoreOf(g), ph = phase(g), graded = GRADED.has(p.result);
-    const o = graded ? { tone: p.result } : sc?.final ? outcome(p, sc) : null;
-    return { p, g, sc, ph, o, graded, at: o ? "done" : ph === "final" || ph === "waiting" ? "waiting" : ph === "live" ? "live" : "next" };
+    return stand(p, games.get(p.date + ":" + p.game_id) || { id: p.game_id, tipoff: p.tipoff });
   });
   const n = (t) => rows.filter((r) => r.o?.tone === t).length, is = (...ks) => rows.filter((r) => ks.includes(r.at));
   const [w, l, x] = ["W", "L", "P"].map(n);

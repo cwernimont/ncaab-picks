@@ -3,7 +3,8 @@
 // question: does the edge survive the time it takes a person to place the bet? docs/ios-app/README.md, step 3.
 import { h, fmt, card, resultBadge, shortDate, tile, tone } from "./util.js";
 import { outcome, phase, scoreOf } from "./score.js";
-import { finalBar } from "./viz/livebars.js";
+import { badges, gameHref, versus } from "./betlist.js";
+import { betBar } from "./viz/livebars.js";
 
 const KEY = "quant.mine", ENOUGH = 50; // logged bets before the gap means anything
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -96,21 +97,20 @@ export function myBets(D) {
     const rows = Object.values(load()).filter((b) => b.sport === D.sport.id).sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at)).map((b) => graded(D, b));
     if (!rows.length) return host.replaceChildren();
     const mean = (f) => rows.reduce((a, r) => a + f(r.b), 0) / rows.length, done = rows.filter((r) => r.mine), sum = (k) => done.reduce((a, r) => a + r[k].u, 0);
-    const pts = mean(slip), c = mean(dearer), way = (v, unit) => (Math.abs(v) < 0.05 ? `the same ${unit === "points" ? "line" : "price"}` : `${fmt.num(Math.abs(v))} ${unit} ${v > 0 ? "worse" : "better"}`);
+    const pts = mean(slip), c = mean(dearer), way = (v, unit) => (Math.abs(v) < 0.05 ? `the same ${unit === "pts" ? "line" : "price"}` : `${fmt.num(Math.abs(v))} ${unit} ${v > 0 ? "worse" : "better"}`);
     const copy = h("button", { type: "button", class: "btn", text: "Copy for the lab" });
     copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(csv(D)); copy.textContent = "Copied"; } catch { copy.textContent = "Couldn't copy. Tap again"; } setTimeout(() => { copy.textContent = "Copy for the lab"; }, 1800); });
     const el = card("Your bets", `What you really got next to what the desk wrote down. Kept on this device only.${rows.length < ENOUGH ? ` It takes about ${ENOUGH} to tell whether the difference costs you.` : ""}`,
       h("div", { class: "tiles" },
         tile("Logged", String(rows.length), `${done.length} finished`),
         tile("Your units", done.length ? fmt.units(sum("mine")) : "—", done.length ? `${fmt.units(sum("ours"))} at the desk's numbers` : "at your line and price", tone(done.length ? sum("mine") : null)),
-        tile("Your line", way(pts, "points"), "than the desk's, on average"),
+        tile("Your line", way(pts, "pts"), "than the desk's, on average"),
         tile("Your price", way(c, "cents"), "than the desk's, on average")),
-      h("div", { class: "pt-picks" }, rows.slice(0, 30).map(({ b, sc, mine }) => h("div", { class: "pt-pick mine" },
-        h("div", { class: "pt-pick-main" }, h("b", {}, nameOf(b, b.line), h("small", { class: "muted", text: " " + fmt.price(b.price) })),
-          h("small", { class: "muted", text: `${shortDate(b.date)} · ${b.away} at ${b.home} · desk had ${lineOf(b, b.paper.line)} at ${fmt.price(b.paper.price)}` })),
-        h("button", { type: "button", class: "btn", "aria-label": `Change ${nameOf(b, b.line)}`, text: "Change", onclick: () => ask(D, { ...b, ...b.paper }, keyOf(D, b)) }),
-        h("div", { class: "pt-pick-res" }, resultBadge(mine?.t || "pending"), h("span", { class: "num", text: mine ? fmt.units(mine.u) : sc ? `${sc.away}-${sc.home}` : "" })),
-        mine ? finalBar(D, gameOf(D, b), b, mine.t) : null))),
+      h("div", { class: "bets" }, rows.slice(0, 30).map(({ b, mine }) => { const bar = betBar(D, gameOf(D, b), b, mine?.t); return h("div", { class: "bet" + (bar ? " scored" : "") }, badges(D, b),
+        h("div", { class: "bet-main" }, h("a", { href: gameHref(D, b, gameOf(D, b)) }, h("b", { text: nameOf(b, b.line) }), " ", h("span", { class: "num", text: fmt.price(b.price) })), h("small", {}, versus(D, b), ` · ${shortDate(b.date)}`)),
+        h("div", { class: "bet-res" }, resultBadge(mine?.t || "pending"), mine ? h("span", { class: "num", text: fmt.units(mine.u) }) : null),
+        h("div", { class: "bet-more" }, h("small", { class: "num", text: `The desk had ${lineOf(b, b.paper.line)} at ${fmt.price(b.paper.price)}` }),
+        h("div", { class: "took" }, h("button", { type: "button", class: "btn", "aria-label": `Change ${nameOf(b, b.line)}`, text: "Change", onclick: () => ask(D, { ...b, ...b.paper }, keyOf(D, b)) }))), bar); })),
       h("div", { class: "setup-row", style: "margin:12px 0 0" }, copy));
     el.style.marginBottom = "16px";
     host.replaceChildren(el);
