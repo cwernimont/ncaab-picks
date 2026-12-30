@@ -6329,8 +6329,11 @@
      "team": "Iowa"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 45,
+    "home_score": 72
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:30Z"
   },
   "401920805": {
@@ -6596,8 +6599,11 @@
      "team": "Auburn"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 56,
+    "home_score": 109
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:30Z"
   },
   "401920815": {
