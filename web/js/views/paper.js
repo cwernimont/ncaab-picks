@@ -86,7 +86,7 @@ function topBets(D, few) {
     const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, Math.min(B.open.length, 2 * few)));
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", S.how)),
       h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : null), h("p", { class: "muted", text: S.rule })),
-    rows.length ? betList(D, whole ? rows : rows.slice(0, n), {}) : empty("The next ones come with DraftKings' next opening lines, usually the afternoon or evening before a game."),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => Boolean(S.past) }) : empty("The next ones come with DraftKings' next opening lines, usually the afternoon or evening before a game."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
     h("p", { class: "small muted", text: S.look }),
     h("button", { type: "button", class: "btn", text: "Full test record", onclick: () => document.getElementById("full")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }) }));
