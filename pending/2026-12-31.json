@@ -1,6 +1,144 @@
 {
  "date": "2026-12-31",
  "games": {
+  "401905211": {
+   "away": "Northeastern",
+   "event": null,
+   "home": "Charleston",
+   "id": "401905211",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -108,
+     "home_price": -112,
+     "home_spread": -7.5,
+     "over_price": -114,
+     "total": 162.5,
+     "under_price": -106
+    },
+    "history": [
+     {
+      "at": "2026-12-30T20:52:00Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": -7.5,
+      "over_price": -114,
+      "total": 162.5,
+      "under_price": -106
+     }
+    ],
+    "latest": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -108,
+     "home_price": -112,
+     "home_spread": -7.5,
+     "over_price": -114,
+     "total": 162.5,
+     "under_price": -106
+    },
+    "open": {
+     "home_spread": -7.5,
+     "total": 162.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-31T21:00Z"
+  },
+  "401911958": {
+   "away": "Louisiana Tech",
+   "event": null,
+   "home": "Coastal Carolina",
+   "id": "401911958",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": 1.5,
+     "over_price": -105,
+     "total": 136.5,
+     "under_price": -116
+    },
+    "history": [
+     {
+      "at": "2026-12-30T20:52:00Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": 1.5,
+      "over_price": -105,
+      "total": 136.5,
+      "under_price": -116
+     }
+    ],
+    "latest": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": 1.5,
+     "over_price": -105,
+     "total": 136.5,
+     "under_price": -116
+    },
+    "open": {
+     "home_spread": 1.5,
+     "total": 136.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-31T20:00Z"
+  },
+  "401911959": {
+   "away": "Louisiana",
+   "event": null,
+   "home": "Georgia Southern",
+   "id": "401911959",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -116,
+     "home_price": -104,
+     "home_spread": -2.5,
+     "over_price": -106,
+     "total": 141.5,
+     "under_price": -114
+    },
+    "history": [
+     {
+      "at": "2026-12-30T20:52:00Z",
+      "away_price": -116,
+      "home_price": -104,
+      "home_spread": -2.5,
+      "over_price": -106,
+      "total": 141.5,
+      "under_price": -114
+     }
+    ],
+    "latest": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -116,
+     "home_price": -104,
+     "home_spread": -2.5,
+     "over_price": -106,
+     "total": 141.5,
+     "under_price": -114
+    },
+    "open": {
+     "home_spread": -2.5,
+     "total": 141.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-31T20:00Z"
+  },
   "401911960": {
    "away": "Southern Miss",
    "event": null,
@@ -138,6 +276,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
+  },
+  "401911963": {
+   "away": "Louisiana Monroe",
+   "event": null,
+   "home": "Old Dominion",
+   "id": "401911963",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": -14.5,
+     "over_price": -116,
+     "total": 140.5,
+     "under_price": -105
+    },
+    "history": [
+     {
+      "at": "2026-12-30T20:52:00Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": -14.5,
+      "over_price": -116,
+      "total": 140.5,
+      "under_price": -105
+     }
+    ],
+    "latest": {
+     "at": "2026-12-30T20:52:00Z",
+     "away_price": -106,
+     "home_price": -114,
+     "home_spread": -14.5,
+     "over_price": -116,
+     "total": 140.5,
+     "under_price": -105
+    },
+    "open": {
+     "home_spread": -14.5,
+     "total": 140.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2026-12-31T19:00Z"
   },
   "401920582": {
    "away": "Marquette",
