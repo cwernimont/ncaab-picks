@@ -1179,7 +1179,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909758": {
@@ -1698,7 +1698,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909782": {
@@ -5418,7 +5418,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401919743": {
@@ -6923,8 +6923,11 @@
      "team": "Mount St. Mary's"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T00:00Z"
   },
   "401920958": {
@@ -7779,7 +7782,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401921196": {
@@ -8637,7 +8640,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401922521": {
