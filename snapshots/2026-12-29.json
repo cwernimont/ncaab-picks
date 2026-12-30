@@ -11981,8 +11981,11 @@
      "team": "UCLA"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 84,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401928839": {
