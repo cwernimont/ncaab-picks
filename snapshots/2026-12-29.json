@@ -196,16 +196,25 @@
       "over_price": -105,
       "total": 168.5,
       "under_price": -115
+     },
+     {
+      "at": "2026-12-30T02:55:00Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -24.5,
+      "over_price": -113,
+      "total": 167.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-30T02:40:00Z",
-     "away_price": -106,
-     "home_price": -114,
+     "at": "2026-12-30T02:55:00Z",
+     "away_price": -110,
+     "home_price": -110,
      "home_spread": -24.5,
-     "over_price": -105,
-     "total": 168.5,
-     "under_price": -115
+     "over_price": -113,
+     "total": 167.5,
+     "under_price": -107
     },
     "open": {
      "home_spread": -27.5,
@@ -2060,8 +2069,11 @@
      "team": "Kansas"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 58,
+    "home_score": 93
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909806": {
@@ -5696,8 +5708,11 @@
      "team": "Northwestern"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 62,
+    "home_score": 83
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401919855": {
