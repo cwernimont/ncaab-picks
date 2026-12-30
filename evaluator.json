@@ -14,16 +14,16 @@
   "ats-skid-dog": {
    "verdict": "watch",
    "chance": 0.003,
-   "likely": -0.0432,
-   "n": 633,
-   "live_n": 11
+   "likely": -0.0434,
+   "n": 636,
+   "live_n": 14
   },
   "lopsided-open-juice": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0509,
-   "n": 122,
-   "live_n": 2
+   "likely": -0.0522,
+   "n": 123,
+   "live_n": 3
   },
   "model-under-open-3": {
    "verdict": "watch",
@@ -48,17 +48,17 @@
   },
   "dk-dog-10-open": {
    "verdict": "watch",
-   "chance": 0.022,
-   "likely": -0.0199,
-   "n": 662,
-   "live_n": 32
+   "chance": 0.017,
+   "likely": -0.02,
+   "n": 672,
+   "live_n": 42
   },
   "ats-contrarian": {
    "verdict": "drop",
-   "chance": 0.001,
-   "likely": -0.0321,
-   "n": 425,
-   "live_n": 8
+   "chance": 0.003,
+   "likely": -0.0294,
+   "n": 429,
+   "live_n": 12
   },
   "home-dog-12": {
    "verdict": "watch",
@@ -71,29 +71,29 @@
    "verdict": "watch",
    "chance": 0.016,
    "likely": -0.0349,
-   "n": 154,
-   "live_n": 2
+   "n": 156,
+   "live_n": 4
   },
   "maac-road-under": {
    "verdict": "watch",
    "chance": 0.012,
    "likely": -0.0367,
-   "n": 259,
-   "live_n": 13
+   "n": 261,
+   "live_n": 15
   },
   "maac-home-under": {
    "verdict": "watch",
    "chance": 0.022,
-   "likely": -0.0329,
-   "n": 202,
-   "live_n": 3
+   "likely": -0.0328,
+   "n": 204,
+   "live_n": 5
   },
   "nec-road-under": {
    "verdict": "watch",
    "chance": 0.015,
-   "likely": -0.0352,
-   "n": 185,
-   "live_n": 13
+   "likely": -0.0355,
+   "n": 186,
+   "live_n": 14
   },
   "nec-home-under": {
    "verdict": "watch",
@@ -126,37 +126,37 @@
   "road-form-slump": {
    "verdict": "drop",
    "chance": 0.004,
-   "likely": -0.0298,
-   "n": 167,
-   "live_n": 13
+   "likely": -0.0291,
+   "n": 169,
+   "live_n": 15
   },
   "road-over-homestand": {
    "verdict": "watch",
-   "chance": 0.015,
-   "likely": -0.0227,
-   "n": 342,
-   "live_n": 17
+   "chance": 0.012,
+   "likely": -0.0233,
+   "n": 345,
+   "live_n": 20
   },
   "tpr-gap-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0444,
-   "n": 316,
-   "live_n": 8
+   "likely": -0.0473,
+   "n": 319,
+   "live_n": 11
   },
   "ppg-tpr-under": {
    "verdict": "drop",
    "chance": 0.001,
-   "likely": -0.0333,
-   "n": 323,
-   "live_n": 10
+   "likely": -0.0342,
+   "n": 324,
+   "live_n": 11
   },
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0388,
-   "n": 426,
-   "live_n": 17
+   "likely": -0.0413,
+   "n": 430,
+   "live_n": 21
   },
   "ft-tech-under": {
    "verdict": "drop",
@@ -167,17 +167,17 @@
   },
   "wild-blend-open": {
    "verdict": "drop",
-   "chance": 0.005,
-   "likely": -0.0266,
-   "n": 447,
-   "live_n": 15
+   "chance": 0.01,
+   "likely": -0.024,
+   "n": 450,
+   "live_n": 18
   },
   "edge-spread-open": {
    "verdict": "watch",
-   "chance": 0.419,
-   "likely": -0.0022,
-   "n": 658,
-   "live_n": 7
+   "chance": 0.442,
+   "likely": -0.0016,
+   "n": 659,
+   "live_n": 8
   },
   "edge-total-open": {
    "verdict": "watch",
@@ -209,24 +209,24 @@
   },
   "market-move-spread-open": {
    "verdict": "early",
-   "chance": 0.011,
-   "likely": -0.0373,
-   "n": 3,
-   "live_n": 3
+   "chance": 0.034,
+   "likely": -0.0288,
+   "n": 6,
+   "live_n": 6
   },
   "repeat-move-spread-open": {
    "verdict": "watch",
-   "chance": 0.836,
-   "likely": 0.0104,
-   "n": 1379,
-   "live_n": 4
+   "chance": 0.897,
+   "likely": 0.0131,
+   "n": 1382,
+   "live_n": 7
   },
   "repeat-move-total-open": {
-   "verdict": "watch",
-   "chance": 0.946,
-   "likely": 0.0169,
-   "n": 2436,
-   "live_n": 6
+   "verdict": "keep",
+   "chance": 0.953,
+   "likely": 0.0174,
+   "n": 2437,
+   "live_n": 7
   },
   "edge-spread-first": {
    "verdict": "drop",
@@ -251,17 +251,17 @@
   },
   "conf-totals-dk": {
    "verdict": "watch",
-   "chance": 0.011,
-   "likely": -0.0352,
-   "n": 726,
-   "live_n": 102
+   "chance": 0.01,
+   "likely": -0.0359,
+   "n": 737,
+   "live_n": 113
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
    "chance": 0.018,
    "likely": -0.0298,
-   "n": 1699,
-   "live_n": 42
+   "n": 1701,
+   "live_n": 44
   },
   "conf-tourney-under-both-b2b": {
    "verdict": "watch",

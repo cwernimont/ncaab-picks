@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0297,
-  "eff_total_scale": 0.9995,
+  "eff_spread_scale": 1.0279,
+  "eff_total_scale": 0.9996,
   "n_spread": 55,
   "n_total": 55,
   "rules": {
-   "eff_spread_scale": 1.0882,
-   "eff_total_scale": 1.0011,
+   "eff_spread_scale": 1.0863,
+   "eff_total_scale": 1.0012,
    "n_spread": 55,
    "n_total": 55,
-   "spread_scale": 1.0808,
-   "total_scale": 0.9991
+   "spread_scale": 1.079,
+   "total_scale": 0.9992
   },
-  "spread_scale": 1.0218,
-  "total_scale": 0.9973
+  "spread_scale": 1.0201,
+  "total_scale": 0.9974
  },
  "created": "2026-12-29T15:07:01Z",
  "date": "2026-12-29",
@@ -1916,8 +1916,11 @@
      "team": "Iowa St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 41,
+    "home_score": 97
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909795": {
@@ -2282,8 +2285,11 @@
      "team": "Kansas St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 76
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401911318": {
@@ -2694,7 +2700,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401911464": {
@@ -6782,8 +6788,11 @@
      "team": "Texas A&M"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 70,
+    "home_score": 120
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401920929": {
@@ -7185,7 +7194,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401921070": {
@@ -8723,8 +8732,11 @@
      "team": "Vanderbilt"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 106
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401922521": {
@@ -12309,7 +12321,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-30T02:00Z"
   }
  },
