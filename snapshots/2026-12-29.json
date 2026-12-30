@@ -263,8 +263,11 @@
      "team": "Alabama"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401906778": {
@@ -3773,8 +3776,11 @@
      "team": "Saint Mary's"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 87,
+    "home_score": 97
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401917592": {
