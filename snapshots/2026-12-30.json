@@ -4778,8 +4778,11 @@
      "team": "Loyola MD"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 77,
+    "home_score": 70
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T19:00Z"
   },
   "401921291": {
@@ -5063,8 +5066,11 @@
      "team": "Holy Cross"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 75,
+    "home_score": 56
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T19:00Z"
   },
   "401921891": {
@@ -8099,8 +8105,11 @@
      "team": "Rice"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 60
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T19:00Z"
   },
   "401927751": {
