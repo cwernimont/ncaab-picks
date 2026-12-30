@@ -10781,8 +10781,11 @@
      "team": "Boise St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 106,
+    "home_score": 118
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401925082": {
@@ -11958,7 +11961,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401928839": {
