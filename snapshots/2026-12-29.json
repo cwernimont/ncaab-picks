@@ -4044,7 +4044,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401917594": {
@@ -10970,8 +10970,11 @@
      "team": "Stephen F. Austin"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 73
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T00:30Z"
   },
   "401925102": {
@@ -11815,16 +11818,25 @@
       "over_price": -107,
       "total": 147.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-30T02:49:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -8.5,
+      "over_price": -111,
+      "total": 147.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-30T01:49:00Z",
-     "away_price": -106,
-     "home_price": -114,
+     "at": "2026-12-30T02:49:00Z",
+     "away_price": -114,
+     "home_price": -106,
      "home_spread": -8.5,
-     "over_price": -107,
+     "over_price": -111,
      "total": 147.5,
-     "under_price": -113
+     "under_price": -109
     },
     "open": {
      "home_spread": -9.5,
