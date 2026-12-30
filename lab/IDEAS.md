@@ -580,3 +580,17 @@ verdict under 30 bets (60 this season for a rule with no past seasons). Those th
   judged on results. Test 1 is run again on both kinds.
 
 **Done 2026-12-29:** version 3 passes test 1 on both kinds of rule. Test 2 has no answer (no random rule was ever kept); the drops kept losing. Test 3 passes in both markets. `lab/findings/2026-12-29-evaluator.md`
+
+### How long does an ordinary opening number last? (#165). Registered 2026-12-30 before the run (`lab/studies/number_life.py`)
+
+A count, not a search for an edge: no bet, no result and no closing line is read. Some bets post minutes after their price was first seen. What do those minutes cost?
+
+- **Data:** `lines.history` in the day snapshots. Every opening spread and total first seen between 3 PM and 2 AM ET, from 3 PM on 2026-12-23, when the desk began to look every 3 minutes in those hours. Games already tipped off by the
+  time asked about drop out of that time only.
+- **Left out:** every game with a higher-confidence bet, and how many there were. #149 reads those once, at 60 bets.
+- **Counted:** the share still at the same number 5, 10, 15, 30, 60 and 120 minutes after it was first seen, spreads and totals apart and together, with whole days resampled. Also shown: the share where neither the number nor a price moved.
+- **What it decides, fixed now:** 90% or more still there after 10 minutes, spreads and totals together, and nothing changes. Under 90%, a `handoff` issue asks Data to get bets that post late out faster.
+- **Seen before:** the same count from looks every 10 to 15 minutes on December 21 to 23 (6% to 8% had moved within 10 minutes, 26% to 30% within an hour). Looks 3 minutes apart can only find a move up to 3 minutes late.
+- **Expected:** about 90% at 10 minutes, so close to the cut.
+
+**Done 2026-12-30:** the cut is met (96.6% at 10 minutes), so nothing changes, but ESPN refreshes these prices only about every 15 minutes and the count couldn't have failed. `lab/findings/2026-12-30-number-life.md`

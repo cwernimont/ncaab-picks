@@ -31,7 +31,7 @@ from quant.betting import shadow
 ET = ZoneInfo(C.TIMEZONE)
 SHOWN = 4      # bets spelled out in one alert; the rest are counted
 STRONG = 0.04  # replay worth a bet at the opener that earns the word "Strong"
-GOAL = 120     # seconds from seeing a price to the alert leaving (issue #44 in the NCAAB desk)
+GOAL = 120     # seconds from us seeing a price to the alert leaving (issue #44 in the NCAAB desk); ESPN's price can itself be 15 minutes old (lab/findings/2026-12-30-number-life.md)
 TTL = 60 * 60  # seconds a push service may hold an alert for a phone that is off: later, the price is gone
 
 

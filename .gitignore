@@ -9,3 +9,4 @@ lab/out/
 .Rhistory
 *.egg-info/
 .claude/worktrees/
+shots/

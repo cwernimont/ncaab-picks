@@ -1,6 +1,7 @@
 // Paper trades: the card, what you took, today's test bets and the latest results (site/data/shadow.json). How good
 // any of it is belongs to the Scoreboard (sharp.js).
-import { book, cardPicks, confidenceWords, confident, distinct, hasCard, ruleHref, tonight } from "../rules.js";
+import { reach } from "../advice.js";
+import { PRICE_KEY, book, cardPicks, confidenceWords, confident, distinct, hasCard, ruleHref, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { myBets } from "../mine.js";
 import { atFirst, h, fmt, tone, card, empty, segmented, shortDate, stage, tipTime } from "../util.js";
@@ -83,10 +84,10 @@ function topBets(D, few) {
   const S = confidenceWords(D), box = h("section", { class: "card", id: "confident", style: "margin-bottom:16px" });
   let whole = false;
   const draw = () => {
-    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, Math.min(B.open.length, 2 * few)));
+    const far = reach(D), B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => far(a) - far(b) || (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, Math.min(B.open.length, 2 * few)));
     box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", S.how)),
       h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : null), h("p", { class: "muted", text: S.rule })),
-    rows.length ? betList(D, whole ? rows : rows.slice(0, n), {}) : empty("The next ones come with DraftKings' next opening lines, usually the afternoon or evening before a game."),
+    rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => Boolean(S.past) }) : empty("The next ones come with DraftKings' next opening lines, usually the afternoon or evening before a game."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []),
     h("p", { class: "small muted", text: S.look }),
     h("button", { type: "button", class: "btn", text: "Full test record", onclick: () => document.getElementById("full")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }) }));
@@ -105,8 +106,8 @@ function theCard(D, rules, few) {
   const max = D.shadow.card.per_day, box = h("section", { class: "card", id: "card", style: "margin-bottom:16px" });
   let whole = false;
   const draw = () => {
-    const B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, B.open.length));
-    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "The card", info("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%. ${BAR_KEY}`)),
+    const far = reach(D), B = book(mine, D.meta.today), rows = [...B.open.sort((a, b) => far(a) - far(b) || (a.tipoff || "").localeCompare(b.tipoff || "")), ...[...B.graded].sort((a, b) => b.date.localeCompare(a.date))], n = atFirst(rows.length, Math.max(few, B.open.length));
+    box.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "The card", info("The card", `What one bankroll would bet: only our strongest rules, only at the opener, at most ${max} a day. Still on paper until it proves itself. One unit is 1% of your bankroll, so a $100 bet needs $10,000 behind it, and a day never risks more than ${max}%. ${PRICE_KEY} ${BAR_KEY}`)),
       B.graded.length ? h("p", { class: "tally" }, h("b", { text: B.record }), " ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })) : null, h("p", { class: "muted", text: `The few bets one bankroll would follow, on paper. Prices checked ${tipTime(D.meta.generated)}.` })),
     rows.length ? betList(D, whole ? rows : rows.slice(0, n), { took: () => true }) : empty("No bets yet. Most days have a few games these rules like, and some have none."),
     ...(rows.length > n && !whole ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { whole = true; draw(); } })] : []));

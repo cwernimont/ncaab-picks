@@ -37,7 +37,8 @@ desk saves a bet ──► starts the `alerts` job ──► encrypts the messag
   after the bet is saved, so a failed alert can't cost a bet, and a new code works at once instead of at the desk's next restart. The price is a job start, well under a minute.
 - An alert waits an hour at most for a phone that is off. After that the price is probably gone.
 - Candidate rules only, unless the owner asks for more. Alerts state facts and say "paper bet" until a rule is live.
-- An alert can't beat our own look at the line: every 3 minutes from 3 PM to 2 AM ET, every 15 otherwise.
+- An alert can't beat our own look at the line: every 3 minutes from 3 PM to 2 AM ET, every 15 otherwise. It can't beat ESPN either, which refreshes DraftKings' prices about every
+  15 minutes (`lab/findings/2026-12-30-number-life.md`). A number can be gone at DraftKings before we see it.
 
 ## Risks
 

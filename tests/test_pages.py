@@ -1,6 +1,7 @@
 """Open every page in a real browser, phone and desktop, both sports, before a merge reaches the owner's phone (#108).
 
     pip install playwright && python -m pytest tests/test_pages.py      # needs Chrome or Chromium on the machine
+    SHOTS=shots python -m pytest tests/test_pages.py -k every_page      # also saves a picture of every tab, to look at
 
 `web/` is served with a small saved set of data (tests/pages/, how to refresh it: tests/pages/cut.py), at a fixed time and with
 ESPN's scoreboard played by this file: one game in overtime, one that ended in overtime, one called off. A page fails on a
@@ -24,6 +25,7 @@ from quant import config as C  # noqa: E402
 
 WEB, SAVED = Path(__file__).parents[1] / "web", Path(__file__).parent / "pages"
 REPO = {"ncaab": "ncaab-picks", "nba": "nba-picks"}
+SHOTS = os.environ.get("SHOTS")
 HOME, ROOT = C.SPORT, f"http://quant.test/{REPO[C.SPORT]}/"
 AWAY = next(s for s in REPO if s != HOME)
 SCREENS = {"phone": dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, color_scheme="dark"),
@@ -120,6 +122,13 @@ class Phone:
         self.page.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) {
             scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); } scrollTo({ top: 0, behavior: 'instant' }); }""")
 
+    def shot(self, name):
+        """Save a picture of the page at rest, when SHOTS names a folder. No test reads it: it is for a person to look at."""
+        if SHOTS:
+            self.page.wait_for_timeout(1500)
+            Path(SHOTS).mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=Path(SHOTS) / f"{name}.png", full_page=True)
+
     def unfold(self):
         """Open every section that waits behind a line: it is only built then."""
         for _ in range(3):
@@ -161,6 +170,7 @@ def test_every_page(phone, sport, screen):
         for tab in TABS:
             p.open(tab, sport)
             p.scroll()
+            p.shot(f"{sport}-{screen}-{tab}")
             p.unfold()
             text = p.well(f"{tab}, {sport}, {screen}")
             assert len(text) > 200, f"{tab}, {sport}, {screen}: the page is all but empty: {text!r}"

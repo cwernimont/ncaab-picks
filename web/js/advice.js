@@ -125,6 +125,12 @@ export function stillThere(D) {
   };
 }
 
+// 0 for a bet whose number can still be had, 1 for the rest: lists put the ones to act on first.
+export function reach(D) {
+  const there = stillThere(D);
+  return (p) => (there(p)?.gone === false ? 0 : 1);
+}
+
 // The notes at the foot of a game card. Candidate picks are loud, watch rules share one quiet line.
 export function adviceNotes(A, D) {
   const all = [A.spread, A.total].filter(Boolean), watch = all.filter((a) => !a.lead && !a.split);

@@ -82,7 +82,7 @@ def edge_buckets(rows: list[dict], market: str) -> list[dict]:
     out = []
     for lo, hi in zip(edges, edges[1:]):
         xs = [b for b in bets if lo <= b["edge"] < hi]
-        out.append({"bucket": f"{lo}–{hi if hi < 99 else '+'} pts", **_rate(xs)})
+        out.append({"bucket": f"{lo}–{hi} pts" if hi < 99 else f"{lo}+ pts", **_rate(xs)})
     return out
 
 
