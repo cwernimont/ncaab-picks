@@ -3,7 +3,7 @@ import { atFirst, h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate
 import { info } from "../terms.js";
 import { PRICE_KEY, book, cardPicks, confidenceWords, confident, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
-import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
+import { reach, advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
 import { bump, flip, turn } from "../motion.js";
 import { margin, outcome, phase, scoreOf, scoresAt, standing } from "../score.js";
@@ -252,19 +252,19 @@ export default function render(root, D) {
       + (slate.some((g) => g.first_look) ? " · a first look, until this morning's full update" : "");
   };
   // The card's bets, each with where it stands. Without a card, or a bet on it, one line says how the paper book is doing.
-  const cardRows = () => { const mine = cardPicks(D); return mine ? [...tonight(D, mine).rows.map((r) => r.p).filter((p) => p.date === day), ...book(mine, day).open.filter((p) => p.date > day)].sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")) : []; };
+  const cardRows = () => { const mine = cardPicks(D), far = reach(D); return mine ? [...tonight(D, mine).rows.map((r) => r.p).filter((p) => p.date === day), ...book(mine, day).open.filter((p) => p.date > day)].sort((a, b) => far(a) - far(b) || (a.tipoff || "").localeCompare(b.tipoff || "")) : []; };
   const bets = cardRows().length ? h("section", { class: "card today-card" }) : null;
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
   const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "On the card", info("On the card", "The few bets one bankroll would make, still on paper. Tap one for its game. " + PRICE_KEY)), cardTally(D)),
     betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
-  // The bets we trust most lead the page, the best expected return first; finished ones go last.
-  const sureRows = () => { const mine = confident(D) || []; return [...tonight(D, mine).rows.filter((r) => r.p.date === day || (r.p.date > day && r.at === "next")).map((r) => ({ p: r.p, done: Boolean(r.o) }))].sort((a, b) => a.done - b.done || b.p.predicted - a.p.predicted).map((r) => r.p); };
+  // The bets we trust most lead the page: the ones still at our number, then the rest, the best expected return first. Finished ones go last.
+  const sureRows = () => { const mine = confident(D) || [], far = reach(D); return [...tonight(D, mine).rows.filter((r) => r.p.date === day || (r.p.date > day && r.at === "next")).map((r) => ({ p: r.p, done: Boolean(r.o) }))].sort((a, b) => a.done - b.done || far(a.p) - far(b.p) || b.p.predicted - a.p.predicted).map((r) => r.p); };
   const sure = sureRows().length ? h("section", { class: "card today-card" }) : null;
   const drawSure = () => {
     if (!sure) return;
-    const rows = sureRows(), n = state.sure ? rows.length : atFirst(rows.length, innerWidth < 700 ? 4 : 6), X = confidenceWords(D), B = book(confident(D), D.meta.today);
+    const rows = sureRows(), n = state.sure ? rows.length : atFirst(rows.length, innerWidth < 700 ? 4 : 6), X = confidenceWords(D), B = book(confident(D), D.meta.today), had = X.past ? rows.filter((p) => !reach(D)(p)).length : 0;
     sure.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "Higher confidence", info("Higher confidence", X.how + " " + X.look)), h("p", { class: "tally" }, h("b", { text: B.graded.length ? B.record : "0-0" }), ...(B.graded.length ? [" ", h("b", { class: "tone-" + (tone(B.units) || "even"), text: fmt.units(B.units) })] : [])),
-      h("p", { class: "muted", text: `${rows.length} bet${rows.length === 1 ? "" : "s"}, on paper, the best expected return first.${X.past ? "" : " Nothing is proven in this league yet."}` })),
+      h("p", { class: "muted", text: `${rows.length} bet${rows.length === 1 ? "" : "s"} on paper, ${had && had < rows.length ? `the ${had} still at our number first` : "the best expected return first"}.${X.past ? "" : " Nothing is proven in this league yet."}` })),
     betList(D, rows.slice(0, n), { open: (g, row) => openGame(g, row), took: () => Boolean(X.past), brief: true }),
     ...(rows.length > n ? [h("button", { type: "button", class: "btn more", text: `Show all ${rows.length}`, onclick: () => { state.sure = true; drawSure(); } })] : []));
   };
