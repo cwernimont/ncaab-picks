@@ -4880,8 +4880,11 @@
      "team": "Miami FL"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 75,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401918095": {
@@ -10764,7 +10767,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401925082": {
