@@ -1886,8 +1886,11 @@
      "team": "Notre Dame"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 49,
+    "home_score": 60
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T19:00Z"
   },
   "401918098": {
