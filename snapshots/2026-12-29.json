@@ -503,8 +503,11 @@
      "team": "Florida"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 48,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401906790": {
@@ -8682,7 +8685,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T00:00Z"
   },
   "401922522": {
@@ -10245,7 +10248,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T00:00Z"
   },
   "401925019": {
