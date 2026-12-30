@@ -9803,8 +9803,11 @@
      "team": "Bradley"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 78,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401923321": {
