@@ -11,7 +11,8 @@ import { selection } from "../views/paper.js";
 
 const num = Number.isFinite;
 const dayBefore = (iso) => new Date(Date.parse(iso + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
-export const nightName = (D, date) => (date === dayBefore(D.meta.today) ? "Last night" : shortDate(date));
+// No date, no name: a season's first day has no night before it, nor has a page whose games didn't load.
+export const nightName = (D, date) => (!date ? "" : date === dayBefore(D.meta.today) ? "Last night" : shortDate(date));
 
 // The latest earlier day with finals the model had projected.
 export function lastFinals(D) {

@@ -109,6 +109,7 @@ These files do the same job in every desk. Fix a bug in one, fix it in all of th
 | `quant/data/net.py`, `snapshots.py`, `linecheck.py`, `warehouse.py` | feed handling and line hygiene |
 | `quant/research/studies.py`, `quant/site/export.py` (except `model_doc`) | the Research tab and the site JSON |
 | `tests/test_money_math.py`, `tests/test_live_rules.py` | guards on real money |
+| `tests/test_pages.py`, `tests/pages/`, `.github/workflows/ci.yml` | every page opened in a browser before a merge |
 
 Sport-specific by design: `quant/config.py` values, `quant/data/espn.py` URLs, `teams.csv`,
 `ratings.py` constants, `quant/model/edge.py`, the shadow `RULES`, and everything in `lab/`.

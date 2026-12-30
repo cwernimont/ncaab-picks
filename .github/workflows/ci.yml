@@ -12,3 +12,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q pytest && python -m pytest -q
+
+  # Every page in a real browser (tests/test_pages.py). GitHub's machines come with Chrome. PAGES=1: here a missing browser fails, never skips.
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q pytest pytest-xdist playwright && python -m pytest -q -n 4 tests/test_pages.py
+        env:
+          PAGES: "1"
