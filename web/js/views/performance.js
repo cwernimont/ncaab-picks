@@ -102,7 +102,7 @@ export default function render(root, D) {
           return { label, value: r, lo: r == null ? null : Math.max(0, r - ci), hi: r == null ? null : Math.min(1, r + ci),
             tipRows: [{ value: fmt.pct(r) }, { value: `${w}-${n - w}`, label: `EV ${label}` }] };
         }),
-        ref: 0.524, refLabel: "breakeven", yFormat: (v) => fmt.pct(v, 0), domain: [0, 1],
+        ref: 0.524, refLabel: "break-even", yFormat: (v) => fmt.pct(v, 0), domain: [0, 1],
       });
       if (clvs.length) histogram(clvEl, { values: clvs, binWidth: 0.5, xFormat: (v) => fmt.signed(v, 1), label: "picks" });
     });

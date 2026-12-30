@@ -179,7 +179,7 @@ details:not(.ol-row, .pt-row) > summary { padding:10px 0 }
 .chart .baseline { stroke:var(--axis); stroke-width:1 }
 .chart .crosshair { stroke:var(--ink-3); stroke-width:1; pointer-events:none }
 .chart .refline { stroke:var(--ink-3); stroke-width:1.5; stroke-dasharray:4 4; pointer-events:none }
-.chart .ref-label { fill:var(--ink-2); font-weight:650; pointer-events:none }
+.chart .ref-label { fill:var(--ink-2); font-weight:650; pointer-events:none; paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round }
 .chart .whisker { stroke:var(--ink); stroke-width:1.5; opacity:.55 }
 .chart .hover-ring { fill:none; stroke:var(--ink); stroke-width:2 }
 .chart .area { opacity:.1 }
@@ -630,7 +630,7 @@ a.story:hover { text-decoration:none; transform:translateY(-4px); box-shadow:var
 .star { min-width:44px; min-height:44px; border:0; padding:0; border-radius:50%; background:none; color:var(--ink-3); font-size:24px; line-height:1; cursor:pointer; vertical-align:middle } .star:hover { color:var(--ink) } .star[aria-pressed="true"] { color:var(--ink) }
 .side-top { display:flex; align-items:center; gap:4px; margin-bottom:12px } .side.right .side-top { flex-direction:row-reverse } .vs .side-top .crest { margin:0 }
 .mine button { display:inline-flex; align-items:center; gap:8px }
-.tests { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:8px; perspective:900px } .test { display:grid; gap:3px; min-height:58px; align-content:center; justify-items:start; padding:9px 13px; border:0; border-radius:13px; background:var(--surface-2); color:var(--ink); font:inherit; text-align:left; font-variant-numeric:tabular-nums } button.test { cursor:pointer } .test b { font-size:15px; font-weight:690 } .test .mark { margin-right:7px } .test small { font-size:12.5px; color:var(--ink-2) }
+.tests { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(158px, 50% - 4px), 1fr)); gap:8px; perspective:900px } .test { display:grid; gap:3px; min-height:58px; align-content:center; justify-items:start; padding:9px 13px; border:0; border-radius:13px; background:var(--surface-2); color:var(--ink); font:inherit; text-align:left; font-variant-numeric:tabular-nums } button.test { cursor:pointer } .test b { font-size:15px; font-weight:690 } .test .mark { margin-right:7px } .test small { font-size:12.5px; color:var(--ink-2) }
 .today-tests { margin-bottom:18px } .today-tests .paper-line { margin-top:14px }
 .waffle.mini { grid-template-columns:repeat(auto-fill, minmax(11px, 1fr)); gap:3px; margin:0 } .waffle.mini i { aspect-ratio:1; border-radius:3px } .waffle.mini .P { background:var(--axis) } .waffle.mini .L { box-shadow:inset 0 0 0 1.5px var(--bad) }
 

@@ -41,7 +41,7 @@ function probTrack(prob, price) {
   const lo = 0.4, hi = 0.7;
   const pos = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
   return h("div", {},
-    h("div", { class: "viz-label" }, h("span", { text: `Win probability vs ${fmt.pct(be)} breakeven` }), h("b", { text: fmt.pct(prob) })),
+    h("div", { class: "viz-label" }, h("span", { text: `Win probability vs ${fmt.pct(be)} break-even` }), h("b", { text: fmt.pct(prob) })),
     h("div", { class: "track" },
       h("div", { class: "fill", style: `width:${pos(prob)}%` }),
       h("div", { class: "tick", style: `left:${pos(be)}%`, title: "Breakeven" })));
