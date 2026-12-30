@@ -1,7 +1,7 @@
 import { comparison, pickRows } from "../comparison.js";
 import { atFirst, h, fmt, tile, tone, summarize, card, empty, tipTime, shortDate, longDate, segmented, payout, stage, court } from "../util.js";
 import { info } from "../terms.js";
-import { book, cardPicks, confidenceWords, confident, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
+import { PRICE_KEY, book, cardPicks, confidenceWords, confident, hasCard, cardTally, ruleName, ruleTag, paperLine, pulse, tonight } from "../rules.js";
 import { betList } from "../betlist.js";
 import { advice, AGREEMENT, betsOn, betText, numberText, stageOf } from "../advice.js";
 import { abbr, crest } from "../crest.js";
@@ -255,7 +255,7 @@ export default function render(root, D) {
   const cardRows = () => { const mine = cardPicks(D); return mine ? [...tonight(D, mine).rows.map((r) => r.p).filter((p) => p.date === day), ...book(mine, day).open.filter((p) => p.date > day)].sort((a, b) => (a.tipoff || "").localeCompare(b.tipoff || "")) : []; };
   const bets = cardRows().length ? h("section", { class: "card today-card" }) : null;
   let paper = D.meta.picks_paused && hasPaper ? paperLine(D) : null;
-  const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "On the card", info("On the card", "The few bets one bankroll would make, still on paper. Tap one for its game.")), cardTally(D)),
+  const drawBets = () => bets?.replaceChildren(h("header", { class: "card-head" }, h("h3", {}, "On the card", info("On the card", "The few bets one bankroll would make, still on paper. Tap one for its game. " + PRICE_KEY)), cardTally(D)),
     betList(D, cardRows(), { open: (g, row) => openGame(g, row), took: () => true, brief: true }), h("a", { class: "more-link", href: "#paper", text: "All bets" }));
   // The bets we trust most lead the page, the best expected return first; finished ones go last.
   const sureRows = () => { const mine = confident(D) || []; return [...tonight(D, mine).rows.filter((r) => r.p.date === day || (r.p.date > day && r.at === "next")).map((r) => ({ p: r.p, done: Boolean(r.o) }))].sort((a, b) => a.done - b.done || b.p.predicted - a.p.predicted).map((r) => r.p); };
