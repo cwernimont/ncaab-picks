@@ -2703,7 +2703,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401911464": {
@@ -4310,8 +4310,11 @@
      "team": "Loyola Marymount"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 77,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401918093": {
