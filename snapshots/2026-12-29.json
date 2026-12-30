@@ -4627,16 +4627,25 @@
       "over_price": -115,
       "total": 150.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-30T00:46:18Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -8.5,
+      "over_price": -109,
+      "total": 150.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-29T19:01:48Z",
+     "at": "2026-12-30T00:46:18Z",
      "away_price": -109,
      "home_price": -111,
      "home_spread": -8.5,
-     "over_price": -115,
+     "over_price": -109,
      "total": 150.5,
-     "under_price": -105
+     "under_price": -111
     },
     "open": {
      "home_spread": -10.5,
@@ -8631,7 +8640,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-30T00:00Z"
   },
   "401922522": {
@@ -10194,7 +10203,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-30T00:00Z"
   },
   "401925019": {
@@ -11333,8 +11342,11 @@
      "team": "Rutgers"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 51,
+    "home_score": 104
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-29T23:00Z"
   },
   "401926140": {
