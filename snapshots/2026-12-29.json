@@ -9368,8 +9368,11 @@
      "team": "Murray St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 102
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401922524": {
@@ -11943,7 +11946,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401928839": {
