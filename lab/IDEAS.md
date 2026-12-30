@@ -592,3 +592,5 @@ A count, not a search for an edge: no bet, no result and no closing line is read
 - **What it decides, fixed now:** 90% or more still there after 10 minutes, spreads and totals together, and nothing changes. Under 90%, a `handoff` issue asks Data to get bets that post late out faster.
 - **Seen before:** the same count from looks every 10 to 15 minutes on December 21 to 23 (6% to 8% had moved within 10 minutes, 26% to 30% within an hour). Looks 3 minutes apart can only find a move up to 3 minutes late.
 - **Expected:** about 90% at 10 minutes, so close to the cut.
+
+**Done 2026-12-30:** the cut is met (96.6% at 10 minutes), so nothing changes, but ESPN refreshes these prices only about every 15 minutes and the count couldn't have failed. `lab/findings/2026-12-30-number-life.md`
