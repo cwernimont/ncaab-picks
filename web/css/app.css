@@ -436,7 +436,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .flow li { padding:16px 18px; border-radius:20px; background:var(--pane); border:1px solid var(--rim); box-shadow:var(--shadow); font-size:14px; color:var(--ink-2) }
 .flow strong { font-size:16.5px; font-weight:740; display:block; margin-bottom:4px; color:var(--ink) }
 .ol-list, .pt-list, .rd-rows { display:grid }
-.ol-head, .ol-row > summary { display:grid; grid-template-columns:minmax(0, 1fr) minmax(180px, 280px) 84px 76px 84px; gap:16px; align-items:center }
+.ol-head, .ol-row > summary { display:grid; grid-template-columns:minmax(0, 1fr) minmax(180px, 280px) 84px 76px 112px; gap:16px; align-items:center }
 .ol-head, .pt-head, .rd-head { font-size:12.5px; font-weight:600; color:var(--ink-2) }
 .ol-head { padding:6px 10px 24px }
 .ol-n, .ol-roi { text-align:right; font-weight:680 } .ol-head .ol-n, .ol-head .ol-roi { font-weight:600 }
@@ -463,7 +463,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .db-ho, .ol-legend .dot-ho { background:var(--series-1); border:2px solid var(--surface) }
 .db-ho.up, .ol-legend .dot-ho.up { background:var(--good) } .db-ho.down, .ol-legend .dot-ho.down { background:var(--bad) }
 .ol-legend { margin:0 0 10px } .ol-legend i.ref { width:0; height:12px; border-left:1.5px dashed var(--ink-3); border-radius:0 }
-.label-chip, .status-chip { display:inline-block; font-size:12.5px; font-weight:680; padding:2px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink-2); box-shadow:inset 0 0 0 1px var(--hair) }
+.label-chip, .status-chip { display:inline-block; white-space:nowrap; font-size:12.5px; font-weight:680; padding:2px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink-2); box-shadow:inset 0 0 0 1px var(--hair) }
 .label-chip.HOLDS { color:var(--good-ink); background:color-mix(in srgb, var(--good) 13%, transparent); box-shadow:none }
 .label-chip.FADES { color:var(--bad-ink); background:color-mix(in srgb, var(--bad) 13%, transparent); box-shadow:none }
 .status-chip.candidate { color:var(--link); background:var(--accent-wash); box-shadow:none }
@@ -562,7 +562,7 @@ table.data tr.detail td { background:var(--surface-2); white-space:normal; paddi
 .bet small { font-size:13px; color:var(--ink-2) } .bet-main small { display:block } .bet .short { display:none }
 .bet-res { display:grid; justify-items:end; gap:2px; font-size:13.5px; font-weight:680 } .bet-res small { font-size:12px; font-weight:400 }
 .bet-more { grid-column:2 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:3px } .bet-more > div:first-child, .bet-more > small { display:grid; gap:1px; min-width:0 } .bet-more .took { flex:none } .bet-facts { grid-column:2 / -1 }
-.bet-more .tone-down { color:var(--bad-ink) } .bet-more .tone-up { color:var(--good-ink) } .bet-can:not(.tone-down) { color:var(--ink) } .bet-can { font-weight:620 }
+.bet-more .tone-down { color:var(--bad-ink) } .bet-more .tone-up { color:var(--good-ink) } .bet-can.here { color:var(--good-ink); font-weight:680 }
 .bet-rule { overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .bet-rule a { color:inherit }
 .bet .live-bar.mini { margin-top:9px }
 .today-card { margin-bottom:18px } .today-card .paper-line { margin-top:8px } .card-facts { margin:16px 0 0 } .card-note { margin:12px 0 0 }

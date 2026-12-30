@@ -103,11 +103,11 @@ function outlierBoard(root, D) {
       segmented([["all", "All markets"], ["spread", "Spreads"], ["total", "Totals"]], market, (v) => { market = v; draw(); }),
       labels.length > 1 ? segmented([["all", "All labels"], ...labels.map((l) => [l, LABEL_NAME[l]])], label, (v) => { label = v; draw(); }) : null);
     const shown = rows.filter((r) => (market === "all" || r.market === market) && (label === "all" || r.label === label))
-      .sort((a, b) => (b.holdout.win ?? -1) - (a.holdout.win ?? -1) || (b.holdout.n || 0) - (a.holdout.n || 0));
+      .sort((a, b) => (a.holdout.n < 200) - (b.holdout.n < 200) || (b.holdout.win ?? -1) - (a.holdout.win ?? -1) || (b.holdout.n || 0) - (a.holdout.n || 0));
     const at = (v) => `${(100 * (v - domain[0])) / (domain[1] - domain[0])}%`;
     list.replaceChildren(
       h("div", { class: "ol-head", "aria-hidden": "true" },
-        h("span", { class: "ol-rule", text: `Rule · ${shown.length} of ${rows.length}, best holdout first` }),
+        h("span", { class: "ol-rule", text: `Rule · ${shown.length} of ${rows.length}, 200+ test bets first, then best holdout` }),
         h("span", { class: "ol-dot" },
           h("span", { class: "ol-axis" }, ticks.map((t) => h("i", { style: `left:${at(t)}`, text: fmt.pct(t, 0) })))),
         h("span", { class: "ol-n", text: "Test bets" }), h("span", { class: "ol-roi", text: "ROI" }), h("span", { class: "ol-label", text: "Label" })),
@@ -166,23 +166,23 @@ export default function render(root, D) {
   }
   const b = R.bias;
   root.append(h("div", { class: "note", style: "margin-bottom:16px" },
-    `${R.games} games over ${R.dates.length} days. Under ~300 games, treat every number here as noise. The whiskers show how wide the uncertainty still is.`));
+    `${R.games} games over ${R.dates.length} days. ${R.games < 300 ? "Under 300 games, treat every number here as noise. " : ""}The thin lines on the bars show how unsure each one still is.`));
   root.append(h("div", { class: "tiles" },
-    tile("Home margin vs model", fmt.signed(b.margin_vs_model_home_games) + " pts", "≈0 means home court is set right"),
-    tile("Total vs model", fmt.signed(b.total_vs_model) + " pts", "≈0 means pace/efficiency scale is right"),
-    tile("Spread σ observed", fmt.num(b.spread_sigma_observed), `config ${b.spread_sigma_config}`),
-    tile("Total σ observed", fmt.num(b.total_sigma_observed), `config ${b.total_sigma_config}`),
-    tile("Best-fit model weight", R.weight_spread.best == null ? "—" : R.weight_spread.best.toFixed(2), R.weight_spread.best == null ? "needs 30+ games" : `spreads · using ${R.weight_spread.config}`),
-    tile("Best-fit weight, totals", R.weight_total.best == null ? "—" : R.weight_total.best.toFixed(2), R.weight_total.best == null ? "needs 30+ games" : `using ${R.weight_total.config}`)));
+    tile("Home teams, against our number", fmt.signed(b.margin_vs_model_home_games) + " pts", "Near zero means we rate home court right"),
+    tile("Points scored, against our total", fmt.signed(b.total_vs_model) + " pts", "Near zero means our totals aren't too high or low"),
+    tile("How far a spread misses", fmt.num(b.spread_sigma_observed) + " pts", `Typical game. We assume ${b.spread_sigma_config}`),
+    tile("How far a total misses", fmt.num(b.total_sigma_observed) + " pts", `Typical game. We assume ${b.total_sigma_config}`),
+    ...[["Spread gaps that were real", R.weight_spread], ["Total gaps that were real", R.weight_total]].map(([name, w]) =>
+      tile(name, R.games < 300 || w.best == null ? "Too early" : fmt.pct(w.best, 0), R.games < 300 || w.best == null ? "Needs 300 games" : `We act on ${fmt.pct(w.config, 0)} of a gap`))));
 
   const sEl = h("div"), tEl = h("div");
   root.append(h("div", { class: "grid plots" },
     card("Spreads: does a bigger gap win more?", "Side the model prefers at the first line we saw, bucketed by how far apart model and market were.", sEl),
     card("Totals: does a bigger gap win more?", "Same idea for over/under.", tEl)));
   root.append(h("div", { style: "height:16px" }), h("details", { class: "maps" }, h("summary", { text: "How to read these" }), h("div", { class: "steps" },
-    [["Edge buckets", "If the model knows something the market doesn't, bars should rise from left to right and clear the break-even line. Flat bars at about 50% mean the market already has it priced in."],
+    [["Does a bigger gap win more?", "If the model knows something the market doesn't, bars should rise from left to right and clear the break-even line. Flat bars at about 50% mean the market already has it priced in."],
      ["Closing-line value", "If the line tends to move toward the model's side after we see it, the model is spotting what sharp money spots. This shows up long before the win-loss record means anything."],
-     ["Best-fit weight", "The share of a model-vs-market gap that has actually been real so far. Near 0: our ratings add nothing the market lacks. Higher than the current setting: we're being too timid."],
+     ["Gaps that were real", "When we and DraftKings differ, the share of the difference that showed up in the final score. Near 0%: our ratings add nothing the market lacks. Far above what we act on: we're being too timid."],
      ["Next studies", h("a", { href: `https://github.com/cwernimont/${D.sport.repo}/issues?q=is%3Aopen+label%3Astudy`, target: "_blank", rel: "noopener", text: "The open studies, and what each is waiting for" })],
     ].map(([t, d], i) => h("div", { class: "step-item" }, h("div", { class: "n", text: String(i + 1) }), h("div", {}, h("h4", { text: t }), h("p", {}, d)))))));
   requestAnimationFrame(() => { bucketChart(sEl, R.spread_buckets); bucketChart(tEl, R.total_buckets); });
