@@ -48,10 +48,10 @@
   },
   "dk-dog-10-open": {
    "verdict": "watch",
-   "chance": 0.041,
-   "likely": -0.0179,
-   "n": 652,
-   "live_n": 22
+   "chance": 0.048,
+   "likely": -0.0171,
+   "n": 653,
+   "live_n": 23
   },
   "ats-contrarian": {
    "verdict": "drop",
@@ -132,10 +132,10 @@
   },
   "road-over-homestand": {
    "verdict": "watch",
-   "chance": 0.009,
-   "likely": -0.0247,
-   "n": 340,
-   "live_n": 15
+   "chance": 0.013,
+   "likely": -0.0234,
+   "n": 341,
+   "live_n": 16
   },
   "tpr-gap-under": {
    "verdict": "drop",
@@ -252,9 +252,9 @@
   "conf-totals-dk": {
    "verdict": "watch",
    "chance": 0.011,
-   "likely": -0.0351,
-   "n": 718,
-   "live_n": 94
+   "likely": -0.0354,
+   "n": 719,
+   "live_n": 95
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
