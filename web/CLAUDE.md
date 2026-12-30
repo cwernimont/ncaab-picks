@@ -134,5 +134,7 @@ in step (label `quant`); never fork it per sport. Sport differences are data, no
   `quant/model/core.py`. Matchup shows a slate game's frozen `proj` first and always labels
   which model made the number. If Model changes the formula, they'll open a `div:site` issue; if you notice drift, open a `div:model` one.
 - Check changes in a browser at desktop and 390px widths, light and dark, with both sports.
+- CI opens every tab, sheet and "no data" case in a browser before a merge (`tests/test_pages.py`, how to run it is at its top). It finds what breaks, not what looks bad,
+  so still look. When a view reads a new export key, cut the saved data again (`tests/pages/cut.py`). A page bug that reached the phone gets its case there.
 
 Open work: issues labeled `div:site`.
