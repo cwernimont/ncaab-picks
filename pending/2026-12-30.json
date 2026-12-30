@@ -772,16 +772,25 @@
       "over_price": -112,
       "total": 153.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-30T04:07:00Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -5.5,
+      "over_price": -113,
+      "total": 154.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-30T03:52:00Z",
+     "at": "2026-12-30T04:07:00Z",
      "away_price": -109,
      "home_price": -111,
      "home_spread": -5.5,
-     "over_price": -112,
-     "total": 153.5,
-     "under_price": -108
+     "over_price": -113,
+     "total": 154.5,
+     "under_price": -107
     },
     "open": {
      "home_spread": -5.5,
@@ -1902,12 +1911,21 @@
       "over_price": -105,
       "total": 149.5,
       "under_price": -116
+     },
+     {
+      "at": "2026-12-30T04:07:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -10.5,
+      "over_price": -105,
+      "total": 149.5,
+      "under_price": -116
      }
     ],
     "latest": {
-     "at": "2026-12-30T03:37:00Z",
-     "away_price": -119,
-     "home_price": -102,
+     "at": "2026-12-30T04:07:00Z",
+     "away_price": -114,
+     "home_price": -106,
      "home_spread": -10.5,
      "over_price": -105,
      "total": 149.5,
@@ -3578,16 +3596,25 @@
       "over_price": -107,
       "total": 157.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-30T04:07:00Z",
+      "away_price": -105,
+      "home_price": -115,
+      "home_spread": -3.5,
+      "over_price": -115,
+      "total": 156.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-30T03:22:00Z",
-     "away_price": -118,
-     "home_price": -102,
-     "home_spread": -4.5,
-     "over_price": -107,
-     "total": 157.5,
-     "under_price": -113
+     "at": "2026-12-30T04:07:00Z",
+     "away_price": -105,
+     "home_price": -115,
+     "home_spread": -3.5,
+     "over_price": -115,
+     "total": 156.5,
+     "under_price": -105
     },
     "open": {
      "home_spread": -4.5,

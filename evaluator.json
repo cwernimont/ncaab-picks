@@ -27,31 +27,31 @@
   },
   "model-under-open-3": {
    "verdict": "watch",
-   "chance": 0.09,
-   "likely": -0.0153,
-   "n": 243,
-   "live_n": 5
+   "chance": 0.149,
+   "likely": -0.012,
+   "n": 244,
+   "live_n": 6
   },
   "shade-agree-spread": {
    "verdict": "watch",
    "chance": 0.002,
-   "likely": -0.0478,
-   "n": 175,
-   "live_n": 18
+   "likely": -0.048,
+   "n": 176,
+   "live_n": 19
   },
   "shade-agree-total-open": {
    "verdict": "watch",
-   "chance": 0.067,
-   "likely": -0.0179,
-   "n": 152,
-   "live_n": 5
+   "chance": 0.068,
+   "likely": -0.0178,
+   "n": 153,
+   "live_n": 6
   },
   "dk-dog-10-open": {
    "verdict": "watch",
-   "chance": 0.017,
-   "likely": -0.02,
-   "n": 672,
-   "live_n": 42
+   "chance": 0.01,
+   "likely": -0.0214,
+   "n": 677,
+   "live_n": 47
   },
   "ats-contrarian": {
    "verdict": "drop",
@@ -119,79 +119,79 @@
   "ivy-road-away": {
    "verdict": "watch",
    "chance": 0.006,
-   "likely": -0.0413,
-   "n": 134,
-   "live_n": 5
+   "likely": -0.0416,
+   "n": 135,
+   "live_n": 6
   },
   "road-form-slump": {
    "verdict": "drop",
-   "chance": 0.004,
-   "likely": -0.0291,
-   "n": 169,
-   "live_n": 15
+   "chance": 0.003,
+   "likely": -0.0301,
+   "n": 170,
+   "live_n": 16
   },
   "road-over-homestand": {
-   "verdict": "watch",
-   "chance": 0.012,
-   "likely": -0.0233,
-   "n": 345,
-   "live_n": 20
+   "verdict": "drop",
+   "chance": 0.009,
+   "likely": -0.0242,
+   "n": 346,
+   "live_n": 21
   },
   "tpr-gap-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0473,
-   "n": 319,
-   "live_n": 11
+   "likely": -0.0445,
+   "n": 320,
+   "live_n": 12
   },
   "ppg-tpr-under": {
    "verdict": "drop",
    "chance": 0.001,
-   "likely": -0.0342,
-   "n": 324,
-   "live_n": 11
+   "likely": -0.0327,
+   "n": 325,
+   "live_n": 12
   },
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0413,
-   "n": 430,
-   "live_n": 21
+   "likely": -0.0382,
+   "n": 432,
+   "live_n": 23
   },
   "ft-tech-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0432,
-   "n": 424,
-   "live_n": 14
+   "likely": -0.0419,
+   "n": 426,
+   "live_n": 16
   },
   "wild-blend-open": {
    "verdict": "drop",
-   "chance": 0.01,
-   "likely": -0.024,
-   "n": 450,
-   "live_n": 18
+   "chance": 0.008,
+   "likely": -0.0247,
+   "n": 452,
+   "live_n": 20
   },
   "edge-spread-open": {
    "verdict": "watch",
-   "chance": 0.442,
-   "likely": -0.0016,
-   "n": 659,
-   "live_n": 8
+   "chance": 0.446,
+   "likely": -0.0015,
+   "n": 660,
+   "live_n": 9
   },
   "edge-total-open": {
    "verdict": "watch",
-   "chance": 0.716,
-   "likely": 0.0061,
-   "n": 941,
-   "live_n": 4
+   "chance": 0.759,
+   "likely": 0.0075,
+   "n": 943,
+   "live_n": 6
   },
   "edge-luck-spread-open": {
    "verdict": "watch",
-   "chance": 0.722,
-   "likely": 0.0073,
-   "n": 121,
-   "live_n": 1
+   "chance": 0.686,
+   "likely": 0.006,
+   "n": 122,
+   "live_n": 2
   },
   "edge-luck-total-open": {
    "verdict": "keep",
@@ -209,31 +209,31 @@
   },
   "market-move-spread-open": {
    "verdict": "early",
-   "chance": 0.034,
-   "likely": -0.0288,
-   "n": 6,
-   "live_n": 6
+   "chance": 0.014,
+   "likely": -0.0347,
+   "n": 8,
+   "live_n": 8
   },
   "repeat-move-spread-open": {
    "verdict": "watch",
-   "chance": 0.897,
-   "likely": 0.0131,
-   "n": 1382,
-   "live_n": 7
+   "chance": 0.82,
+   "likely": 0.0095,
+   "n": 1384,
+   "live_n": 9
   },
   "repeat-move-total-open": {
    "verdict": "keep",
-   "chance": 0.953,
-   "likely": 0.0174,
-   "n": 2437,
-   "live_n": 7
+   "chance": 0.974,
+   "likely": 0.0199,
+   "n": 2440,
+   "live_n": 10
   },
   "edge-spread-first": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0482,
-   "n": 594,
-   "live_n": 14
+   "likely": -0.0474,
+   "n": 596,
+   "live_n": 16
   },
   "edge-total-first": {
    "verdict": "drop",
@@ -253,8 +253,8 @@
    "verdict": "watch",
    "chance": 0.01,
    "likely": -0.0359,
-   "n": 737,
-   "live_n": 113
+   "n": 739,
+   "live_n": 115
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
@@ -272,10 +272,10 @@
   },
   "card": {
    "verdict": "keep",
-   "chance": 0.983,
-   "likely": 0.0232,
-   "n": 614,
-   "live_n": 2
+   "chance": 0.979,
+   "likely": 0.022,
+   "n": 615,
+   "live_n": 3
   },
   "confident": {
    "verdict": "keep",
