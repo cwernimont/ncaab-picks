@@ -23,7 +23,10 @@ export function teamMap(el, D, { onPick, conf = null, picked = null }) {
   }));
   const dark = +(/\d+/.exec(color["--ink"]) || [0])[0] > 128;
   const pts = T.map((t) => ({ t, x: unit(t.adjoe, eo), y: -unit(t.adjde, ed), z: unit(t.adjt, et), c: bright(D, t.team, dark), look: look(D, t.team), px: 0, py: 0, k: 1 }));
-  const small = W < 560, ox = small ? 36 : 62, oy = 40, hw = (W - ox - 14) / 2, hh = (H - oy - 12) / 2, badges = T.length < 40, r0 = badges ? (small ? 11 : 15) : small ? 4 : 5.2;
+  const small = W < 560, font = `600 ${small ? 11 : 12.5}px Archivo, system-ui, sans-serif`;
+  // The numbers up the side need room beside the sideways label: the NBA's are as wide as "112.5".
+  ctx.font = font;
+  const ox = Math.max(small ? 36 : 62, 26 + Math.max(...niceTicks(ed[0], ed[1], 5).map((v) => ctx.measureText(String(v)).width))), oy = 40, hw = (W - ox - 14) / 2, hh = (H - oy - 12) / 2, badges = T.length < 40, r0 = badges ? (small ? 11 : 15) : small ? 4 : 5.2;
   let only = null; // names the search has narrowed to
   let yaw = 0, pitch = 0, depth = 0, hot = null, born = reduced() ? -1e9 : performance.now(), frame = 0, anim = null, moved = 0;
   const project = (x, y, z) => {
@@ -39,7 +42,7 @@ export function teamMap(el, D, { onPick, conf = null, picked = null }) {
     const now = performance.now(), age = (now - born) / 1000;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.font = `600 ${small ? 11 : 12.5}px Archivo, system-ui, sans-serif`;
+    ctx.font = font;
     const seg = (a, b, c, w = 1) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...project(...a).slice(0, 2)); ctx.lineTo(...project(...b).slice(0, 2)); ctx.stroke(); };
     const text = (s, x, y, align = "center", c = color["--ink-2"]) => { ctx.fillStyle = c; ctx.textAlign = align; ctx.fillText(s, x, y); };
     const back = 1; // the offense/defense grid stands behind the cloud
