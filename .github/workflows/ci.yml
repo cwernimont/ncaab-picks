@@ -25,3 +25,11 @@ jobs:
       - run: pip install -q pytest pytest-xdist playwright && python -m pytest -q -n 4 tests/test_pages.py
         env:
           PAGES: "1"
+          SHOTS: shots
+      # Every tab, both sports, phone and desktop: look at them before merging a change to web/.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages
+          path: shots/
+          retention-days: 7
