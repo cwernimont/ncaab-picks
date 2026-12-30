@@ -46,6 +46,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
+  },
+  "401920583": {
+   "away": "Connecticut",
+   "event": null,
+   "home": "Butler",
+   "id": "401920583",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2026-12-30T19:22:02Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": 9.5,
+     "over_price": -115,
+     "total": 147.5,
+     "under_price": -105
+    },
+    "history": [
+     {
+      "at": "2026-12-30T19:22:02Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": 9.5,
+      "over_price": -115,
+      "total": 147.5,
+      "under_price": -105
+     }
+    ],
+    "latest": {
+     "at": "2026-12-30T19:22:02Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": 9.5,
+     "over_price": -115,
+     "total": 147.5,
+     "under_price": -105
+    },
+    "open": {
+     "home_spread": 8.5,
+     "total": 148.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-01T00:00Z"
   }
  },
  "season": 2027
