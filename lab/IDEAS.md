@@ -594,3 +594,14 @@ A count, not a search for an edge: no bet, no result and no closing line is read
 - **Expected:** about 90% at 10 minutes, so close to the cut.
 
 **Done 2026-12-30:** the cut is met (96.6% at 10 minutes), so nothing changes, but ESPN refreshes these prices only about every 15 minutes and the count couldn't have failed. `lab/findings/2026-12-30-number-life.md`
+
+### Can we see DraftKings' numbers sooner than ESPN's scoreboard shows them? (#170). Registered 2026-12-30 before the run (`lab/studies/price_lag.py`)
+
+ESPN refreshes the prices on the scoreboard we read about every 15 minutes (`lab/findings/2026-12-30-number-life.md`). Its odds service keeps another copy of its own. Would reading both show us a new number sooner? No bet or result is read.
+
+- **The watch:** one run on GitHub on the evening of 2026-12-30, until 11:30 PM ET, both sports, every game still to tip today and the next two days. The scoreboard once a minute; a game's odds page only when its copy says it has expired.
+- **Counted:** every new spread or total number on the scoreboard, first numbers included, prices left out. How many minutes earlier the odds service had moved at least that far, 0 if it hadn't. An odds copy older than the scoreboard's last number doesn't count.
+- **Passes if** the average is 3 minutes or more, on 60 or more new numbers, and the two pages agree in 99% of settled minutes (the scoreboard's number unchanged 16 minutes either side). Under 60: no answer, and one more evening is run the same way.
+- **A pass** is a build for Data: the desk reads both, and the date it starts goes here, because a sooner first number changes what the forward tests see. **A fail** closes it.
+- **Seen before:** a pilot of 20 games for 16 minutes the same afternoon. It found four price changes on the scoreboard and one total the odds service showed 11 minutes sooner. The bar was in the issue before that was read.
+- **Expected:** just short. Two copies that each last 15 minutes and don't know about each other save 2.5 minutes on average.
