@@ -14,9 +14,9 @@
   "ats-skid-dog": {
    "verdict": "watch",
    "chance": 0.003,
-   "likely": -0.0434,
-   "n": 636,
-   "live_n": 14
+   "likely": -0.0432,
+   "n": 637,
+   "live_n": 15
   },
   "lopsided-open-juice": {
    "verdict": "drop",
@@ -133,9 +133,9 @@
   "road-over-homestand": {
    "verdict": "drop",
    "chance": 0.007,
-   "likely": -0.0246,
-   "n": 351,
-   "live_n": 26
+   "likely": -0.0243,
+   "n": 352,
+   "live_n": 27
   },
   "tpr-gap-under": {
    "verdict": "drop",
@@ -154,9 +154,9 @@
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0377,
-   "n": 433,
-   "live_n": 24
+   "likely": -0.0384,
+   "n": 434,
+   "live_n": 25
   },
   "ft-tech-under": {
    "verdict": "drop",
@@ -258,10 +258,10 @@
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
-   "chance": 0.02,
-   "likely": -0.0292,
-   "n": 1704,
-   "live_n": 47
+   "chance": 0.021,
+   "likely": -0.0291,
+   "n": 1705,
+   "live_n": 48
   },
   "conf-tourney-under-both-b2b": {
    "verdict": "watch",
