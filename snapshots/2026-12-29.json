@@ -264,7 +264,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401906778": {
@@ -1196,8 +1196,11 @@
      "team": "Texas"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 97
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909758": {
@@ -1715,8 +1718,11 @@
      "team": "Colorado"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 73
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401909782": {
@@ -3762,7 +3768,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401917592": {
@@ -4065,7 +4071,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T02:00Z"
   },
   "401917594": {
@@ -4287,7 +4293,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401918093": {
@@ -7437,7 +7443,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T03:00Z"
   },
   "401921092": {
@@ -11495,8 +11501,11 @@
      "team": "Arkansas"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 67,
+    "home_score": 84
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T01:00Z"
   },
   "401926137": {
