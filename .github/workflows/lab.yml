@@ -12,6 +12,10 @@ on:
         description: "Study to run (.py under lab/studies, .R under lab/r, .sql under lab/sql)"
         required: true
         default: lab/sql/edge_buckets.sql
+      minutes:
+        description: "Longest it may run, in minutes (a study that watches prices for an evening needs up to 330)"
+        required: true
+        default: "30"
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ permissions:
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(inputs.minutes) }}
     env:
       STUDY: ${{ inputs.study }}
     steps:
