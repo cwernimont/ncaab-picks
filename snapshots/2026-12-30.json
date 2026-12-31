@@ -2568,7 +2568,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401919215": {
@@ -2826,7 +2826,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401919216": {
@@ -3038,8 +3038,11 @@
      "team": "Youngstown St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 77,
+    "home_score": 74
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401919217": {
@@ -3198,7 +3201,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401919218": {
@@ -3588,7 +3591,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401920579": {
@@ -7554,7 +7557,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927338": {
