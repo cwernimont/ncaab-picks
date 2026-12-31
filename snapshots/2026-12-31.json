@@ -891,7 +891,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T19:00Z"
   },
   "401905603": {
@@ -1752,7 +1752,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T20:30Z"
   },
   "401911547": {
@@ -2748,7 +2748,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T20:00Z"
   },
   "401911960": {
@@ -7507,7 +7507,7 @@
    },
    "result": null,
    "status": "STATUS_SCHEDULED",
-   "tipoff": "2026-12-31T21:00Z"
+   "tipoff": "2026-12-31T22:00Z"
   },
   "401924727": {
    "away": "Cornell",
