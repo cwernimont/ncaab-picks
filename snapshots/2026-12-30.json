@@ -2457,7 +2457,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401919214": {
@@ -6992,8 +6992,11 @@
      "team": "Duquesne"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 85,
+    "home_score": 57
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927335": {
