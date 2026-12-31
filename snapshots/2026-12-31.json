@@ -1190,8 +1190,11 @@
      "team": "New Mexico St."
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 82,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401905604": {
@@ -6735,7 +6738,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401920582": {
