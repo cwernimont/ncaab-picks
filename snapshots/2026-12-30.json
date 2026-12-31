@@ -2253,7 +2253,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T00:30Z"
   },
   "401918099": {
@@ -5858,8 +5858,11 @@
      "team": "Purdue"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 76,
+    "home_score": 81
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401922245": {
