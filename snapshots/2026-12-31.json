@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0261,
-  "eff_total_scale": 1.0041,
+  "eff_spread_scale": 1.0266,
+  "eff_total_scale": 1.0036,
   "n_spread": 41,
   "n_total": 41,
   "rules": {
-   "eff_spread_scale": 0.9688,
-   "eff_total_scale": 1.0025,
+   "eff_spread_scale": 0.9686,
+   "eff_total_scale": 1.0021,
    "n_spread": 41,
    "n_total": 41,
-   "spread_scale": 0.9854,
-   "total_scale": 0.9943
+   "spread_scale": 0.9857,
+   "total_scale": 0.9939
   },
-  "spread_scale": 1.0257,
-  "total_scale": 0.9957
+  "spread_scale": 1.0267,
+  "total_scale": 0.9952
  },
  "created": "2026-12-31T15:07:02Z",
  "date": "2026-12-31",
@@ -164,8 +164,11 @@
      "team": "Charleston"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 79,
+    "home_score": 102
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401905212": {
@@ -5981,8 +5984,11 @@
      "team": "Sacramento St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 66
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401917911": {
@@ -7734,7 +7740,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401924727": {
