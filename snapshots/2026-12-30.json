@@ -7197,7 +7197,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401927336": {
@@ -9071,8 +9071,11 @@
      "team": "Tulsa"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 88,
+    "home_score": 87
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   }
  },
