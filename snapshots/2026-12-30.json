@@ -1,19 +1,19 @@
 {
  "calibration": {
   "eff_spread_scale": 0.9972,
-  "eff_total_scale": 1.005,
+  "eff_total_scale": 1.0054,
   "n_spread": 43,
   "n_total": 43,
   "rules": {
    "eff_spread_scale": 0.9942,
-   "eff_total_scale": 1.0043,
+   "eff_total_scale": 1.0047,
    "n_spread": 43,
    "n_total": 43,
    "spread_scale": 0.9879,
-   "total_scale": 0.995
+   "total_scale": 0.9953
   },
   "spread_scale": 0.9807,
-  "total_scale": 0.9956
+  "total_scale": 0.9959
  },
  "created": "2026-12-30T15:07:01Z",
  "date": "2026-12-30",
@@ -693,7 +693,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T02:00Z"
   },
   "401911834": {
