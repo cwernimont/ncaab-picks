@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 0.9893,
-  "eff_total_scale": 1.0047,
+  "eff_spread_scale": 0.9972,
+  "eff_total_scale": 1.005,
   "n_spread": 43,
   "n_total": 43,
   "rules": {
-   "eff_spread_scale": 0.9861,
-   "eff_total_scale": 1.004,
+   "eff_spread_scale": 0.9942,
+   "eff_total_scale": 1.0043,
    "n_spread": 43,
    "n_total": 43,
-   "spread_scale": 0.9799,
-   "total_scale": 0.9947
+   "spread_scale": 0.9879,
+   "total_scale": 0.995
   },
-  "spread_scale": 0.973,
-  "total_scale": 0.9953
+  "spread_scale": 0.9807,
+  "total_scale": 0.9956
  },
  "created": "2026-12-30T15:07:01Z",
  "date": "2026-12-30",
@@ -254,8 +254,11 @@
      "team": "Massachusetts"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 70
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401911563": {
@@ -6120,7 +6123,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401924926": {
@@ -6963,7 +6966,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927335": {
@@ -7131,7 +7134,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401927336": {
@@ -8160,7 +8163,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401927748": {
@@ -8979,7 +8982,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   }
  },

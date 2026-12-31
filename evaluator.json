@@ -140,30 +140,30 @@
   "tpr-gap-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0447,
-   "n": 321,
-   "live_n": 13
+   "likely": -0.0474,
+   "n": 323,
+   "live_n": 15
   },
   "ppg-tpr-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0362,
-   "n": 330,
-   "live_n": 17
+   "likely": -0.0395,
+   "n": 332,
+   "live_n": 19
   },
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0393,
-   "n": 435,
-   "live_n": 26
+   "likely": -0.0402,
+   "n": 436,
+   "live_n": 27
   },
   "ft-tech-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0432,
-   "n": 431,
-   "live_n": 21
+   "likely": -0.0457,
+   "n": 432,
+   "live_n": 22
   },
   "wild-blend-open": {
    "verdict": "drop",
@@ -223,10 +223,10 @@
   },
   "repeat-move-total-open": {
    "verdict": "keep",
-   "chance": 0.977,
-   "likely": 0.02,
-   "n": 2444,
-   "live_n": 14
+   "chance": 0.978,
+   "likely": 0.0206,
+   "n": 2445,
+   "live_n": 15
   },
   "edge-spread-first": {
    "verdict": "drop",
@@ -251,10 +251,10 @@
   },
   "conf-totals-dk": {
    "verdict": "watch",
-   "chance": 0.01,
-   "likely": -0.0357,
-   "n": 748,
-   "live_n": 124
+   "chance": 0.011,
+   "likely": -0.0355,
+   "n": 749,
+   "live_n": 125
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
