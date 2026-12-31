@@ -1,4 +1,21 @@
 {
+ "calibration": {
+  "eff_spread_scale": 1.0312,
+  "eff_total_scale": 1.0014,
+  "n_spread": 41,
+  "n_total": 41,
+  "rules": {
+   "eff_spread_scale": 0.9736,
+   "eff_total_scale": 0.9999,
+   "n_spread": 41,
+   "n_total": 41,
+   "spread_scale": 0.986,
+   "total_scale": 0.9917
+  },
+  "spread_scale": 1.0265,
+  "total_scale": 0.9931
+ },
+ "created": "2026-12-31T15:07:02Z",
  "date": "2026-12-31",
  "games": {
   "401905211": {
@@ -61,6 +78,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.03,
+    "eff_margin": 7.7,
+    "eff_total": 162.8,
+    "home_pts": 85.74,
+    "margin": 7.71,
+    "minor_post": false,
+    "poss": 73.16,
+    "rules": {
+     "away_pts": 79.28,
+     "eff_margin": 7.35,
+     "eff_total": 165.07,
+     "home_pts": 86.72,
+     "margin": 7.45,
+     "poss": 73.6,
+     "total": 166.0
+    },
+    "total": 163.78
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.07,
+     "adjoe": 106.03,
+     "adjt": 70.26,
+     "barthag": 0.3458,
+     "conf": "CAA",
+     "rank": 224,
+     "record": "5-9",
+     "team": "Northeastern"
+    },
+    "home": {
+     "adjde": 109.95,
+     "adjoe": 109.0,
+     "adjt": 71.66,
+     "barthag": 0.475,
+     "conf": "CAA",
+     "rank": 164,
+     "record": "5-6",
+     "team": "Charleston"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -161,6 +219,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 65.78,
+    "eff_margin": 8.27,
+    "eff_total": 134.92,
+    "home_pts": 73.65,
+    "margin": 7.87,
+    "minor_post": false,
+    "poss": 66.47,
+    "rules": {
+     "away_pts": 65.0,
+     "eff_margin": 9.04,
+     "eff_total": 133.7,
+     "home_pts": 73.57,
+     "margin": 8.57,
+     "poss": 66.4,
+     "total": 138.57
+    },
+    "total": 139.43
+   },
+   "ratings": {
+    "away": {
+     "adjde": 106.63,
+     "adjoe": 97.39,
+     "adjt": 69.24,
+     "barthag": 0.2607,
+     "conf": "CAA",
+     "rank": 267,
+     "record": "2-12",
+     "team": "Monmouth"
+    },
+    "home": {
+     "adjde": 107.58,
+     "adjoe": 105.89,
+     "adjt": 66.07,
+     "barthag": 0.4548,
+     "conf": "CAA",
+     "rank": 175,
+     "record": "7-4",
+     "team": "Stony Brook"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T18:00Z"
@@ -243,6 +342,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 72.59,
+    "eff_margin": 8.16,
+    "eff_total": 154.15,
+    "home_pts": 81.24,
+    "margin": 8.64,
+    "minor_post": false,
+    "poss": 71.25,
+    "rules": {
+     "away_pts": 72.24,
+     "eff_margin": 9.72,
+     "eff_total": 155.06,
+     "home_pts": 82.35,
+     "margin": 10.11,
+     "poss": 71.7,
+     "total": 154.59
+    },
+    "total": 153.83
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.8,
+     "adjoe": 101.96,
+     "adjt": 67.27,
+     "barthag": 0.3215,
+     "conf": "CAA",
+     "rank": 231,
+     "record": "7-6",
+     "team": "Drexel"
+    },
+    "home": {
+     "adjde": 110.52,
+     "adjoe": 109.75,
+     "adjt": 72.89,
+     "barthag": 0.48,
+     "conf": "CAA",
+     "rank": 158,
+     "record": "6-5",
+     "team": "William & Mary"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -343,6 +483,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 70.17,
+    "eff_margin": 7.51,
+    "eff_total": 145.49,
+    "home_pts": 76.3,
+    "margin": 6.13,
+    "minor_post": false,
+    "poss": 67.22,
+    "rules": {
+     "away_pts": 70.69,
+     "eff_margin": 7.27,
+     "eff_total": 145.97,
+     "home_pts": 76.36,
+     "margin": 5.66,
+     "poss": 66.99,
+     "total": 147.05
+    },
+    "total": 146.48
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.37,
+     "adjoe": 101.68,
+     "adjt": 67.84,
+     "barthag": 0.2225,
+     "conf": "CAA",
+     "rank": 288,
+     "record": "4-6",
+     "team": "North Carolina A&T"
+    },
+    "home": {
+     "adjde": 111.02,
+     "adjoe": 105.23,
+     "adjt": 68.19,
+     "barthag": 0.3509,
+     "conf": "CAA",
+     "rank": 218,
+     "record": "5-7",
+     "team": "Elon"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -461,6 +642,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.13,
+    "eff_margin": 8.39,
+    "eff_total": 156.09,
+    "home_pts": 80.31,
+    "margin": 7.18,
+    "minor_post": false,
+    "poss": 66.78,
+    "rules": {
+     "away_pts": 73.51,
+     "eff_margin": 8.72,
+     "eff_total": 157.46,
+     "home_pts": 80.78,
+     "margin": 7.27,
+     "poss": 66.77,
+     "total": 154.29
+    },
+    "total": 153.45
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.75,
+     "adjoe": 111.44,
+     "adjt": 67.66,
+     "barthag": 0.4665,
+     "conf": "CAA",
+     "rank": 168,
+     "record": "6-8",
+     "team": "Campbell"
+    },
+    "home": {
+     "adjde": 109.13,
+     "adjoe": 114.49,
+     "adjt": 67.93,
+     "barthag": 0.6343,
+     "conf": "CAA",
+     "rank": 115,
+     "record": "10-1",
+     "team": "UNC Wilmington"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -642,6 +864,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.84,
+    "eff_margin": 2.7,
+    "eff_total": 150.38,
+    "home_pts": 77.79,
+    "margin": 2.95,
+    "minor_post": false,
+    "poss": 71.71,
+    "rules": {
+     "away_pts": 75.53,
+     "eff_margin": 2.28,
+     "eff_total": 151.17,
+     "home_pts": 78.07,
+     "margin": 2.55,
+     "poss": 72.15,
+     "total": 153.6
+    },
+    "total": 152.64
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.39,
+     "adjoe": 107.22,
+     "adjt": 73.07,
+     "barthag": 0.4689,
+     "conf": "CUSA",
+     "rank": 167,
+     "record": "7-4",
+     "team": "FIU"
+    },
+    "home": {
+     "adjde": 105.63,
+     "adjoe": 103.23,
+     "adjt": 67.54,
+     "barthag": 0.4343,
+     "conf": "CUSA",
+     "rank": 183,
+     "record": "2-8",
+     "team": "New Mexico St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -742,6 +1005,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 71.04,
+    "eff_margin": 0.92,
+    "eff_total": 142.7,
+    "home_pts": 72.42,
+    "margin": 1.39,
+    "minor_post": false,
+    "poss": 64.66,
+    "rules": {
+     "away_pts": 70.85,
+     "eff_margin": 0.81,
+     "eff_total": 142.48,
+     "home_pts": 72.23,
+     "margin": 1.38,
+     "poss": 64.43,
+     "total": 143.08
+    },
+    "total": 143.46
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.5,
+     "adjoe": 107.21,
+     "adjt": 67.49,
+     "barthag": 0.4656,
+     "conf": "CUSA",
+     "rank": 169,
+     "record": "6-5",
+     "team": "Middle Tennessee"
+    },
+    "home": {
+     "adjde": 112.46,
+     "adjoe": 107.29,
+     "adjt": 65.94,
+     "barthag": 0.3678,
+     "conf": "CUSA",
+     "rank": 215,
+     "record": "6-6",
+     "team": "Jacksonville St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
@@ -860,6 +1164,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.25,
+    "eff_margin": 2.13,
+    "eff_total": 157.46,
+    "home_pts": 79.65,
+    "margin": 1.41,
+    "minor_post": false,
+    "poss": 75.54,
+    "rules": {
+     "away_pts": 78.33,
+     "eff_margin": 1.93,
+     "eff_total": 157.32,
+     "home_pts": 79.59,
+     "margin": 1.26,
+     "poss": 75.91,
+     "total": 157.92
+    },
+    "total": 157.9
+   },
+   "ratings": {
+    "away": {
+     "adjde": 104.21,
+     "adjoe": 109.68,
+     "adjt": 71.88,
+     "barthag": 0.6428,
+     "conf": "CUSA",
+     "rank": 113,
+     "record": "7-4",
+     "team": "Western Kentucky"
+    },
+    "home": {
+     "adjde": 103.09,
+     "adjoe": 106.25,
+     "adjt": 72.33,
+     "barthag": 0.5859,
+     "conf": "CUSA",
+     "rank": 123,
+     "record": "7-3",
+     "team": "Kennesaw St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T23:00Z"
@@ -961,16 +1306,25 @@
       "over_price": -115,
       "total": 143.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-31T15:07:02Z",
+      "away_price": -115,
+      "home_price": -106,
+      "home_spread": -15.5,
+      "over_price": -105,
+      "total": 144.5,
+      "under_price": -116
      }
     ],
     "latest": {
-     "at": "2026-12-31T13:55:48Z",
-     "away_price": -107,
-     "home_price": -113,
+     "at": "2026-12-31T15:07:02Z",
+     "away_price": -115,
+     "home_price": -106,
      "home_spread": -15.5,
-     "over_price": -115,
-     "total": 143.5,
-     "under_price": -105
+     "over_price": -105,
+     "total": 144.5,
+     "under_price": -116
     },
     "open": {
      "home_spread": -14.5,
@@ -978,6 +1332,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 66.28,
+    "eff_margin": 13.64,
+    "eff_total": 143.36,
+    "home_pts": 79.46,
+    "margin": 13.18,
+    "minor_post": false,
+    "poss": 68.86,
+    "rules": {
+     "away_pts": 65.97,
+     "eff_margin": 14.5,
+     "eff_total": 143.41,
+     "home_pts": 79.87,
+     "margin": 13.9,
+     "poss": 69.2,
+     "total": 145.85
+    },
+    "total": 145.75
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.23,
+     "adjoe": 99.83,
+     "adjt": 66.56,
+     "barthag": 0.2831,
+     "conf": "CUSA",
+     "rank": 254,
+     "record": "2-6",
+     "team": "Missouri St."
+    },
+    "home": {
+     "adjde": 103.77,
+     "adjoe": 110.41,
+     "adjt": 71.2,
+     "barthag": 0.6712,
+     "conf": "CUSA",
+     "rank": 110,
+     "record": "5-6",
+     "team": "Sam Houston St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T20:30Z"
@@ -1123,6 +1518,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 71.51,
+    "eff_margin": -1.85,
+    "eff_total": 143.9,
+    "home_pts": 70.34,
+    "margin": -1.16,
+    "minor_post": false,
+    "poss": 67.05,
+    "rules": {
+     "away_pts": 71.56,
+     "eff_margin": -1.94,
+     "eff_total": 144.36,
+     "home_pts": 70.43,
+     "margin": -1.13,
+     "poss": 66.78,
+     "total": 141.99
+    },
+    "total": 141.85
+   },
+   "ratings": {
+    "away": {
+     "adjde": 115.04,
+     "adjoe": 101.92,
+     "adjt": 69.52,
+     "barthag": 0.1989,
+     "conf": "OVC",
+     "rank": 293,
+     "record": "3-8",
+     "team": "Southeast Missouri St."
+    },
+    "home": {
+     "adjde": 117.28,
+     "adjoe": 96.52,
+     "adjt": 66.38,
+     "barthag": 0.0962,
+     "conf": "OVC",
+     "rank": 348,
+     "record": "1-11",
+     "team": "Eastern Illinois"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:30Z"
@@ -1205,6 +1641,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.07,
+    "eff_margin": -6.48,
+    "eff_total": 144.49,
+    "home_pts": 70.31,
+    "margin": -7.75,
+    "minor_post": false,
+    "poss": 71.97,
+    "rules": {
+     "away_pts": 78.98,
+     "eff_margin": -8.02,
+     "eff_total": 144.39,
+     "home_pts": 69.77,
+     "margin": -9.21,
+     "poss": 72.23,
+     "total": 148.75
+    },
+    "total": 148.38
+   },
+   "ratings": {
+    "away": {
+     "adjde": 103.78,
+     "adjoe": 102.88,
+     "adjt": 72.16,
+     "barthag": 0.4752,
+     "conf": "OVC",
+     "rank": 163,
+     "record": "4-4",
+     "team": "Tennessee St."
+    },
+    "home": {
+     "adjde": 112.13,
+     "adjoe": 96.85,
+     "adjt": 68.64,
+     "barthag": 0.1565,
+     "conf": "OVC",
+     "rank": 313,
+     "record": "2-9",
+     "team": "Southern Indiana"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T01:30Z"
@@ -1368,6 +1845,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 64.06,
+    "eff_margin": 9.16,
+    "eff_total": 133.76,
+    "home_pts": 73.0,
+    "margin": 8.94,
+    "minor_post": false,
+    "poss": 62.14,
+    "rules": {
+     "away_pts": 63.61,
+     "eff_margin": 10.03,
+     "eff_total": 133.53,
+     "home_pts": 73.28,
+     "margin": 9.67,
+     "poss": 61.58,
+     "total": 136.88
+    },
+    "total": 137.06
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.76,
+     "adjoe": 105.93,
+     "adjt": 65.66,
+     "barthag": 0.3056,
+     "conf": "SB",
+     "rank": 241,
+     "record": "4-8",
+     "team": "Troy"
+    },
+    "home": {
+     "adjde": 104.1,
+     "adjoe": 105.97,
+     "adjt": 65.13,
+     "barthag": 0.551,
+     "conf": "SB",
+     "rank": 131,
+     "record": "7-5",
+     "team": "Appalachian St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T18:00Z"
@@ -1459,6 +1977,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 70.24,
+    "eff_margin": -0.72,
+    "eff_total": 132.48,
+    "home_pts": 68.07,
+    "margin": -2.17,
+    "minor_post": false,
+    "poss": 67.03,
+    "rules": {
+     "away_pts": 68.71,
+     "eff_margin": 0.03,
+     "eff_total": 129.7,
+     "home_pts": 67.21,
+     "margin": -1.5,
+     "poss": 67.1,
+     "total": 135.92
+    },
+    "total": 138.31
+   },
+   "ratings": {
+    "away": {
+     "adjde": 102.0,
+     "adjoe": 100.98,
+     "adjt": 66.54,
+     "barthag": 0.4714,
+     "conf": "SB",
+     "rank": 166,
+     "record": "8-5",
+     "team": "Louisiana Tech"
+    },
+    "home": {
+     "adjde": 108.21,
+     "adjoe": 101.01,
+     "adjt": 69.33,
+     "barthag": 0.312,
+     "conf": "SB",
+     "rank": 238,
+     "record": "6-7",
+     "team": "Coastal Carolina"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T20:00Z"
@@ -1586,6 +2145,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 69.51,
+    "eff_margin": 2.93,
+    "eff_total": 140.67,
+    "home_pts": 72.66,
+    "margin": 3.15,
+    "minor_post": false,
+    "poss": 68.27,
+    "rules": {
+     "away_pts": 68.9,
+     "eff_margin": 3.37,
+     "eff_total": 139.8,
+     "home_pts": 72.55,
+     "margin": 3.65,
+     "poss": 68.1,
+     "total": 141.44
+    },
+    "total": 142.17
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.85,
+     "adjoe": 98.62,
+     "adjt": 65.09,
+     "barthag": 0.2632,
+     "conf": "SB",
+     "rank": 265,
+     "record": "2-9",
+     "team": "Louisiana"
+    },
+    "home": {
+     "adjde": 112.49,
+     "adjoe": 102.22,
+     "adjt": 72.19,
+     "barthag": 0.2496,
+     "conf": "SB",
+     "rank": 272,
+     "record": "4-10",
+     "team": "Georgia Southern"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T20:00Z"
@@ -1731,6 +2331,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.54,
+    "eff_margin": 7.32,
+    "eff_total": 154.49,
+    "home_pts": 78.74,
+    "margin": 5.21,
+    "minor_post": false,
+    "poss": 70.61,
+    "rules": {
+     "away_pts": 73.13,
+     "eff_margin": 7.83,
+     "eff_total": 154.17,
+     "home_pts": 78.6,
+     "margin": 5.47,
+     "poss": 70.55,
+     "total": 151.73
+    },
+    "total": 152.28
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.73,
+     "adjoe": 102.16,
+     "adjt": 71.39,
+     "barthag": 0.2438,
+     "conf": "SB",
+     "rank": 275,
+     "record": "4-9",
+     "team": "Southern Miss"
+    },
+    "home": {
+     "adjde": 112.19,
+     "adjoe": 106.55,
+     "adjt": 68.07,
+     "barthag": 0.3558,
+     "conf": "SB",
+     "rank": 217,
+     "record": "4-9",
+     "team": "Georgia St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T18:00Z"
@@ -1867,6 +2508,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 79.87,
+    "eff_margin": 4.26,
+    "eff_total": 159.38,
+    "home_pts": 82.48,
+    "margin": 2.62,
+    "minor_post": false,
+    "poss": 72.09,
+    "rules": {
+     "away_pts": 80.29,
+     "eff_margin": 4.81,
+     "eff_total": 160.52,
+     "home_pts": 83.28,
+     "margin": 2.99,
+     "poss": 72.49,
+     "total": 163.57
+    },
+    "total": 162.35
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.1,
+     "adjoe": 110.32,
+     "adjt": 73.88,
+     "barthag": 0.5582,
+     "conf": "SB",
+     "rank": 129,
+     "record": "10-3",
+     "team": "Arkansas St."
+    },
+    "home": {
+     "adjde": 107.25,
+     "adjoe": 110.05,
+     "adjt": 67.16,
+     "barthag": 0.5736,
+     "conf": "SB",
+     "rank": 125,
+     "record": "9-4",
+     "team": "James Madison"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -1958,6 +2640,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 70.2,
+    "eff_margin": 9.48,
+    "eff_total": 145.5,
+    "home_pts": 79.18,
+    "margin": 8.99,
+    "minor_post": false,
+    "poss": 67.69,
+    "rules": {
+     "away_pts": 70.05,
+     "eff_margin": 11.03,
+     "eff_total": 146.38,
+     "home_pts": 80.31,
+     "margin": 10.26,
+     "poss": 67.68,
+     "total": 150.35
+    },
+    "total": 149.38
+   },
+   "ratings": {
+    "away": {
+     "adjde": 114.09,
+     "adjoe": 105.33,
+     "adjt": 64.79,
+     "barthag": 0.2853,
+     "conf": "SB",
+     "rank": 252,
+     "record": "6-7",
+     "team": "South Alabama"
+    },
+    "home": {
+     "adjde": 104.91,
+     "adjoe": 105.19,
+     "adjt": 71.9,
+     "barthag": 0.5075,
+     "conf": "SB",
+     "rank": 149,
+     "record": "6-6",
+     "team": "Marshall"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -2139,6 +2862,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 64.86,
+    "eff_margin": 14.21,
+    "eff_total": 142.86,
+    "home_pts": 78.82,
+    "margin": 13.96,
+    "minor_post": false,
+    "poss": 65.88,
+    "rules": {
+     "away_pts": 64.64,
+     "eff_margin": 15.24,
+     "eff_total": 143.46,
+     "home_pts": 79.46,
+     "margin": 14.82,
+     "poss": 65.57,
+     "total": 144.09
+    },
+    "total": 143.69
+   },
+   "ratings": {
+    "away": {
+     "adjde": 115.11,
+     "adjoe": 99.29,
+     "adjt": 68.77,
+     "barthag": 0.1545,
+     "conf": "SB",
+     "rank": 315,
+     "record": "1-12",
+     "team": "Louisiana Monroe"
+    },
+    "home": {
+     "adjde": 108.15,
+     "adjoe": 108.56,
+     "adjt": 65.93,
+     "barthag": 0.5109,
+     "conf": "SB",
+     "rank": 148,
+     "record": "9-4",
+     "team": "Old Dominion"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -2275,6 +3039,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 72.99,
+    "eff_margin": 8.49,
+    "eff_total": 151.27,
+    "home_pts": 81.66,
+    "margin": 8.67,
+    "minor_post": false,
+    "poss": 71.04,
+    "rules": {
+     "away_pts": 72.69,
+     "eff_margin": 8.84,
+     "eff_total": 150.86,
+     "home_pts": 81.77,
+     "margin": 9.08,
+     "poss": 71.06,
+     "total": 154.46
+    },
+    "total": 154.65
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.9,
+     "adjoe": 101.5,
+     "adjt": 69.33,
+     "barthag": 0.2098,
+     "conf": "BSky",
+     "rank": 291,
+     "record": "0-11",
+     "team": "Southern Utah"
+    },
+    "home": {
+     "adjde": 108.89,
+     "adjoe": 103.49,
+     "adjt": 70.52,
+     "barthag": 0.358,
+     "conf": "BSky",
+     "rank": 216,
+     "record": "2-9",
+     "team": "Eastern Washington"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
@@ -2348,6 +3153,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 75.47,
+    "eff_margin": 5.96,
+    "eff_total": 154.11,
+    "home_pts": 82.31,
+    "margin": 6.84,
+    "minor_post": false,
+    "poss": 68.2,
+    "rules": {
+     "away_pts": 74.95,
+     "eff_margin": 6.6,
+     "eff_total": 153.71,
+     "home_pts": 82.49,
+     "margin": 7.54,
+     "poss": 68.14,
+     "total": 157.44
+    },
+    "total": 157.77
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.18,
+     "adjoe": 107.15,
+     "adjt": 69.55,
+     "barthag": 0.3476,
+     "conf": "BSky",
+     "rank": 220,
+     "record": "4-7",
+     "team": "Utah Tech"
+    },
+    "home": {
+     "adjde": 111.48,
+     "adjoe": 108.69,
+     "adjt": 67.49,
+     "barthag": 0.4276,
+     "conf": "BSky",
+     "rank": 186,
+     "record": "2-8",
+     "team": "Idaho"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T01:00Z"
@@ -2439,6 +3285,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 71.33,
+    "eff_margin": 3.6,
+    "eff_total": 143.75,
+    "home_pts": 75.86,
+    "margin": 4.53,
+    "minor_post": false,
+    "poss": 67.46,
+    "rules": {
+     "away_pts": 70.51,
+     "eff_margin": 3.21,
+     "eff_total": 141.69,
+     "home_pts": 74.82,
+     "margin": 4.31,
+     "poss": 67.37,
+     "total": 145.33
+    },
+    "total": 147.19
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.43,
+     "adjoe": 105.08,
+     "adjt": 69.73,
+     "barthag": 0.3148,
+     "conf": "BSky",
+     "rank": 236,
+     "record": "3-7",
+     "team": "Northern Colorado"
+    },
+    "home": {
+     "adjde": 108.72,
+     "adjoe": 101.83,
+     "adjt": 66.58,
+     "barthag": 0.32,
+     "conf": "BSky",
+     "rank": 232,
+     "record": "3-7",
+     "team": "Montana"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T23:00Z"
@@ -2602,6 +3489,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.16,
+    "eff_margin": 5.4,
+    "eff_total": 147.49,
+    "home_pts": 77.88,
+    "margin": 4.72,
+    "minor_post": false,
+    "poss": 68.49,
+    "rules": {
+     "away_pts": 72.63,
+     "eff_margin": 5.59,
+     "eff_total": 146.4,
+     "home_pts": 77.57,
+     "margin": 4.94,
+     "poss": 68.32,
+     "total": 150.2
+    },
+    "total": 151.05
+   },
+   "ratings": {
+    "away": {
+     "adjde": 106.04,
+     "adjoe": 107.33,
+     "adjt": 70.62,
+     "barthag": 0.5347,
+     "conf": "BSky",
+     "rank": 136,
+     "record": "5-5",
+     "team": "Portland St."
+    },
+    "home": {
+     "adjde": 106.29,
+     "adjoe": 110.33,
+     "adjt": 66.75,
+     "barthag": 0.6055,
+     "conf": "BSky",
+     "rank": 120,
+     "record": "4-6",
+     "team": "Montana St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -2747,6 +3675,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.79,
+    "eff_margin": -1.26,
+    "eff_total": 156.13,
+    "home_pts": 76.07,
+    "margin": -2.71,
+    "minor_post": false,
+    "poss": 68.22,
+    "rules": {
+     "away_pts": 79.52,
+     "eff_margin": -1.68,
+     "eff_total": 157.79,
+     "home_pts": 76.48,
+     "margin": -3.05,
+     "poss": 68.21,
+     "total": 156.0
+    },
+    "total": 154.86
+   },
+   "ratings": {
+    "away": {
+     "adjde": 114.35,
+     "adjoe": 109.7,
+     "adjt": 65.49,
+     "barthag": 0.383,
+     "conf": "BSky",
+     "rank": 207,
+     "record": "2-8",
+     "team": "Northern Arizona"
+    },
+    "home": {
+     "adjde": 115.65,
+     "adjoe": 104.06,
+     "adjt": 71.69,
+     "barthag": 0.229,
+     "conf": "BSky",
+     "rank": 286,
+     "record": "3-9",
+     "team": "Weber St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -2892,6 +3861,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 77.95,
+    "eff_margin": 2.27,
+    "eff_total": 158.76,
+    "home_pts": 81.42,
+    "margin": 3.47,
+    "minor_post": false,
+    "poss": 74.25,
+    "rules": {
+     "away_pts": 79.1,
+     "eff_margin": 0.97,
+     "eff_total": 160.17,
+     "home_pts": 81.57,
+     "margin": 2.46,
+     "poss": 74.85,
+     "total": 160.67
+    },
+    "total": 159.38
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.38,
+     "adjoe": 107.22,
+     "adjt": 71.99,
+     "barthag": 0.3681,
+     "conf": "BW",
+     "rank": 214,
+     "record": "2-8",
+     "team": "Cal Poly"
+    },
+    "home": {
+     "adjde": 108.1,
+     "adjoe": 101.15,
+     "adjt": 70.98,
+     "barthag": 0.3177,
+     "conf": "BW",
+     "rank": 234,
+     "record": "2-8",
+     "team": "UC Riverside"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
@@ -3019,6 +4029,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.45,
+    "eff_margin": 9.87,
+    "eff_total": 164.65,
+    "home_pts": 87.09,
+    "margin": 8.64,
+    "minor_post": false,
+    "poss": 73.71,
+    "rules": {
+     "away_pts": 78.31,
+     "eff_margin": 12.77,
+     "eff_total": 167.17,
+     "home_pts": 89.37,
+     "margin": 11.06,
+     "poss": 74.41,
+     "total": 167.68
+    },
+    "total": 165.54
+   },
+   "ratings": {
+    "away": {
+     "adjde": 114.28,
+     "adjoe": 108.13,
+     "adjt": 68.85,
+     "barthag": 0.346,
+     "conf": "BW",
+     "rank": 223,
+     "record": "3-7",
+     "team": "UC San Diego"
+    },
+    "home": {
+     "adjde": 106.79,
+     "adjoe": 108.59,
+     "adjt": 73.68,
+     "barthag": 0.548,
+     "conf": "BW",
+     "rank": 132,
+     "record": "6-4",
+     "team": "Cal St. Fullerton"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
@@ -3146,6 +4197,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 79.07,
+    "eff_margin": -8.14,
+    "eff_total": 148.66,
+    "home_pts": 69.09,
+    "margin": -9.98,
+    "minor_post": false,
+    "poss": 69.73,
+    "rules": {
+     "away_pts": 78.43,
+     "eff_margin": -8.01,
+     "eff_total": 147.72,
+     "home_pts": 68.65,
+     "margin": -9.78,
+     "poss": 69.67,
+     "total": 147.08
+    },
+    "total": 148.16
+   },
+   "ratings": {
+    "away": {
+     "adjde": 99.59,
+     "adjoe": 109.38,
+     "adjt": 70.66,
+     "barthag": 0.7461,
+     "conf": "BW",
+     "rank": 94,
+     "record": "8-3",
+     "team": "UC Irvine"
+    },
+    "home": {
+     "adjde": 113.05,
+     "adjoe": 106.05,
+     "adjt": 67.92,
+     "barthag": 0.3242,
+     "conf": "BW",
+     "rank": 230,
+     "record": "4-8",
+     "team": "Long Beach St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T23:00Z"
@@ -3345,6 +4437,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.17,
+    "eff_margin": -6.64,
+    "eff_total": 138.85,
+    "home_pts": 67.53,
+    "margin": -6.64,
+    "minor_post": false,
+    "poss": 64.84,
+    "rules": {
+     "away_pts": 74.22,
+     "eff_margin": -8.22,
+     "eff_total": 137.79,
+     "home_pts": 66.5,
+     "margin": -7.72,
+     "poss": 64.57,
+     "total": 140.73
+    },
+    "total": 141.7
+   },
+   "ratings": {
+    "away": {
+     "adjde": 102.58,
+     "adjoe": 110.23,
+     "adjt": 66.46,
+     "barthag": 0.6957,
+     "conf": "BW",
+     "rank": 104,
+     "record": "8-2",
+     "team": "UC Santa Barbara"
+    },
+    "home": {
+     "adjde": 111.93,
+     "adjoe": 104.17,
+     "adjt": 67.15,
+     "barthag": 0.3043,
+     "conf": "BW",
+     "rank": 242,
+     "record": "5-7",
+     "team": "Cal Baptist"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T02:00Z"
@@ -3517,6 +4650,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.75,
+    "eff_margin": 6.3,
+    "eff_total": 150.45,
+    "home_pts": 78.37,
+    "margin": 4.62,
+    "minor_post": false,
+    "poss": 73.35,
+    "rules": {
+     "away_pts": 74.91,
+     "eff_margin": 5.39,
+     "eff_total": 151.82,
+     "home_pts": 78.69,
+     "margin": 3.77,
+     "poss": 74.08,
+     "total": 153.6
+    },
+    "total": 152.12
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.12,
+     "adjoe": 102.8,
+     "adjt": 71.43,
+     "barthag": 0.3838,
+     "conf": "BW",
+     "rank": 206,
+     "record": "5-5",
+     "team": "Cal St. Bakersfield"
+    },
+    "home": {
+     "adjde": 105.13,
+     "adjoe": 104.57,
+     "adjt": 70.67,
+     "barthag": 0.4847,
+     "conf": "BW",
+     "rank": 156,
+     "record": "5-5",
+     "team": "Utah Valley"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -3608,6 +4782,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 82.07,
+    "eff_margin": -0.93,
+    "eff_total": 161.86,
+    "home_pts": 80.3,
+    "margin": -1.77,
+    "minor_post": false,
+    "poss": 77.81,
+    "rules": {
+     "away_pts": 83.3,
+     "eff_margin": -0.61,
+     "eff_total": 164.61,
+     "home_pts": 81.83,
+     "margin": -1.47,
+     "poss": 79.09,
+     "total": 165.12
+    },
+    "total": 162.36
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.21,
+     "adjoe": 104.87,
+     "adjt": 74.72,
+     "barthag": 0.4369,
+     "conf": "BW",
+     "rank": 180,
+     "record": "5-5",
+     "team": "Cal St. Northridge"
+    },
+    "home": {
+     "adjde": 109.7,
+     "adjoe": 101.11,
+     "adjt": 71.67,
+     "barthag": 0.2814,
+     "conf": "BW",
+     "rank": 255,
+     "record": "1-8",
+     "team": "Sacramento St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -3682,15 +4897,24 @@
       "over_price": -115,
       "total": 165.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-31T15:07:02Z",
+      "away_price": -111,
+      "home_price": -109,
+      "home_spread": -5.5,
+      "over_price": -115,
+      "total": 163.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-31T14:55:48Z",
+     "at": "2026-12-31T15:07:02Z",
      "away_price": -111,
      "home_price": -109,
      "home_spread": -5.5,
      "over_price": -115,
-     "total": 165.5,
+     "total": 163.5,
      "under_price": -105
     },
     "open": {
@@ -3699,6 +4923,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.32,
+    "eff_margin": 8.81,
+    "eff_total": 162.65,
+    "home_pts": 84.22,
+    "margin": 5.9,
+    "minor_post": false,
+    "poss": 74.43,
+    "rules": {
+     "away_pts": 79.16,
+     "eff_margin": 7.95,
+     "eff_total": 163.53,
+     "home_pts": 84.13,
+     "margin": 4.97,
+     "poss": 75.19,
+     "total": 163.29
+    },
+    "total": 162.54
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.99,
+     "adjoe": 99.07,
+     "adjt": 71.88,
+     "barthag": 0.1661,
+     "conf": "UAC",
+     "rank": 310,
+     "record": "3-8",
+     "team": "West Georgia"
+    },
+    "home": {
+     "adjde": 114.73,
+     "adjoe": 105.93,
+     "adjt": 71.26,
+     "barthag": 0.2854,
+     "conf": "ASun",
+     "rank": 251,
+     "record": "3-11",
+     "team": "Lipscomb"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T20:00Z"
@@ -3800,16 +5065,25 @@
       "over_price": -105,
       "total": 155.5,
       "under_price": -115
+     },
+     {
+      "at": "2026-12-31T15:07:02Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -6.5,
+      "over_price": -113,
+      "total": 154.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-31T14:55:48Z",
-     "away_price": -113,
-     "home_price": -107,
+     "at": "2026-12-31T15:07:02Z",
+     "away_price": -109,
+     "home_price": -111,
      "home_spread": -6.5,
-     "over_price": -105,
-     "total": 155.5,
-     "under_price": -115
+     "over_price": -113,
+     "total": 154.5,
+     "under_price": -107
     },
     "open": {
      "home_spread": -7.5,
@@ -3817,6 +5091,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.49,
+    "eff_margin": 5.04,
+    "eff_total": 152.66,
+    "home_pts": 78.87,
+    "margin": 5.38,
+    "minor_post": false,
+    "poss": 69.23,
+    "rules": {
+     "away_pts": 72.75,
+     "eff_margin": 6.54,
+     "eff_total": 152.6,
+     "home_pts": 79.39,
+     "margin": 6.64,
+     "poss": 69.33,
+     "total": 152.15
+    },
+    "total": 152.36
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.5,
+     "adjoe": 108.14,
+     "adjt": 68.47,
+     "barthag": 0.3883,
+     "conf": "ASun",
+     "rank": 203,
+     "record": "4-8",
+     "team": "Florida Gulf Coast"
+    },
+    "home": {
+     "adjde": 108.42,
+     "adjoe": 106.12,
+     "adjt": 69.59,
+     "barthag": 0.4385,
+     "conf": "UAC",
+     "rank": 178,
+     "record": "7-4",
+     "team": "Central Arkansas"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -3908,6 +5223,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 76.13,
+    "eff_margin": 8.19,
+    "eff_total": 160.77,
+    "home_pts": 84.14,
+    "margin": 8.01,
+    "minor_post": false,
+    "poss": 73.16,
+    "rules": {
+     "away_pts": 76.92,
+     "eff_margin": 7.59,
+     "eff_total": 161.85,
+     "home_pts": 84.33,
+     "margin": 7.41,
+     "poss": 73.58,
+     "total": 161.26
+    },
+    "total": 160.27
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.63,
+     "adjoe": 100.01,
+     "adjt": 70.3,
+     "barthag": 0.2787,
+     "conf": "UAC",
+     "rank": 256,
+     "record": "2-8",
+     "team": "Austin Peay"
+    },
+    "home": {
+     "adjde": 114.68,
+     "adjoe": 111.43,
+     "adjt": 71.62,
+     "barthag": 0.418,
+     "conf": "ASun",
+     "rank": 189,
+     "record": "8-8",
+     "team": "Queens"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -3973,16 +5329,25 @@
       "over_price": -112,
       "total": 163.5,
       "under_price": -108
+     },
+     {
+      "at": "2026-12-31T15:07:02Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": -6.5,
+      "over_price": -115,
+      "total": 162.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-31T14:40:49Z",
+     "at": "2026-12-31T15:07:02Z",
      "away_price": -108,
      "home_price": -112,
      "home_spread": -6.5,
-     "over_price": -112,
-     "total": 163.5,
-     "under_price": -108
+     "over_price": -115,
+     "total": 162.5,
+     "under_price": -105
     },
     "open": {
      "home_spread": -6.5,
@@ -3990,6 +5355,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 77.07,
+    "eff_margin": 7.41,
+    "eff_total": 160.95,
+    "home_pts": 84.51,
+    "margin": 7.44,
+    "minor_post": false,
+    "poss": 73.75,
+    "rules": {
+     "away_pts": 77.43,
+     "eff_margin": 6.94,
+     "eff_total": 161.17,
+     "home_pts": 84.53,
+     "margin": 7.1,
+     "poss": 74.05,
+     "total": 161.96
+    },
+    "total": 161.59
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.78,
+     "adjoe": 102.47,
+     "adjt": 73.88,
+     "barthag": 0.2308,
+     "conf": "ASun",
+     "rank": 283,
+     "record": "6-7",
+     "team": "North Florida"
+    },
+    "home": {
+     "adjde": 111.73,
+     "adjoe": 105.16,
+     "adjt": 68.7,
+     "barthag": 0.3324,
+     "conf": "UAC",
+     "rank": 228,
+     "record": "4-6",
+     "team": "Abilene Christian"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -4153,6 +5559,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.77,
+    "eff_margin": -1.89,
+    "eff_total": 144.73,
+    "home_pts": 72.93,
+    "margin": -1.84,
+    "minor_post": false,
+    "poss": 69.25,
+    "rules": {
+     "away_pts": 74.56,
+     "eff_margin": -2.6,
+     "eff_total": 143.71,
+     "home_pts": 72.15,
+     "margin": -2.42,
+     "poss": 69.22,
+     "total": 146.71
+    },
+    "total": 147.7
+   },
+   "ratings": {
+    "away": {
+     "adjde": 91.59,
+     "adjoe": 118.62,
+     "adjt": 67.64,
+     "barthag": 0.9514,
+     "conf": "BE",
+     "rank": 19,
+     "record": "10-4",
+     "team": "Marquette"
+    },
+    "home": {
+     "adjde": 98.15,
+     "adjoe": 118.04,
+     "adjt": 70.46,
+     "barthag": 0.893,
+     "conf": "BE",
+     "rank": 43,
+     "record": "10-4",
+     "team": "Creighton"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T22:00Z"
@@ -4271,6 +5718,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 79.57,
+    "eff_margin": -7.66,
+    "eff_total": 148.28,
+    "home_pts": 69.1,
+    "margin": -10.47,
+    "minor_post": false,
+    "poss": 68.73,
+    "rules": {
+     "away_pts": 79.26,
+     "eff_margin": -7.38,
+     "eff_total": 147.81,
+     "home_pts": 68.92,
+     "margin": -10.34,
+     "poss": 68.82,
+     "total": 148.18
+    },
+    "total": 148.67
+   },
+   "ratings": {
+    "away": {
+     "adjde": 93.39,
+     "adjoe": 123.59,
+     "adjt": 66.87,
+     "barthag": 0.9617,
+     "conf": "BE",
+     "rank": 9,
+     "record": "9-4",
+     "team": "Connecticut"
+    },
+    "home": {
+     "adjde": 100.95,
+     "adjoe": 114.82,
+     "adjt": 70.74,
+     "barthag": 0.8147,
+     "conf": "BE",
+     "rank": 76,
+     "record": "8-6",
+     "team": "Butler"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T00:00Z"
@@ -4398,6 +5886,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 71.73,
+    "eff_margin": 7.22,
+    "eff_total": 149.71,
+    "home_pts": 77.92,
+    "margin": 6.2,
+    "minor_post": false,
+    "poss": 67.94,
+    "rules": {
+     "away_pts": 71.03,
+     "eff_margin": 7.47,
+     "eff_total": 148.5,
+     "home_pts": 77.42,
+     "margin": 6.4,
+     "poss": 67.99,
+     "total": 148.45
+    },
+    "total": 149.65
+   },
+   "ratings": {
+    "away": {
+     "adjde": 114.77,
+     "adjoe": 103.51,
+     "adjt": 66.54,
+     "barthag": 0.2336,
+     "conf": "ASun",
+     "rank": 281,
+     "record": "1-10",
+     "team": "Jacksonville"
+    },
+    "home": {
+     "adjde": 111.42,
+     "adjoe": 105.49,
+     "adjt": 70.27,
+     "barthag": 0.3477,
+     "conf": "UAC",
+     "rank": 219,
+     "record": "4-6",
+     "team": "UT Arlington"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T20:00Z"
@@ -4489,6 +6018,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 71.05,
+    "eff_margin": 6.25,
+    "eff_total": 147.55,
+    "home_pts": 76.31,
+    "margin": 5.26,
+    "minor_post": false,
+    "poss": 65.71,
+    "rules": {
+     "away_pts": 70.73,
+     "eff_margin": 8.39,
+     "eff_total": 148.89,
+     "home_pts": 77.81,
+     "margin": 7.07,
+     "poss": 65.66,
+     "total": 148.54
+    },
+    "total": 147.37
+   },
+   "ratings": {
+    "away": {
+     "adjde": 115.64,
+     "adjoe": 101.94,
+     "adjt": 70.01,
+     "barthag": 0.1899,
+     "conf": "UAC",
+     "rank": 297,
+     "record": "3-7",
+     "team": "North Alabama"
+    },
+    "home": {
+     "adjde": 115.99,
+     "adjoe": 106.08,
+     "adjt": 64.6,
+     "barthag": 0.2638,
+     "conf": "ASun",
+     "rank": 264,
+     "record": "6-7",
+     "team": "Bellarmine"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T19:00Z"
@@ -4580,6 +6150,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 73.6,
+    "eff_margin": 0.53,
+    "eff_total": 148.32,
+    "home_pts": 73.76,
+    "margin": 0.16,
+    "minor_post": false,
+    "poss": 67.23,
+    "rules": {
+     "away_pts": 74.16,
+     "eff_margin": -1.0,
+     "eff_total": 148.22,
+     "home_pts": 72.98,
+     "margin": -1.18,
+     "poss": 66.65,
+     "total": 147.14
+    },
+    "total": 147.36
+   },
+   "ratings": {
+    "away": {
+     "adjde": 114.1,
+     "adjoe": 102.51,
+     "adjt": 69.22,
+     "barthag": 0.2259,
+     "conf": "UAC",
+     "rank": 287,
+     "record": "2-8",
+     "team": "Eastern Kentucky"
+    },
+    "home": {
+     "adjde": 117.93,
+     "adjoe": 101.71,
+     "adjt": 66.84,
+     "barthag": 0.1543,
+     "conf": "ASun",
+     "rank": 316,
+     "record": "1-12",
+     "team": "West Florida"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T21:00Z"
@@ -4653,6 +6264,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 68.48,
+    "eff_margin": 26.12,
+    "eff_total": 164.15,
+    "home_pts": 97.31,
+    "margin": 28.83,
+    "minor_post": false,
+    "poss": 73.72,
+    "rules": {
+     "away_pts": 69.02,
+     "eff_margin": 24.87,
+     "eff_total": 163.98,
+     "home_pts": 96.72,
+     "margin": 27.7,
+     "poss": 73.95,
+     "total": 165.75
+    },
+    "total": 165.8
+   },
+   "ratings": {
+    "away": {
+     "adjde": 110.86,
+     "adjoe": 108.85,
+     "adjt": 72.18,
+     "barthag": 0.4475,
+     "conf": "Ivy",
+     "rank": 177,
+     "record": "5-6",
+     "team": "Cornell"
+    },
+    "home": {
+     "adjde": 94.59,
+     "adjoe": 122.03,
+     "adjt": 70.29,
+     "barthag": 0.9493,
+     "conf": "P12",
+     "rank": 22,
+     "record": "6-5",
+     "team": "Gonzaga"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T01:00Z"
@@ -4735,6 +6387,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 76.75,
+    "eff_margin": 0.44,
+    "eff_total": 154.09,
+    "home_pts": 77.37,
+    "margin": 0.63,
+    "minor_post": false,
+    "poss": 67.71,
+    "rules": {
+     "away_pts": 77.68,
+     "eff_margin": -1.04,
+     "eff_total": 155.05,
+     "home_pts": 77.13,
+     "margin": -0.55,
+     "poss": 67.89,
+     "total": 154.81
+    },
+    "total": 154.12
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.67,
+     "adjoe": 112.47,
+     "adjt": 66.66,
+     "barthag": 0.623,
+     "conf": "Amer",
+     "rank": 116,
+     "record": "11-2",
+     "team": "Charlotte"
+    },
+    "home": {
+     "adjde": 110.95,
+     "adjoe": 111.09,
+     "adjt": 69.91,
+     "barthag": 0.5037,
+     "conf": "Amer",
+     "rank": 150,
+     "record": "5-6",
+     "team": "Florida Atlantic"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2026-12-31T23:00Z"
@@ -4835,10 +6528,62 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 68.15,
+    "eff_margin": 10.0,
+    "eff_total": 141.91,
+    "home_pts": 78.18,
+    "margin": 10.03,
+    "minor_post": false,
+    "poss": 67.85,
+    "rules": {
+     "away_pts": 67.21,
+     "eff_margin": 11.47,
+     "eff_total": 140.92,
+     "home_pts": 78.47,
+     "margin": 11.26,
+     "poss": 68.17,
+     "total": 145.69
+    },
+    "total": 146.33
+   },
+   "ratings": {
+    "away": {
+     "adjde": 101.83,
+     "adjoe": 104.47,
+     "adjt": 67.62,
+     "barthag": 0.573,
+     "conf": "Amer",
+     "rank": 126,
+     "record": "7-5",
+     "team": "North Texas"
+    },
+    "home": {
+     "adjde": 102.33,
+     "adjoe": 115.23,
+     "adjt": 69.06,
+     "barthag": 0.7966,
+     "conf": "Amer",
+     "rank": 84,
+     "record": "9-3",
+     "team": "Wichita St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T01:00Z"
   }
+ },
+ "league": {
+  "eff": 107.35654794520548,
+  "tempo": 68.82301369863013
+ },
+ "params": {
+  "hca_eff": 0.012,
+  "model_weight": 0.05,
+  "projection": "edge",
+  "spread_sigma": 11.0,
+  "total_sigma": 15.0
  },
  "season": 2027
 }
