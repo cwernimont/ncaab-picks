@@ -1191,7 +1191,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401905604": {
@@ -4442,8 +4442,11 @@
      "team": "Montana St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 74,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401913430": {
