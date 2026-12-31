@@ -2462,8 +2462,11 @@
      "team": "Virginia Tech"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 84,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401919214": {
@@ -3800,8 +3803,11 @@
      "team": "Georgetown"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 83,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401920580": {
