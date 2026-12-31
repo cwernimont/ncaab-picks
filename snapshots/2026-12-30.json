@@ -7196,8 +7196,11 @@
      "team": "Loyola Chicago"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 98,
+    "home_score": 93
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401927336": {
