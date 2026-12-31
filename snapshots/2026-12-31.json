@@ -890,8 +890,11 @@
      "team": "UNC Wilmington"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 78,
+    "home_score": 85
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T19:00Z"
   },
   "401905603": {
