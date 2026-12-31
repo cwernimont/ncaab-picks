@@ -1188,7 +1188,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401905604": {
@@ -3793,16 +3793,25 @@
       "over_price": -105,
       "total": 149.5,
       "under_price": -115
+     },
+     {
+      "at": "2026-12-31T21:55:00Z",
+      "away_price": -117,
+      "home_price": -103,
+      "home_spread": -5.5,
+      "over_price": -111,
+      "total": 148.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-31T21:25:00Z",
-     "away_price": -112,
-     "home_price": -108,
+     "at": "2026-12-31T21:55:00Z",
+     "away_price": -117,
+     "home_price": -103,
      "home_spread": -5.5,
-     "over_price": -105,
-     "total": 149.5,
-     "under_price": -115
+     "over_price": -111,
+     "total": 148.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": -6.5,
@@ -4741,16 +4750,25 @@
       "over_price": -107,
       "total": 162.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-31T21:55:00Z",
+      "away_price": -107,
+      "home_price": -113,
+      "home_spread": -1.5,
+      "over_price": -112,
+      "total": 162.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2026-12-31T21:10:00Z",
-     "away_price": -111,
-     "home_price": -109,
+     "at": "2026-12-31T21:55:00Z",
+     "away_price": -107,
+     "home_price": -113,
      "home_spread": -1.5,
-     "over_price": -107,
+     "over_price": -112,
      "total": 162.5,
-     "under_price": -113
+     "under_price": -108
     },
     "open": {
      "home_spread": -1.5,
@@ -4936,16 +4954,25 @@
       "over_price": -107,
       "total": 165.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-31T21:55:00Z",
+      "away_price": -104,
+      "home_price": -116,
+      "home_spread": -6.5,
+      "over_price": -113,
+      "total": 165.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2026-12-31T21:25:00Z",
-     "away_price": -109,
-     "home_price": -111,
+     "at": "2026-12-31T21:55:00Z",
+     "away_price": -104,
+     "home_price": -116,
      "home_spread": -6.5,
-     "over_price": -107,
+     "over_price": -113,
      "total": 165.5,
-     "under_price": -113
+     "under_price": -107
     },
     "open": {
      "home_spread": -5.5,
@@ -5706,7 +5733,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401917391": {
@@ -5865,7 +5892,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401917911": {
