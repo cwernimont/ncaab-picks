@@ -6174,7 +6174,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401924926": {
@@ -8228,8 +8228,11 @@
      "team": "St. Bonaventure"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 78
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401927748": {
