@@ -1356,7 +1356,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401905605": {
@@ -3888,7 +3888,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401913427": {
@@ -4649,8 +4649,11 @@
      "team": "Weber St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 67
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401917386": {
@@ -4872,7 +4875,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917387": {
@@ -5813,8 +5816,11 @@
      "team": "Utah Valley"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 64,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401917391": {
