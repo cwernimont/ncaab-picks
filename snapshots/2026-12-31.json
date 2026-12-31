@@ -4690,15 +4690,24 @@
       "over_price": -107,
       "total": 161.5,
       "under_price": -113
+     },
+     {
+      "at": "2026-12-31T21:10:00Z",
+      "away_price": -111,
+      "home_price": -109,
+      "home_spread": -1.5,
+      "over_price": -107,
+      "total": 162.5,
+      "under_price": -113
      }
     ],
     "latest": {
-     "at": "2026-12-31T20:40:00Z",
+     "at": "2026-12-31T21:10:00Z",
      "away_price": -111,
      "home_price": -109,
      "home_spread": -1.5,
      "over_price": -107,
-     "total": 161.5,
+     "total": 162.5,
      "under_price": -113
     },
     "open": {
@@ -5991,7 +6000,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T20:00Z"
   },
   "401917947": {
@@ -6203,8 +6212,11 @@
      "team": "Central Arkansas"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 67,
+    "home_score": 64
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T19:00Z"
   },
   "401917960": {
@@ -7331,8 +7343,11 @@
      "team": "Bellarmine"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 73,
+    "home_score": 63
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T19:00Z"
   },
   "401922259": {
