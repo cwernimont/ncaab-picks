@@ -125,10 +125,10 @@
   },
   "road-form-slump": {
    "verdict": "drop",
-   "chance": 0.003,
-   "likely": -0.0305,
-   "n": 172,
-   "live_n": 18
+   "chance": 0.002,
+   "likely": -0.0313,
+   "n": 173,
+   "live_n": 19
   },
   "road-over-homestand": {
    "verdict": "drop",
@@ -252,9 +252,9 @@
   "conf-totals-dk": {
    "verdict": "watch",
    "chance": 0.01,
-   "likely": -0.0359,
-   "n": 747,
-   "live_n": 123
+   "likely": -0.0357,
+   "n": 748,
+   "live_n": 124
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",

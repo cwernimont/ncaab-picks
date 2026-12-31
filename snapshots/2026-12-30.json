@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 0.9914,
-  "eff_total_scale": 1.0051,
+  "eff_spread_scale": 0.9893,
+  "eff_total_scale": 1.0047,
   "n_spread": 43,
   "n_total": 43,
   "rules": {
-   "eff_spread_scale": 0.9885,
-   "eff_total_scale": 1.0044,
+   "eff_spread_scale": 0.9861,
+   "eff_total_scale": 1.004,
    "n_spread": 43,
    "n_total": 43,
-   "spread_scale": 0.9816,
-   "total_scale": 0.995
+   "spread_scale": 0.9799,
+   "total_scale": 0.9947
   },
-  "spread_scale": 0.9744,
-  "total_scale": 0.9956
+  "spread_scale": 0.973,
+  "total_scale": 0.9953
  },
  "created": "2026-12-30T15:07:01Z",
  "date": "2026-12-30",
@@ -1017,7 +1017,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401911836": {
@@ -1641,7 +1641,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401918096": {
@@ -4642,16 +4642,25 @@
       "over_price": -109,
       "total": 149.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-31T00:07:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": -11.5,
+      "over_price": -110,
+      "total": 148.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-30T22:22:00Z",
+     "at": "2026-12-31T00:07:00Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": -11.5,
-     "over_price": -109,
-     "total": 149.5,
-     "under_price": -111
+     "over_price": -110,
+     "total": 148.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": -9.5,
@@ -6879,7 +6888,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927335": {
@@ -7269,7 +7278,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927337": {
@@ -7464,7 +7473,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927338": {
