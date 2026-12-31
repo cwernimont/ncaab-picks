@@ -605,3 +605,5 @@ ESPN refreshes the prices on the scoreboard we read about every 15 minutes (`lab
 - **A pass** is a build for Data: the desk reads both, and the date it starts goes here, because a sooner first number changes what the forward tests see. **A fail** closes it.
 - **Seen before:** a pilot of 20 games for 16 minutes the same afternoon. It found four price changes on the scoreboard and one total the odds service showed 11 minutes sooner. The bar was in the issue before that was read.
 - **Expected:** just short. Two copies that each last 15 minutes and don't know about each other save 2.5 minutes on average.
+
+**Done 2026-12-30:** dead. 2.42 minutes sooner on 152 new numbers (3 needed), and the pages agree in 96.7% of settled minutes (99% needed). `lab/findings/2026-12-30-price-lag.md`

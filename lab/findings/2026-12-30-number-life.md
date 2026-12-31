@@ -20,7 +20,7 @@ Registered in `lab/IDEAS.md` before the run. `python -m lab.studies.number_life`
 - So "still there after 10 minutes" mostly means ESPN hasn't looked again. The first honest row is 15 minutes, one refresh.
 - **DraftKings can move before we see anything.** The first number we saw was already not its opening number for 7 of 108 spreads and 13 of 108 totals, 9% together. Our bets are recorded at the number we saw, so the record is honest.
 
-ESPN's separate odds service keeps its own copy, which may sometimes be newer. That is a question of its own (#170).
+ESPN's separate odds service keeps its own copy. Reading both would save only 2.4 minutes, 1.3 on openers, so we don't (`2026-12-30-price-lag.md`).
 
 **What it means**
 - Looking every 3 minutes catches ESPN's refresh soon after it happens. It can't show a price newer than ESPN's, which is up to about 15 minutes old. Looking more often gains nothing.
@@ -28,4 +28,4 @@ ESPN's separate odds service keeps its own copy, which may sometimes be newer. T
 
 **Verdict:** the registered cut (90% at 10 minutes) is met, so nothing changes, but it is met by a feed that couldn't have failed it. Nobody should read it as "you have 10 minutes".
 
-**Hand-off:** #170 asks whether reading a second ESPN page would show prices sooner. The site now says prices can be 15 minutes behind, and the limit is noted with the alert goal (NCAAB desk's #44).
+**Hand-off:** none open. A second ESPN page was tried and isn't worth it (#170). The site now says prices can be 15 minutes behind, and the limit is noted with the alert goal (NCAAB desk's #44).
