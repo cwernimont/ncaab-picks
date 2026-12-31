@@ -6179,8 +6179,11 @@
      "team": "Little Rock"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 88,
+    "home_score": 90
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401924926": {
