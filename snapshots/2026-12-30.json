@@ -2264,8 +2264,11 @@
      "team": "Georgia Tech"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 80,
+    "home_score": 60
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:30Z"
   },
   "401918099": {
