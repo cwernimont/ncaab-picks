@@ -538,12 +538,21 @@
       "over_price": -116,
       "total": 143.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-31T02:07:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -15.5,
+      "over_price": -116,
+      "total": 143.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2026-12-31T01:52:00Z",
-     "away_price": -116,
-     "home_price": -104,
+     "at": "2026-12-31T02:07:00Z",
+     "away_price": -112,
+     "home_price": -108,
      "home_spread": -15.5,
      "over_price": -116,
      "total": 143.5,
@@ -1222,16 +1231,25 @@
       "over_price": -111,
       "total": 140.5,
       "under_price": -109
+     },
+     {
+      "at": "2026-12-31T02:07:00Z",
+      "away_price": -107,
+      "home_price": -113,
+      "home_spread": -14.5,
+      "over_price": -106,
+      "total": 141.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-31T01:37:00Z",
-     "away_price": -114,
-     "home_price": -106,
-     "home_spread": -15.5,
-     "over_price": -111,
-     "total": 140.5,
-     "under_price": -109
+     "at": "2026-12-31T02:07:00Z",
+     "away_price": -107,
+     "home_price": -113,
+     "home_spread": -14.5,
+     "over_price": -106,
+     "total": 141.5,
+     "under_price": -114
     },
     "open": {
      "home_spread": -14.5,
@@ -1451,16 +1469,25 @@
       "over_price": -115,
       "total": 149.5,
       "under_price": -105
+     },
+     {
+      "at": "2026-12-31T02:07:00Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -7.5,
+      "over_price": -107,
+      "total": 151.5,
+      "under_price": -113
      }
     ],
     "latest": {
-     "at": "2026-12-31T00:37:00Z",
-     "away_price": -105,
-     "home_price": -116,
-     "home_spread": -6.5,
-     "over_price": -115,
-     "total": 149.5,
-     "under_price": -105
+     "at": "2026-12-31T02:07:00Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -7.5,
+     "over_price": -107,
+     "total": 151.5,
+     "under_price": -113
     },
     "open": {
      "home_spread": -6.5,
