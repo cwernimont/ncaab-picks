@@ -7970,8 +7970,11 @@
      "team": "Fordham"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 82,
+    "home_score": 91
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927340": {
@@ -8468,8 +8471,11 @@
      "team": "UAB"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:30Z"
   },
   "401927749": {
