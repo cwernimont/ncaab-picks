@@ -1356,7 +1356,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401905605": {
@@ -2068,12 +2068,21 @@
       "over_price": -109,
       "total": 149.5,
       "under_price": -111
+     },
+     {
+      "at": "2026-12-31T22:04:00Z",
+      "away_price": -105,
+      "home_price": -116,
+      "home_spread": 9.5,
+      "over_price": -109,
+      "total": 149.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2026-12-31T21:49:00Z",
-     "away_price": -107,
-     "home_price": -113,
+     "at": "2026-12-31T22:04:00Z",
+     "away_price": -105,
+     "home_price": -116,
      "home_spread": 9.5,
      "over_price": -109,
      "total": 149.5,
@@ -3861,7 +3870,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401913427": {
@@ -4818,7 +4827,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917387": {
@@ -5022,7 +5031,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917388": {
@@ -5167,16 +5176,25 @@
       "over_price": -104,
       "total": 144.5,
       "under_price": -116
+     },
+     {
+      "at": "2026-12-31T22:04:00Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": 9.5,
+      "over_price": -111,
+      "total": 143.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-31T21:04:00Z",
+     "at": "2026-12-31T22:04:00Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": 9.5,
-     "over_price": -104,
-     "total": 144.5,
-     "under_price": -116
+     "over_price": -111,
+     "total": 143.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": 9.5,
@@ -6633,7 +6651,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401920582": {
@@ -6882,7 +6900,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401920583": {
@@ -7253,8 +7271,11 @@
      "team": "UT Arlington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 76,
+    "home_score": 65
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T20:00Z"
   },
   "401921113": {
@@ -7602,7 +7623,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401924727": {
