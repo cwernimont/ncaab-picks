@@ -1533,7 +1533,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401905606": {
@@ -3386,8 +3386,11 @@
      "team": "Marshall"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 73,
+    "home_score": 70
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:00Z"
   },
   "401911963": {
@@ -4197,7 +4200,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401913429": {
@@ -5079,7 +5082,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917388": {
@@ -5310,7 +5313,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401917389": {
@@ -8022,7 +8025,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401927753": {
