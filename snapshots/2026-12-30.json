@@ -4559,8 +4559,11 @@
      "team": "Bucknell"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 68,
+    "home_score": 45
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401920899": {
