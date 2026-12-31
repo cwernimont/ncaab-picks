@@ -1994,8 +1994,11 @@
      "team": "Eastern Illinois"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 88,
+    "home_score": 64
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T21:30Z"
   },
   "401911711": {
