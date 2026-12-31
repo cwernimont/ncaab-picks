@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 1.0186,
-  "eff_total_scale": 1.0041,
+  "eff_spread_scale": 1.0198,
+  "eff_total_scale": 1.0044,
   "n_spread": 41,
   "n_total": 41,
   "rules": {
-   "eff_spread_scale": 0.9608,
-   "eff_total_scale": 1.0026,
+   "eff_spread_scale": 0.9627,
+   "eff_total_scale": 1.0029,
    "n_spread": 41,
    "n_total": 41,
-   "spread_scale": 0.977,
-   "total_scale": 0.9944
+   "spread_scale": 0.978,
+   "total_scale": 0.9947
   },
-  "spread_scale": 1.0179,
-  "total_scale": 0.9957
+  "spread_scale": 1.0183,
+  "total_scale": 0.996
  },
  "created": "2026-12-31T15:07:02Z",
  "date": "2026-12-31",
@@ -512,8 +512,11 @@
      "team": "William & Mary"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 76,
+    "home_score": 90
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T19:00Z"
   },
   "401905214": {
@@ -2514,7 +2517,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T20:00Z"
   },
   "401911959": {
