@@ -2439,7 +2439,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401919214": {
@@ -4235,8 +4235,11 @@
      "team": "Providence"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 58,
+    "home_score": 79
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-30T23:00Z"
   },
   "401920780": {
@@ -7365,7 +7368,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927337": {
@@ -7746,7 +7749,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927339": {
