@@ -896,8 +896,11 @@
      "team": "UNC Greensboro"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 69,
+    "home_score": 77
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401911835": {
@@ -2850,7 +2853,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401919216": {
@@ -3783,7 +3786,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401920580": {
@@ -6153,7 +6156,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2026-12-31T01:00Z"
   },
   "401924926": {
@@ -7593,7 +7596,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T00:00Z"
   },
   "401927338": {
