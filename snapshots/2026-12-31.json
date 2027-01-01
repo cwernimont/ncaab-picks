@@ -3911,8 +3911,11 @@
      "team": "Eastern Washington"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 84,
+    "home_score": 93
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401913427": {
@@ -3976,16 +3979,25 @@
       "over_price": -115,
       "total": 154.5,
       "under_price": -105
+     },
+     {
+      "at": "2027-01-01T00:10:00Z",
+      "away_price": -117,
+      "home_price": -104,
+      "home_spread": -6.5,
+      "over_price": -111,
+      "total": 155.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2026-12-31T15:31:07Z",
+     "at": "2027-01-01T00:10:00Z",
      "away_price": -117,
      "home_price": -104,
      "home_spread": -6.5,
-     "over_price": -115,
-     "total": 154.5,
-     "under_price": -105
+     "over_price": -111,
+     "total": 155.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": -6.5,
@@ -5106,7 +5118,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917388": {
@@ -7791,7 +7803,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_END_PERIOD",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401924727": {
