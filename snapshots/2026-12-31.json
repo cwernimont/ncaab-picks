@@ -5363,8 +5363,11 @@
      "team": "Long Beach St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 59,
+    "home_score": 51
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401917389": {
