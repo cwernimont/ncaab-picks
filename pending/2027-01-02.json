@@ -468,6 +468,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T23:00Z"
   },
+  "401905219": {
+   "away": "Towson",
+   "event": null,
+   "home": "Campbell",
+   "id": "401905219",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-01T21:07:01Z",
+     "away_price": -120,
+     "home_price": -101,
+     "home_spread": -1.5,
+     "over_price": -115,
+     "total": 138.5,
+     "under_price": -105
+    },
+    "history": [
+     {
+      "at": "2027-01-01T21:07:01Z",
+      "away_price": -120,
+      "home_price": -101,
+      "home_spread": -1.5,
+      "over_price": -115,
+      "total": 138.5,
+      "under_price": -105
+     }
+    ],
+    "latest": {
+     "at": "2027-01-01T21:07:01Z",
+     "away_price": -120,
+     "home_price": -101,
+     "home_spread": -1.5,
+     "over_price": -115,
+     "total": 138.5,
+     "under_price": -105
+    },
+    "open": {
+     "home_spread": -1.5,
+     "total": 139.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-02T17:00Z"
+  },
   "401911422": {
    "away": "Hawaii",
    "event": null,
@@ -1530,16 +1576,25 @@
       "over_price": -109,
       "total": 150.5,
       "under_price": -111
+     },
+     {
+      "at": "2027-01-01T21:07:01Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -3.5,
+      "over_price": -111,
+      "total": 149.5,
+      "under_price": -109
      }
     ],
     "latest": {
-     "at": "2027-01-01T15:52:00Z",
+     "at": "2027-01-01T21:07:01Z",
      "away_price": -109,
      "home_price": -111,
      "home_spread": -3.5,
-     "over_price": -109,
-     "total": 150.5,
-     "under_price": -111
+     "over_price": -111,
+     "total": 149.5,
+     "under_price": -109
     },
     "open": {
      "home_spread": -2.5,
