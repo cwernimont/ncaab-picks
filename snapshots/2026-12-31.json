@@ -4241,8 +4241,11 @@
      "team": "Montana"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 71,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401913429": {
@@ -7296,7 +7299,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2027-01-01T00:00Z"
   },
   "401920885": {
