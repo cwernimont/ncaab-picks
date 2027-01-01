@@ -2189,8 +2189,11 @@
      "team": "Southern Indiana"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 80,
+    "home_score": 67
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T01:45Z"
   },
   "401911957": {
@@ -4094,8 +4097,11 @@
      "team": "Idaho"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 76,
+    "home_score": 94
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T02:00Z"
   },
   "401913428": {
