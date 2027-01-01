@@ -425,8 +425,11 @@
      "team": "Siena"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 71,
+    "home_score": 84
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T20:00Z"
   },
   "401922526": {
