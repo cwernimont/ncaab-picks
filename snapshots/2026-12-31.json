@@ -8372,8 +8372,11 @@
      "team": "Wichita St."
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 78,
+    "home_score": 80
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T01:00Z"
   }
  },
