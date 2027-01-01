@@ -559,16 +559,25 @@
       "over_price": -111,
       "total": 156.5,
       "under_price": -109
+     },
+     {
+      "at": "2027-01-01T20:52:00Z",
+      "away_price": -106,
+      "home_price": -114,
+      "home_spread": -15.5,
+      "over_price": -112,
+      "total": 155.5,
+      "under_price": -108
      }
     ],
     "latest": {
-     "at": "2027-01-01T20:37:00Z",
-     "away_price": -110,
-     "home_price": -110,
+     "at": "2027-01-01T20:52:00Z",
+     "away_price": -106,
+     "home_price": -114,
      "home_spread": -15.5,
-     "over_price": -111,
-     "total": 156.5,
-     "under_price": -109
+     "over_price": -112,
+     "total": 155.5,
+     "under_price": -108
     },
     "open": {
      "home_spread": -15.5,
@@ -1664,8 +1673,11 @@
      "team": "USC Upstate"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 68,
+    "home_score": 76
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924768": {
