@@ -8159,8 +8159,11 @@
      "team": "Florida Atlantic"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 77,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401927753": {
