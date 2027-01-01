@@ -1,4 +1,21 @@
 {
+ "calibration": {
+  "eff_spread_scale": 0.9502,
+  "eff_total_scale": 1.001,
+  "n_spread": 12,
+  "n_total": 12,
+  "rules": {
+   "eff_spread_scale": 0.8656,
+   "eff_total_scale": 0.9984,
+   "n_spread": 12,
+   "n_total": 12,
+   "spread_scale": 0.8509,
+   "total_scale": 0.997
+  },
+  "spread_scale": 0.9287,
+  "total_scale": 0.9991
+ },
+ "created": "2027-01-01T15:07:02Z",
  "date": "2027-01-01",
  "games": {
   "401920284": {
@@ -98,13 +115,22 @@
       "over_price": -107,
       "total": 131.5,
       "under_price": -113
+     },
+     {
+      "at": "2027-01-01T15:07:02Z",
+      "away_price": -113,
+      "home_price": -107,
+      "home_spread": -13.5,
+      "over_price": -107,
+      "total": 131.5,
+      "under_price": -113
      }
     ],
     "latest": {
-     "at": "2027-01-01T06:52:00Z",
-     "away_price": -106,
-     "home_price": -114,
-     "home_spread": -12.5,
+     "at": "2027-01-01T15:07:02Z",
+     "away_price": -113,
+     "home_price": -107,
+     "home_spread": -13.5,
      "over_price": -107,
      "total": 131.5,
      "under_price": -113
@@ -115,6 +141,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 59.69,
+    "eff_margin": 10.99,
+    "eff_total": 128.99,
+    "home_pts": 71.83,
+    "margin": 12.15,
+    "minor_post": false,
+    "poss": 65.98,
+    "rules": {
+     "away_pts": 58.74,
+     "eff_margin": 11.45,
+     "eff_total": 127.25,
+     "home_pts": 71.34,
+     "margin": 12.59,
+     "poss": 66.06,
+     "total": 130.08
+    },
+    "total": 131.52
+   },
+   "ratings": {
+    "away": {
+     "adjde": 119.31,
+     "adjoe": 91.98,
+     "adjt": 68.28,
+     "barthag": 0.0478,
+     "conf": "Metro",
+     "rank": 360,
+     "record": "3-10",
+     "team": "Canisius"
+    },
+    "home": {
+     "adjde": 106.92,
+     "adjoe": 93.2,
+     "adjt": 66.5,
+     "barthag": 0.171,
+     "conf": "Metro",
+     "rank": 307,
+     "record": "3-9",
+     "team": "Marist"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
@@ -269,6 +336,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.22,
+    "eff_margin": 8.74,
+    "eff_total": 156.1,
+    "home_pts": 82.95,
+    "margin": 8.74,
+    "minor_post": false,
+    "poss": 72.57,
+    "rules": {
+     "away_pts": 74.58,
+     "eff_margin": 10.04,
+     "eff_total": 157.98,
+     "home_pts": 84.49,
+     "margin": 9.9,
+     "poss": 73.11,
+     "total": 159.07
+    },
+    "total": 157.17
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.87,
+     "adjoe": 100.28,
+     "adjt": 66.88,
+     "barthag": 0.3018,
+     "conf": "Metro",
+     "rank": 246,
+     "record": "6-9",
+     "team": "Iona"
+    },
+    "home": {
+     "adjde": 111.34,
+     "adjoe": 110.36,
+     "adjt": 74.68,
+     "barthag": 0.4746,
+     "conf": "Metro",
+     "rank": 167,
+     "record": "11-4",
+     "team": "Siena"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T20:00Z"
@@ -361,12 +469,21 @@
       "over_price": -108,
       "total": 155.5,
       "under_price": -112
+     },
+     {
+      "at": "2027-01-01T15:07:02Z",
+      "away_price": -105,
+      "home_price": -115,
+      "home_spread": -16.5,
+      "over_price": -108,
+      "total": 155.5,
+      "under_price": -112
      }
     ],
     "latest": {
-     "at": "2027-01-01T14:53:11Z",
-     "away_price": -115,
-     "home_price": -105,
+     "at": "2027-01-01T15:07:02Z",
+     "away_price": -105,
+     "home_price": -115,
      "home_spread": -16.5,
      "over_price": -108,
      "total": 155.5,
@@ -378,6 +495,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 67.64,
+    "eff_margin": 15.68,
+    "eff_total": 153.59,
+    "home_pts": 84.5,
+    "margin": 16.86,
+    "minor_post": false,
+    "poss": 70.95,
+    "rules": {
+     "away_pts": 67.55,
+     "eff_margin": 18.44,
+     "eff_total": 156.22,
+     "home_pts": 86.89,
+     "margin": 19.34,
+     "poss": 71.53,
+     "total": 154.44
+    },
+    "total": 152.14
+   },
+   "ratings": {
+    "away": {
+     "adjde": 107.54,
+     "adjoe": 107.67,
+     "adjt": 66.82,
+     "barthag": 0.5035,
+     "conf": "MVC",
+     "rank": 150,
+     "record": "7-7",
+     "team": "Drake"
+    },
+    "home": {
+     "adjde": 99.27,
+     "adjoe": 116.28,
+     "adjt": 73.07,
+     "barthag": 0.8605,
+     "conf": "MVC",
+     "rank": 56,
+     "record": "14-1",
+     "team": "Murray St."
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T21:00Z"
@@ -469,6 +627,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 68.57,
+    "eff_margin": 3.97,
+    "eff_total": 138.63,
+    "home_pts": 71.17,
+    "margin": 2.59,
+    "minor_post": false,
+    "poss": 66.22,
+    "rules": {
+     "away_pts": 68.24,
+     "eff_margin": 3.42,
+     "eff_total": 137.42,
+     "home_pts": 70.25,
+     "margin": 2.01,
+     "poss": 65.71,
+     "total": 138.5
+    },
+    "total": 139.74
+   },
+   "ratings": {
+    "away": {
+     "adjde": 105.29,
+     "adjoe": 105.95,
+     "adjt": 67.01,
+     "barthag": 0.5178,
+     "conf": "MVC",
+     "rank": 143,
+     "record": "8-5",
+     "team": "Illinois Chicago"
+    },
+    "home": {
+     "adjde": 105.54,
+     "adjoe": 107.19,
+     "adjt": 68.01,
+     "barthag": 0.5443,
+     "conf": "MVC",
+     "rank": 131,
+     "record": "7-6",
+     "team": "Belmont"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T22:00Z"
@@ -623,6 +822,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 78.19,
+    "eff_margin": 4.15,
+    "eff_total": 160.25,
+    "home_pts": 82.69,
+    "margin": 4.5,
+    "minor_post": false,
+    "poss": 72.69,
+    "rules": {
+     "away_pts": 79.17,
+     "eff_margin": 3.1,
+     "eff_total": 161.39,
+     "home_pts": 82.75,
+     "margin": 3.59,
+     "poss": 73.15,
+     "total": 161.92
+    },
+    "total": 160.88
+   },
+   "ratings": {
+    "away": {
+     "adjde": 111.95,
+     "adjoe": 102.12,
+     "adjt": 71.08,
+     "barthag": 0.2578,
+     "conf": "BSth",
+     "rank": 267,
+     "record": "4-9",
+     "team": "Charleston Southern"
+    },
+    "home": {
+     "adjde": 115.63,
+     "adjoe": 105.88,
+     "adjt": 70.38,
+     "barthag": 0.2664,
+     "conf": "BSth",
+     "rank": 262,
+     "record": "6-7",
+     "team": "Longwood"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T22:00Z"
@@ -741,6 +981,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.53,
+    "eff_margin": 10.49,
+    "eff_total": 160.13,
+    "home_pts": 83.32,
+    "margin": 8.79,
+    "minor_post": false,
+    "poss": 71.92,
+    "rules": {
+     "away_pts": 74.46,
+     "eff_margin": 11.62,
+     "eff_total": 161.16,
+     "home_pts": 84.23,
+     "margin": 9.76,
+     "poss": 71.99,
+     "total": 158.69
+    },
+    "total": 157.86
+   },
+   "ratings": {
+    "away": {
+     "adjde": 115.51,
+     "adjoe": 97.54,
+     "adjt": 67.89,
+     "barthag": 0.1251,
+     "conf": "BSth",
+     "rank": 333,
+     "record": "1-11",
+     "team": "Gardner Webb"
+    },
+    "home": {
+     "adjde": 117.29,
+     "adjoe": 107.64,
+     "adjt": 72.91,
+     "barthag": 0.2714,
+     "conf": "BSth",
+     "rank": 256,
+     "record": "1-11",
+     "team": "Winthrop"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
@@ -841,6 +1122,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 69.03,
+    "eff_margin": 2.86,
+    "eff_total": 143.44,
+    "home_pts": 72.7,
+    "margin": 3.67,
+    "minor_post": false,
+    "poss": 67.31,
+    "rules": {
+     "away_pts": 69.34,
+     "eff_margin": 1.92,
+     "eff_total": 143.46,
+     "home_pts": 72.28,
+     "margin": 2.94,
+     "poss": 67.52,
+     "total": 141.62
+    },
+    "total": 141.74
+   },
+   "ratings": {
+    "away": {
+     "adjde": 112.36,
+     "adjoe": 105.0,
+     "adjt": 67.79,
+     "barthag": 0.3146,
+     "conf": "BSth",
+     "rank": 233,
+     "record": "4-8",
+     "team": "Presbyterian"
+    },
+    "home": {
+     "adjde": 109.38,
+     "adjoe": 101.39,
+     "adjt": 68.33,
+     "barthag": 0.2947,
+     "conf": "BSth",
+     "rank": 250,
+     "record": "4-9",
+     "team": "Radford"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T21:00Z"
@@ -951,13 +1273,22 @@
       "over_price": -109,
       "total": 143.5,
       "under_price": -111
+     },
+     {
+      "at": "2027-01-01T15:07:02Z",
+      "away_price": 101,
+      "home_price": -122,
+      "home_spread": 1.5,
+      "over_price": -109,
+      "total": 143.5,
+      "under_price": -111
      }
     ],
     "latest": {
-     "at": "2027-01-01T14:23:10Z",
-     "away_price": -115,
-     "home_price": -105,
-     "home_spread": -1.5,
+     "at": "2027-01-01T15:07:02Z",
+     "away_price": 101,
+     "home_price": -122,
+     "home_spread": 1.5,
      "over_price": -109,
      "total": 143.5,
      "under_price": -111
@@ -968,6 +1299,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 70.82,
+    "eff_margin": 0.35,
+    "eff_total": 142.68,
+    "home_pts": 72.19,
+    "margin": 1.37,
+    "minor_post": false,
+    "poss": 68.37,
+    "rules": {
+     "away_pts": 69.62,
+     "eff_margin": 0.69,
+     "eff_total": 140.64,
+     "home_pts": 71.4,
+     "margin": 1.78,
+     "poss": 68.02,
+     "total": 141.02
+    },
+    "total": 143.02
+   },
+   "ratings": {
+    "away": {
+     "adjde": 113.68,
+     "adjoe": 101.44,
+     "adjt": 67.97,
+     "barthag": 0.2125,
+     "conf": "BSth",
+     "rank": 291,
+     "record": "3-10",
+     "team": "UNC Asheville"
+    },
+    "home": {
+     "adjde": 112.84,
+     "adjoe": 96.44,
+     "adjt": 69.23,
+     "barthag": 0.1411,
+     "conf": "BSth",
+     "rank": 324,
+     "record": "3-10",
+     "team": "USC Upstate"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
@@ -1069,16 +1441,25 @@
       "over_price": -105,
       "total": 139.5,
       "under_price": -115
+     },
+     {
+      "at": "2027-01-01T15:07:02Z",
+      "away_price": -114,
+      "home_price": -106,
+      "home_spread": 8.5,
+      "over_price": -116,
+      "total": 138.5,
+      "under_price": -104
      }
     ],
     "latest": {
-     "at": "2027-01-01T14:53:11Z",
+     "at": "2027-01-01T15:07:02Z",
      "away_price": -114,
      "home_price": -106,
      "home_spread": 8.5,
-     "over_price": -105,
-     "total": 139.5,
-     "under_price": -115
+     "over_price": -116,
+     "total": 138.5,
+     "under_price": -104
     },
     "open": {
      "home_spread": 9.5,
@@ -1086,6 +1467,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 74.73,
+    "eff_margin": -5.39,
+    "eff_total": 139.71,
+    "home_pts": 67.34,
+    "margin": -7.39,
+    "minor_post": false,
+    "poss": 66.91,
+    "rules": {
+     "away_pts": 75.69,
+     "eff_margin": -7.17,
+     "eff_total": 139.78,
+     "home_pts": 66.67,
+     "margin": -9.02,
+     "poss": 66.97,
+     "total": 142.35
+    },
+    "total": 142.08
+   },
+   "ratings": {
+    "away": {
+     "adjde": 110.32,
+     "adjoe": 99.49,
+     "adjt": 68.26,
+     "barthag": 0.2335,
+     "conf": "Metro",
+     "rank": 282,
+     "record": "8-5",
+     "team": "Fairfield"
+    },
+    "home": {
+     "adjde": 119.85,
+     "adjoe": 95.37,
+     "adjt": 67.46,
+     "barthag": 0.0674,
+     "conf": "Metro",
+     "rank": 359,
+     "record": "2-11",
+     "team": "Rider"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T00:00Z"
@@ -1204,6 +1626,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 69.58,
+    "eff_margin": -2.87,
+    "eff_total": 134.87,
+    "home_pts": 67.77,
+    "margin": -1.81,
+    "minor_post": false,
+    "poss": 63.93,
+    "rules": {
+     "away_pts": 70.01,
+     "eff_margin": -3.19,
+     "eff_total": 135.43,
+     "home_pts": 68.05,
+     "margin": -1.96,
+     "poss": 63.58,
+     "total": 138.06
+    },
+    "total": 137.36
+   },
+   "ratings": {
+    "away": {
+     "adjde": 108.55,
+     "adjoe": 102.72,
+     "adjt": 64.04,
+     "barthag": 0.3462,
+     "conf": "Metro",
+     "rank": 220,
+     "record": "6-8",
+     "team": "Merrimack"
+    },
+    "home": {
+     "adjde": 115.34,
+     "adjoe": 99.69,
+     "adjt": 68.7,
+     "barthag": 0.1575,
+     "conf": "Metro",
+     "rank": 313,
+     "record": "6-7",
+     "team": "Manhattan"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
@@ -1358,6 +1821,47 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 72.82,
+    "eff_margin": 6.2,
+    "eff_total": 155.07,
+    "home_pts": 80.23,
+    "margin": 7.41,
+    "minor_post": false,
+    "poss": 68.99,
+    "rules": {
+     "away_pts": 73.53,
+     "eff_margin": 6.51,
+     "eff_total": 157.34,
+     "home_pts": 81.31,
+     "margin": 7.77,
+     "poss": 69.12,
+     "total": 154.84
+    },
+    "total": 153.06
+   },
+   "ratings": {
+    "away": {
+     "adjde": 117.52,
+     "adjoe": 97.76,
+     "adjt": 68.88,
+     "barthag": 0.1075,
+     "conf": "Metro",
+     "rank": 343,
+     "record": "5-7",
+     "team": "Niagara"
+    },
+    "home": {
+     "adjde": 121.37,
+     "adjoe": 104.25,
+     "adjt": 68.93,
+     "barthag": 0.1483,
+     "conf": "Metro",
+     "rank": 322,
+     "record": "3-10",
+     "team": "Sacred Heart"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
@@ -1548,10 +2052,62 @@
     }
    },
    "neutral": false,
+   "proj": {
+    "away_pts": 63.82,
+    "eff_margin": 5.2,
+    "eff_total": 131.33,
+    "home_pts": 68.52,
+    "margin": 4.7,
+    "minor_post": false,
+    "poss": 65.3,
+    "rules": {
+     "away_pts": 63.52,
+     "eff_margin": 4.73,
+     "eff_total": 130.08,
+     "home_pts": 67.79,
+     "margin": 4.26,
+     "poss": 65.02,
+     "total": 131.31
+    },
+    "total": 132.33
+   },
+   "ratings": {
+    "away": {
+     "adjde": 110.27,
+     "adjoe": 93.66,
+     "adjt": 64.97,
+     "barthag": 0.1328,
+     "conf": "Metro",
+     "rank": 329,
+     "record": "2-9",
+     "team": "Saint Peter's"
+    },
+    "home": {
+     "adjde": 113.4,
+     "adjoe": 99.37,
+     "adjt": 69.17,
+     "barthag": 0.1796,
+     "conf": "Metro",
+     "rank": 299,
+     "record": "4-9",
+     "team": "Quinnipiac"
+    }
+   },
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-01T19:00Z"
   }
+ },
+ "league": {
+  "eff": 107.35268493150686,
+  "tempo": 68.82038356164384
+ },
+ "params": {
+  "hca_eff": 0.012,
+  "model_weight": 0.05,
+  "projection": "edge",
+  "spread_sigma": 11.0,
+  "total_sigma": 15.0
  },
  "season": 2027
 }
