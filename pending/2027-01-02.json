@@ -47,6 +47,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T20:30Z"
   },
+  "401902306": {
+   "away": "Kentucky",
+   "event": null,
+   "home": "Oklahoma",
+   "id": "401902306",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-01T16:37:00Z",
+     "away_price": -108,
+     "home_price": -112,
+     "home_spread": 1.5,
+     "over_price": -115,
+     "total": 141.5,
+     "under_price": -105
+    },
+    "history": [
+     {
+      "at": "2027-01-01T16:37:00Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": 1.5,
+      "over_price": -115,
+      "total": 141.5,
+      "under_price": -105
+     }
+    ],
+    "latest": {
+     "at": "2027-01-01T16:37:00Z",
+     "away_price": -108,
+     "home_price": -112,
+     "home_spread": 1.5,
+     "over_price": -115,
+     "total": 141.5,
+     "under_price": -105
+    },
+    "open": {
+     "home_spread": 1.5,
+     "total": 141.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-02T21:00Z"
+  },
   "401902308": {
    "away": "Georgia",
    "event": null,
@@ -367,6 +413,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T17:00Z"
+  },
+  "401922773": {
+   "away": "TCU",
+   "event": null,
+   "home": "Houston",
+   "id": "401922773",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-01T16:37:00Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -13.5,
+     "over_price": -112,
+     "total": 143.5,
+     "under_price": -108
+    },
+    "history": [
+     {
+      "at": "2027-01-01T16:37:00Z",
+      "away_price": -110,
+      "home_price": -110,
+      "home_spread": -13.5,
+      "over_price": -112,
+      "total": 143.5,
+      "under_price": -108
+     }
+    ],
+    "latest": {
+     "at": "2027-01-01T16:37:00Z",
+     "away_price": -110,
+     "home_price": -110,
+     "home_spread": -13.5,
+     "over_price": -112,
+     "total": 143.5,
+     "under_price": -108
+    },
+    "open": {
+     "home_spread": -13.5,
+     "total": 143.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-03T01:00Z"
   },
   "401922774": {
    "away": "Texas Tech",
