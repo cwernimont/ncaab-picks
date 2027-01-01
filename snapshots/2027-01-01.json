@@ -1,19 +1,19 @@
 {
  "calibration": {
-  "eff_spread_scale": 0.9289,
-  "eff_total_scale": 1.0009,
+  "eff_spread_scale": 0.9378,
+  "eff_total_scale": 1.0031,
   "n_spread": 12,
   "n_total": 12,
   "rules": {
-   "eff_spread_scale": 0.85,
-   "eff_total_scale": 0.9984,
+   "eff_spread_scale": 0.8519,
+   "eff_total_scale": 1.0006,
    "n_spread": 12,
    "n_total": 12,
    "spread_scale": 0.85,
-   "total_scale": 0.997
+   "total_scale": 0.9992
   },
-  "spread_scale": 0.9107,
-  "total_scale": 0.9991
+  "spread_scale": 0.9204,
+  "total_scale": 1.0013
  },
  "created": "2027-01-01T15:07:02Z",
  "date": "2027-01-01",
@@ -210,7 +210,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401921197": {
@@ -1212,7 +1212,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924033": {
@@ -1629,7 +1629,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924768": {
@@ -2001,7 +2001,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924849": {
@@ -2268,7 +2268,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924865": {
@@ -2526,7 +2526,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T19:00Z"
   }
  },
