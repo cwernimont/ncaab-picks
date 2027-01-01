@@ -5118,7 +5118,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_END_PERIOD",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401917388": {
@@ -7805,8 +7805,11 @@
      "team": "West Florida"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 70,
+    "home_score": 69
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401924727": {
