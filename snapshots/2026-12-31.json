@@ -5708,8 +5708,11 @@
      "team": "Cal Baptist"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 64,
+    "home_score": 57
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T02:00Z"
   },
   "401917390": {
