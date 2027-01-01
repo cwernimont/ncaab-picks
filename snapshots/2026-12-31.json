@@ -7346,8 +7346,11 @@
      "team": "Butler"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 72,
+    "home_score": 60
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T00:00Z"
   },
   "401920885": {
@@ -8367,7 +8370,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_HALFTIME",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T01:00Z"
   }
  },
