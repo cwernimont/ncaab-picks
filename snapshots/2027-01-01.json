@@ -2579,8 +2579,11 @@
      "team": "Quinnipiac"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 60,
+    "home_score": 61
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T19:00Z"
   }
  },
