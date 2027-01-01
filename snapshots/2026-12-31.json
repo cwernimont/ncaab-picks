@@ -8048,8 +8048,11 @@
      "team": "Gonzaga"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 66,
+    "home_score": 112
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T01:00Z"
   },
   "401927752": {
