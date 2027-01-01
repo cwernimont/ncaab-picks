@@ -1259,8 +1259,11 @@
      "team": "Winthrop"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 72,
+    "home_score": 90
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924033": {
