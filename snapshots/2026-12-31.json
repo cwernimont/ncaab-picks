@@ -7025,8 +7025,11 @@
      "team": "Creighton"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 81,
+    "home_score": 91
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T22:00Z"
   },
   "401920583": {
@@ -7885,16 +7888,25 @@
       "over_price": -114,
       "total": 165.5,
       "under_price": -106
+     },
+     {
+      "at": "2027-01-01T00:16:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -32.5,
+      "over_price": -106,
+      "total": 164.5,
+      "under_price": -114
      }
     ],
     "latest": {
-     "at": "2026-12-31T22:01:00Z",
+     "at": "2027-01-01T00:16:00Z",
      "away_price": -112,
      "home_price": -108,
      "home_spread": -32.5,
-     "over_price": -114,
-     "total": 165.5,
-     "under_price": -106
+     "over_price": -106,
+     "total": 164.5,
+     "under_price": -114
     },
     "open": {
      "home_spread": -33.5,
