@@ -878,6 +878,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T19:00Z"
   },
+  "401905607": {
+   "away": "Delaware",
+   "event": null,
+   "home": "Liberty",
+   "id": "401905607",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-01T23:52:01Z",
+     "away_price": -110,
+     "home_price": -109,
+     "home_spread": -11.5,
+     "over_price": -114,
+     "total": 141.5,
+     "under_price": -106
+    },
+    "history": [
+     {
+      "at": "2027-01-01T23:52:01Z",
+      "away_price": -110,
+      "home_price": -109,
+      "home_spread": -11.5,
+      "over_price": -114,
+      "total": 141.5,
+      "under_price": -106
+     }
+    ],
+    "latest": {
+     "at": "2027-01-01T23:52:01Z",
+     "away_price": -110,
+     "home_price": -109,
+     "home_spread": -11.5,
+     "over_price": -114,
+     "total": 141.5,
+     "under_price": -106
+    },
+    "open": {
+     "home_spread": -11.5,
+     "total": 141.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-02T23:00Z"
+  },
   "401905608": {
    "away": "FIU",
    "event": null,
@@ -4685,6 +4731,52 @@
    "result": null,
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T18:30Z"
+  },
+  "401924917": {
+   "away": "North Dakota",
+   "event": null,
+   "home": "UNLV",
+   "id": "401924917",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-01T23:52:01Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": -16.5,
+     "over_price": -114,
+     "total": 157.5,
+     "under_price": -107
+    },
+    "history": [
+     {
+      "at": "2027-01-01T23:52:01Z",
+      "away_price": -109,
+      "home_price": -111,
+      "home_spread": -16.5,
+      "over_price": -114,
+      "total": 157.5,
+      "under_price": -107
+     }
+    ],
+    "latest": {
+     "at": "2027-01-01T23:52:01Z",
+     "away_price": -109,
+     "home_price": -111,
+     "home_spread": -16.5,
+     "over_price": -114,
+     "total": 157.5,
+     "under_price": -107
+    },
+    "open": {
+     "home_spread": -16.5,
+     "total": 157.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-03T01:00Z"
   },
   "401927216": {
    "away": "Dayton",
