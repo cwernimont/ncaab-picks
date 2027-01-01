@@ -209,8 +209,11 @@
      "team": "Marist"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 54,
+    "home_score": 82
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401921197": {
@@ -2048,8 +2051,11 @@
      "team": "Manhattan"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 72,
+    "home_score": 68
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T19:00Z"
   },
   "401924849": {
