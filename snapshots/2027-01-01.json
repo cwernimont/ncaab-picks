@@ -632,8 +632,11 @@
      "team": "Murray St."
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 67,
+    "home_score": 88
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T21:00Z"
   },
   "401922527": {
