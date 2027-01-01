@@ -6,7 +6,7 @@
   "n_total": 41,
   "rules": {
    "eff_spread_scale": 0.9714,
-   "eff_total_scale": 1.0021,
+   "eff_total_scale": 1.002,
    "n_spread": 41,
    "n_total": 41,
    "spread_scale": 0.989,
@@ -1541,8 +1541,11 @@
      "team": "Kennesaw St."
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 65,
+    "home_score": 61
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2026-12-31T23:00Z"
   },
   "401905606": {
@@ -8316,7 +8319,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T01:00Z"
   }
  },
