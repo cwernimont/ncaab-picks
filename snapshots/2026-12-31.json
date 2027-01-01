@@ -4095,7 +4095,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T02:00Z"
   },
   "401913428": {
@@ -5703,7 +5703,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-01T02:00Z"
   },
   "401917390": {
@@ -8367,7 +8367,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "status": "STATUS_HALFTIME",
    "tipoff": "2027-01-01T01:00Z"
   }
  },
