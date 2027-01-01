@@ -14,9 +14,9 @@
   "ats-skid-dog": {
    "verdict": "watch",
    "chance": 0.003,
-   "likely": -0.0428,
-   "n": 643,
-   "live_n": 21
+   "likely": -0.0425,
+   "n": 644,
+   "live_n": 22
   },
   "lopsided-open-juice": {
    "verdict": "drop",
@@ -55,10 +55,10 @@
   },
   "ats-contrarian": {
    "verdict": "drop",
-   "chance": 0.003,
-   "likely": -0.0278,
-   "n": 440,
-   "live_n": 23
+   "chance": 0.002,
+   "likely": -0.028,
+   "n": 441,
+   "live_n": 24
   },
   "home-dog-12": {
    "verdict": "watch",
@@ -125,10 +125,10 @@
   },
   "road-form-slump": {
    "verdict": "drop",
-   "chance": 0.001,
-   "likely": -0.0305,
-   "n": 185,
-   "live_n": 31
+   "chance": 0.002,
+   "likely": -0.0292,
+   "n": 186,
+   "live_n": 32
   },
   "road-over-homestand": {
    "verdict": "drop",
@@ -223,10 +223,10 @@
   },
   "repeat-move-total-open": {
    "verdict": "keep",
-   "chance": 0.994,
-   "likely": 0.0248,
-   "n": 2454,
-   "live_n": 24
+   "chance": 0.993,
+   "likely": 0.0241,
+   "n": 2455,
+   "live_n": 25
   },
   "edge-spread-first": {
    "verdict": "drop",
@@ -252,9 +252,9 @@
   "conf-totals-dk": {
    "verdict": "watch",
    "chance": 0.01,
-   "likely": -0.0358,
-   "n": 770,
-   "live_n": 146
+   "likely": -0.0356,
+   "n": 771,
+   "live_n": 147
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
@@ -307,10 +307,10 @@
  },
  "outcomes": {
   "keep": {
-   "n": 5,
-   "worth": 0.0199,
-   "lo": -0.0712,
-   "hi": 0.1111
+   "n": 6,
+   "worth": 0.0063,
+   "lo": -0.0769,
+   "hi": 0.0895
   },
   "watch": {
    "n": 22,
@@ -319,10 +319,10 @@
    "hi": 0.0835
   },
   "drop": {
-   "n": 54,
-   "worth": -0.0334,
-   "lo": -0.0611,
-   "hi": -0.0056
+   "n": 56,
+   "worth": -0.031,
+   "lo": -0.0582,
+   "hi": -0.0037
   }
  },
  "tests": {
