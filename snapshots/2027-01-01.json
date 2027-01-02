@@ -794,8 +794,11 @@
      "team": "Belmont"
     }
    },
-   "result": null,
-   "status": "STATUS_END_PERIOD",
+   "result": {
+    "away_score": 66,
+    "home_score": 78
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T22:00Z"
   },
   "401924031": {
@@ -1932,7 +1935,7 @@
     }
    },
    "result": null,
-   "status": "STATUS_SCHEDULED",
+   "status": "STATUS_IN_PROGRESS",
    "tipoff": "2027-01-02T00:00Z"
   },
   "401924783": {
