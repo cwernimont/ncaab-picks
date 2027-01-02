@@ -1937,8 +1937,11 @@
      "team": "Rider"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 87,
+    "home_score": 67
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-02T00:00Z"
   },
   "401924783": {
