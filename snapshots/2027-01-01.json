@@ -1046,8 +1046,11 @@
      "team": "Longwood"
     }
    },
-   "result": null,
-   "status": "STATUS_IN_PROGRESS",
+   "result": {
+    "away_score": 75,
+    "home_score": 71
+   },
+   "status": "STATUS_FINAL",
    "tipoff": "2027-01-01T22:00Z"
   },
   "401924032": {
