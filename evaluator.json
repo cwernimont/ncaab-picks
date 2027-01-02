@@ -27,10 +27,10 @@
   },
   "model-under-open-3": {
    "verdict": "watch",
-   "chance": 0.194,
-   "likely": -0.0093,
-   "n": 258,
-   "live_n": 20
+   "chance": 0.217,
+   "likely": -0.0083,
+   "n": 259,
+   "live_n": 21
   },
   "shade-agree-spread": {
    "verdict": "watch",
@@ -112,9 +112,9 @@
   "bigsouth-home-over": {
    "verdict": "watch",
    "chance": 0.012,
-   "likely": -0.037,
-   "n": 145,
-   "live_n": 6
+   "likely": -0.0372,
+   "n": 146,
+   "live_n": 7
   },
   "ivy-road-away": {
    "verdict": "watch",
@@ -154,16 +154,16 @@
   "road-assist-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0438,
-   "n": 460,
-   "live_n": 51
+   "likely": -0.043,
+   "n": 461,
+   "live_n": 52
   },
   "ft-tech-under": {
    "verdict": "drop",
    "chance": 0.0,
-   "likely": -0.0493,
-   "n": 448,
-   "live_n": 38
+   "likely": -0.0484,
+   "n": 449,
+   "live_n": 39
   },
   "wild-blend-open": {
    "verdict": "drop",
@@ -216,17 +216,17 @@
   },
   "repeat-move-spread-open": {
    "verdict": "watch",
-   "chance": 0.85,
-   "likely": 0.01,
-   "n": 1397,
-   "live_n": 22
+   "chance": 0.855,
+   "likely": 0.0102,
+   "n": 1398,
+   "live_n": 23
   },
   "repeat-move-total-open": {
    "verdict": "keep",
-   "chance": 0.99,
-   "likely": 0.0226,
-   "n": 2458,
-   "live_n": 28
+   "chance": 0.992,
+   "likely": 0.0232,
+   "n": 2459,
+   "live_n": 29
   },
   "edge-spread-first": {
    "verdict": "drop",
@@ -252,9 +252,9 @@
   "conf-totals-dk": {
    "verdict": "watch",
    "chance": 0.011,
-   "likely": -0.0351,
-   "n": 779,
-   "live_n": 155
+   "likely": -0.0354,
+   "n": 780,
+   "live_n": 156
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
@@ -307,22 +307,22 @@
  },
  "outcomes": {
   "keep": {
-   "n": 9,
-   "worth": -0.0034,
-   "lo": -0.0713,
-   "hi": 0.0646
+   "n": 10,
+   "worth": 0.0049,
+   "lo": -0.0596,
+   "hi": 0.0693
   },
   "watch": {
-   "n": 37,
-   "worth": 0.0129,
-   "lo": -0.0339,
-   "hi": 0.0596
+   "n": 39,
+   "worth": 0.0149,
+   "lo": -0.0262,
+   "hi": 0.0561
   },
   "drop": {
-   "n": 76,
-   "worth": -0.034,
-   "lo": -0.0574,
-   "hi": -0.0107
+   "n": 78,
+   "worth": -0.0311,
+   "lo": -0.0542,
+   "hi": -0.0081
   }
  },
  "tests": {
