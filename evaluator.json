@@ -69,24 +69,24 @@
   },
   "maac-conf-under": {
    "verdict": "watch",
-   "chance": 0.016,
-   "likely": -0.0352,
-   "n": 161,
-   "live_n": 9
+   "chance": 0.015,
+   "likely": -0.0355,
+   "n": 162,
+   "live_n": 10
   },
   "maac-road-under": {
    "verdict": "watch",
    "chance": 0.011,
-   "likely": -0.0369,
-   "n": 266,
-   "live_n": 20
+   "likely": -0.0372,
+   "n": 267,
+   "live_n": 21
   },
   "maac-home-under": {
    "verdict": "watch",
-   "chance": 0.021,
-   "likely": -0.0331,
-   "n": 209,
-   "live_n": 10
+   "chance": 0.02,
+   "likely": -0.0334,
+   "n": 210,
+   "live_n": 11
   },
   "nec-road-under": {
    "verdict": "watch",
@@ -126,9 +126,9 @@
   "road-form-slump": {
    "verdict": "drop",
    "chance": 0.001,
-   "likely": -0.0302,
-   "n": 187,
-   "live_n": 33
+   "likely": -0.0307,
+   "n": 188,
+   "live_n": 34
   },
   "road-over-homestand": {
    "verdict": "drop",
@@ -251,10 +251,10 @@
   },
   "conf-totals-dk": {
    "verdict": "watch",
-   "chance": 0.011,
-   "likely": -0.0354,
-   "n": 780,
-   "live_n": 156
+   "chance": 0.01,
+   "likely": -0.0356,
+   "n": 781,
+   "live_n": 157
   },
   "rubric-no-shoot-disagree": {
    "verdict": "watch",
@@ -319,10 +319,10 @@
    "hi": 0.0561
   },
   "drop": {
-   "n": 78,
-   "worth": -0.0311,
-   "lo": -0.0542,
-   "hi": -0.0081
+   "n": 79,
+   "worth": -0.0318,
+   "lo": -0.0547,
+   "hi": -0.0089
   }
  },
  "tests": {
