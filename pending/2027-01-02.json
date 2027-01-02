@@ -5599,12 +5599,21 @@
       "over_price": -115,
       "total": 140.5,
       "under_price": -105
+     },
+     {
+      "at": "2027-01-02T02:52:00Z",
+      "away_price": -105,
+      "home_price": -115,
+      "home_spread": -1.5,
+      "over_price": -115,
+      "total": 140.5,
+      "under_price": -105
      }
     ],
     "latest": {
-     "at": "2027-01-02T02:40:01Z",
-     "away_price": -112,
-     "home_price": -107,
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -105,
+     "home_price": -115,
      "home_spread": -1.5,
      "over_price": -115,
      "total": 140.5,
@@ -6021,6 +6030,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-02T18:00Z"
   },
+  "401920824": {
+   "away": "Southeastern Louisiana",
+   "event": null,
+   "home": "Stephen F. Austin",
+   "id": "401920824",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -112,
+     "home_price": -108,
+     "home_spread": -11.5,
+     "over_price": -109,
+     "total": 146.5,
+     "under_price": -111
+    },
+    "history": [
+     {
+      "at": "2027-01-02T02:52:00Z",
+      "away_price": -112,
+      "home_price": -108,
+      "home_spread": -11.5,
+      "over_price": -109,
+      "total": 146.5,
+      "under_price": -111
+     }
+    ],
+    "latest": {
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -112,
+     "home_price": -108,
+     "home_spread": -11.5,
+     "over_price": -109,
+     "total": 146.5,
+     "under_price": -111
+    },
+    "open": {
+     "home_spread": -11.5,
+     "total": 146.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-02T22:30Z"
+  },
   "401921249": {
    "away": "Bucknell",
    "event": null,
@@ -6338,16 +6393,25 @@
       "over_price": -104,
       "total": 167.5,
       "under_price": -116
+     },
+     {
+      "at": "2027-01-02T02:52:00Z",
+      "away_price": -115,
+      "home_price": -105,
+      "home_spread": 13.5,
+      "over_price": -113,
+      "total": 166.5,
+      "under_price": -107
      }
     ],
     "latest": {
-     "at": "2027-01-02T02:07:01Z",
-     "away_price": -110,
-     "home_price": -110,
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -115,
+     "home_price": -105,
      "home_spread": 13.5,
-     "over_price": -104,
-     "total": 167.5,
-     "under_price": -116
+     "over_price": -113,
+     "total": 166.5,
+     "under_price": -107
     },
     "open": {
      "home_spread": 13.5,
@@ -8000,6 +8064,52 @@
    "status": "STATUS_SCHEDULED",
    "tipoff": "2027-01-03T01:00Z"
   },
+  "401925103": {
+   "away": "Texas A&M Corpus Chris",
+   "event": null,
+   "home": "UT Rio Grande Valley",
+   "id": "401925103",
+   "lines": {
+    "book": "DraftKings",
+    "first": {
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -105,
+     "home_price": -115,
+     "home_spread": -2.5,
+     "over_price": -107,
+     "total": 143.5,
+     "under_price": -113
+    },
+    "history": [
+     {
+      "at": "2027-01-02T02:52:00Z",
+      "away_price": -105,
+      "home_price": -115,
+      "home_spread": -2.5,
+      "over_price": -107,
+      "total": 143.5,
+      "under_price": -113
+     }
+    ],
+    "latest": {
+     "at": "2027-01-02T02:52:00Z",
+     "away_price": -105,
+     "home_price": -115,
+     "home_spread": -2.5,
+     "over_price": -107,
+     "total": 143.5,
+     "under_price": -113
+    },
+    "open": {
+     "home_spread": -2.5,
+     "total": 143.5
+    }
+   },
+   "neutral": false,
+   "result": null,
+   "status": "STATUS_SCHEDULED",
+   "tipoff": "2027-01-02T22:30Z"
+  },
   "401925668": {
    "away": "Mississippi Valley St.",
    "event": null,
@@ -8391,16 +8501,25 @@
       "over_price": -111,
       "total": 144.5,
       "under_price": -109
+     },
+     {
+      "at": "2027-01-02T02:52:00Z",
+      "away_price": -108,
+      "home_price": -112,
+      "home_spread": -14.5,
+      "over_price": -108,
+      "total": 145.5,
+      "under_price": -112
      }
     ],
     "latest": {
-     "at": "2027-01-02T02:22:00Z",
+     "at": "2027-01-02T02:52:00Z",
      "away_price": -108,
      "home_price": -112,
      "home_spread": -14.5,
-     "over_price": -111,
-     "total": 144.5,
-     "under_price": -109
+     "over_price": -108,
+     "total": 145.5,
+     "under_price": -112
     },
     "open": {
      "home_spread": -14.5,
